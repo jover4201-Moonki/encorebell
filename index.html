@@ -103,7 +103,7 @@
         <button type="button" class="primary-link primary-tab" data-nav="연극">연극</button>
         <button type="button" class="primary-link primary-tab" data-nav="뮤지컬">뮤지컬</button>
         <button type="button" class="primary-link primary-tab" data-nav="팬미팅">팬미팅</button>
-        <button type="button" class="primary-link primary-tab" data-nav="음악방송">음악방송</button>
+        <button type="button" class="primary-link primary-tab" data-nav="음악방송">방송·방청</button>
         <button type="button" class="primary-link primary-tab" data-nav="페스티벌">페스티벌</button>
         <button type="button" class="primary-link primary-tab" data-nav="클래식">클래식·무용</button>
         <button type="button" class="primary-link primary-tab" data-nav="아동·가족">아동·가족</button>
@@ -240,7 +240,7 @@
         </a>
         <a class="shortcut" data-nav="음악방송" href="#/events/broadcast">
           <img class="shortcut-icon" src="assets/img/icon-music.svg" alt="" width="40" height="40" decoding="async" />
-          <span class="shortcut-label">음악방송</span>
+          <span class="shortcut-label">방송·방청</span>
         </a>
         <a class="shortcut" data-nav="기타 행사·방송" href="#/events/other">
           <img class="shortcut-icon" src="assets/img/icon-music.svg" alt="" width="40" height="40" decoding="async" />
@@ -600,8 +600,16 @@
       <nav class="footer-nav" aria-label="하단 메뉴">
         <a href="#/home" data-footer-nav="home">홈</a>
         <a href="#/events/concert" data-footer-nav="콘서트">콘서트</a>
+        <a href="#/events/theater" data-footer-nav="연극">연극</a>
+        <a href="#/events/musical" data-footer-nav="뮤지컬">뮤지컬</a>
         <a href="#/events/fanmeeting" data-footer-nav="팬미팅">팬미팅</a>
-        <a href="#/events/broadcast" data-footer-nav="음악방송">음악방송</a>
+        <a href="#/events/broadcast" data-footer-nav="음악방송">방송·방청</a>
+        <a href="#/events/festival" data-footer-nav="페스티벌">페스티벌</a>
+        <a href="#/events/classic" data-footer-nav="클래식">클래식·무용</a>
+        <a href="#/events/family" data-footer-nav="아동·가족">아동·가족</a>
+        <a href="#/events/exhibition" data-footer-nav="전시">전시</a>
+        <a href="#/events/leisure" data-footer-nav="축제·레저">축제·레저</a>
+        <a href="#/venues" data-footer-nav="공연장">공연장</a>
         <a href="#/events/other" data-footer-nav="기타 행사·방송">기타 행사·방송</a>
         <a href="#/notifications" data-i18n="alerts">알림 설정</a>
         <a href="#/updates" data-i18n="updates">업데이트 상태</a>
@@ -637,7 +645,9 @@
   <script src="fan-classifications.js?v=20261117-fanclass1"></script>
   <!-- 평점·리뷰 수 sidecar(공식 예매처 확인분만). app.js보다 먼저 로드합니다. -->
   <script src="ratings.js?v=20261211-ratings-final1"></script>
-  <script src="app.js?v=20261216-encorebell1"></script>
+  <!-- 2026-12-16: 화면에 표시되는 행사·안내·장소·상태·UI 문구의 en/ja/zh 번역 사전. -->
+  <script src="i18n-data.js?v=20261216-i18n1"></script>
+  <script src="app.js?v=20261216-i18n1"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
   <script src="push-client.js?v=20261216-public1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->

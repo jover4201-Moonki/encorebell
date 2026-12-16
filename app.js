@@ -29,6 +29,7 @@
 //   src/app/14-saved.js
 //   src/app/14-stage.js
 //   src/app/15-init.js
+//   src/app/16-content-i18n.js
 
 // 공연·방청 준비 안내 — 화면 동작
 // 종료 다음날부터 숨김 판정,
@@ -924,7 +925,7 @@
     { key: "연극", label: "연극", kind: "events", category: "공연", concertType: "연극" },
     { key: "뮤지컬", label: "뮤지컬", kind: "events", category: "공연", concertType: "뮤지컬" },
     { key: "팬미팅", label: "팬미팅", kind: "events", category: "팬미팅" },
-    { key: "음악방송", label: "음악방송", kind: "events", category: "음악방송" },
+    { key: "음악방송", label: "방송·방청", kind: "events", category: "음악방송" },
     // '페스티벌' = 옛 공연 태그 '페스티벌·복합 공연' + 확인된 음악 페스티벌 3건.
     { key: "페스티벌", label: "페스티벌", kind: "events", category: "공연", concertType: "페스티벌" },
     { key: "클래식", label: "클래식·무용", kind: "events", category: "공연", concertType: "클래식" },
@@ -1175,6 +1176,17 @@
     // 아래 BROADCAST_PROGRAM_GUIDE_IDS 로 해당 안내 카드에만 연결합니다(자료 값은 그대로).
     "KBS 가요무대",
     "KBS 열린음악회",
+    // 2026-12-16: 방송·방청 사이드바 — 현재 방송 안내·회차 자료의 개별 프로그램을 모두 둡니다.
+    // (공식 방송사·프로그램명 기준이며, 아래 방송사 라벨과 안내 카드 id 로 연결합니다.)
+    "더 시즌즈",
+    "불후의 명곡",
+    "KBS 가요대축제",
+    "KBS 시청자 감사음악회",
+    "이현우의 체크인 콘서트",
+    "성탄 특집 K-입소리 콘서트",
+    "미스터트롯4",
+    "미스&미스터 불타는 금요일",
+    "2026 SBS 가요대전 30th",
     // 트로트 방송 묶음 선택: genres 에 트로트가 있는 안내와 매칭됩니다.
     "트로트 방송",
     "기타 음악 프로그램·특집"
@@ -1192,14 +1204,49 @@
     "미스트롯 포유": "TV조선",
     "금타는 금요일": "TV조선",
     "KBS 가요무대": "KBS",
-    "KBS 열린음악회": "KBS"
+    "KBS 열린음악회": "KBS",
+    "더 시즌즈": "KBS",
+    "불후의 명곡": "KBS",
+    "KBS 가요대축제": "KBS",
+    "KBS 시청자 감사음악회": "KBS",
+    "이현우의 체크인 콘서트": "KBS",
+    "성탄 특집 K-입소리 콘서트": "KBS",
+    "미스터트롯4": "TV조선",
+    "미스&미스터 불타는 금요일": "TV조선",
+    "2026 SBS 가요대전 30th": "SBS"
   };
 
   // 2026-11-20: 새 pill(KBS 가요무대/KBS 열린음악회)은 자료의 broadcastProgram 값이 아니라
   // 특정 공식 안내 카드 id 로만 연결합니다(자료·broadcastProgram 값은 수정하지 않음).
+  // 2026-12-16: 방송·방청 개별 프로그램에도 같은 공식 안내 카드 id 연결을 적용합니다.
   var BROADCAST_PROGRAM_GUIDE_IDS = {
     "KBS 가요무대": ["broadcast-guide-kbs-gayomudae"],
-    "KBS 열린음악회": ["broadcast-guide-kbs-openconcert"]
+    "KBS 열린음악회": ["broadcast-guide-kbs-openconcert"],
+    "더 시즌즈": ["discovery-kbs-theseasons-official"],
+    "불후의 명곡": ["discovery-kbs-immortalsongs-official"],
+    "KBS 가요대축제": ["discovery-kbs-gayofestival-official"],
+    "KBS 시청자 감사음악회": ["discovery-kbs-thanksconcert-official"],
+    "이현우의 체크인 콘서트": ["discovery-kbs-checkin-concert-official"],
+    "성탄 특집 K-입소리 콘서트": ["discovery-kbs-christmas-kipsori-official"],
+    "미스터트롯4": ["discovery-tvchosun-misstrot4-official"],
+    "미스&미스터 불타는 금요일": ["discovery-tvchosun-burningfriday-official"],
+    "2026 SBS 가요대전 30th": ["discovery-sbs-gayodaejeon-2026-official"]
+  };
+
+  // 2026-12-16: 개별 방송 프로그램 pill 과 실제 회차(event.program/제목) 매칭 단서.
+  // 공식 원문의 프로그램명에서 확인된 표기만 씁니다(없는 회차를 추정하지 않음).
+  var BROADCAST_PROGRAM_EVENT_NEEDLES = {
+    "KBS 가요무대": ["가요무대"],
+    "KBS 열린음악회": ["열린음악회"],
+    "더 시즌즈": ["더 시즌즈", "더시즌즈"],
+    "불후의 명곡": ["불후의 명곡"],
+    "KBS 가요대축제": ["가요대축제"],
+    "KBS 시청자 감사음악회": ["감사음악회"],
+    "이현우의 체크인 콘서트": ["체크인 콘서트"],
+    "성탄 특집 K-입소리 콘서트": ["입소리"],
+    "미스터트롯4": ["미스터트롯4"],
+    "미스&미스터 불타는 금요일": ["불타는 금요일"],
+    "2026 SBS 가요대전 30th": ["가요대전"]
   };
   var PARTICIPATION_TYPES = [
     "일반 방청",
@@ -2869,14 +2916,16 @@
     if (genreKey === "all") {
       return true;
     }
-    // 2026-11-20: 새 프로그램 pill(KBS 가요무대/KBS 열린음악회)은 자료의 program/제목 근거로만
+    // 2026-11-20: 새 프로그램 pill(KBS 가요무대/KBS 열린음악회 등)은 자료의 program/제목 근거로만
     // 해당 회차를 매칭합니다(추측 없음). '기타 음악 프로그램·특집' 값은 그대로 두고 pill 만 좁힙니다.
-    if (genreKey === "KBS 가요무대" || genreKey === "KBS 열린음악회") {
-      var progWord = genreKey === "KBS 가요무대" ? "가요무대" : "열린음악회";
+    var programNeedles = BROADCAST_PROGRAM_EVENT_NEEDLES[genreKey];
+    if (programNeedles) {
       var progText = normalizeGenreName(
         (event && (event.program || event.artist || event.title)) || ""
       );
-      return progText.indexOf(normalizeGenreName(progWord)) !== -1;
+      return programNeedles.some(function (needle) {
+        return progText.indexOf(normalizeGenreName(needle)) !== -1;
+      });
     }
     // 팬사인회 특수 필터: 직업 분야(fanFields)가 아니라 '행사 형식' 메타데이터로만 판정합니다.
     // 제목 단어·포스터 혜택 문구로 추정하지 않고, 명시적 신호만 인정합니다.
@@ -3038,26 +3087,32 @@
     if (axisValue !== "all" && axisValue !== "") {
       var want = normalizeGenreName(axisValue);
       var has = false;
-      // '트로트 방송' 묶음 선택은 genres 에 트로트가 있는 안내와 매칭합니다.
-      if (want === normalizeGenreName("트로트 방송") || want === "트로트") {
-        if (Array.isArray(guide.genres) && guide.genres.some(function (g) {
-          return normalizeGenreName(g) === "트로트";
-        })) {
+      // 2026-12-16: 개별 방송 프로그램 pill 은 공식 안내 카드 id 로 정확히 연결합니다.
+      var specificIds = BROADCAST_PROGRAM_GUIDE_IDS[axisValue] || BROADCAST_PROGRAM_GUIDE_IDS[state.genre];
+      if (specificIds && specificIds.length) {
+        has = specificIds.indexOf(guide.id) !== -1;
+      } else {
+        // '트로트 방송' 묶음 선택은 genres 에 트로트가 있는 안내와 매칭합니다.
+        if (want === normalizeGenreName("트로트 방송") || want === "트로트") {
+          if (Array.isArray(guide.genres) && guide.genres.some(function (g) {
+            return normalizeGenreName(g) === "트로트";
+          })) {
+            has = true;
+          }
+        }
+        if (!has && Array.isArray(guide.genres)) {
+          has = guide.genres.some(function (g) {
+            return normalizeGenreName(g) === want;
+          });
+        }
+        if (!has && Array.isArray(guide.otherTypes)) {
+          has = resolvedOtherTypes(guide).some(function (t) {
+            return normalizeOtherTypeName(t) === want;
+          });
+        }
+        if (!has && normalizeGenreName(guide.broadcastProgram) === want) {
           has = true;
         }
-      }
-      if (!has && Array.isArray(guide.genres)) {
-        has = guide.genres.some(function (g) {
-          return normalizeGenreName(g) === want;
-        });
-      }
-      if (!has && Array.isArray(guide.otherTypes)) {
-        has = resolvedOtherTypes(guide).some(function (t) {
-          return normalizeOtherTypeName(t) === want;
-        });
-      }
-      if (!has && normalizeGenreName(guide.broadcastProgram) === want) {
-        has = true;
       }
       if (!has) {
         return false;
@@ -3990,7 +4045,11 @@
     if (moved) {
       return "기타 행사·방송 · " + moved;
     }
-    return event.categoryLabel || "";
+    var label = event.categoryLabel || "";
+    // 2026-12-16: 저장 라벨은 그대로 두고 화면 표시만 '방송·방청'으로 바꿉니다.
+    return label.indexOf("음악방송") === 0
+      ? "방송·방청" + label.slice("음악방송".length)
+      : label;
   }
 
   // 축 값이 없으면 대분류의 미확인 라벨을 돌려줍니다(추측하지 않음).
@@ -4144,6 +4203,9 @@
       document.title = tr("titleSaved") + tr("titleSuffix");
     } else {
       document.title = base;
+    }
+    if (typeof localizeContentDocumentTitle === "function") {
+      localizeContentDocumentTitle();
     }
   }
 
@@ -6702,7 +6764,7 @@
       navHome: "홈",
       genres: {
         "콘서트": "콘서트", "연극": "연극", "뮤지컬": "뮤지컬", "팬미팅": "팬미팅",
-        "음악방송": "음악방송", "페스티벌": "페스티벌", "클래식": "클래식·무용",
+        "음악방송": "방송·방청", "페스티벌": "페스티벌", "클래식": "클래식·무용",
         "아동·가족": "아동·가족", "전시": "전시", "축제·레저": "축제·레저",
         "공연장": "공연장", "기타 행사·방송": "기타 행사·방송"
       },
@@ -6722,7 +6784,7 @@
         browseConcerts: "콘서트 보기", browseVenues: "공연장 찾기",
         heroPanelText: "공식 예매처·방송사·주최 공지에서 확인한 일정과 안내를 봅니다.",
         upcomingLabel: "다가오는 일정", upcomingTitle: "다음에 볼 행사",
-        homeSectionLabel: "공연·팬미팅·음악방송·기타 행사", homeSectionTitle: "다가오는 행사",
+        homeSectionLabel: "공연·팬미팅·방송·방청·기타 행사", homeSectionTitle: "다가오는 행사",
         allEvents: "공연 전체", serviceLabel: "앱 안내", serviceTitle: "서비스 안내",
         servicePush: "알림 설정", serviceUpdates: "업데이트", serviceAbout: "이용 안내",
         servicePushText: "휴대폰 푸시 알림 등록·해제와 상태를 관리합니다.",
@@ -6871,7 +6933,7 @@
       navHome: "Home",
       genres: {
         "콘서트": "Concerts", "연극": "Plays", "뮤지컬": "Musicals", "팬미팅": "Fan meetings",
-        "음악방송": "Music shows", "페스티벌": "Music festivals", "클래식": "Classical & dance",
+        "음악방송": "Broadcast & audience", "페스티벌": "Music festivals", "클래식": "Classical & dance",
         "아동·가족": "Kids & family", "전시": "Exhibitions", "축제·레저": "Festivals & leisure",
         "공연장": "Venues", "기타 행사·방송": "Other events & shows"
       },
@@ -6892,7 +6954,7 @@
         browseConcerts: "Browse concerts", browseVenues: "Find venues",
         heroPanelText: "Dates and guides confirmed on official booking, broadcaster and organiser notices.",
         upcomingLabel: "Coming up", upcomingTitle: "Next events",
-        homeSectionLabel: "Concerts, fan meetings, music shows & more", homeSectionTitle: "Upcoming events",
+        homeSectionLabel: "Concerts, fan meetings, broadcasts & more", homeSectionTitle: "Upcoming events",
         allEvents: "All concerts", serviceLabel: "App guide", serviceTitle: "Service guide",
         servicePush: "Notifications", serviceUpdates: "Update status", serviceAbout: "Help",
         servicePushText: "Manage phone push registration, removal and status.",
@@ -7041,7 +7103,7 @@
       navHome: "ホーム",
       genres: {
         "콘서트": "コンサート", "연극": "演劇", "뮤지컬": "ミュージカル", "팬미팅": "ファンミーティング",
-        "음악방송": "音楽番組", "페스티벌": "音楽フェス", "클래식": "クラシック・舞踊",
+        "음악방송": "放送・観覧", "페스티벌": "音楽フェス", "클래식": "クラシック・舞踊",
         "아동·가족": "子ども・家族", "전시": "展覧会", "축제·레저": "祭り・レジャー",
         "공연장": "会場", "기타 행사·방송": "その他のイベント・番組"
       },
@@ -7061,7 +7123,7 @@
         browseConcerts: "コンサートを見る", browseVenues: "会場を探す",
         heroPanelText: "公式予約サイト・放送局・主催者の案内で確認した日程と情報です。",
         upcomingLabel: "今後の予定", upcomingTitle: "次に見るイベント",
-        homeSectionLabel: "公演・ファンミーティング・音楽番組など", homeSectionTitle: "今後のイベント",
+        homeSectionLabel: "公演・ファンミーティング・放送・観覧など", homeSectionTitle: "今後のイベント",
         allEvents: "公演一覧", serviceLabel: "アプリ案内", serviceTitle: "サービス案内",
         servicePush: "通知設定", serviceUpdates: "更新状況", serviceAbout: "ご利用ガイド",
         servicePushText: "スマートフォンのプッシュ通知の登録・解除・状態を管理します。",
@@ -7210,7 +7272,7 @@
       navHome: "首页",
       genres: {
         "콘서트": "演唱会", "연극": "话剧", "뮤지컬": "音乐剧", "팬미팅": "粉丝见面会",
-        "음악방송": "音乐节目", "페스티벌": "音乐节", "클래식": "古典音乐与舞蹈",
+        "음악방송": "广播·观演", "페스티벌": "音乐节", "클래식": "古典音乐与舞蹈",
         "아동·가족": "亲子活动", "전시": "展览", "축제·레저": "节庆与休闲",
         "공연장": "演出场馆", "기타 행사·방송": "其他活动与节目"
       },
@@ -7230,7 +7292,7 @@
         browseConcerts: "查看演唱会", browseVenues: "查找场馆",
         heroPanelText: "查看官方票务、电视台和主办方公告确认的日程与指南。",
         upcomingLabel: "近期日程", upcomingTitle: "接下来观看的活动",
-        homeSectionLabel: "演出、粉丝见面会、音乐节目等", homeSectionTitle: "近期活动",
+        homeSectionLabel: "演出、粉丝见面会、广播观演等", homeSectionTitle: "近期活动",
         allEvents: "全部演出", serviceLabel: "应用指南", serviceTitle: "服务指南",
         servicePush: "通知设置", serviceUpdates: "更新状态", serviceAbout: "使用指南",
         servicePushText: "管理手机推送通知的注册、解除和状态。",
@@ -7691,7 +7753,7 @@
   var TERM_I18N = {
     "공연": { en: "Show", ja: "公演", zh: "演出" },
     "팬미팅": { en: "Fan meeting", ja: "ファンミーティング", zh: "粉丝见面会" },
-    "음악방송": { en: "Music show", ja: "音楽番組", zh: "音乐节目" },
+    "음악방송": { en: "Broadcast & audience", ja: "放送・観覧", zh: "广播·观演" },
     "기타 행사·방송": { en: "Other events & shows", ja: "その他のイベント・番組", zh: "其他活动与节目" },
     "전시": { en: "Exhibition", ja: "展覧会", zh: "展览" },
     "축제·레저": { en: "Festival & leisure", ja: "祭り・レジャー", zh: "节庆与休闲" },
@@ -7945,6 +8007,9 @@
       renderDetail(state.selectedId, false);
     } else {
       renderDetailPlaceholder();
+    }
+    if (typeof localizeContentDom === "function") {
+      localizeContentDom();
     }
     syncPrimaryNav();
     syncUtilityButtons();
@@ -10161,7 +10226,7 @@
     var link = document.createElement("a");
     link.href = "#/events/broadcast";
     link.className = "home-empty-link";
-    link.textContent = "음악방송 전체에서 보기";
+    link.textContent = "방송·방청 전체에서 보기";
     more.appendChild(link);
     box.appendChild(more);
     wrap.appendChild(box);
@@ -12406,4 +12471,671 @@
   if (appSkeleton) {
     appSkeleton.hidden = true;
   }
+
+  // ---- 전체 화면 문구 번역(자료 포함) ----
+  var CONTENT_I18N_ATTRS = ["aria-label", "placeholder", "title", "alt"];
+  var CONTENT_I18N_SKIP = {
+    script: 1,
+    style: 1,
+    noscript: 1,
+    template: 1,
+    code: 1,
+    pre: 1
+  };
+  var contentTextRecords = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+  var contentAttrRecords = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+  var contentTitleRecord = null;
+  var contentObserver = null;
+  var contentApplying = false;
+  var contentI18nStarted = false;
+  var contentPhraseIndexCache = {};
+  var contentPatternCache = null;
+
+  function contentLang() {
+    return currentLang();
+  }
+
+  function contentHasHangul(value) {
+    return /[\uac00-\ud7a3]/.test(String(value || ""));
+  }
+
+  function contentDictionary() {
+    if (typeof window === "undefined") {
+      return {};
+    }
+    var data = window.GUIDE_I18N_STRINGS;
+    return data && typeof data === "object" ? data : {};
+  }
+
+  // 사전을 첫 글자별로 묶어 둡니다(긴 문구부터 검사해 부분 치환 오류를 줄임).
+  function contentPhraseIndex(lang) {
+    if (contentPhraseIndexCache[lang]) {
+      return contentPhraseIndexCache[lang];
+    }
+    var dict = contentDictionary();
+    if (!Object.keys(dict).length) {
+      return {};
+    }
+    var index = {};
+    Object.keys(dict).forEach(function (key) {
+      if (!key || key.length < 2 || !contentHasHangul(key)) {
+        return;
+      }
+      var row = dict[key];
+      if (!row || typeof row[lang] !== "string" || !row[lang]) {
+        return;
+      }
+      var first = key.charAt(0);
+      if (!index[first]) {
+        index[first] = [];
+      }
+      index[first].push({ key: key, value: row[lang] });
+    });
+    Object.keys(index).forEach(function (first) {
+      index[first].sort(function (a, b) {
+        return b.key.length - a.key.length;
+      });
+    });
+    contentPhraseIndexCache[lang] = index;
+    return index;
+  }
+
+  // 구분자(가운데점·줄표·콜론·쉼표 등)로 이어진 복합 문구를 조각별로 번역합니다.
+  function contentSplitTranslate(text, lang, depth) {
+    if (depth > 4) {
+      return null;
+    }
+    var tokens = text.split(/(\s+[·—–]\s+|:\s+|：\s*|,\s+|\s+~\s+)/);
+    if (tokens.length < 3) {
+      return null;
+    }
+    var changed = false;
+    var allOk = true;
+    var out = [];
+    for (var i = 0; i < tokens.length; i += 1) {
+      var part = tokens[i];
+      if (!part) {
+        continue;
+      }
+      if (/^(\s+[·—–]\s+|:\s+|：\s*|,\s+|\s+~\s+)$/.test(part)) {
+        out.push(part);
+        continue;
+      }
+      if (!contentHasHangul(part)) {
+        out.push(part);
+        continue;
+      }
+      var piece = contentTranslateCore(part.replace(/\s+/g, " "), lang, depth + 1);
+      if (piece && !contentHasHangul(piece)) {
+        out.push(piece);
+        changed = true;
+      } else {
+        allOk = false;
+        out.push(part);
+      }
+    }
+    if (!changed) {
+      return null;
+    }
+    var joined = out.join("");
+    if (!allOk && contentHasHangul(joined)) {
+      return null;
+    }
+    return joined;
+  }
+
+  function contentCapitalizeFirst(text) {
+    return String(text || "").replace(/^([a-z])/, function (m) {
+      return m.toUpperCase();
+    });
+  }
+
+  function contentWeekdayText(char, lang) {
+    var map = {
+      "일": ["Sun", "日", "周日"],
+      "월": ["Mon", "月", "周一"],
+      "화": ["Tue", "火", "周二"],
+      "수": ["Wed", "水", "周三"],
+      "목": ["Thu", "木", "周四"],
+      "금": ["Fri", "金", "周五"],
+      "토": ["Sat", "土", "周六"]
+    };
+    var row = map[char];
+    if (!row) {
+      return "";
+    }
+    return lang === "en" ? row[0] : lang === "ja" ? row[1] : row[2];
+  }
+
+  function contentMonthText(month, lang) {
+    var en = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var m = Number(month);
+    if (!(m >= 1 && m <= 12)) {
+      return String(month);
+    }
+    return lang === "en" ? en[m - 1] : String(m);
+  }
+
+  function contentFormatDateParts(year, month, day, weekdayChar, lang) {
+    var y = Number(year);
+    var m = Number(month);
+    var d = Number(day);
+    var pad = function (n) {
+      return n < 10 ? "0" + n : String(n);
+    };
+    var weekday = weekdayChar ? contentWeekdayText(weekdayChar, lang) : "";
+    if (lang === "en") {
+      var base = contentMonthText(m, "en") + " " + d + ", " + y;
+      if (weekday) {
+        base += " (" + weekday + ")";
+      }
+      return base;
+    }
+    if (lang === "ja") {
+      return y + "年" + m + "月" + d + "日" + (weekday ? "（" + weekday + "）" : "");
+    }
+    return y + "年" + m + "月" + d + "日" + (weekday ? "（" + weekday + "）" : "");
+  }
+
+  // 날짜·요일·시각 같은 반복 패턴은 사전에 없어도 현재 언어 표기로 바꿉니다.
+  function contentApplyPatterns(text, lang) {
+    if (!contentPatternCache) {
+      contentPatternCache = {};
+    }
+    var out = text;
+    // 2026년 12월 16일(수)
+    out = out.replace(
+      /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*\(([일월화수목금토])\))?/g,
+      function (m, y, mo, d, wd) {
+        return contentFormatDateParts(y, mo, d, wd || "", lang);
+      }
+    );
+    // 12월 16일(수) (연도 생략)
+    out = out.replace(
+      /(?<!\d)(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*\(([일월화수목금토])\))?/g,
+      function (m, mo, d, wd) {
+        var mnum = Number(mo);
+        var dnum = Number(d);
+        var weekday = wd ? contentWeekdayText(wd, lang) : "";
+        if (lang === "en") {
+          return contentMonthText(mnum, "en") + " " + dnum + (weekday ? " (" + weekday + ")" : "");
+        }
+        return mnum + "月" + dnum + "日" + (weekday ? "（" + weekday + "）" : "");
+      }
+    );
+    // (수) 처럼 남은 요일 괄호
+    out = out.replace(/\(([일월화수목금토])\)/g, function (m, wd) {
+      var w = contentWeekdayText(wd, lang);
+      if (!w) {
+        return m;
+      }
+      return lang === "en" ? "(" + w + ")" : "（" + w + "）";
+    });
+    // 오후 3시 30분 / 오전 10시
+    out = out.replace(/(오전|오후)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/g, function (m, ap, h, mi) {
+      var hour = Number(h);
+      var min = mi ? Number(mi) : 0;
+      var pad2 = function (n) {
+        return n < 10 ? "0" + n : String(n);
+      };
+      if (lang === "en") {
+        return hour + ":" + pad2(min) + (ap === "오전" ? " AM" : " PM");
+      }
+      if (lang === "ja") {
+        return (ap === "오전" ? "午前" : "午後") + hour + "時" + (mi ? min + "分" : "");
+      }
+      return (ap === "오전" ? "上午" : "下午") + hour + "点" + (mi ? min + "分" : "");
+    });
+    // 7시 30분
+    out = out.replace(/(?<!\d)(\d{1,2})\s*시\s*(\d{1,2})\s*분/g, function (m, h, mi) {
+      var hour = Number(h);
+      var min = Number(mi);
+      var pad2 = function (n) {
+        return n < 10 ? "0" + n : String(n);
+      };
+      if (lang === "en") {
+        return hour + ":" + pad2(min);
+      }
+      if (lang === "ja") {
+        return hour + "時" + min + "分";
+      }
+      return hour + "点" + min + "分";
+    });
+    // 19시 (분 없음)
+    out = out.replace(/(?<!\d)(\d{1,2})\s*시(?![가-힣])/g, function (m, h) {
+      if (lang === "en") {
+        return Number(h) + ":00";
+      }
+      if (lang === "ja") {
+        return Number(h) + "時";
+      }
+      return Number(h) + "点";
+    });
+    // 12건 / 2매 / 3명 / 5분 / 15세 / 2곳 / 3회차
+    out = out.replace(/(\d[\d,]*)\s*건/g, function (m, n) {
+      return lang === "en" ? n : lang === "ja" ? n + "件" : n + "个";
+    });
+    out = out.replace(/(\d[\d,]*)\s*매/g, function (m, n) {
+      return lang === "en" ? n + " tickets" : lang === "ja" ? n + "枚" : n + "张";
+    });
+    out = out.replace(/(\d[\d,]*)\s*명/g, function (m, n) {
+      return lang === "en" ? n + " people" : lang === "ja" ? n + "名" : n + "人";
+    });
+    out = out.replace(/(\d[\d,]*)\s*분/g, function (m, n) {
+      return lang === "en" ? n + " min" : lang === "ja" ? n + "分" : n + "分钟";
+    });
+    out = out.replace(/(\d[\d,]*)\s*세\b/g, function (m, n) {
+      return lang === "en" ? "age " + n : lang === "ja" ? n + "歳" : n + "岁";
+    });
+    out = out.replace(/(\d[\d,]*)\s*곳/g, function (m, n) {
+      return lang === "en" ? n + " places" : lang === "ja" ? n + "か所" : n + "处";
+    });
+    out = out.replace(/(\d[\d,]*)\s*회차/g, function (m, n) {
+      return lang === "en" ? "session " + n : lang === "ja" ? "第" + n + "回" : "第" + n + "场";
+    });
+    out = out.replace(/(\d[\d,]*)\s*개/g, function (m, n) {
+      return lang === "en" ? n : lang === "ja" ? n + "個" : n + "个";
+    });
+    // 리뷰/조회 같은 짧은 지표 문구
+    out = out.replace(/^리뷰\s+(\d[\d,]*)$/, function (m, n) {
+      return lang === "en" ? n + " reviews" : lang === "ja" ? "レビュー " + n : "评论 " + n;
+    });
+    out = out.replace(/^조회\s+(\d[\d,]*)$/, function (m, n) {
+      return lang === "en" ? n + " views" : lang === "ja" ? "閲覧 " + n : "浏览 " + n;
+    });
+    out = out.replace(/^찜\s+(\d[\d,]*)$/, function (m, n) {
+      return lang === "en" ? n + " saved" : lang === "ja" ? "お気に入り " + n : "收藏 " + n;
+    });
+    return out;
+  }
+
+  // 사전에 있는 긴 문구를 문장 안에서 찾아 바꿉니다(마지막 보완 단계).
+  function contentReplacePhrases(text, lang) {
+    var index = contentPhraseIndex(lang);
+    var out = "";
+    var i = 0;
+    var changed = false;
+    while (i < text.length) {
+      var ch = text.charAt(i);
+      var candidates = index[ch];
+      var matched = null;
+      if (candidates) {
+        for (var k = 0; k < candidates.length; k += 1) {
+          var item = candidates[k];
+          if (text.substr(i, item.key.length) === item.key) {
+            matched = item;
+            break;
+          }
+        }
+      }
+      if (matched) {
+        out += matched.value;
+        var trail = matched.key.match(/\s+$/);
+        if (trail && !/\s$/.test(matched.value)) {
+          out += trail[0];
+        }
+        i += matched.key.length;
+        changed = true;
+      } else {
+        out += ch;
+        i += 1;
+      }
+    }
+    if (!changed) {
+      return null;
+    }
+    return out;
+  }
+
+  function contentSplitSpaces(text, lang, depth) {
+    if ((depth || 0) >= 3 || !/\s/.test(text)) {
+      return null;
+    }
+    var tokens = text.split(/(\s+)/);
+    var spaceOut = [];
+    var spaceOk = true;
+    var spaceChanged = false;
+    for (var ti = 0; ti < tokens.length; ti += 1) {
+      var token = tokens[ti];
+      if (!token) {
+        continue;
+      }
+      if (/^\s+$/.test(token) || !contentHasHangul(token)) {
+        spaceOut.push(token);
+        continue;
+      }
+      var tokenOut = contentTranslateCore(token, lang, (depth || 0) + 1);
+      if (tokenOut && !contentHasHangul(tokenOut)) {
+        spaceOut.push(tokenOut);
+        spaceChanged = true;
+      } else {
+        spaceOk = false;
+        spaceOut.push(token);
+      }
+    }
+    if (spaceOk && spaceChanged) {
+      return spaceOut.join("");
+    }
+    return null;
+  }
+
+  function contentTranslateCore(core, lang, depth) {
+    if (!core || !contentHasHangul(core)) {
+      return core;
+    }
+    if (lang === "ko") {
+      return core;
+    }
+    var normalized = core.replace(/\s+/g, " ").trim();
+    if (!normalized) {
+      return core;
+    }
+    var dict = contentDictionary();
+    var row = dict[core] || dict[normalized];
+    if (row && typeof row[lang] === "string" && row[lang]) {
+      return row[lang];
+    }
+    // 날짜·시각 패턴 적용
+    var patterned = contentApplyPatterns(normalized, lang);
+    if (patterned !== normalized && !contentHasHangul(patterned)) {
+      return patterned;
+    }
+    // 구분자 조각별 번역
+    var split = contentSplitTranslate(normalized, lang, depth || 0);
+    if (split && !contentHasHangul(split)) {
+      return split;
+    }
+    // 패턴 일부 적용 후 남은 한글만 구분자/공백 조각·문구 치환으로 재시도
+    if (patterned !== normalized) {
+      var splitPat = contentSplitTranslate(patterned, lang, depth || 0);
+      if (splitPat && !contentHasHangul(splitPat)) {
+        return splitPat;
+      }
+      var spacePat = contentSplitSpaces(patterned, lang, depth || 0);
+      if (spacePat && !contentHasHangul(spacePat)) {
+        return spacePat;
+      }
+      var phrasedPat = contentReplacePhrases(patterned, lang);
+      if (phrasedPat && !contentHasHangul(phrasedPat)) {
+        if (lang === "en") {
+          phrasedPat = contentCapitalizeFirst(phrasedPat);
+        }
+        return phrasedPat;
+      }
+    }
+    // 공백으로 나뉜 짧은 라벨+숫자 조합("공연 275", "리뷰 12" 등)
+    var spaced = contentSplitSpaces(normalized, lang, depth || 0);
+    if (spaced && !contentHasHangul(spaced)) {
+      return spaced;
+    }
+    // 마지막 보완: 사전 문구 부분 치환
+    var phrased = contentReplacePhrases(normalized, lang);
+    if (phrased && !contentHasHangul(phrased)) {
+      if (lang === "en") {
+        phrased = contentCapitalizeFirst(phrased);
+      }
+      return phrased;
+    }
+    if (split && split !== normalized) {
+      return split;
+    }
+    if (spacePat && spacePat !== normalized) {
+      return spacePat;
+    }
+    if (phrasedPat && phrasedPat !== normalized) {
+      return phrasedPat;
+    }
+    if (spacePat && !contentHasHangul(spacePat)) {
+      return spacePat;
+    }
+    if (phrased) {
+      return phrased;
+    }
+    if (patterned !== normalized) {
+      return patterned;
+    }
+    return null;
+  }
+
+  // 공백(줄바꿈/들여쓰기)은 보존하고 보이는 문구만 번역합니다.
+  function translateContentString(raw) {
+    var value = String(raw === undefined || raw === null ? "" : raw);
+    if (!value || !contentHasHangul(value)) {
+      return value;
+    }
+    var lang = contentLang();
+    if (lang === "ko") {
+      return value;
+    }
+    var match = value.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if (!match) {
+      return value;
+    }
+    var lead = match[1] || "";
+    var core = match[2] || "";
+    var tail = match[3] || "";
+    if (!core) {
+      return value;
+    }
+    var translated = contentTranslateCore(core, lang, 0);
+    if (translated === null || translated === undefined || translated === core) {
+      return value;
+    }
+    return lead + translated + tail;
+  }
+
+  function localizeContentTextNode(node) {
+    if (!node || node.nodeType !== 3) {
+      return;
+    }
+    var value = node.nodeValue || "";
+    var rec = contentTextRecords ? contentTextRecords.get(node) : null;
+    var source = rec && rec.out === value ? rec.orig : value;
+    if (contentLang() === "ko") {
+      if (rec && value === rec.out && value !== rec.orig) {
+        node.nodeValue = rec.orig;
+      }
+      if (rec && contentTextRecords) {
+        contentTextRecords.delete(node);
+      }
+      return;
+    }
+    if (!source || !contentHasHangul(source)) {
+      return;
+    }
+    var translated = translateContentString(source);
+    if (translated && translated !== source) {
+      if (contentTextRecords) {
+        contentTextRecords.set(node, { orig: source, out: translated });
+      }
+      if (node.nodeValue !== translated) {
+        node.nodeValue = translated;
+      }
+    }
+  }
+
+  function localizeContentAttr(el, attr) {
+    if (!el || el.nodeType !== 1 || !el.hasAttribute || !el.hasAttribute(attr)) {
+      return;
+    }
+    var value = el.getAttribute(attr) || "";
+    var records = contentAttrRecords ? contentAttrRecords.get(el) : null;
+    var rec = records && records[attr] ? records[attr] : null;
+    var source = rec && rec.out === value ? rec.orig : value;
+    if (contentLang() === "ko") {
+      if (rec && value === rec.out && value !== rec.orig) {
+        el.setAttribute(attr, rec.orig);
+      }
+      if (records && records[attr] && contentAttrRecords) {
+        delete records[attr];
+        contentAttrRecords.set(el, records);
+      }
+      return;
+    }
+    if (!source || !contentHasHangul(source)) {
+      return;
+    }
+    var translated = translateContentString(source);
+    if (translated && translated !== source) {
+      if (contentAttrRecords) {
+        records = records || {};
+        records[attr] = { orig: source, out: translated };
+        contentAttrRecords.set(el, records);
+      }
+      if (value !== translated) {
+        el.setAttribute(attr, translated);
+      }
+    }
+  }
+
+  function localizeContentElementAttrs(el) {
+    if (!el || el.nodeType !== 1) {
+      return;
+    }
+    CONTENT_I18N_ATTRS.forEach(function (attr) {
+      if (el.hasAttribute && el.hasAttribute(attr)) {
+        localizeContentAttr(el, attr);
+      }
+    });
+  }
+
+  function contentIsSkippedElement(el) {
+    if (!el || el.nodeType !== 1) {
+      return false;
+    }
+    var tag = String(el.nodeName || "").toLowerCase();
+    if (CONTENT_I18N_SKIP[tag]) {
+      return true;
+    }
+    return false;
+  }
+
+  function localizeContentNodeTree(root) {
+    if (!root) {
+      return;
+    }
+    if (root.nodeType === 3) {
+      localizeContentTextNode(root);
+      return;
+    }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) {
+      return;
+    }
+    if (root.nodeType === 1) {
+      if (contentIsSkippedElement(root)) {
+        return;
+      }
+      localizeContentElementAttrs(root);
+    }
+    var doc = root.ownerDocument || document;
+    if (!doc || typeof doc.createTreeWalker !== "function") {
+      return;
+    }
+    var walker = doc.createTreeWalker(root, 5 /* SHOW_ELEMENT | SHOW_TEXT */, {
+      acceptNode: function (node) {
+        if (node.nodeType === 1 && contentIsSkippedElement(node)) {
+          return 2; // FILTER_REJECT
+        }
+        return 1; // FILTER_ACCEPT
+      }
+    });
+    var node = walker.nextNode();
+    while (node) {
+      if (node.nodeType === 3) {
+        localizeContentTextNode(node);
+      } else if (node.nodeType === 1) {
+        localizeContentElementAttrs(node);
+      }
+      node = walker.nextNode();
+    }
+  }
+
+  function localizeContentDocumentTitle() {
+    var current = String(document.title || "");
+    var rec = contentTitleRecord;
+    var source = rec && rec.out === current ? rec.orig : current;
+    if (contentLang() === "ko") {
+      if (rec && current === rec.out && current !== rec.orig) {
+        document.title = rec.orig;
+      }
+      contentTitleRecord = null;
+      return;
+    }
+    if (!source || !contentHasHangul(source)) {
+      return;
+    }
+    var translated = translateContentString(source);
+    if (translated && translated !== source) {
+      contentTitleRecord = { orig: source, out: translated };
+      if (document.title !== translated) {
+        document.title = translated;
+      }
+    }
+  }
+
+  // 전체 DOM(현재 보이는/숨긴 화면 포함)을 한 번 번역합니다. 언어 전환·렌더 뒤에도 호출됩니다.
+  function localizeContentDom(root) {
+    if (typeof document === "undefined") {
+      return;
+    }
+    if (contentApplying) {
+      return;
+    }
+    contentApplying = true;
+    try {
+      var target = root || document.body;
+      if (target) {
+        localizeContentNodeTree(target);
+      }
+      localizeContentDocumentTitle();
+    } finally {
+      contentApplying = false;
+    }
+  }
+
+  function setupContentObserver() {
+    if (contentObserver || typeof MutationObserver === "undefined" || !document.body) {
+      return;
+    }
+    contentObserver = new MutationObserver(function (mutations) {
+      if (contentApplying) {
+        return;
+      }
+      contentApplying = true;
+      try {
+        mutations.forEach(function (mutation) {
+          if (mutation.type === "childList") {
+            Array.prototype.forEach.call(mutation.addedNodes, function (node) {
+              localizeContentNodeTree(node);
+            });
+          } else if (mutation.type === "characterData") {
+            localizeContentTextNode(mutation.target);
+          } else if (mutation.type === "attributes") {
+            localizeContentAttr(mutation.target, mutation.attributeName);
+          }
+        });
+        localizeContentDocumentTitle();
+      } finally {
+        contentApplying = false;
+      }
+    });
+    contentObserver.observe(document.documentElement, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: CONTENT_I18N_ATTRS
+    });
+  }
+
+  function initContentLocalization() {
+    if (contentI18nStarted) {
+      return;
+    }
+    contentI18nStarted = true;
+    setupContentObserver();
+    localizeContentDom();
+  }
+
+  initContentLocalization();
 })();
