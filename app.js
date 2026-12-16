@@ -3417,6 +3417,13 @@
     if (homeLink) {
       actions.appendChild(homeLink);
     }
+    var guideFavoriteBtn =
+      typeof buildGuideFavoriteButton === "function"
+        ? buildGuideFavoriteButton(guide, "guide-favorite-btn")
+        : null;
+    if (guideFavoriteBtn) {
+      actions.appendChild(guideFavoriteBtn);
+    }
     if (actions.children.length > 0) {
       card.appendChild(actions);
     }
@@ -3465,6 +3472,13 @@
         actions.appendChild(link);
       }
     });
+    var discoveryFavoriteBtn =
+      typeof buildGuideFavoriteButton === "function"
+        ? buildGuideFavoriteButton(guide, "guide-favorite-btn")
+        : null;
+    if (discoveryFavoriteBtn) {
+      actions.appendChild(discoveryFavoriteBtn);
+    }
     if (actions.children.length > 0) {
       card.appendChild(actions);
     }
@@ -6802,7 +6816,8 @@
         prevMonth: "이전 달", nextMonth: "다음 달", calendarLabel: "월별 일정 달력",
         unknownDate: "일정 미확인", unknownPlace: "장소 미확인", noDateEvents: "날짜가 확인되지 않은 일정",
         eventsCount: "{value}건", eventsCountOne: "{value}건", guidesCount: "공식 안내 {value}건",
-        dayEvents: "{value}건", moreEvents: "+{value}건",
+        dayEvents: "{value}건", dayEventsOne: "{value}건", moreEvents: "+{value}건",
+        closePanel: "닫기",
         emptyHome: "지금은 표시할 행사가 없습니다.", emptyUnknown: "기간이 확인되지 않은 행사가 없습니다.",
         emptyFilter: "조건에 맞는 행사가 없습니다.",
         emptyFanSign: "등록된 팬사인회가 없습니다.",
@@ -6836,9 +6851,10 @@
         collectionsCount: "{value}건", collectionsCountOne: "{value}건",
         saved: "내 목록",
         savedTitle: "내 목록",
-        savedNote: "찜과 최근 기록은 이 기기에만 저장되며 공식 예매·신청과 무관합니다.",
-        savedFavorites: "찜한 공연", savedRecentEvents: "최근 본 공연", savedRecentSearches: "최근 검색어",
+        savedNote: "찜한 공연과 방청 안내는 이 기기에 저장되며, 알림을 등록하면 그 기기의 알림 발송에만 함께 사용됩니다. 공식 예매·신청과 무관합니다.",
+        savedFavorites: "찜한 공연", savedFavoriteGuides: "찜한 방청 안내", savedRecentEvents: "최근 본 공연", savedRecentSearches: "최근 검색어",
         savedEmptyFavorites: "찜한 공연이 없습니다.",
+        savedEmptyFavoriteGuides: "찜한 방청 안내가 없습니다.",
         savedEmptyRecentEvents: "최근 본 공연이 없습니다.",
         savedEmptyRecentSearches: "최근 검색어가 없습니다.",
         favoriteAdd: "☆ 찜하기", favoriteAdded: "★ 찜함",
@@ -6846,6 +6862,7 @@
         savedRemove: "삭제", savedRemoveLabel: "삭제: {value}",
         savedClearAll: "전체 삭제", savedClearLabel: "전체 삭제: {value}",
         savedSearchRunLabel: "다시 검색: {value}",
+        savedGuideKind: "방청 안내",
         savedCount: "{value}건", savedCountOne: "{value}건",
         calendarSave: "기기 달력에 저장",
         calendarSaveLabel: "기기 달력에 저장: {value}",
@@ -6972,7 +6989,8 @@
         prevMonth: "Previous month", nextMonth: "Next month", calendarLabel: "Monthly event calendar",
         unknownDate: "Date unconfirmed", unknownPlace: "Venue unconfirmed", noDateEvents: "Events without a confirmed date",
         eventsCount: "{value} events", eventsCountOne: "{value} event", guidesCount: "{value} official guides",
-        dayEvents: "{value} events", moreEvents: "+{value}",
+        dayEvents: "{value} events", dayEventsOne: "{value} event", moreEvents: "+{value}",
+        closePanel: "Close",
         emptyHome: "There are no events to show right now.", emptyUnknown: "No events have an unconfirmed date.",
         emptyFilter: "No events match your filters. Try another search or category.",
         emptyFanSign: "No fan signing events are confirmed. Check the full fan meeting list.",
@@ -7006,9 +7024,10 @@
         collectionsCount: "{value} items", collectionsCountOne: "{value} item",
         saved: "My list",
         savedTitle: "My list",
-        savedNote: "Favorites and recent history are stored only on this device and are not bookings or applications.",
-        savedFavorites: "Saved events", savedRecentEvents: "Recently viewed", savedRecentSearches: "Recent searches",
+        savedNote: "Saved events and broadcast guides are stored on this device and are shared only for notifications on this device when you enable alerts. They are not bookings or applications.",
+        savedFavorites: "Saved events", savedFavoriteGuides: "Saved broadcast guides", savedRecentEvents: "Recently viewed", savedRecentSearches: "Recent searches",
         savedEmptyFavorites: "No saved events.",
+        savedEmptyFavoriteGuides: "No saved broadcast guides.",
         savedEmptyRecentEvents: "No recently viewed events.",
         savedEmptyRecentSearches: "No recent searches.",
         favoriteAdd: "☆ Save", favoriteAdded: "★ Saved",
@@ -7016,6 +7035,7 @@
         savedRemove: "Remove", savedRemoveLabel: "Remove: {value}",
         savedClearAll: "Clear all", savedClearLabel: "Clear all: {value}",
         savedSearchRunLabel: "Search again: {value}",
+        savedGuideKind: "Broadcast guide",
         savedCount: "{value} items", savedCountOne: "{value} item",
         calendarSave: "Save to device calendar",
         calendarSaveLabel: "Save to device calendar: {value}",
@@ -7141,7 +7161,8 @@
         prevMonth: "前の月", nextMonth: "次の月", calendarLabel: "月間イベントカレンダー",
         unknownDate: "日程未確認", unknownPlace: "会場未確認", noDateEvents: "日付が確認されていないイベント",
         eventsCount: "{value}件", eventsCountOne: "{value}件", guidesCount: "公式案内 {value}件",
-        dayEvents: "{value}件", moreEvents: "+{value}件",
+        dayEvents: "{value}件", dayEventsOne: "{value}件", moreEvents: "+{value}件",
+        closePanel: "閉じる",
         emptyHome: "現在表示できるイベントはありません。", emptyUnknown: "日付未確認のイベントはありません。",
         emptyFilter: "条件に合うイベントがありません。検索語や分類を変えてください。",
         emptyFanSign: "確認されたファンサイン会はありません。ファンミーティング一覧をご確認ください。",
@@ -7175,9 +7196,10 @@
         collectionsCount: "{value}件", collectionsCountOne: "{value}件",
         saved: "マイリスト",
         savedTitle: "マイリスト",
-        savedNote: "お気に入りと最近の記録はこの端末にのみ保存され、公式の予約・申込とは関係ありません。",
-        savedFavorites: "お気に入り", savedRecentEvents: "最近見たイベント", savedRecentSearches: "最近の検索",
+        savedNote: "お気に入りのイベントと観覧案内はこの端末に保存され、通知を登録するとこの端末への通知送信にのみ使用されます。公式の予約・申込とは関係ありません。",
+        savedFavorites: "お気に入り", savedFavoriteGuides: "お気に入りの観覧案内", savedRecentEvents: "最近見たイベント", savedRecentSearches: "最近の検索",
         savedEmptyFavorites: "お気に入りはありません。",
+        savedEmptyFavoriteGuides: "お気に入りの観覧案内はありません。",
         savedEmptyRecentEvents: "最近見たイベントはありません。",
         savedEmptyRecentSearches: "最近の検索はありません。",
         favoriteAdd: "☆ お気に入り", favoriteAdded: "★ お気に入り済み",
@@ -7185,6 +7207,7 @@
         savedRemove: "削除", savedRemoveLabel: "削除：{value}",
         savedClearAll: "すべて削除", savedClearLabel: "すべて削除：{value}",
         savedSearchRunLabel: "再検索：{value}",
+        savedGuideKind: "観覧案内",
         savedCount: "{value}件", savedCountOne: "{value}件",
         calendarSave: "端末のカレンダーに保存",
         calendarSaveLabel: "端末のカレンダーに保存：{value}",
@@ -7310,7 +7333,8 @@
         prevMonth: "上个月", nextMonth: "下个月", calendarLabel: "月度活动日历",
         unknownDate: "日期未确认", unknownPlace: "场馆未确认", noDateEvents: "日期未确认的活动",
         eventsCount: "{value}个活动", eventsCountOne: "{value}个活动", guidesCount: "官方指南 {value}条",
-        dayEvents: "{value}个活动", moreEvents: "+{value}个",
+        dayEvents: "{value}个活动", dayEventsOne: "{value}个活动", moreEvents: "+{value}个",
+        closePanel: "关闭",
         emptyHome: "目前没有可显示的活动。", emptyUnknown: "没有日期未确认的活动。",
         emptyFilter: "没有符合条件的活动。请更换搜索词或分类。",
         emptyFanSign: "没有已确认的粉丝签名会。请查看粉丝见面会完整列表。",
@@ -7344,9 +7368,10 @@
         collectionsCount: "{value}条", collectionsCountOne: "{value}条",
         saved: "我的列表",
         savedTitle: "我的列表",
-        savedNote: "收藏和最近记录仅保存在此设备，与官方购票或申请无关。",
-        savedFavorites: "收藏的活动", savedRecentEvents: "最近查看", savedRecentSearches: "最近搜索",
+        savedNote: "收藏的活动和观演指南保存在此设备，注册通知后仅用于向该设备发送提醒。与官方购票或申请无关。",
+        savedFavorites: "收藏的活动", savedFavoriteGuides: "收藏的观演指南", savedRecentEvents: "最近查看", savedRecentSearches: "最近搜索",
         savedEmptyFavorites: "没有收藏的活动。",
+        savedEmptyFavoriteGuides: "没有收藏的观演指南。",
         savedEmptyRecentEvents: "没有最近查看的活动。",
         savedEmptyRecentSearches: "没有最近搜索。",
         favoriteAdd: "☆ 收藏", favoriteAdded: "★ 已收藏",
@@ -7354,6 +7379,7 @@
         savedRemove: "删除", savedRemoveLabel: "删除：{value}",
         savedClearAll: "全部删除", savedClearLabel: "全部删除：{value}",
         savedSearchRunLabel: "再次搜索：{value}",
+        savedGuideKind: "观演指南",
         savedCount: "{value}个", savedCountOne: "{value}个",
         calendarSave: "保存到设备日历",
         calendarSaveLabel: "保存到设备日历：{value}",
@@ -8232,6 +8258,16 @@
     return today.slice(0, 7);
   }
 
+  // 달력에서 펼쳐 둔 날짜 선택을 홈/분류 달력 각각에서 지웁니다(필터·월 이동·초기화 때 사용).
+  function resetCalendarDaySelections() {
+    [homeCalendar, browseCalendar].forEach(function (container) {
+      if (container) {
+        container.removeAttribute("data-selected-date");
+        container.removeAttribute("data-selected-mode");
+      }
+    });
+  }
+
   function shiftCalendarMonth(delta) {
     var ym = calendarMonthValue();
     if (!ym) {
@@ -8240,6 +8276,7 @@
     var parts = ym.split("-");
     var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1 + delta, 1));
     state.calendarMonth = isoFromUtcMs(date.getTime()).slice(0, 7);
+    resetCalendarDaySelections();
     renderHome();
     renderList();
   }
@@ -8313,6 +8350,83 @@
       byDay[dayIso].push(event);
     });
 
+    var CALENDAR_VISIBLE_EVENTS = 2;
+    var panelId = (container.id || "schedule-calendar") + "-day-panel";
+    var panelTitleId = panelId + "-title";
+    var selectedIso = String(container.getAttribute("data-selected-date") || "");
+    if (selectedIso && !(byDay[selectedIso] && byDay[selectedIso].length > 0)) {
+      container.removeAttribute("data-selected-date");
+      container.removeAttribute("data-selected-mode");
+      selectedIso = "";
+    }
+    var isNarrowCalendar =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(max-width: 760px)").matches;
+
+    // 날짜를 누르면 그 날짜의 전체 일정을, "+N건"을 누르면 표시되지 않은 남은 N건만 펼칩니다.
+    // 같은 날짜·같은 보기를 다시 누르면 접고, 다른 날짜/보기를 누르면 그 내용으로 바꿉니다.
+    function toggleCalendarDay(iso, mode) {
+      if (!iso) {
+        return;
+      }
+      var picked = byDay[iso] || [];
+      if (picked.length === 0) {
+        return;
+      }
+      var wantedMode =
+        mode === "more" && picked.length > CALENDAR_VISIBLE_EVENTS ? "more" : "all";
+      var wasSelected =
+        container.getAttribute("data-selected-date") === iso &&
+        String(container.getAttribute("data-selected-mode") || "all") === wantedMode;
+      if (wasSelected) {
+        container.removeAttribute("data-selected-date");
+        container.removeAttribute("data-selected-mode");
+      } else {
+        container.setAttribute("data-selected-date", iso);
+        container.setAttribute("data-selected-mode", wantedMode);
+      }
+      buildScheduleCalendar(container, events, listTitle);
+      var target = null;
+      if (!wasSelected) {
+        target = container.querySelector(".schedule-calendar-day-panel");
+        if (target) {
+          if (typeof headerOffset === "function") {
+            target.style.scrollMarginTop = (headerOffset() + 8) + "px";
+          }
+          if (typeof target.focus === "function") {
+            try {
+              target.focus({ preventScroll: true });
+            } catch (err) {
+              target.focus();
+            }
+          }
+          if (typeof target.scrollIntoView === "function") {
+            target.scrollIntoView({ block: "start" });
+          }
+        }
+        return;
+      }
+      // 닫을 때는 연 버튼(더보기로 열었으면 더보기, 전체 목록이면 날짜)으로 초점을 돌려줍니다.
+      var cells = container.querySelectorAll(".schedule-calendar-cell[data-date]");
+      for (var i = 0; i < cells.length; i += 1) {
+        if (cells[i].getAttribute("data-date") !== iso) {
+          continue;
+        }
+        target = cells[i].querySelector(
+          wantedMode === "more" ? ".schedule-calendar-more" : ".schedule-calendar-day"
+        );
+        if (target && typeof target.focus === "function") {
+          try {
+            target.focus({ preventScroll: true });
+          } catch (err) {
+            target.focus();
+          }
+        }
+        break;
+      }
+    }
+
     var table = document.createElement("div");
     table.className = "schedule-calendar-grid";
     table.setAttribute("role", "grid");
@@ -8334,33 +8448,172 @@
     }
     for (var day = 1; day <= daysInMonth; day += 1) {
       var iso = isoFromUtcMs(firstMs + (day - 1) * 86400000);
+      var dayEvents = byDay[iso] || [];
+      var isSelected = selectedIso === iso;
       var cell2 = document.createElement("div");
       cell2.className = "schedule-calendar-cell";
-      cell2.setAttribute("role", "gridcell");
+      if (dayEvents.length > 0) {
+        cell2.className += " has-events";
+      }
+      if (isSelected) {
+        cell2.className += " is-selected";
+      }
       if (iso === todayKstIso()) {
         cell2.className += " is-today";
       }
-      var dayNumber = document.createElement("span");
+      cell2.setAttribute("role", "gridcell");
+      cell2.setAttribute("data-date", iso);
+      if (dayEvents.length > 0) {
+        cell2.addEventListener("click", function (ev) {
+          var clicked = ev.target;
+          var moreButton =
+            clicked && typeof clicked.closest === "function"
+              ? clicked.closest("button.schedule-calendar-more")
+              : null;
+          var eventLink =
+            clicked && typeof clicked.closest === "function"
+              ? clicked.closest("a.schedule-calendar-event")
+              : null;
+          var dateIso = ev.currentTarget.getAttribute("data-date");
+          if (eventLink) {
+            // 좁은 화면에서는 일정이 6px 점으로만 보이므로 점을 누르면 그 날짜 전체 목록을 엽니다.
+            // 넓은 화면에서는 일정 제목 링크 그대로 새 창에서 상세를 엽니다.
+            if (isNarrowCalendar) {
+              ev.preventDefault();
+              toggleCalendarDay(dateIso, "all");
+            }
+            return;
+          }
+          // "+N건"을 누르면 표시되지 않은 남은 N건만, 날짜 칸을 누르면 그 날짜 전체를 펼칩니다.
+          toggleCalendarDay(dateIso, moreButton ? "more" : "all");
+        });
+      }
+      var dayNumber = document.createElement("button");
+      dayNumber.type = "button";
       dayNumber.className = "schedule-calendar-day";
       dayNumber.textContent = String(day);
+      var dayLabel = formatLocalizedDate(iso);
+      if (dayEvents.length > 0) {
+        dayLabel += " " + countText("dayEvents", dayEvents.length);
+      }
+      dayNumber.setAttribute("aria-label", dayLabel);
+      if (dayEvents.length === 0) {
+        dayNumber.disabled = true;
+      } else {
+        dayNumber.setAttribute("aria-expanded", isSelected ? "true" : "false");
+        if (isSelected) {
+          dayNumber.setAttribute("aria-controls", panelId);
+        }
+      }
       cell2.appendChild(dayNumber);
-      var dayEvents = byDay[iso] || [];
-      var max = 2;
-      dayEvents.slice(0, max).forEach(function (event) {
+      dayEvents.slice(0, CALENDAR_VISIBLE_EVENTS).forEach(function (event) {
         var link = eventDetailLink(event, "schedule-calendar-event");
         link.title = displayTextWithKoreanDates(event.title) || "";
         link.textContent = displayTextWithKoreanDates(event.title) || "";
         cell2.appendChild(link);
       });
-      if (dayEvents.length > max) {
-        var more = document.createElement("span");
+      if (dayEvents.length > CALENDAR_VISIBLE_EVENTS) {
+        var more = document.createElement("button");
+        more.type = "button";
         more.className = "schedule-calendar-more";
-        more.textContent = tr("moreEvents", { value: dayEvents.length - max });
+        // 화면 폭과 관계없이 표시하지 못한 남은 건수(+N건)를 보여 줍니다.
+        more.textContent = tr("moreEvents", {
+          value: dayEvents.length - CALENDAR_VISIBLE_EVENTS
+        });
+        more.setAttribute("aria-expanded", isSelected ? "true" : "false");
+        if (isSelected) {
+          more.setAttribute("aria-controls", panelId);
+        }
         cell2.appendChild(more);
       }
       table.appendChild(cell2);
     }
     container.appendChild(table);
+
+    // 고른 날짜의 일정: "+N건"으로 열면 그 N건만, 날짜로 열면 그 날짜 전체를 펼칩니다.
+    if (selectedIso) {
+      var selectedDayEvents = byDay[selectedIso] || [];
+      var panelMode =
+        container.getAttribute("data-selected-mode") === "more" &&
+        selectedDayEvents.length > CALENDAR_VISIBLE_EVENTS
+          ? "more"
+          : "all";
+      var selectedEvents =
+        panelMode === "more"
+          ? selectedDayEvents.slice(CALENDAR_VISIBLE_EVENTS)
+          : selectedDayEvents;
+      var panel = document.createElement("section");
+      panel.className = "schedule-calendar-day-panel";
+      panel.id = panelId;
+      panel.setAttribute("role", "region");
+      panel.setAttribute("tabindex", "-1");
+      panel.setAttribute("aria-labelledby", panelTitleId);
+
+      var panelHead = document.createElement("div");
+      panelHead.className = "schedule-calendar-day-head";
+      var panelTitle = document.createElement("p");
+      panelTitle.className = "schedule-calendar-day-title";
+      panelTitle.id = panelTitleId;
+      panelTitle.appendChild(
+        buildTextElement(
+          "span",
+          "schedule-calendar-day-title-date",
+          formatLocalizedDate(selectedIso)
+        )
+      );
+      panelTitle.appendChild(
+        buildTextElement(
+          "span",
+          "schedule-calendar-day-title-count",
+          countText("dayEvents", selectedEvents.length)
+        )
+      );
+      panelHead.appendChild(panelTitle);
+
+      var closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "schedule-calendar-close";
+      closeBtn.textContent = tr("closePanel");
+      closeBtn.addEventListener("click", function () {
+        toggleCalendarDay(selectedIso, panelMode);
+      });
+      panelHead.appendChild(closeBtn);
+      panel.appendChild(panelHead);
+
+      var dayList = document.createElement("ul");
+      dayList.className = "schedule-calendar-day-list";
+      selectedEvents.forEach(function (event) {
+        var li = document.createElement("li");
+        var link = eventDetailLink(event, "schedule-calendar-day-link");
+        link.appendChild(
+          buildTextElement(
+            "span",
+            "schedule-calendar-day-link-title",
+            displayTextWithKoreanDates(event.title) || ""
+          )
+        );
+        var metaParts = [formatLocalizedDateRange(event)];
+        var placeText = localizePlaceText(event.placeText || "");
+        if (placeText && placeText !== tr("unknownPlace")) {
+          metaParts.push(placeText);
+        }
+        link.appendChild(
+          buildTextElement(
+            "span",
+            "schedule-calendar-day-link-meta",
+            metaParts
+              .filter(function (part) {
+                return !!part;
+              })
+              .join(" · ")
+          )
+        );
+        li.appendChild(link);
+        dayList.appendChild(li);
+      });
+      panel.appendChild(dayList);
+      container.appendChild(panel);
+    }
 
     // 날짜 미확인 일정: 조건에 포함된 경우에만 별도 목록으로 보여 줍니다.
     var unknown = (events || []).filter(function (event) {
@@ -10595,9 +10848,12 @@
   var RECENT_SEARCHES_LIMIT = 10;
   var PERSONAL_SCHEDULES_KEY = "guide-personal-schedules-v1";
   var PERSONAL_SCHEDULES_LIMIT = 50;
+  var FAVORITE_GUIDES_KEY = "guide-favorite-guides-v1";
+  var FAVORITE_EVENT_META_KEY = "guide-favorite-event-meta-v1";
   // 저장소 접근이 막힌 환경에서도 현재 화면 동작은 유지하도록 메모리 대체 값을 둡니다.
-  var savedMemory = { favorites: [], recentEvents: [], recentSearches: [], personalSchedules: [] };
+  var savedMemory = { favorites: [], recentEvents: [], recentSearches: [], personalSchedules: [], favoriteGuides: [] };
   var favoriteIdsCache = null;
+  var favoriteGuideIdsCache = null;
   var personalScheduleSeq = 0;
 
   function readSavedStringList(key, memKey) {
@@ -10699,9 +10955,69 @@
     return favoriteIdsCache.slice();
   }
 
+  function notifyFavoriteSync() {
+    if (typeof window === "undefined") {
+      return;
+    }
+    var api = window.GuidePushFavorites;
+    if (api && typeof api.sync === "function") {
+      try {
+        api.sync();
+      } catch (err) {
+        // 알림 서버 동기화 실패는 찜 저장을 막지 않습니다(다음 기회에 다시 동기화합니다).
+      }
+    }
+  }
+
+  function readFavoriteEventMeta() {
+    var out = {};
+    try {
+      var raw = window.localStorage.getItem(FAVORITE_EVENT_META_KEY);
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        Object.keys(parsed).forEach(function (id) {
+          if (typeof parsed[id] === "string" && parsed[id].trim() !== "") {
+            out[id] = parsed[id].trim().slice(0, 120);
+          }
+        });
+      }
+    } catch (err) {
+      out = {};
+    }
+    return out;
+  }
+
+  function writeFavoriteEventMeta(map) {
+    try {
+      window.localStorage.setItem(FAVORITE_EVENT_META_KEY, JSON.stringify(map || {}));
+    } catch (err) {
+      // 저장 실패는 무시합니다.
+    }
+  }
+
+  function pruneFavoriteEventMeta(ids) {
+    var keep = {};
+    (ids || []).forEach(function (id) {
+      keep[String(id)] = true;
+    });
+    var map = readFavoriteEventMeta();
+    var changed = false;
+    Object.keys(map).forEach(function (id) {
+      if (!keep[id]) {
+        delete map[id];
+        changed = true;
+      }
+    });
+    if (changed) {
+      writeFavoriteEventMeta(map);
+    }
+  }
+
   function saveFavoriteIds(list) {
     var clean = writeSavedStringList(FAVORITE_EVENTS_KEY, "favorites", list);
     favoriteIdsCache = clean.slice();
+    pruneFavoriteEventMeta(clean);
+    notifyFavoriteSync();
     return clean;
   }
 
@@ -10784,6 +11100,12 @@
     var nextFav;
     if (index === -1) {
       list.unshift(canon);
+      var favoriteEvent = findSavedEventRecord(canon);
+      if (favoriteEvent && typeof favoriteEvent.artist === "string" && favoriteEvent.artist.trim()) {
+        var meta = readFavoriteEventMeta();
+        meta[canon] = favoriteEvent.artist.trim().slice(0, 120);
+        writeFavoriteEventMeta(meta);
+      }
       nextFav = true;
     } else {
       list.splice(index, 1);
@@ -10801,6 +11123,225 @@
     });
     saveFavoriteIds(list);
     updateFavoriteButtons(canon);
+  }
+
+  // ---- 찜한 방청 안내(방송·방청 공식 안내 카드) ----
+  function allOfficialGuideRecords() {
+    var out = [];
+    if (typeof broadcastGuides === "function") {
+      out = out.concat(broadcastGuides() || []);
+    }
+    if (typeof discoveryGuides === "function") {
+      out = out.concat(discoveryGuides() || []);
+    }
+    return out;
+  }
+
+  function findGuideRecord(id) {
+    var wanted = id ? String(id) : "";
+    if (!wanted) {
+      return null;
+    }
+    var guides = allOfficialGuideRecords();
+    for (var i = 0; i < guides.length; i += 1) {
+      if (guides[i] && String(guides[i].id) === wanted) {
+        return guides[i];
+      }
+    }
+    return null;
+  }
+
+  function guideFavoriteName(guide) {
+    if (!guide) {
+      return "";
+    }
+    return String(guide.broadcastName || guide.title || guide.broadcastProgram || "").trim();
+  }
+
+  function guideFavoriteFullName(guide) {
+    var name = guideFavoriteName(guide);
+    var station = String((guide && (guide.broadcasterLabel || guide.broadcaster)) || "").trim();
+    if (station && name && name.indexOf(station) === -1) {
+      return station + " " + name;
+    }
+    return name || station || (guide && guide.id ? String(guide.id) : "");
+  }
+
+  function refreshFavoriteGuideIds() {
+    var stored = readSavedStringList(FAVORITE_GUIDES_KEY, "favoriteGuides");
+    var out = [];
+    var seen = {};
+    stored.forEach(function (rawId) {
+      var id = String(rawId || "").trim();
+      if (id && !seen[id]) {
+        seen[id] = true;
+        out.push(id);
+      }
+    });
+    favoriteGuideIdsCache = out;
+    return out.slice();
+  }
+
+  function favoriteGuideIds() {
+    if (!favoriteGuideIdsCache) {
+      return refreshFavoriteGuideIds();
+    }
+    return favoriteGuideIdsCache.slice();
+  }
+
+  function saveFavoriteGuideIds(list) {
+    var clean = writeSavedStringList(FAVORITE_GUIDES_KEY, "favoriteGuides", list);
+    favoriteGuideIdsCache = clean.slice();
+    notifyFavoriteSync();
+    return clean;
+  }
+
+  function isFavoriteGuide(id) {
+    var wanted = id ? String(id) : "";
+    if (!wanted) {
+      return false;
+    }
+    return favoriteGuideIds().indexOf(wanted) !== -1;
+  }
+
+  function applyGuideFavoriteButtonState(btn, guide, isFavOverride) {
+    if (!btn) {
+      return;
+    }
+    var id = guide && guide.id ? String(guide.id) : String(btn.getAttribute("data-guide-favorite-id") || "");
+    var fav = typeof isFavOverride === "boolean" ? isFavOverride : isFavoriteGuide(id);
+    var name = guide ? guideFavoriteFullName(guide) : id;
+    btn.setAttribute("aria-pressed", fav ? "true" : "false");
+    btn.classList.toggle("is-favorite", fav);
+    btn.textContent = favoriteButtonLabel(fav);
+    btn.setAttribute("aria-label", tr(fav ? "favoriteRemoveLabel" : "favoriteAddLabel", { value: name }));
+  }
+
+  function buildGuideFavoriteButton(guide, extraClass) {
+    if (!guide || !guide.id) {
+      return null;
+    }
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "favorite-btn guide-favorite-btn" + (extraClass ? " " + extraClass : "");
+    btn.setAttribute("data-guide-favorite-id", String(guide.id));
+    applyGuideFavoriteButtonState(btn, guide);
+    btn.addEventListener("click", function (ev) {
+      if (ev && typeof ev.preventDefault === "function") {
+        ev.preventDefault();
+      }
+      if (ev && typeof ev.stopPropagation === "function") {
+        ev.stopPropagation();
+      }
+      toggleGuideFavorite(guide.id);
+    });
+    return btn;
+  }
+
+  function updateGuideFavoriteButtons(id) {
+    var wanted = id ? String(id) : "";
+    if (!wanted) {
+      return;
+    }
+    var fav = isFavoriteGuide(wanted);
+    var nodes = document.querySelectorAll(".guide-favorite-btn[data-guide-favorite-id]");
+    Array.prototype.forEach.call(nodes, function (btn) {
+      if (String(btn.getAttribute("data-guide-favorite-id")) === wanted) {
+        applyGuideFavoriteButtonState(btn, findGuideRecord(wanted), fav);
+      }
+    });
+  }
+
+  function updateAllGuideFavoriteButtons() {
+    refreshFavoriteGuideIds();
+    var nodes = document.querySelectorAll(".guide-favorite-btn[data-guide-favorite-id]");
+    Array.prototype.forEach.call(nodes, function (btn) {
+      applyGuideFavoriteButtonState(btn, findGuideRecord(btn.getAttribute("data-guide-favorite-id")));
+    });
+  }
+
+  function toggleGuideFavorite(id) {
+    var wanted = id ? String(id) : "";
+    if (!wanted) {
+      return false;
+    }
+    var list = favoriteGuideIds();
+    var index = list.indexOf(wanted);
+    var nextFav;
+    if (index === -1) {
+      list.unshift(wanted);
+      nextFav = true;
+    } else {
+      list.splice(index, 1);
+      nextFav = false;
+    }
+    saveFavoriteGuideIds(list);
+    updateGuideFavoriteButtons(wanted);
+    if (state.view === "saved") {
+      renderSavedView();
+    }
+    return nextFav;
+  }
+
+  function removeFavoriteGuide(id) {
+    var wanted = id ? String(id) : "";
+    if (!wanted) {
+      return;
+    }
+    var list = favoriteGuideIds().filter(function (item) {
+      return item !== wanted;
+    });
+    saveFavoriteGuideIds(list);
+    updateGuideFavoriteButtons(wanted);
+  }
+
+  // 알림 서버가 즐겨찾기한 행사·방청 프로그램을 매칭할 수 있도록 현재 찜 목록을 돌려줍니다.
+  function buildFavoriteSyncPayload() {
+    refreshFavoriteIds();
+    var ids = favoriteIds();
+    var meta = readFavoriteEventMeta();
+    var metaChanged = false;
+    var artists = [];
+    var seenArtists = {};
+    ids.forEach(function (id) {
+      var ev = findSavedEventRecord(id);
+      var artist = ev && typeof ev.artist === "string" ? ev.artist.trim() : "";
+      if (artist) {
+        if (meta[id] !== artist.slice(0, 120)) {
+          meta[id] = artist.slice(0, 120);
+          metaChanged = true;
+        }
+      } else if (meta[id]) {
+        artist = meta[id];
+      }
+      if (artist && !seenArtists[artist]) {
+        seenArtists[artist] = true;
+        artists.push(artist);
+      }
+    });
+    if (metaChanged) {
+      writeFavoriteEventMeta(meta);
+    }
+    var gids = favoriteGuideIds();
+    var guidesPayload = gids.map(function (id) {
+      var guide = findGuideRecord(id);
+      return {
+        id: id,
+        name: guide ? guideFavoriteName(guide).slice(0, 120) : "",
+        program: guide && guide.broadcastProgram ? String(guide.broadcastProgram).slice(0, 120) : "",
+        broadcaster: guide ? String(guide.broadcasterLabel || guide.broadcaster || "").slice(0, 80) : ""
+      };
+    });
+    return {
+      eventIds: ids.slice(0, 200),
+      artists: artists.slice(0, 150),
+      guideIds: gids.slice(0, 100),
+      guides: guidesPayload.slice(0, 100)
+    };
+  }
+
+  if (typeof window !== "undefined") {
+    window.guideGetFavoriteSyncPayload = buildFavoriteSyncPayload;
   }
 
   // ---- 최근 본 공연 ----
@@ -10896,6 +11437,7 @@
     state.scheduleDate = "all";
     state.scheduleRegion = "all";
     state.calendarMonth = "";
+    resetCalendarDaySelections();
     state.selectedId = null;
     recordRecentSearch(value);
     if (searchInput) {
@@ -11261,6 +11803,9 @@
     if (groupKey === "favorites") {
       saveFavoriteIds([]);
       updateAllFavoriteButtons();
+    } else if (groupKey === "favorite-guides") {
+      saveFavoriteGuideIds([]);
+      updateAllGuideFavoriteButtons();
     } else if (groupKey === "recent-events") {
       writeSavedStringList(RECENT_EVENTS_KEY, "recentEvents", []);
     } else if (groupKey === "searches") {
@@ -11511,6 +12056,119 @@
     return section;
   }
 
+  function savedVisibleGuides(ids) {
+    var out = [];
+    var seen = {};
+    (ids || []).forEach(function (id) {
+      var key = id ? String(id) : "";
+      if (!key || seen[key]) {
+        return;
+      }
+      var guide = findGuideRecord(key);
+      if (!guide) {
+        return;
+      }
+      seen[key] = true;
+      out.push(guide);
+    });
+    return out;
+  }
+
+  function savedGuideMetaText(guide) {
+    var parts = [];
+    var station = String((guide && (guide.broadcasterLabel || guide.broadcaster)) || "").trim();
+    if (station) {
+      parts.push(station);
+    }
+    parts.push(tr("savedGuideKind"));
+    return parts.join(" · ");
+  }
+
+  function savedGuidePrimaryUrl(guide) {
+    if (!guide) {
+      return "";
+    }
+    if (typeof guide.officialGuideUrl === "string" && guide.officialGuideUrl) {
+      return guide.officialGuideUrl;
+    }
+    if (typeof guide.programPageUrl === "string" && guide.programPageUrl) {
+      return guide.programPageUrl;
+    }
+    if (typeof guide.programHomeUrl === "string" && guide.programHomeUrl) {
+      return guide.programHomeUrl;
+    }
+    if (guide.officialUrls && typeof guide.officialUrls === "object") {
+      var preferred = ["programHome", "recruitBoard", "guide", "noticeBoard", "board", "storyBoard"];
+      for (var i = 0; i < preferred.length; i += 1) {
+        var picked = guide.officialUrls[preferred[i]];
+        if (typeof picked === "string" && picked) {
+          return picked;
+        }
+      }
+      var keys = Object.keys(guide.officialUrls);
+      for (var j = 0; j < keys.length; j += 1) {
+        if (typeof guide.officialUrls[keys[j]] === "string" && guide.officialUrls[keys[j]]) {
+          return guide.officialUrls[keys[j]];
+        }
+      }
+    }
+    if (typeof guide.boardUrl === "string" && guide.boardUrl) {
+      return guide.boardUrl;
+    }
+    return "";
+  }
+
+  function buildSavedGuideGroup(guides) {
+    var groupKey = "favorite-guides";
+    var section = document.createElement("section");
+    section.className = "saved-group";
+    section.setAttribute("data-saved-group", groupKey);
+    section.setAttribute("aria-labelledby", "saved-" + groupKey + "-heading");
+    section.appendChild(buildSavedGroupHead(groupKey, "savedFavoriteGuides", guides.length, guides.length > 0));
+    if (guides.length === 0) {
+      section.appendChild(buildTextElement("p", "saved-empty", tr("savedEmptyFavoriteGuides")));
+      return section;
+    }
+    var ul = document.createElement("ul");
+    ul.className = "saved-items";
+    guides.forEach(function (guide) {
+      var titleText = guideFavoriteFullName(guide) || String(guide.id || "");
+      var li = document.createElement("li");
+      li.className = "saved-item saved-guide-item";
+      li.setAttribute("data-guide-id", String(guide.id));
+      var main = document.createElement("div");
+      main.className = "saved-item-main";
+      main.appendChild(buildTextElement("p", "saved-item-title", titleText));
+      main.appendChild(buildTextElement("p", "saved-item-meta", savedGuideMetaText(guide)));
+      var guideUrl = savedGuidePrimaryUrl(guide);
+      if (guideUrl) {
+        var guideLink = buildSafeExternalLink(tr("guideView"), guideUrl, "saved-guide-link");
+        if (guideLink) {
+          main.appendChild(guideLink);
+        }
+      }
+      li.appendChild(main);
+
+      var removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "saved-remove-btn";
+      removeBtn.setAttribute("data-saved-action", "remove-guide-favorite");
+      removeBtn.setAttribute("data-saved-id", String(guide.id));
+      removeBtn.textContent = tr("savedRemove");
+      removeBtn.setAttribute("aria-label", tr("savedRemoveLabel", { value: titleText }));
+      removeBtn.addEventListener("click", function () {
+        var sameButtons = section.querySelectorAll(".saved-remove-btn");
+        var currentIndex = Array.prototype.indexOf.call(sameButtons, removeBtn);
+        removeFavoriteGuide(guide.id);
+        renderSavedView({ group: groupKey, index: currentIndex });
+      });
+      li.appendChild(removeBtn);
+      ul.appendChild(li);
+    });
+    section.appendChild(ul);
+    return section;
+  }
+
   function restoreSavedFocus(focusAfter) {
     if (!focusAfter || !savedContent) {
       return;
@@ -11555,7 +12213,9 @@
       return;
     }
     refreshFavoriteIds();
+    refreshFavoriteGuideIds();
     var favoriteEvents = savedVisibleEvents(favoriteIds());
+    var favoriteGuides = savedVisibleGuides(favoriteGuideIds());
     var recentEvents = savedVisibleEvents(refreshRecentEventIds());
     var recentSearches = refreshRecentSearches();
     var personalSchedules = sortedPersonalSchedules(readPersonalSchedules());
@@ -11564,6 +12224,7 @@
     savedContent.appendChild(
       buildSavedEventGroup("favorites", "savedFavorites", "savedEmptyFavorites", favoriteEvents, "remove-favorite")
     );
+    savedContent.appendChild(buildSavedGuideGroup(favoriteGuides));
     savedContent.appendChild(
       buildSavedEventGroup("recent-events", "savedRecentEvents", "savedEmptyRecentEvents", recentEvents, "remove-recent")
     );
@@ -11581,6 +12242,12 @@
       if (key === FAVORITE_EVENTS_KEY) {
         favoriteIdsCache = null;
         updateAllFavoriteButtons();
+        if (state.view === "saved") {
+          renderSavedView();
+        }
+      } else if (key === FAVORITE_GUIDES_KEY) {
+        favoriteGuideIdsCache = null;
+        updateAllGuideFavoriteButtons();
         if (state.view === "saved") {
           renderSavedView();
         }
@@ -12260,6 +12927,7 @@
   // 2026-12-13: 날짜·지역·목록/달력 필터(홈과 분류 화면이 같은 상태를 공유).
   function scheduleFilterChanged() {
     state.calendarMonth = "";
+    resetCalendarDaySelections();
     renderHome();
     renderList();
     renderVenueArea();
@@ -12289,6 +12957,7 @@
     state.scheduleDate = "all";
     state.scheduleRegion = "all";
     state.calendarMonth = "";
+    resetCalendarDaySelections();
     if (scope === "home") {
       state.homeStatus = "active";
       state.homeSort = "schedule";

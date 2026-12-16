@@ -64,6 +64,9 @@
 
   // 진행 중인 조작(등록/해제/시험/재확인)을 표시해 중복 조작을 막습니다.
   var busy = false;
+  var favoritesSyncTimer = null;
+  var favoritesSyncInFlight = false;
+  var favoritesSyncQueued = false;
 
   var ACTION_BUTTONS = ["push-subscribe", "push-unsubscribe", "push-test", "push-recheck"];
 
@@ -364,6 +367,78 @@
     });
   }
 
+  function collectFavoritesPayload() {
+    if (typeof window.guideGetFavoriteSyncPayload !== "function") {
+      return null;
+    }
+    try {
+      var payload = window.guideGetFavoriteSyncPayload();
+      return payload && typeof payload === "object" ? payload : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  // 찜한 행사·방청 안내 목록을 알림 서버에 동기화합니다(등록된 기기에서만 저장됨).
+  // 실패해도 찜 기능은 막지 않고, 다음 찜 변경·페이지 열기 때 다시 시도합니다.
+  function syncFavoritesNow() {
+    if (state.staticPublic || !state.secure) {
+      return Promise.resolve(false);
+    }
+    if (favoritesSyncInFlight) {
+      favoritesSyncQueued = true;
+      return Promise.resolve(false);
+    }
+    var payload = collectFavoritesPayload();
+    if (!payload) {
+      return Promise.resolve(false);
+    }
+    favoritesSyncInFlight = true;
+    return fetch("/api/push/favorites", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        return res
+          .json()
+          .catch(function () {
+            return {};
+          })
+          .then(function (data) {
+            return { status: res.status, data: data };
+          });
+      })
+      .then(function (result) {
+        return !!(result.status >= 200 && result.status < 300 && result.data && result.data.ok);
+      })
+      .catch(function () {
+        return false;
+      })
+      .then(function (ok) {
+        favoritesSyncInFlight = false;
+        if (favoritesSyncQueued) {
+          favoritesSyncQueued = false;
+          syncFavoritesNow();
+        }
+        return ok;
+      });
+  }
+
+  function scheduleFavoritesSync() {
+    if (state.staticPublic || !state.secure) {
+      return;
+    }
+    if (favoritesSyncTimer !== null) {
+      clearTimeout(favoritesSyncTimer);
+    }
+    favoritesSyncTimer = setTimeout(function () {
+      favoritesSyncTimer = null;
+      syncFavoritesNow();
+    }, 350);
+  }
+
   function subscribe(button) {
     if (busy) {
       return;
@@ -453,6 +528,7 @@
                 "confirmed",
                 "이 기기에 알림을 등록했습니다."
               );
+              syncFavoritesNow();
             } else {
               lockStatus(
                 "confirmFailed",
@@ -606,7 +682,11 @@
       .then(function (data) {
         state.serverAvailable = true;
         // 서버 조회는 시작 시 잠금을 풀어 두었으므로, 여기서는 최신 서버 상태를 반영합니다.
-        adoptServerState(!!(data && data.subscribed));
+        var subscribed = !!(data && data.subscribed);
+        adoptServerState(subscribed);
+        if (subscribed) {
+          syncFavoritesNow();
+        }
       })
       .catch(function () {
         if (!lastActionLocked) {
@@ -703,6 +783,13 @@
       });
     }
     detectEnvironment();
+  }
+
+  if (typeof window !== "undefined") {
+    window.GuidePushFavorites = {
+      sync: scheduleFavoritesSync,
+      syncNow: syncFavoritesNow
+    };
   }
 
   if (document.readyState === "loading") {

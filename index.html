@@ -23,8 +23,8 @@
        분류 알약, 공지 띠, 정보 카드. 기존 테마 뒤에 마지막으로 얹습니다. -->
   <link rel="stylesheet" href="ticket-theme.css?v=20261216-question4" />
   <!-- 2026-12-13 이어가기: 13개 메뉴·언어·날짜/지역·목록/달력·공연장·Canvas 배너·무테두리 마무리. -->
-  <link rel="stylesheet" href="schedule-theme.css?v=20261214-card-source2" />
-  <link rel="stylesheet" href="stage-theme.css?v=20261215-calendar2" />
+  <link rel="stylesheet" href="schedule-theme.css?v=20261216-calendar1" />
+  <link rel="stylesheet" href="stage-theme.css?v=20261216-favnotify1" />
   <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
   <link rel="icon" href="push-icon.svg" type="image/svg+xml" />
@@ -586,7 +586,7 @@
         <div id="saved-view" class="utility-view" hidden>
         <section class="status-section saved-section" aria-labelledby="saved-title">
           <h2 id="saved-title" class="section-title">내 목록</h2>
-          <p class="saved-note" id="saved-note" data-i18n="savedNote">찜과 최근 기록은 이 기기에만 저장되며 공식 예매·신청과 무관합니다.</p>
+          <p class="saved-note" id="saved-note" data-i18n="savedNote">찜한 공연과 방청 안내는 이 기기에 저장되며, 알림을 등록하면 그 기기의 알림 발송에만 함께 사용됩니다. 공식 예매·신청과 무관합니다.</p>
           <div id="saved-content" class="saved-content"></div>
         </section>
         </div>
@@ -647,9 +647,9 @@
   <script src="ratings.js?v=20261211-ratings-final1"></script>
   <!-- 2026-12-16: 화면에 표시되는 행사·안내·장소·상태·UI 문구의 en/ja/zh 번역 사전. -->
   <script src="i18n-data.js?v=20261216-i18n1"></script>
-  <script src="app.js?v=20261216-i18n1"></script>
+  <script src="app.js?v=20261217-calendar1"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
-  <script src="push-client.js?v=20261216-public1"></script>
+  <script src="push-client.js?v=20261216-favnotify1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->
   <script src="sms-client.js?v=20261216-public1"></script>
 </body>

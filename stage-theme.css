@@ -1328,6 +1328,25 @@ html[data-color-mode] .detail-favorite-row .favorite-btn {
   padding: 6px 14px;
   font-size: 12.5px;
 }
+html[data-color-mode] .broadcast-guide-actions .guide-favorite-btn {
+  min-height: 32px;
+  padding: 6px 13px;
+  font-size: 0.8rem;
+}
+html[data-color-mode] .saved-guide-link {
+  align-self: flex-start;
+  color: var(--td-accent-strong);
+  font-family: var(--font-gothic);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+html[data-color-mode] .saved-guide-link:hover,
+html[data-color-mode] .saved-guide-link:focus-visible {
+  color: var(--link-hover);
+}
 /* ============================================================================
    2026-12-15: 기기 달력 저장(.ics)·개인 일정
    ============================================================================ */

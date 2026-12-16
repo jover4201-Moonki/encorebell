@@ -19,7 +19,12 @@ self.addEventListener("push", function (event) {
       var parsed = event.data.json();
       if (parsed && typeof parsed === "object") {
         payload.title = typeof parsed.title === "string" ? parsed.title : payload.title;
-        payload.summary = typeof parsed.summary === "string" ? parsed.summary : payload.summary;
+        // 서버는 body 키로 요약을 보내고, 예전 호환을 위해 summary 키도 함께 읽습니다.
+        if (typeof parsed.summary === "string" && parsed.summary) {
+          payload.summary = parsed.summary;
+        } else if (typeof parsed.body === "string" && parsed.body) {
+          payload.summary = parsed.body;
+        }
         // 외부 url을 그대로 쓰지 않습니다. 같은 origin의 안전 경로만 반영합니다.
         if (typeof parsed.url === "string" && parsed.url.indexOf("/") === 0 && parsed.url.indexOf("//") !== 0) {
           payload.url = parsed.url;
