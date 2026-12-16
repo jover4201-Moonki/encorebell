@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="uSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6f0ff"/>
+      <stop offset="1" stop-color="#ece5ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#uSky)"/>
+  <circle cx="300" cy="200" r="150" fill="#bcd4ff" opacity="0.55"/>
+  <circle cx="1320" cy="720" r="170" fill="#d8c8ff" opacity="0.5"/>
+  <!-- 시계 -->
+  <g transform="translate(800 420)">
+    <circle cx="0" cy="0" r="180" fill="#ffffff" opacity="0.75"/>
+    <circle cx="0" cy="0" r="180" fill="none" stroke="#6ea8ff" stroke-width="14" opacity="0.8"/>
+    <line x1="0" y1="0" x2="0" y2="-110" stroke="#7c5cff" stroke-width="12" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="90" y2="20" stroke="#7c5cff" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="0" cy="0" r="16" fill="#ff9ec2"/>
+  </g>
+  <rect x="1180" y="220" width="180" height="20" rx="10" fill="#9ec2ff" opacity="0.6"/>
+  <rect x="1180" y="260" width="130" height="20" rx="10" fill="#c3b2ff" opacity="0.6"/>
+</svg>

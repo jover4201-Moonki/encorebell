@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html class="app-loading" lang="ko" data-color-mode="light" data-hide-banner-images="false">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EncoreBell</title>
+  <meta name="application-name" content="EncoreBell" />
+  <meta name="apple-mobile-web-app-title" content="EncoreBell" />
+  <meta name="theme-color" content="#FBF9F4" />
+  <!-- 글꼴: 2026-12-14 사용자 요청으로 나눔바른고딕 OTF를 assets/fonts에 직접 넣어 씁니다.
+       보통 글씨는 NanumBarunGothicLight.otf, 강조 글씨는 NanumBarunGothicBold.otf입니다.
+       외부 CDN을 쓰지 않으므로 네트워크가 막혀도 같은 글꼴로 표시됩니다. -->
+  <link rel="stylesheet" href="styles.css?v=20261216-logo1" />
+  <!-- 검정·골드 럭셔리 테마: 기존 styles.css 뒤에 덧입혀 색/표면/보더/레이아웃과
+       비교용 배너 이미지 숨김을 덮습니다. -->
+  <link rel="stylesheet" href="luxury-theme.css?v=20261214-integrated2" />
+  <!-- 보더리스 스킨: 럭셔리 테마 뒤에 한 장만 더 얹습니다.
+       되돌리려면 scripts/Set-BorderlessTheme.ps1 -Mode classic 을 실행합니다. -->
+  <link rel="stylesheet" href="borderless-theme.css?v=20261214-integrated2" />
+  <!-- 2026-12-11 디자인 레퍼런스 반영: 위 테마들 뒤에서 간격·카드·상세·요약만 다듬습니다. -->
+  <link rel="stylesheet" href="design-refresh.css?v=20261214-integrated2" />
+  <!-- 2026-12-13 예매처 디자인 참조안(예매 기능 제외) 최종 화면: 크림·잉크·주황,
+       분류 알약, 공지 띠, 정보 카드. 기존 테마 뒤에 마지막으로 얹습니다. -->
+  <link rel="stylesheet" href="ticket-theme.css?v=20261216-question4" />
+  <!-- 2026-12-13 이어가기: 13개 메뉴·언어·날짜/지역·목록/달력·공연장·Canvas 배너·무테두리 마무리. -->
+  <link rel="stylesheet" href="schedule-theme.css?v=20261214-card-source2" />
+  <link rel="stylesheet" href="stage-theme.css?v=20261215-calendar2" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
+  <link rel="icon" href="push-icon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">본문으로 바로 가기</a>
+
+  <!-- 앱 바탕 배경 레이어: 대분류·소분류(장르/작품) 선택에 따라 색상(app-bg)과
+       일러스트 이미지(app-bg-art)가 바뀝니다. app.js setTheme()이 배경 이미지 경로와
+       data-theme 속성을 갱신합니다. 장식이므로 접근성 트리에서 제외합니다.
+       pointer-events:none 이라 클릭/스크롤을 가로막지 않습니다. -->
+  <div class="app-bg" id="app-bg" aria-hidden="true"></div>
+  <div class="app-bg-art" id="app-bg-art" aria-hidden="true"></div>
+
+  <div class="page">
+    <!-- 상단 헤더(홈페이지형): 브랜드 로고 + 통합 검색 + 유틸 3(알림/업데이트/안내) + 가로 대분류 내비.
+         통합 검색 입력(#search-input)은 이 헤더에 하나만 두고, 아래 분류 뷰에서도 같은 입력을 씁니다(중복 id 없음). -->
+    <header class="topbar" aria-label="상단 메뉴">
+      <div class="topbar-inner">
+        <a class="brand" href="#/home" aria-label="보러갈래 EncoreBell 홈">
+          <img class="brand-mark" src="assets/img/mark.svg?v=20261214-icon1" alt="" width="34" height="34" decoding="async" />
+          <span class="brand-label">
+            <span class="brand-text">보러갈래</span>
+            <span class="brand-sub" lang="en">EncoreBell</span>
+          </span>
+          <span class="brand-question" aria-hidden="true">?</span>
+        </a>
+
+        <!-- 통합 검색: 한 글자부터 소분류·가수·회사명·행사명·종목코드를 찾습니다. -->
+        <form class="top-search" id="top-search" role="search" autocomplete="off">
+          <label class="sr-only" for="search-input">통합 찾기</label>
+          <svg class="top-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input
+            id="search-input"
+            type="search"
+            autocomplete="off"
+            placeholder="공연·작품·공연장·날짜 찾기 (예: 육, 연극, 공연장, 12/5)"
+            aria-describedby="search-help"
+          />
+          <button type="submit" class="top-search-btn" aria-label="찾기">찾기</button>
+        </form>
+
+        <nav class="utility-nav" id="utility-nav" aria-label="안내·설정">
+          <div class="filters utility-filters" id="utility-filters" role="group" aria-label="안내·설정">
+            <!-- app.js가 알림 설정 / 업데이트 상태 2개를 채웁니다. -->
+          </div>
+        </nav>
+
+        <!-- 언어 선택: 한국어/English/日本語/简体中文. 선택은 저장되고 화면 문구·날짜에 적용됩니다. -->
+        <label class="language-switch" for="language-select">
+          <span class="sr-only" data-i18n="language">언어 선택</span>
+          <select id="language-select" class="language-select" aria-label="언어 선택">
+            <option value="ko" lang="ko">한국어</option>
+            <option value="en" lang="en">English</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="zh" lang="zh-Hans">简体中文</option>
+          </select>
+        </label>
+
+        <!-- 화면 색 모드(다크/화이트): 버튼 하나로 전환합니다.
+             app.js initColorMode가 저장값을 복원하고 아이콘·문구·상태를 갱신합니다. -->
+        <div class="color-mode-switch" id="color-mode-switch">
+          <button type="button" class="color-mode-btn" id="color-mode-toggle" data-color-mode="light" aria-pressed="false" aria-label="다크 모드로 전환">
+            <span class="color-mode-icon" aria-hidden="true">☀️</span>
+            <span class="color-mode-label">화이트</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 가로 대분류 내비: 왼쪽 분류 버튼/major-select와 상태를 동기화합니다.
+           탭을 누르면 드롭다운 없이 곧바로 해당 분류 본문 + 사이드 세부 필터가 열립니다.
+           같은 탭을 다시 누르면 그 분류의 전체 목록으로 초기화합니다. -->
+      <nav class="primary-nav" id="primary-nav" aria-label="주요 분류">
+        <a class="primary-link" data-nav="home" href="#/home">홈</a>
+        <button type="button" class="primary-link primary-tab" data-nav="콘서트">콘서트</button>
+        <button type="button" class="primary-link primary-tab" data-nav="연극">연극</button>
+        <button type="button" class="primary-link primary-tab" data-nav="뮤지컬">뮤지컬</button>
+        <button type="button" class="primary-link primary-tab" data-nav="팬미팅">팬미팅</button>
+        <button type="button" class="primary-link primary-tab" data-nav="음악방송">음악방송</button>
+        <button type="button" class="primary-link primary-tab" data-nav="페스티벌">페스티벌</button>
+        <button type="button" class="primary-link primary-tab" data-nav="클래식">클래식·무용</button>
+        <button type="button" class="primary-link primary-tab" data-nav="아동·가족">아동·가족</button>
+        <button type="button" class="primary-link primary-tab" data-nav="전시">전시</button>
+        <button type="button" class="primary-link primary-tab" data-nav="축제·레저">축제·레저</button>
+        <button type="button" class="primary-link primary-tab" data-nav="공연장">공연장</button>
+        <button type="button" class="primary-link primary-tab" data-nav="기타 행사·방송">기타 행사·방송</button>
+      </nav>
+      <!-- 좁은 화면의 '주요 메뉴': 같은 순서를 select 하나로도 제공합니다. -->
+      <label class="mobile-menu" for="mobile-category-select">
+        <span class="mobile-menu-label" data-i18n="navigation">주요 메뉴</span>
+        <select id="mobile-category-select" class="mobile-menu-select"></select>
+      </label>
+      <!-- 이전 드롭다운 자리: 더 이상 열지 않으며 app.js가 항상 숨김 상태로 유지합니다. -->
+      <div class="nav-dropdown" id="nav-dropdown" hidden></div>
+    </header>
+
+    <!-- 한 줄 공지 띠: 가까운 '예정/진행중' 행사 하나를 app.js가 채웁니다.
+         확인된 자료가 없으면 문구를 만들지 않고 숨깁니다. -->
+    <a class="top-notice" id="top-notice" href="#/home" hidden>
+      <span class="top-notice-tag" id="top-notice-tag">다음 일정</span>
+      <span class="top-notice-text" id="top-notice-text"></span>
+      <span class="top-notice-arrow" aria-hidden="true">›</span>
+    </a>
+
+    <!-- 2026-12-12: 첫 화면 스켈레톤. 자료 스크립트를 읽는 동안 빈 화면 대신 자리를 잡아 두고,
+         app.js 최초 렌더가 끝나면 hidden 으로 숨깁니다. -->
+    <div class="app-skeleton" id="app-skeleton" role="status" aria-live="polite">
+      <span class="sr-only">행사 정보를 불러오는 중입니다.</span>
+      <div class="sk-hero" aria-hidden="true">
+        <span class="sk-line sk-line-title"></span>
+        <span class="sk-line sk-line-title sk-line-short"></span>
+        <span class="sk-line"></span>
+        <span class="sk-line sk-line-mid"></span>
+      </div>
+      <div class="sk-chips" aria-hidden="true">
+        <span class="sk-chip"></span>
+        <span class="sk-chip"></span>
+        <span class="sk-chip"></span>
+        <span class="sk-chip"></span>
+      </div>
+      <ul class="sk-cards" aria-hidden="true">
+        <li class="sk-card">
+          <span class="sk-poster"></span>
+          <span class="sk-card-body">
+            <span class="sk-line sk-line-title"></span>
+            <span class="sk-line"></span>
+            <span class="sk-line sk-line-short"></span>
+          </span>
+        </li>
+        <li class="sk-card">
+          <span class="sk-poster"></span>
+          <span class="sk-card-body">
+            <span class="sk-line sk-line-title"></span>
+            <span class="sk-line"></span>
+            <span class="sk-line sk-line-short"></span>
+          </span>
+        </li>
+        <li class="sk-card">
+          <span class="sk-poster"></span>
+          <span class="sk-card-body">
+            <span class="sk-line sk-line-title"></span>
+            <span class="sk-line"></span>
+            <span class="sk-line sk-line-short"></span>
+          </span>
+        </li>
+        <li class="sk-card">
+          <span class="sk-poster"></span>
+          <span class="sk-card-body">
+            <span class="sk-line sk-line-title"></span>
+            <span class="sk-line"></span>
+            <span class="sk-line sk-line-short"></span>
+          </span>
+        </li>
+        <li class="sk-card">
+          <span class="sk-poster"></span>
+          <span class="sk-card-body">
+            <span class="sk-line sk-line-title"></span>
+            <span class="sk-line"></span>
+            <span class="sk-line sk-line-short"></span>
+          </span>
+        </li>
+        <li class="sk-card">
+          <span class="sk-poster"></span>
+          <span class="sk-card-body">
+            <span class="sk-line sk-line-title"></span>
+            <span class="sk-line"></span>
+            <span class="sk-line sk-line-short"></span>
+          </span>
+        </li>
+      </ul>
+      <p class="sk-timeout">화면을 불러오지 못했습니다. 새로고침해 주세요.</p>
+    </div>
+
+    <!-- 홈 뷰: 좌측 사이드바 없이 넓은 본문. banner → 공연 확인 → 유틸 카드. -->
+    <div id="home-view" class="home-view" role="main" tabindex="-1" hidden>
+      <!-- 홈과 분류 사진은 14-stage.js에서 화면 폭에 맞춰 불러옵니다. -->
+      <section class="home-banner" id="home-banner" aria-labelledby="home-banner-title">
+        <div class="home-banner-copy">
+          <h1 class="home-banner-title" id="home-banner-title" data-i18n="homeHeading">공연·행사 일정과 방청 안내</h1>
+          <!-- 배너 왼쪽 검색: 상단 검색과 같은 검색 상태를 씁니다(별도 입력값 없음). -->
+          <form class="hero-search" role="search" autocomplete="off" data-hero-search>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <label class="sr-only" for="home-hero-search" data-i18n="searchHelp">통합 찾기</label>
+            <input id="home-hero-search" type="search" autocomplete="off" data-hero-search-input
+              data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchHelp" />
+            <button type="submit" class="hero-search-btn" data-i18n="searchSubmit">찾기</button>
+          </form>
+        </div>
+        <figure class="home-banner-art">
+          <canvas id="home-stage-art" width="660" height="260" role="img"
+            aria-label="무대 조명과 관객을 그린 그림"></canvas>
+        </figure>
+      </section>
+
+      <!-- 다가오는 일정 3건: app.js가 실제 '예정' 행사 중 가까운 순서로 채웁니다.
+           사진 배너를 다시 켜면 이 패널은 CSS에서 숨겨집니다. -->
+      <aside class="home-banner-agenda" id="home-banner-agenda" aria-labelledby="home-agenda-title" hidden>
+        <p class="home-agenda-label" data-i18n="upcomingLabel">다가오는 일정</p>
+        <h2 class="home-agenda-title" id="home-agenda-title" data-i18n="upcomingTitle">다음에 볼 행사</h2>
+        <ul class="home-agenda-list" id="home-agenda-list"></ul>
+      </aside>
+
+      <!-- 큰 분류 바로가기는 상단 주메뉴(5탭)와 중복이므로 화면에서 숨깁니다.
+           DOM/링크/#/이동 동작은 그대로 보존합니다. -->
+      <nav class="home-shortcuts" aria-label="분류 바로가기" hidden>
+        <a class="shortcut" data-nav="콘서트" href="#/events/concert">
+          <img class="shortcut-icon" src="assets/img/icon-gongyeon.svg" alt="" width="40" height="40" decoding="async" />
+          <span class="shortcut-label">공연</span>
+        </a>
+        <a class="shortcut" data-nav="팬미팅" href="#/events/fanmeeting">
+          <img class="shortcut-icon" src="assets/img/icon-fanmeeting.svg" alt="" width="40" height="40" decoding="async" />
+          <span class="shortcut-label">팬미팅</span>
+        </a>
+        <a class="shortcut" data-nav="음악방송" href="#/events/broadcast">
+          <img class="shortcut-icon" src="assets/img/icon-music.svg" alt="" width="40" height="40" decoding="async" />
+          <span class="shortcut-label">음악방송</span>
+        </a>
+        <a class="shortcut" data-nav="기타 행사·방송" href="#/events/other">
+          <img class="shortcut-icon" src="assets/img/icon-music.svg" alt="" width="40" height="40" decoding="async" />
+          <span class="shortcut-label">기타 행사·방송</span>
+        </a>
+      </nav>
+
+      <!-- 공연·팬미팅·음악방송·기타 행사 전체 목록(우선): 실제 표시 대상 행사만. 없으면 정직한 빈 안내. -->
+      <section class="home-section home-section--plain" aria-labelledby="home-event-title">
+        <div class="home-section-head">
+          <h2 class="home-section-title" id="home-event-title" data-i18n="homeSectionTitle">다가오는 행사</h2>
+        </div>
+        <!-- 분류 빠른 필터는 상단 주메뉴와 중복이므로 화면에서 숨깁니다(app.js가 채우던 영역은 그대로 둡니다). -->
+        <div class="home-category-filters" id="home-category-filters" role="group" aria-label="행사 분류 빠른 필터" hidden></div>
+        <!-- 2026-12-14 C안: 위 줄(상태·보기)과 아래 줄(기간·지역·정렬·초기화)을 한 카드로 묶습니다. -->
+        <div class="filter-panel" id="home-filter-panel">
+          <div class="filter-panel-row filter-panel-top">
+            <div class="home-status-filters" id="home-status-filters" role="group" aria-label="행사 상태 필터"></div>
+            <div class="view-toggle" id="home-view-toggle" role="group" aria-label="일정 보기 방식">
+              <button type="button" class="view-toggle-btn is-active" data-view-mode="list" aria-pressed="true" data-i18n="listView" data-i18n-aria="listViewAria" aria-label="목록으로 보기">모아보기</button>
+              <button type="button" class="view-toggle-btn" data-view-mode="calendar" aria-pressed="false" data-i18n="calendarView">달력</button>
+            </div>
+          </div>
+          <div class="filter-panel-row filter-panel-bottom">
+            <!-- 날짜·지역 필터: 목록과 달력에 같은 조건을 적용합니다. -->
+            <div class="schedule-filter-row" id="home-schedule-filters">
+              <label class="schedule-filter" for="home-date-filter">
+                <span class="schedule-filter-label" data-i18n="period">기간</span>
+                <select class="schedule-filter-select" id="home-date-filter">
+                  <option value="all" data-i18n="allDates">전체 일정</option>
+                  <option value="weekend" data-i18n="weekend">이번 주말</option>
+                  <option value="month" data-i18n="month">이번 달</option>
+                </select>
+              </label>
+              <label class="schedule-filter" for="home-region-filter">
+                <span class="schedule-filter-label" data-i18n="region">지역</span>
+                <select class="schedule-filter-select" id="home-region-filter">
+                  <option value="all" data-i18n="allRegions">전체 지역</option>
+                </select>
+              </label>
+            </div>
+            <span class="filter-panel-divider" aria-hidden="true"></span>
+            <!-- 2026-12-11: 홈 행사 목록 정렬. -->
+            <div class="browse-sort-row home-sort-row" id="home-sort-row">
+              <label class="browse-sort-label" for="home-sort-select">정렬</label>
+              <select class="browse-sort-select" id="home-sort-select">
+                <option value="schedule">일정순</option>
+                <option value="latest">최신순</option>
+                <option value="rating">평점순</option>
+                <option value="reviews">리뷰 많은 순</option>
+                <option value="views">조회수 많은 순</option>
+              </select>
+            </div>
+            <button type="button" class="filter-reset" id="home-filter-reset" data-i18n="resetFilters">초기화</button>
+          </div>
+        </div>
+        <!-- 달력 보기: 선택한 분류·날짜·지역·상태 조건의 날짜 확인 회차를 배치합니다. -->
+        <div class="schedule-calendar" id="home-calendar" hidden></div>
+        <div class="home-event-list" id="home-event-list"></div>
+        <button type="button" class="home-event-more" id="home-event-more" hidden></button>
+      </section>
+    </div>
+    <!-- /home-view -->
+
+    <!-- 분류 상세뷰 묶음: 홈에서는 통째로 숨기고, 분류 선택 시 좌측 분류 + 우측 결과를 보여줍니다. -->
+    <div id="browse-shell">
+    <!-- 분류 상세뷰 상단 히어로: 홈 대표배너와 같은 원본 자산을 낮게 압축해 검색/결과가 첫 화면에 보이게 합니다. -->
+    <header class="hero hero-compact" aria-labelledby="hero-title-text">
+      <!-- 반복 브랜드 + 일반 h1은 상단 헤더/주메뉴와 중복이므로 시각적으로 숨깁니다.
+           접근성 h1(#hero-title-text)과 DOM은 그대로 유지합니다. -->
+      <div class="hero-copy sr-only">
+        <p class="hero-brand">
+          <img class="hero-mark" src="assets/img/mark.svg?v=20261214-icon1" alt="" width="34" height="34" decoding="async" />
+          <span class="hero-brand-text">보러갈래</span>
+        </p>
+        <h1 class="hero-title" id="hero-title-text">공연·방청 준비 안내</h1>
+      </div>
+      <div class="hero-art">
+        <!-- 분류별 배너 그림: 이미지 파일 대신 Canvas로 그립니다(13개 메뉴 장면). -->
+        <canvas id="browse-stage-art" width="660" height="260" role="img"
+          aria-label="선택한 분류를 표현한 가벼운 일러스트"></canvas>
+      </div>
+      <!-- 분류 제목·검색 패널: 선택한 분류 이름과 찾기만 둡니다. -->
+      <div class="hero-panel">
+        <p class="hero-panel-label">공연</p>
+        <form class="hero-search" role="search" autocomplete="off" data-hero-search>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="sr-only" for="browse-hero-search" data-i18n="searchHelp">통합 찾기</label>
+          <input id="browse-hero-search" type="search" autocomplete="off" data-hero-search-input
+            data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchHelp" />
+          <button type="submit" class="hero-search-btn" data-i18n="searchSubmit">찾기</button>
+        </form>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- PC: 왼쪽 고정 대분류/소분류. 360px: 상단 details/summary로 접힘.
+           처음 상태(접힘/펼침)는 app.js가 화면 폭에 따라 정합니다. -->
+      <aside class="sidebar" aria-label="분류">
+        <!-- 현재 선택한 대분류·검색·필터 기준 결과 건수(참고용 사이트의 '총 N개 상품' 자리).
+             실제 본문 목록과 같은 계산 결과를 app.js renderSidebarCount가 갱신합니다.
+             details 밖에 두어 360px에서 세부 메뉴가 접혀도 항상 보이게 합니다. -->
+        <!-- 2026-11-21: 접기/펼치기(☰ 세줄) 토글을 제거하고, 하위 분류 메뉴가
+             모든 화면(모바일 포함)에서 항상 보이도록 <details>/<summary>를
+             일반 컨테이너(<div>)로 바꿨습니다. 내부 버튼은 그대로 키보드 접근 가능합니다. -->
+        <div class="sidebar-details">
+
+          <nav class="filter-nav" aria-label="분류">
+            <p class="filter-group-title" id="major-group-title"><span class="title-text">분류</span></p>
+            <div class="filters" id="major-filters" role="group" aria-label="분류">
+              <!-- app.js가 현재 분류의 소분류 패널을 채웁니다. -->
+            </div>
+          </nav>
+
+          <!-- 유틸리티 탭(알림/업데이트/안내)은 상단 헤더 nav에 있습니다(중복 id 없음).
+               여기서는 대분류/소분류만 다룹니다. -->
+        </div>
+      </aside>
+
+      <main id="main" class="content" tabindex="-1">
+        <!-- 검색 뷰: 찾기 + 행사. 유틸리티 탭(알림/업데이트/안내) 선택 시 통째로 숨깁니다. -->
+        <div id="browse-view" class="browse-view" tabindex="-1">
+        <!-- 주 검색 영역 (찾기): 통합 검색 입력은 상단 헤더에 하나만 있고,
+             여기서는 대분류 선택과 결과 요약만 담당합니다(중복 id 없음). -->
+        <section class="finder" aria-labelledby="finder-title">
+          <!-- 찾기 제목/사용 설명은 화면의 상단 메뉴·사이드 필터와 중복되어 시각적으로 숨깁니다(sr-only로 접근성 유지). -->
+          <h2 id="finder-title" class="section-title sr-only">전체 찾기</h2>
+
+          <!-- 대분류 선택창은 상단 주메뉴와 중복이므로 화면에서 숨깁니다.
+               (라벨/선택창/ID는 app.js 동기화용으로 그대로 보존합니다.) -->
+          <div class="field" hidden>
+            <label for="major-select" class="sr-only">분류</label>
+            <select id="major-select" class="major-select">
+              <!-- app.js가 채우고 왼쪽 버튼과 양방향 동기화합니다. -->
+            </select>
+          </div>
+
+          <!-- 선택한 추천 분류 칩 + 초기화. 선택이 없으면 숨깁니다. -->
+          <div class="selected-filters" id="selected-filters" hidden>
+            <p class="selected-filters-title sr-only">선택한 분류</p>
+            <div class="chip-row" id="selected-chips" role="list"></div>
+            <button type="button" class="reset-btn" id="selected-reset">초기화</button>
+          </div>
+
+          <p class="field-help sr-only" id="search-help" data-i18n="searchHelpText">
+            공연명·작품명·출연자·장소·날짜를 찾을 수 있습니다. 날짜는 행사의 시작일과 종료일로 찾습니다(예: 2026-12-05, 12/5, 12월 5일).
+          </p>
+
+          <!-- 찾을 항목 추천 목록 (키보드 사용 가능한 button 목록)
+               검색어가 비어 있을 때는 app.js가 이 영역을 숨겨 빈 제목만 남지 않게 합니다. -->
+          <div class="suggestions" id="suggestions" hidden>
+            <p class="suggestions-title" id="suggestions-title">찾을 항목</p>
+            <ul class="suggestion-list" id="suggestion-list" role="list" aria-labelledby="suggestions-title"></ul>
+            <p class="suggestions-empty" id="suggestions-empty" hidden></p>
+          </div>
+
+          <p class="result-count" id="result-count" aria-live="polite"></p>
+        </section>
+
+        <!-- 공연장 화면: 실제 자료의 공연장을 지역·장소로 묶어 보여 줍니다. -->
+        <div id="venue-area" class="venue-area" hidden></div>
+
+        <!-- 공연·방청 영역 -->
+        <div id="events-area">
+          <!-- 음악방송 전용: 방송별 공식 신청 안내(가이드). 음악방송 대분류에서만 표시합니다.
+               가이드는 행사 건수에 합산하지 않으며 events 목록과 별도 영역입니다. -->
+          <div id="broadcast-guide-area" hidden></div>
+
+          <section class="list-section" aria-labelledby="list-title">
+            <h2 id="list-title" class="section-title">행사 목록</h2>
+
+            <!-- 2026-12-14 C안: 상태·보기 / 기간·지역·정렬·초기화를 한 카드로 묶습니다. -->
+            <div class="filter-panel" id="browse-filter-panel">
+              <div class="filter-panel-row filter-panel-top">
+                <!-- 2026-11-21: 대분류(공연 등) 화면의 상태 필터(전체/공연 중/공연 예정).
+                     앱의 statusFilterMatches 판정을 그대로 재사용하며, 음악방송/기타에서는 숨깁니다.
+                     선택 시 요약·카드·건수·사이드 출연자 목록이 같은 조건을 공유합니다. -->
+                <div class="browse-status-filters" id="browse-status-filters" role="group" aria-label="행사 상태 필터" hidden></div>
+                <div class="view-toggle" id="browse-view-toggle" role="group" aria-label="일정 보기 방식">
+                  <button type="button" class="view-toggle-btn is-active" data-view-mode="list" aria-pressed="true" data-i18n="listView" data-i18n-aria="listViewAria" aria-label="목록으로 보기">모아보기</button>
+                  <button type="button" class="view-toggle-btn" data-view-mode="calendar" aria-pressed="false" data-i18n="calendarView">달력</button>
+                </div>
+              </div>
+              <div class="filter-panel-row filter-panel-bottom">
+                <!-- 2026-12-13: 날짜·지역과 목록/달력 전환. 분류·상태 조건과 함께 목록·달력에 적용합니다. -->
+                <div class="schedule-filter-row" id="browse-schedule-filters">
+                  <label class="schedule-filter" for="browse-date-filter">
+                    <span class="schedule-filter-label" data-i18n="period">기간</span>
+                    <select class="schedule-filter-select" id="browse-date-filter">
+                      <option value="all" data-i18n="allDates">전체 일정</option>
+                      <option value="weekend" data-i18n="weekend">이번 주말</option>
+                      <option value="month" data-i18n="month">이번 달</option>
+                    </select>
+                  </label>
+                  <label class="schedule-filter" for="browse-region-filter">
+                    <span class="schedule-filter-label" data-i18n="region">지역</span>
+                    <select class="schedule-filter-select" id="browse-region-filter">
+                      <option value="all" data-i18n="allRegions">전체 지역</option>
+                    </select>
+                  </label>
+                </div>
+                <span class="filter-panel-divider" aria-hidden="true"></span>
+                <!-- 2026-12-11: 정렬 필터. 최신순·평점순·리뷰 많은 순·조회수 많은 순. -->
+                <div class="browse-sort-row" id="browse-sort-row">
+                  <label class="browse-sort-label" for="browse-sort-select">정렬</label>
+                  <select class="browse-sort-select" id="browse-sort-select">
+                    <option value="schedule">일정순</option>
+                    <option value="latest">최신순</option>
+                    <option value="rating">평점순</option>
+                    <option value="reviews">리뷰 많은 순</option>
+                    <option value="views">조회수 많은 순</option>
+                  </select>
+                </div>
+                <button type="button" class="filter-reset" id="browse-filter-reset" data-i18n="resetFilters">초기화</button>
+              </div>
+            </div>
+            <div class="schedule-calendar" id="browse-calendar" hidden></div>
+
+            <!-- 요약 목록: 전체 카드보다 먼저 제목·일정·장소(방송·방청은 방청일/방송일)를 간단히 보여 줍니다.
+                 app.js가 현재 검색·분류 결과와 같은 목록으로 채웁니다. -->
+            <div id="event-summary-area"></div>
+
+            <ul class="card-list" id="event-list"></ul>
+
+            <p class="empty-message" id="empty-message" hidden>
+              <img class="empty-illust" src="assets/img/empty.svg" width="240" height="160" alt="" decoding="async" />
+              <span class="empty-text">조건에 맞는 행사가 없습니다. 검색어나 분류를 바꿔 보세요.</span>
+            </p>
+
+            <p class="empty-message" id="expired-message" hidden>
+              진행 중이거나 예정된 행사가 없습니다.
+            </p>
+
+            <p class="empty-message" id="upcoming-message" hidden>
+              이 분류에는 등록된 행사가 없습니다.
+            </p>
+          </section>
+
+          <section class="detail-section" aria-labelledby="detail-title">
+            <h2 id="detail-title" class="section-title">행사 안내</h2>
+            <div id="detail" class="detail" tabindex="-1">
+              <p class="detail-placeholder">
+                행사를 선택하세요.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        </div>
+        <!-- /browse-view -->
+
+        <!-- 휴대폰 알림 설정 뷰 (유틸리티 탭 '알림 설정') — 1) 휴대폰 푸시  2) 문자(SMS) 수신 -->
+        <div id="push-view" class="utility-view" hidden>
+        <!-- 1) 휴대폰 푸시 알림 (HTTPS 배포 연결됨 · 서버단 검증 통과, Android Chrome 실수신은 미확인) -->
+        <section class="push-section" aria-labelledby="push-title">
+          <h2 id="push-title" class="section-title">기기 알림</h2>
+          <div class="push-notice">
+            <p class="push-help" data-i18n="pushHelp">알림을 받을 기기에서 등록하세요.</p>
+            <p class="push-state" id="push-state" data-i18n="pushPreparing">알림 준비 중</p>
+
+            <div class="push-actions">
+              <button type="button" class="push-btn push-btn-primary" id="push-subscribe" data-i18n="pushSubscribe">알림 등록</button>
+              <button type="button" class="push-btn" id="push-unsubscribe" data-i18n="pushUnsubscribe">알림 해제</button>
+              <button type="button" class="push-btn" id="push-test" data-i18n="pushTest">테스트 알림 보내기</button>
+              <button type="button" class="push-btn" id="push-recheck" data-i18n="pushRecheck">다시 확인</button>
+            </div>
+
+            <p class="push-status" id="push-status" aria-live="polite"></p>
+
+            <p class="block-note" data-i18n="pushPermissionNote">등록할 때 알림 권한을 요청합니다.</p>
+            <p class="block-note" data-i18n="pushIosNote">
+              아이폰(iOS/iPadOS 16.4 이상)은 홈 화면에 추가한 웹 앱에서만 알림을 받을 수 있습니다.
+            </p>
+          </div>
+        </section>
+
+        <!-- 2) 문자(SMS) 수신 번호 등록 — 서버 설정 전에는 '준비 중', 실제 발송 안 함 -->
+        <section class="push-section sms-section" aria-labelledby="sms-title">
+          <h2 id="sms-title" class="section-title">문자 알림</h2>
+          <div class="push-notice">
+            <p class="push-help" data-i18n="smsHelp">입력한 번호는 이 서비스의 문자 알림에만 사용합니다.</p>
+
+            <div class="sms-form">
+              <label class="sms-label" for="sms-phone" data-i18n="smsLabel">휴대폰 번호</label>
+              <input
+                class="sms-input"
+                id="sms-phone"
+                name="sms-phone"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                placeholder="01012345678"
+                data-i18n-placeholder="smsPlaceholder"
+                aria-describedby="sms-hint"
+                maxlength="20"
+              />
+              <p class="sms-hint" id="sms-hint" data-i18n="smsHint">010으로 시작하는 국내 번호를 입력하세요.</p>
+
+              <label class="sms-consent">
+                <input type="checkbox" id="sms-consent" />
+                <span data-i18n="smsConsent">문자 수신에 동의합니다.</span>
+              </label>
+
+              <div class="push-actions">
+                <button type="button" class="push-btn push-btn-primary" id="sms-save" data-i18n="smsSave">전화번호 저장</button>
+                <button type="button" class="push-btn" id="sms-remove" data-i18n="smsRemove">등록 해제</button>
+                <button type="button" class="push-btn" id="sms-test" disabled data-i18n="smsTest">문자 시험 발송</button>
+              </div>
+
+              <p class="push-status" id="sms-status" aria-live="polite"></p>
+              <p class="sms-meta" id="sms-meta"></p>
+            </div>
+
+            <p class="block-note" data-i18n="smsNote2">동의한 경우에만 번호를 저장합니다. 등록을 해제하면 번호와 동의 기록이 삭제됩니다.</p>
+          </div>
+        </section>
+        </div>
+        <!-- /push-view -->
+
+        <!-- 업데이트 상태 뷰 (유틸리티 탭 '업데이트 상태') -->
+        <div id="updates-view" class="utility-view" hidden>
+        <!-- 업데이트 상태 -->
+        <section class="status-section" aria-labelledby="status-title">
+          <h2 id="status-title" class="section-title">업데이트 상태</h2>
+          <div id="update-status" class="update-status"></div>
+        </section>
+        </div>
+        <!-- /updates-view -->
+
+        <!-- 2026-12-15: 오픈·마감·당첨 발표 모아보기 뷰 (유틸리티 탭 '모아보기') -->
+        <div id="collections-view" class="utility-view" hidden>
+        <section class="status-section collections-section" aria-labelledby="collections-title">
+          <h2 id="collections-title" class="section-title">오픈·마감·당첨 발표</h2>
+          <div class="collection-tabs" id="collection-tabs" role="group" aria-label="일정 종류" data-i18n-aria="collectionsFilterLabel"></div>
+          <p class="collection-count" id="collection-count" aria-live="polite"></p>
+          <div id="collection-list" class="collection-list"></div>
+          <p class="empty-message" id="collection-empty" hidden></p>
+        </section>
+        </div>
+        <!-- /collections-view -->
+
+        <!-- 2026-12-15: 찜·최근 본 공연·최근 검색어(이 기기에만 저장, 삭제 기능 포함) 뷰 -->
+        <div id="saved-view" class="utility-view" hidden>
+        <section class="status-section saved-section" aria-labelledby="saved-title">
+          <h2 id="saved-title" class="section-title">내 목록</h2>
+          <p class="saved-note" id="saved-note" data-i18n="savedNote">찜과 최근 기록은 이 기기에만 저장되며 공식 예매·신청과 무관합니다.</p>
+          <div id="saved-content" class="saved-content"></div>
+        </section>
+        </div>
+        <!-- /saved-view -->
+      </main>
+    </div>
+    </div>
+    <!-- /browse-shell -->
+
+    <footer class="site-footer">
+      <nav class="footer-nav" aria-label="하단 메뉴">
+        <a href="#/home" data-footer-nav="home">홈</a>
+        <a href="#/events/concert" data-footer-nav="콘서트">콘서트</a>
+        <a href="#/events/fanmeeting" data-footer-nav="팬미팅">팬미팅</a>
+        <a href="#/events/broadcast" data-footer-nav="음악방송">음악방송</a>
+        <a href="#/events/other" data-footer-nav="기타 행사·방송">기타 행사·방송</a>
+        <a href="#/notifications" data-i18n="alerts">알림 설정</a>
+        <a href="#/updates" data-i18n="updates">업데이트 상태</a>
+        <a href="#/collections" data-i18n="collections">모아보기</a>
+        <a href="#/saved" data-i18n="saved">내 목록</a>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- 섹션 제목 장식 아이콘 매핑(aria-hidden, app.js applySectionIcons가 읽어 붙입니다). -->
+  <div hidden aria-hidden="true">
+    <span id="finder-title-icon" data-icon="🔎"></span>
+    <span id="list-title-icon" data-icon="🎫"></span>
+    <span id="detail-title-icon" data-icon="📋"></span>
+    <span id="push-title-icon" data-icon="🔔"></span>
+    <span id="sms-title-icon" data-icon="✉"></span>
+    <span id="status-title-icon" data-icon="🕒"></span>
+    <span id="collections-title-icon" data-icon="🎫"></span>
+    <span id="saved-title-icon" data-icon="⭐"></span>
+  </div>
+
+  <!-- 일반 script: 별도 설치·호스팅 없이 index.html을 파일로 열어도 작동합니다.
+       로드 순서: events.js → updates.js → poster-local.js(포스터 로컬 자산) → fan-classifications.js(팬미팅 직업 분야 보정) → ratings.js(평점·리뷰) → app.js -->
+  <script src="events.js?v=20261116-theme1"></script>
+  <script src="updates.js?v=20261215-broadcast3"></script>
+  <!-- 2026-12-15: 공식 예매처·공지에서 확인한 상세 보강 자료(행사 id별). -->
+  <script src="event-details.js?v=20261215-detail2"></script>
+  <!-- 2026-12-15: 공식 공연 상세에서 확인한 공통 보강 자료(관람 연령·러닝타임·출연진·공연 시간·소개). -->
+  <script src="event-details-common.js?v=20261216-official6"></script>
+  <!-- 포스터 로컬 자산 sidecar. 원문 주소는 updates.js에 그대로 보존됩니다. -->
+  <script src="poster-local.js?v=20261215-broadcast3"></script>
+  <!-- 팬미팅 직업 분야 보정 sidecar(공식 근거 확인분만). app.js보다 먼저 로드합니다. -->
+  <script src="fan-classifications.js?v=20261117-fanclass1"></script>
+  <!-- 평점·리뷰 수 sidecar(공식 예매처 확인분만). app.js보다 먼저 로드합니다. -->
+  <script src="ratings.js?v=20261211-ratings-final1"></script>
+  <script src="app.js?v=20261216-encorebell1"></script>
+  <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
+  <script src="push-client.js?v=20261216-public1"></script>
+  <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->
+  <script src="sms-client.js?v=20261216-public1"></script>
+</body>
+</html>

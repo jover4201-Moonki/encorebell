@@ -1,0 +1,991 @@
+/* ============================================================================
+   디자인 레퍼런스 반영 레이어 (2026-12-11)
+   ----------------------------------------------------------------------------
+   - styles.css → luxury-theme.css → borderless-theme.css 뒤에 로드되는 마지막
+     시각 레이어입니다. 구조/DOM/자료/동작/문구는 바꾸지 않습니다.
+   - 참고 사이트에서 확인한 공통 원칙만 적용합니다.
+     · 큰 편집형 히어로 + 실제 일정 패널 (29CM, YES24, SAC)
+     · 카드 안에서 제목 → 날짜 → 장소 → 행동 순서 (Melon Ticket, Eventbrite)
+     · 표면 단차와 여백으로 구획, 과한 테두리/그림자 없음 (Linear, Toss)
+     · 상세는 포스터와 핵심 정보를 나란히, 읽는 폭은 좁게 (29CM, Apple)
+     · 키보드 초점·색 대비·모션 최소화 유지
+   - 되돌리려면 index.html에서 이 파일 링크만 제거하면 됩니다.
+   ============================================================================ */
+
+/* ---- 1. 공통 링크: 브라우저 기본 파랑/보라 대신 골드 계열 ---- */
+.card-link a,
+.guide-caption-link,
+.broadcast-guide-card a,
+.summary-section a,
+.detail a:not(.detail-btn):not(.cta),
+.source-list a,
+.disclosure-link a,
+.poster-source-link,
+.summary-source-link,
+.home-empty-link,
+.about-list a,
+.site-footer a {
+  color: var(--gold);
+  text-decoration-color: rgba(231, 211, 168, 0.42);
+  text-underline-offset: 3px;
+}
+.card-link a:visited,
+.guide-caption-link:visited,
+.broadcast-guide-card a:visited,
+.summary-section a:visited,
+.detail a:visited,
+.source-list a:visited,
+.home-empty-link:visited,
+.about-list a:visited,
+.site-footer a:visited {
+  color: var(--gold);
+}
+.card-link a:hover,
+.guide-caption-link:hover,
+.broadcast-guide-card a:hover,
+.summary-section a:hover,
+.detail a:hover,
+.source-list a:hover,
+.home-empty-link:hover,
+.about-list a:hover,
+.site-footer a:hover {
+  color: var(--gold-soft);
+}
+html[data-color-mode="light"] .card-link a,
+html[data-color-mode="light"] .guide-caption-link,
+html[data-color-mode="light"] .broadcast-guide-card a,
+html[data-color-mode="light"] .summary-section a,
+html[data-color-mode="light"] .detail a:not(.detail-btn),
+html[data-color-mode="light"] .source-list a,
+html[data-color-mode="light"] .home-empty-link,
+html[data-color-mode="light"] .about-list a,
+html[data-color-mode="light"] .site-footer a {
+  color: var(--gold-soft);
+}
+html[data-color-mode="light"] .card-link a:visited,
+html[data-color-mode="light"] .broadcast-guide-card a:visited,
+html[data-color-mode="light"] .summary-section a:visited,
+html[data-color-mode="light"] .detail a:visited,
+html[data-color-mode="light"] .source-list a:visited {
+  color: var(--gold-soft);
+}
+/* 캡션 링크는 작은 글씨라 밑줄 대신 짧은 골드 선으로 둡니다. */
+.guide-caption-link {
+  text-decoration: none;
+  border-bottom: 1px solid rgba(231, 211, 168, 0.38);
+  padding-bottom: 1px;
+}
+
+/* ---- 2. 홈 히어로: 왼쪽 편집형 문구 + 오른쪽 '다가오는 일정' 패널 ---- */
+.home-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(300px, 0.72fr);
+  align-items: center;
+  gap: 46px;
+  min-height: 340px;
+  padding: 46px 52px;
+}
+.home-banner-copy {
+  max-width: 660px;
+}
+.home-banner-title {
+  margin-bottom: 16px;
+  font-size: clamp(34px, 3.5vw, 52px);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+.home-banner-text {
+  max-width: 580px;
+  margin-bottom: 24px;
+  font-size: 1rem;
+  line-height: 1.78;
+  word-break: keep-all;
+}
+.home-banner-cta {
+  gap: 12px;
+}
+/* 사진을 숨긴 상태에서도 빈 검정 판이 되지 않도록 은은한 골드 빛만 깔아 둡니다. */
+html[data-hide-banner-images="true"] .home-banner {
+  background-color: #0C0E11 !important;
+  background-image:
+    radial-gradient(860px 420px at 88% 4%, rgba(231, 211, 168, 0.13), transparent 62%),
+    radial-gradient(520px 280px at 8% 100%, rgba(231, 211, 168, 0.05), transparent 72%) !important;
+}
+
+/* 오른쪽 일정 패널: 홈 데이터의 '예정' 행사 중 가까운 3건만 app.js가 채웁니다. */
+.home-banner-agenda {
+  position: relative;
+  min-width: 0;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.035);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.home-banner-agenda[hidden] {
+  display: none !important;
+}
+html:not([data-hide-banner-images="true"]) .home-banner-agenda {
+  display: none !important;
+}
+/* 예정 행사가 하나도 없어 패널이 비어 있으면 오른쪽 빈 열을 남기지 않습니다. */
+html[data-hide-banner-images="true"] .home-banner:not(:has(.home-banner-agenda:not([hidden]))) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home-agenda-label {
+  margin: 0 0 4px;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.home-agenda-title {
+  margin: 0 0 12px;
+  font-family: var(--font-label);
+  font-size: 1.08rem;
+  line-height: 1.35;
+  color: #F2EFE9;
+}
+.home-agenda-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-agenda-link {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 16px;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 8px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.16s ease;
+}
+.home-agenda-link:hover,
+.home-agenda-link:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  text-decoration: none;
+}
+.home-agenda-date {
+  color: var(--gold);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.home-agenda-copy {
+  min-width: 0;
+}
+.home-agenda-event {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #F2EFE9;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.home-agenda-meta {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 2px;
+  color: rgba(244, 240, 232, 0.62);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.home-agenda-arrow {
+  color: var(--gold);
+  font-size: 0.9rem;
+  opacity: 0.68;
+}
+
+/* ---- 3. 분류 히어로: 사진을 숨긴 상태에서는 큰 빈 판 대신 한 줄 편집형 띠 ---- */
+html[data-hide-banner-images="true"] .hero.hero-compact {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  padding: 26px 32px !important;
+}
+/* 사진을 숨긴 상태에서는 어두운 사진 레이어 자체를 없애
+   화이트 모드에서도 히어로가 검은 띠로 남지 않게 합니다. */
+html[data-hide-banner-images="true"] .hero.hero-compact .hero-art {
+  display: none !important;
+}
+html[data-hide-banner-images="true"] .hero.hero-compact .hero-panel {
+  position: static !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 0 0 22px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-hide-banner-images="true"] .hero.hero-compact .hero-panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--gold), rgba(231, 211, 168, 0.15));
+}
+html[data-hide-banner-images="true"] .hero.hero-compact .hero-panel-label {
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+}
+html[data-hide-banner-images="true"] .hero.hero-compact .hero-panel-text {
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+/* ---- 4. 홈 행사 카드: 표면·간격·호버를 조금 더 또렷하게 ---- */
+#home-event-list {
+  gap: 12px;
+}
+#home-event-list .home-card {
+  padding: 12px 14px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+#home-event-list .home-card:hover,
+#home-event-list .home-card:focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--bl-shadow-soft), inset 0 0 0 1px rgba(231, 211, 168, 0.2);
+}
+#home-event-list .event-poster-home {
+  width: 88px;
+  max-width: 88px;
+}
+#home-event-list .event-poster-home img {
+  transition: transform 0.3s ease;
+}
+#home-event-list .home-card:hover .event-poster-home img {
+  transform: scale(1.035);
+}
+#home-event-list .home-card-body .card-title {
+  font-size: 1.02rem;
+}
+#home-event-list .card-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+#home-event-list .card-link a::after {
+  content: "→";
+  font-weight: 400;
+  transition: transform 0.16s ease;
+}
+#home-event-list .card-link a:hover::after,
+#home-event-list .card-link a:focus-visible::after {
+  transform: translateX(3px);
+}
+
+/* ---- 5. 일반 행사 카드: 카드 전체 호버와 포스터 확대, CTA 정리 ---- */
+.card,
+.broadcast-guide-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.card:hover,
+.card:focus-within,
+.broadcast-guide-card:hover,
+.broadcast-guide-card:focus-within {
+  transform: translateY(-2px);
+}
+.card:hover,
+.card:focus-within {
+  box-shadow: var(--bl-shadow-soft), inset 0 0 0 1px rgba(231, 211, 168, 0.2);
+}
+.card-has-poster {
+  gap: 16px;
+}
+.card-has-poster .card-body {
+  display: flex;
+  flex-direction: column;
+}
+.card-has-poster .detail-btn {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+.event-poster img {
+  transition: transform 0.3s ease;
+}
+.card:hover .event-poster img,
+.broadcast-guide-card:hover .event-poster img {
+  transform: scale(1.025);
+}
+.card-status,
+.detail-status {
+  background: rgba(231, 211, 168, 0.14);
+  color: var(--gold-soft);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+}
+html[data-color-mode="light"] .card-status,
+html[data-color-mode="light"] .detail-status {
+  background: #F3ECE0;
+  color: var(--gold-soft);
+}
+
+/* ---- 6. 일정 요약: 텍스트 벽 대신 날짜 타임라인으로 ---- */
+.summary-section {
+  padding: 18px 20px 12px;
+}
+.summary-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.summary-heading::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-gold), transparent);
+}
+.summary-list {
+  position: relative;
+  padding-left: 18px;
+}
+.summary-list::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--line-gold), rgba(231, 211, 168, 0.04));
+}
+.summary-item {
+  position: relative;
+  padding: 10px 12px 10px 14px;
+}
+.summary-item::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 17px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgba(231, 211, 168, 0.12);
+}
+.summary-item:hover {
+  background: var(--bl-surface-2);
+}
+.summary-title {
+  font-weight: 700;
+}
+.summary-status {
+  font-size: 0.72rem;
+  color: var(--gold);
+}
+.summary-meta {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* ---- 7. 음악방송·기타 안내: 이미지 왼쪽, 내용 오른쪽의 가로 카드 ---- */
+.broadcast-guide-card {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  /* 행 간격을 0으로 두고 각 항목의 margin으로 호흡을 만듭니다.
+     (행 간격이 있으면 이미지가 여러 행을 span할 때 카드가 불필요하게 길어집니다.) */
+  gap: 0 18px;
+  align-content: start;
+  padding: 16px;
+}
+.broadcast-guide-card > .event-poster-guide {
+  grid-column: 1;
+  grid-row: 1 / span 20;
+  align-self: start;
+  width: 132px;
+  max-width: 132px;
+  margin: 0;
+}
+.broadcast-guide-card > :not(.event-poster-guide) {
+  margin-bottom: 7px;
+}
+.broadcast-guide-card > :last-child {
+  margin-bottom: 0;
+}
+.broadcast-guide-card > :not(.event-poster-guide) {
+  grid-column: 2;
+}
+.broadcast-guide-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.broadcast-guide-card-head .broadcast-guide-name {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.35;
+}
+.broadcast-guide-method {
+  margin: 2px 0 4px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.broadcast-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+.broadcast-guide-card .broadcast-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 13px;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.broadcast-guide-source {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.broadcast-guide-card .media-caption {
+  padding: 4px 0 0;
+  text-align: left;
+  font-size: 0.64rem;
+}
+.broadcast-guide-card img {
+  border-radius: 10px;
+}
+
+/* ---- 8. 행사 상세: 포스터 + 핵심 정보 2열, 단계·시간표 2열 ---- */
+.detail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  grid-template-areas: "body media";
+  gap: 10px 38px;
+  align-items: start;
+  margin-bottom: 30px;
+}
+.detail-hero-body {
+  grid-area: body;
+  min-width: 0;
+}
+.detail-hero-media {
+  grid-area: media;
+  min-width: 0;
+  margin: 0;
+}
+.detail-hero-title {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-label);
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.28;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+.detail-hero .detail-status {
+  margin: 0 0 16px;
+  padding: 4px 11px;
+}
+.detail-hero .fact-list {
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.detail-hero .fact-list li {
+  margin: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.detail-hero .fact-list li:last-child {
+  border-bottom: 0;
+}
+.detail-hero .detail-summary {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+.detail-hero-media .event-poster-detail {
+  width: 100%;
+  max-width: 300px;
+}
+.detail-hero-media .poster-source {
+  margin-top: 8px;
+}
+.detail-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 26px;
+}
+.detail-columns > .detail-block {
+  margin-bottom: 0;
+}
+.detail-columns .schedule-table th {
+  width: 38%;
+}
+.detail-block-title {
+  font-size: 1.02rem;
+  letter-spacing: 0.01em;
+}
+.detail .step-list,
+.detail .condition-list,
+.detail .source-list {
+  line-height: 1.65;
+  word-break: keep-all;
+}
+.detail .condition-list li,
+.detail .step-list li {
+  margin: 7px 0;
+}
+
+/* 넓은 화면에서는 안내 카드를 2열로 배치해 긴 세로 스크롤을 줄입니다. */
+@media (min-width: 1280px) {
+  .broadcast-guide-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .broadcast-guide-card {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 14px;
+  }
+  .broadcast-guide-card > .event-poster-guide {
+    width: 108px;
+    max-width: 108px;
+  }
+}
+
+/* ---- 9. 좁은 화면: 모든 2열을 한 열로, 히어로 여백 축소 ---- */
+@media (max-width: 980px) {
+  .home-banner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    min-height: 0;
+    padding: 34px 30px;
+  }
+  .home-banner-copy {
+    max-width: none;
+  }
+  .home-banner-agenda {
+    padding: 18px 20px;
+  }
+  .home-agenda-link {
+    grid-template-columns: 58px minmax(0, 1fr) 16px;
+  }
+  .detail-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "body" "media";
+    gap: 20px;
+  }
+  .detail-hero-media {
+    max-width: 300px;
+  }
+  .detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+@media (max-width: 719px) {
+  .home-banner {
+    padding: 26px 22px;
+    gap: 24px;
+  }
+  .home-banner-title {
+    font-size: clamp(28px, 8vw, 38px);
+  }
+  .home-banner-text {
+    font-size: 0.94rem;
+  }
+  .home-banner-agenda {
+    padding: 16px 16px 12px;
+  }
+  /* 좁은 화면에서는 날짜를 제목 위에 쌓아 제목이 날짜 칸으로 파고들지 않게 합니다. */
+  .home-agenda-link {
+    grid-template-columns: minmax(0, 1fr) 14px;
+    grid-template-areas:
+      "date arrow"
+      "copy arrow";
+    gap: 2px 10px;
+    align-items: start;
+    padding: 9px 6px;
+  }
+  .home-agenda-date {
+    grid-area: date;
+    font-size: 0.78rem;
+  }
+  .home-agenda-copy {
+    grid-area: copy;
+  }
+  .home-agenda-arrow {
+    grid-area: arrow;
+    align-self: center;
+  }
+  .home-agenda-event {
+    font-size: 0.88rem;
+  }
+  /* 모바일에서는 가까운 2건만 보여 히어로가 지나치게 길어지지 않게 합니다. */
+  .home-agenda-item:nth-child(n + 3) {
+    display: none;
+  }
+  html[data-hide-banner-images="true"] .hero.hero-compact {
+    padding: 20px 18px !important;
+  }
+  html[data-hide-banner-images="true"] .hero.hero-compact .hero-panel {
+    gap: 6px 12px;
+    padding-left: 16px !important;
+  }
+  html[data-hide-banner-images="true"] .hero.hero-compact .hero-panel-label {
+    font-size: 26px;
+  }
+  html[data-hide-banner-images="true"] .hero.hero-compact .hero-panel-text {
+    font-size: 0.92rem;
+  }
+  #home-event-list .event-poster-home {
+    width: 82px;
+    max-width: 82px;
+  }
+  .card-has-poster {
+    gap: 12px;
+  }
+  .card-has-poster .detail-btn {
+    margin-top: 10px;
+  }
+  .summary-section {
+    padding: 16px 14px 10px;
+  }
+  .summary-item {
+    padding: 9px 8px 9px 12px;
+  }
+  .broadcast-guide-card {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 7px 12px;
+    padding: 13px;
+  }
+  .broadcast-guide-card > .event-poster-guide {
+    width: 96px;
+    max-width: 96px;
+  }
+  .broadcast-guide-card-head .broadcast-guide-name {
+    font-size: 1rem;
+  }
+  .detail-hero-title {
+    font-size: clamp(23px, 7vw, 30px);
+  }
+  .detail-hero-media .event-poster-detail {
+    max-width: 240px;
+  }
+}
+@media (max-width: 380px) {
+  #home-event-list .event-poster-home {
+    width: 74px;
+    max-width: 74px;
+  }
+  .broadcast-guide-card {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+  .broadcast-guide-card > .event-poster-guide {
+    width: 84px;
+    max-width: 84px;
+  }
+}
+
+/* ---- 10. 모션 최소화 설정을 존중합니다 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .home-agenda-link,
+  #home-event-list .home-card,
+  .card,
+  .broadcast-guide-card,
+  .event-poster img,
+  #home-event-list .card-link a::after {
+    transition: none !important;
+  }
+  #home-event-list .home-card:hover,
+  .card:hover,
+  .broadcast-guide-card:hover {
+    transform: none;
+  }
+  #home-event-list .home-card:hover .event-poster-home img,
+  .card:hover .event-poster img,
+  .broadcast-guide-card:hover .event-poster img {
+    transform: none;
+  }
+}
+
+
+/* ---- 2026-12-11: 평점·리뷰 수·조회수와 정렬 필터 ---- */
+.browse-sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 2px 0 16px;
+}
+.browse-sort-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+.browse-sort-select {
+  min-height: 36px;
+  padding: 6px 34px 6px 13px;
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  background: var(--bl-surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.browse-sort-select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.card-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+  margin: 3px 0 4px;
+  padding: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.card-metrics .event-rating,
+.summary-meta .event-rating {
+  color: var(--gold);
+  font-weight: 700;
+}
+.card-metrics .event-reviews,
+.summary-meta .event-reviews,
+.card-metrics .event-views,
+.summary-meta .event-views {
+  color: var(--ink-soft);
+}
+.rating-source-link {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .browse-sort-row {
+    margin-bottom: 12px;
+  }
+  .browse-sort-select {
+    flex: 1 1 auto;
+    min-width: 150px;
+  }
+}
+
+/* ---- 11. 스켈레톤 로딩 (2026-12-12) ---- */
+/* 자료 스크립트를 읽는 동안 실제 목록 자리에 회색 자리 표시를 보여 줍니다. */
+html.app-loading #home-view,
+html.app-loading #browse-shell {
+  display: none !important;
+}
+html:not(.app-loading) .app-skeleton {
+  display: none !important;
+}
+.app-skeleton[hidden] {
+  display: none !important;
+}
+.app-skeleton {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 24px 24px 48px;
+}
+.app-skeleton *,
+.app-skeleton *::before,
+.app-skeleton *::after {
+  box-sizing: border-box;
+}
+.sk-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+.sk-line,
+.sk-chip,
+.sk-poster,
+.event-poster.is-loading {
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(255, 255, 255, 0.12) 37%,
+    rgba(255, 255, 255, 0.06) 63%
+  );
+  background-size: 400% 100%;
+  animation: sk-shimmer 1.4s ease infinite;
+}
+.sk-line {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 14px;
+  border-radius: 8px;
+}
+.sk-line-title {
+  height: 26px;
+  border-radius: 10px;
+}
+.sk-line-short {
+  width: 45%;
+}
+.sk-line-mid {
+  width: 72%;
+}
+.sk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+.sk-chip {
+  display: block;
+  width: 92px;
+  max-width: 100%;
+  height: 34px;
+  border-radius: 999px;
+}
+.sk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.sk-poster {
+  display: block;
+  flex: 0 0 96px;
+  width: 96px;
+  max-width: 96px;
+  height: 144px;
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+}
+.sk-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.sk-timeout {
+  margin: 28px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink-soft, #b9b3a4);
+  opacity: 0;
+  visibility: hidden;
+  animation: sk-reveal 0s 15s forwards;
+}
+@keyframes sk-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+@keyframes sk-reveal {
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+html[data-color-mode="light"] .sk-line,
+html[data-color-mode="light"] .sk-chip,
+html[data-color-mode="light"] .sk-poster,
+html[data-color-mode="light"] .event-poster.is-loading {
+  background-color: rgba(0, 0, 0, 0.06);
+  background-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 25%,
+    rgba(0, 0, 0, 0.1) 37%,
+    rgba(0, 0, 0, 0.06) 63%
+  );
+}
+html[data-color-mode="light"] .sk-card {
+  background: rgba(0, 0, 0, 0.03);
+}
+/* 포스터 이미지: 받는 동안 자리 표시를 보이고, 도착하면 부드럽게 나타납니다. */
+.event-poster img {
+  transition: transform 0.3s ease, opacity 0.2s ease;
+}
+.event-poster.is-loading img {
+  opacity: 0;
+}
+@media (max-width: 640px) {
+  .app-skeleton {
+    padding: 16px 16px 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-line,
+  .sk-chip,
+  .sk-poster,
+  .event-poster.is-loading {
+    animation: none;
+    background-image: none;
+  }
+  .event-poster img {
+    transition: none;
+  }
+}

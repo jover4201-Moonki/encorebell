@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-labelledby="heroTitle heroDesc" preserveAspectRatio="xMidYMid meet">
+  <title id="heroTitle">공연·방청 안내 장식 일러스트</title>
+  <desc id="heroDesc">무대 조명, 티켓, 스피커, 헤드폰, 마이크를 밝은 색 도형으로 그린 장식 그림입니다. 실제 공연 사진이 아닙니다.</desc>
+  <defs>
+    <linearGradient id="hSky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="0.5" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="hBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffe08a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hTicket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/>
+      <stop offset="1" stop-color="#ffc978"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="640" height="300" rx="20" fill="url(#hSky)"/>
+
+  <path d="M0 40 C 90 90, 150 10, 240 60 C 330 110, 400 20, 480 70 C 550 110, 600 60, 640 90 L640 0 L0 0 Z" fill="#ffffff" opacity="0.10"/>
+  <path d="M0 70 C 110 120, 200 40, 320 95 C 440 150, 520 60, 640 120 L640 40 L0 40 Z" fill="#ffffff" opacity="0.08"/>
+
+  <path d="M120 46 L60 300 L200 300 Z" fill="url(#hBeam)" opacity="0.5"/>
+  <path d="M520 46 L460 300 L600 300 Z" fill="url(#hBeam)" opacity="0.5"/>
+  <path d="M320 40 L250 300 L390 300 Z" fill="url(#hBeam)" opacity="0.34"/>
+
+  <g fill="#ffe9a8">
+    <path d="M150 70 l6 14 15 2 -11 11 3 15 -13 -7 -13 7 3 -15 -11 -11 15 -2 z" opacity="0.95"/>
+    <path d="M492 62 l5 11 12 2 -9 8 2 12 -10 -6 -10 6 2 -12 -9 -8 12 -2 z" opacity="0.85"/>
+    <circle cx="300" cy="52" r="3" fill="#cfe9ff"/>
+    <circle cx="368" cy="66" r="2.4" fill="#ffe9a8"/>
+    <circle cx="222" cy="86" r="2.4" fill="#cfe9ff"/>
+    <circle cx="430" cy="92" r="2.8" fill="#ffc978"/>
+  </g>
+
+  <rect x="40" y="238" width="560" height="34" rx="10" fill="#3b1e6e" opacity="0.55"/>
+  <rect x="40" y="238" width="560" height="6" rx="3" fill="#ffe08a" opacity="0.7"/>
+
+  <g>
+    <rect x="72" y="150" width="86" height="120" rx="14" fill="#f3e8ff"/>
+    <circle cx="115" cy="186" r="22" fill="#7c3aed"/>
+    <circle cx="115" cy="186" r="9" fill="#e9d5ff"/>
+    <circle cx="115" cy="234" r="15" fill="#7c3aed"/>
+    <circle cx="115" cy="234" r="6" fill="#e9d5ff"/>
+  </g>
+
+  <g>
+    <path d="M470 208 a52 52 0 0 1 104 0" fill="none" stroke="#22d3ee" stroke-width="12" stroke-linecap="round"/>
+    <rect x="458" y="200" width="28" height="58" rx="14" fill="#0891b2"/>
+    <rect x="558" y="200" width="28" height="58" rx="14" fill="#0891b2"/>
+    <rect x="463" y="208" width="18" height="42" rx="9" fill="#a5f3fc" opacity="0.8"/>
+    <rect x="563" y="208" width="18" height="42" rx="9" fill="#a5f3fc" opacity="0.8"/>
+  </g>
+
+  <g stroke="#e9d5ff" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9">
+    <line x1="320" y1="120" x2="320" y2="236"/>
+    <line x1="300" y1="236" x2="340" y2="236"/>
+  </g>
+  <ellipse cx="320" cy="116" rx="12" ry="16" fill="#f3e8ff"/>
+  <ellipse cx="320" cy="112" rx="7" ry="9" fill="#a855f7"/>
+
+  <g transform="rotate(-8 300 214)">
+    <rect x="244" y="186" width="150" height="58" rx="10" fill="url(#hTicket)"/>
+    <circle cx="269" cy="215" r="7" fill="#7c3aed"/>
+    <g fill="#8a5a00" opacity="0.85">
+      <rect x="288" y="200" width="88" height="6" rx="3"/>
+      <rect x="288" y="213" width="66" height="6" rx="3"/>
+      <rect x="288" y="226" width="76" height="6" rx="3"/>
+    </g>
+    <line x1="369" y1="190" x2="369" y2="240" stroke="#c98a2e" stroke-width="2" stroke-dasharray="4 5"/>
+  </g>
+
+  <path d="M196 262 h36 l8 -14 10 26 9 -18 7 6 h32" fill="none" stroke="#ff8a7a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+  <path d="M430 262 h30 l7 -12 9 22 8 -16 6 6 h28" fill="none" stroke="#8fd94f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+</svg>

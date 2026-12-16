@@ -1,0 +1,593 @@
+/* ============================================================================
+   보더리스(Borderless) 디자인 레이어 (2026-12-11)
+   ----------------------------------------------------------------------------
+   - styles.css / luxury-theme.css 뒤에 한 장만 더 얹는 선택형 스킨입니다.
+   - 구조·문구·자료·동작은 바꾸지 않고, 표면/테두리/간격만 조정합니다.
+   - 회색 1px 테두리 대신 표면 단차(배경 밝기 차이)와 여백으로 구획합니다.
+   - 키보드 초점 링(outline)은 접근성을 위해 그대로 남깁니다.
+   - 되돌리기:
+       powershell -ExecutionPolicy Bypass -File scripts\Set-BorderlessTheme.ps1 -Mode classic
+   - 다시 켜기:
+       powershell -ExecutionPolicy Bypass -File scripts\Set-BorderlessTheme.ps1 -Mode borderless
+   ============================================================================ */
+
+:root {
+  --bl-surface-0: #0E1013;
+  --bl-surface-1: #14161A;
+  --bl-surface-2: #1A1D23;
+  --bl-surface-3: #23272F;
+  --bl-soft: rgba(255, 255, 255, 0.05);
+  --bl-soft-strong: rgba(255, 255, 255, 0.09);
+  --bl-shadow: 0 22px 48px -34px rgba(0, 0, 0, 0.95);
+  --bl-shadow-soft: 0 14px 32px -28px rgba(0, 0, 0, 0.85);
+  --bl-radius-xl: 20px;
+  --bl-radius-lg: 16px;
+  --bl-radius-md: 12px;
+  --bl-radius-sm: 10px;
+  --bl-ring: rgba(231, 211, 168, 0.5);
+}
+
+html[data-color-mode="light"] {
+  --bl-surface-0: #F3EEE5;
+  --bl-surface-1: #FFFFFF;
+  --bl-surface-2: #F1ECE2;
+  --bl-surface-3: #E7DFD0;
+  --bl-soft: rgba(60, 48, 30, 0.05);
+  --bl-soft-strong: rgba(60, 48, 30, 0.09);
+  --bl-shadow: 0 22px 46px -34px rgba(70, 55, 30, 0.28);
+  --bl-shadow-soft: 0 14px 30px -26px rgba(70, 55, 30, 0.22);
+  --bl-ring: rgba(138, 106, 47, 0.42);
+}
+/* 화이트 모드에서도 카드(흰색)가 바탕과 구분되도록 페이지를 따뜻한 미색으로 둡니다. */
+html[data-color-mode="light"] body,
+html[data-color-mode="light"] .app-bg {
+  background-color: #FBF9F4 !important;
+}
+
+/* ---- 1. 장식용 테두리 제거: 표면(배경)과 여백으로만 구획 ---- */
+.home-banner,
+.hero,
+.hero.hero-compact,
+.hero-panel,
+.content,
+.sidebar-details,
+.home-card,
+.card,
+.detail,
+.disclosure-card,
+.push-notice,
+.update-status,
+.summary-section,
+.broadcast-guide,
+.broadcast-guide-card,
+.broadcast-guide-unverified,
+.broadcast-guide-recruit,
+.service-card,
+.selected-filters,
+.empty-message,
+.home-empty,
+.home-disclosure-fold,
+.event-poster,
+.media-caption,
+.top-search,
+.color-mode-btn,
+.major-select,
+.sms-input,
+.filter-btn,
+#major-filters .filter-btn[data-major],
+.filters-sub .filter-btn,
+.home-cat-chip,
+.home-status-chip,
+.home-event-more,
+.chip,
+.chip-selected,
+.reset-btn,
+.cta,
+.detail-btn,
+.push-btn,
+.push-status,
+.broadcast-guide-btn,
+.broadcast-guide-jump-btn,
+.list-more-btn,
+.company-btn,
+.suggestion-btn,
+.schedule-table th,
+.schedule-table td,
+.memory-item,
+.summary-item,
+.section-title,
+.detail-block-title,
+.site-footer,
+.topbar {
+  border: 0 !important;
+}
+
+/* 테두리를 지우면서 사라지는 왼쪽 골드 띠도 함께 정리합니다(선택 상태는 채움색으로 표시). */
+#major-filters .filter-btn[data-major],
+.filters-sub .filter-btn,
+.sidebar .filters .filter-btn,
+.sidebar .filters-sub .filter-btn {
+  border-left: 0 !important;
+}
+
+/* ---- 2. 표면 단차: 바탕 → 큰 패널 → 카드 순으로 밝기를 올립니다 ---- */
+.content,
+.sidebar-details {
+  background: var(--bl-surface-0) !important;
+  box-shadow: none !important;
+}
+.hero,
+.hero.hero-compact {
+  background: var(--bl-surface-1) !important;
+  box-shadow: var(--bl-shadow-soft);
+}
+.hero-panel {
+  background: var(--bl-surface-2) !important;
+  border: 0 !important;
+  border-radius: var(--bl-radius-md);
+  box-shadow: none !important;
+  backdrop-filter: blur(10px);
+}
+html[data-color-mode="light"] .hero-panel {
+  background: #131619 !important;
+  color: #F2EFE9 !important;
+}
+.detail,
+.home-card,
+.card,
+.disclosure-card,
+.push-notice,
+.update-status,
+.summary-section,
+.broadcast-guide,
+.service-card {
+  background: var(--bl-surface-1) !important;
+  box-shadow: none !important;
+}
+.broadcast-guide-card {
+  background: var(--bl-surface-2) !important;
+  box-shadow: none !important;
+}
+.home-empty,
+.home-disclosure-fold,
+.selected-filters,
+.empty-message,
+.broadcast-guide-unverified,
+.broadcast-guide-recruit {
+  background: var(--bl-surface-2) !important;
+  box-shadow: none !important;
+}
+
+/* ---- 3. 라운드: 큰 면은 크게, 작은 조각은 알약형으로 ---- */
+.home-banner,
+.hero,
+.hero.hero-compact {
+  border-radius: var(--bl-radius-xl) !important;
+}
+.content,
+.sidebar-details,
+.detail,
+.push-notice,
+.update-status,
+.summary-section,
+.broadcast-guide,
+.empty-message {
+  border-radius: var(--bl-radius-lg) !important;
+}
+.home-card,
+.card,
+.disclosure-card,
+.broadcast-guide-card,
+.service-card,
+.selected-filters,
+.home-empty,
+.home-disclosure-fold {
+  border-radius: var(--bl-radius-md) !important;
+}
+.chip,
+.home-cat-chip,
+.home-status-chip,
+.home-event-more,
+.cta,
+.detail-btn,
+.push-btn,
+.push-status,
+.broadcast-guide-btn,
+.broadcast-guide-jump-btn,
+.list-more-btn,
+.company-btn,
+.suggestion-btn,
+.reset-btn,
+.filter-btn,
+.major-select,
+.sms-input,
+.top-search {
+  border-radius: 999px;
+}
+.major-select,
+.sms-input,
+.selected-filters,
+.summary-item {
+  border-radius: var(--bl-radius-sm);
+}
+
+/* ---- 4. 상단 헤더: 선 대신 은은한 그림자와 반투명 유리 ---- */
+.topbar {
+  background: rgba(10, 11, 13, 0.9) !important;
+  box-shadow: var(--bl-shadow-soft);
+}
+html[data-color-mode="light"] .topbar {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* 통합 검색: 외곽선 대신 채운 표면 + 초점 링 */
+.top-search {
+  background: var(--bl-surface-2) !important;
+  box-shadow: none !important;
+}
+.top-search:focus-within {
+  background: var(--bl-surface-3) !important;
+  box-shadow: 0 0 0 2px var(--bl-ring) !important;
+}
+#search-input {
+  background: transparent !important;
+}
+.top-search-btn {
+  border-radius: 999px;
+}
+
+/* 색 모드 버튼: 외곽선 없이 표면으로 */
+.color-mode-btn {
+  background: var(--bl-surface-2) !important;
+  border: 0 !important;
+}
+.color-mode-btn:hover {
+  background: var(--bl-surface-3) !important;
+}
+.color-mode-btn.is-active {
+  background: var(--gold) !important;
+  color: #17140E !important;
+}
+
+/* 상단 분류 탭의 선택 표시는 얇은 밑줄 하나만 남깁니다. */
+.primary-link.is-active::after,
+button.primary-link[aria-expanded="true"]::after {
+  height: 2px;
+  bottom: 5px;
+}
+
+/* ---- 5. 홈: 섹션 라벨의 가로선을 없애고 왼쪽 정렬로 ---- */
+.home-section-label {
+  justify-content: flex-start;
+  text-align: left;
+  letter-spacing: 0.18em;
+}
+.home-section-label::before,
+.home-section-label::after {
+  display: none;
+}
+.home-section {
+  padding-top: 34px;
+  padding-bottom: 30px;
+}
+.home-card,
+.card {
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.home-card:hover,
+.card:hover,
+.service-card:hover {
+  background: var(--bl-surface-2) !important;
+  box-shadow: var(--bl-shadow-soft);
+}
+.home-status-chip,
+.home-cat-chip,
+.home-event-more,
+.reset-btn,
+.company-btn,
+.suggestion-btn,
+.list-more-btn,
+.broadcast-guide-btn,
+.broadcast-guide-jump-btn,
+.push-btn {
+  background: var(--bl-surface-2) !important;
+  box-shadow: none !important;
+}
+.home-status-chip:hover,
+.home-cat-chip:hover,
+.home-event-more:hover,
+.reset-btn:hover,
+.company-btn:hover,
+.suggestion-btn:hover,
+.list-more-btn:hover,
+.broadcast-guide-btn:hover,
+.broadcast-guide-jump-btn:hover,
+.push-btn:hover:not(:disabled) {
+  background: var(--bl-surface-3) !important;
+}
+.home-status-chip.is-active,
+.home-cat-chip.is-active,
+.home-event-more:hover,
+.list-more-btn:hover,
+.reset-btn:hover {
+  color: #17140E !important;
+}
+.home-status-chip.is-active,
+.home-cat-chip.is-active {
+  background: var(--gold) !important;
+}
+.home-event-more:hover,
+.list-more-btn:hover,
+.reset-btn:hover {
+  background: var(--gold) !important;
+}
+.home-empty,
+.home-disclosure-fold {
+  border: 0 !important;
+}
+.home-disclosure-fold > summary {
+  border-radius: var(--bl-radius-sm);
+}
+
+/* 홈 카드의 '안내 보기' 링크: 브라우저 기본 파란 링크 대신 골드 링크로 */
+.card-link a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.card-link a:hover {
+  color: var(--gold-soft);
+}
+html[data-color-mode="light"] .card-link a {
+  color: var(--gold-soft);
+}
+
+/* CTA: 외곽선 고스트 대신 은은한 골드 표면 */
+.cta {
+  border: 0 !important;
+  border-radius: 999px;
+}
+.cta-ghost {
+  background: rgba(231, 211, 168, 0.14) !important;
+  color: var(--gold-soft) !important;
+}
+.cta-ghost:hover {
+  background: rgba(231, 211, 168, 0.24) !important;
+}
+
+/* ---- 6. 분류 화면: 사이드바/본문을 선 없는 면으로 ---- */
+.sidebar-details {
+  padding: 16px;
+}
+#major-filters .filter-btn[data-major],
+.filters-sub .filter-btn {
+  background: var(--bl-surface-2);
+  box-shadow: none;
+}
+#major-filters .filter-btn[data-major]:hover,
+.filters-sub .filter-btn:hover {
+  background: var(--bl-surface-3);
+}
+#major-filters .filter-btn[data-major].is-active,
+.filters-sub .filter-btn.is-active {
+  background: var(--gold) !important;
+  color: #17140E !important;
+}
+#major-filters .filter-btn[data-major].is-active .filter-label,
+.filters-sub .filter-btn.is-active .filter-label {
+  color: #17140E !important;
+}
+.sidebar .filters-sub .filter-btn {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.content {
+  padding: 18px;
+}
+
+/* 섹션 제목: 밑줄 제거 */
+.section-title {
+  border-bottom: 0 !important;
+  padding-bottom: 0;
+}
+.detail-block-title {
+  border-bottom: 0 !important;
+  padding-bottom: 0;
+}
+.detail-block {
+  margin-bottom: 26px;
+}
+
+/* 요약 목록: 행 구분선 대신 행 간격/호버 표면 */
+.summary-section {
+  padding: 14px 16px;
+}
+.summary-item {
+  border-top: 0 !important;
+  padding: 8px 10px;
+  border-radius: var(--bl-radius-sm);
+  transition: background-color 0.16s ease;
+}
+.summary-item:hover {
+  background: var(--bl-surface-2);
+}
+.summary-group-heading {
+  padding-left: 2px;
+}
+
+/* 카드 안 포스터/캡션 */
+.event-poster {
+  background: var(--bl-surface-2);
+  border-radius: var(--bl-radius-sm);
+}
+.media-caption {
+  border-top: 0 !important;
+  background: transparent !important;
+}
+
+/* 상세 안내 박스 */
+.detail {
+  padding: 22px;
+}
+.unknown-note,
+.memory-warning,
+.limit-note,
+.schedule-notice,
+.status-note {
+  border: 0 !important;
+  border-radius: var(--bl-radius-sm);
+}
+.memory-item {
+  border-bottom: 0 !important;
+  padding: 7px 0;
+}
+.schedule-table th,
+.schedule-table td {
+  border: 0 !important;
+  padding: 10px 12px;
+}
+.schedule-table tbody tr:nth-child(odd) th,
+.schedule-table tbody tr:nth-child(odd) td {
+  background: var(--bl-surface-2);
+}
+.schedule-table tbody tr:nth-child(even) th,
+.schedule-table tbody tr:nth-child(even) td {
+  background: var(--bl-surface-3);
+}
+.schedule-table th {
+  color: var(--gold);
+}
+
+/* 공시·가이드·유틸리티 */
+.status-note,
+.push-status {
+  background: var(--bl-surface-2) !important;
+  border: 0 !important;
+  border-radius: var(--bl-radius-sm);
+}
+.broadcast-guide-unverified,
+.broadcast-guide-recruit {
+  background: var(--bl-surface-2) !important;
+  border: 0 !important;
+}
+.broadcast-guide-jump-btn {
+  color: var(--ink) !important;
+}
+.broadcast-guide-btn,
+.broadcast-guide-jump-btn {
+  color: var(--gold-soft) !important;
+}
+.broadcast-guide-btn:hover,
+.broadcast-guide-jump-btn:hover {
+  color: #17140E !important;
+}
+.company-btn.is-selected {
+  background: rgba(231, 211, 168, 0.16) !important;
+  color: var(--gold-soft) !important;
+}
+html[data-color-mode="light"] .company-btn.is-selected {
+  background: #F3ECE0 !important;
+  color: var(--gold-soft) !important;
+}
+.sms-input,
+.major-select {
+  background: var(--bl-surface-2) !important;
+  box-shadow: none !important;
+}
+.sms-input:focus-visible,
+.major-select:focus-visible {
+  box-shadow: 0 0 0 2px var(--bl-ring) !important;
+}
+.push-btn-primary {
+  background: var(--gold) !important;
+  color: #17140E !important;
+}
+.push-btn-primary:hover:not(:disabled) {
+  background: var(--gold-soft) !important;
+  color: #17140E !important;
+}
+
+/* 화이트 모드: 진한 브론즈 바탕 위에서는 흰 글자로 대비를 지킵니다. */
+html[data-color-mode="light"] .push-btn-primary,
+html[data-color-mode="light"] .push-btn-primary:hover:not(:disabled),
+html[data-color-mode="light"] .detail-btn,
+html[data-color-mode="light"] .home-event-more:hover,
+html[data-color-mode="light"] .list-more-btn:hover,
+html[data-color-mode="light"] .reset-btn:hover,
+html[data-color-mode="light"] .broadcast-guide-btn:hover,
+html[data-color-mode="light"] .broadcast-guide-jump-btn:hover,
+html[data-color-mode="light"] .home-status-chip.is-active,
+html[data-color-mode="light"] .home-cat-chip.is-active,
+html[data-color-mode="light"] #major-filters .filter-btn[data-major].is-active,
+html[data-color-mode="light"] .filters-sub .filter-btn.is-active {
+  color: #FFFFFF !important;
+}
+html[data-color-mode="light"] #major-filters .filter-btn[data-major].is-active .filter-label,
+html[data-color-mode="light"] .filters-sub .filter-btn.is-active .filter-label {
+  color: #FFFFFF !important;
+}
+/* 홈 배너는 화이트 모드에서도 어두운 사진/표면 위이므로 샴페인 골드 CTA를 유지합니다. */
+html[data-color-mode="light"] .home-banner .cta-primary {
+  background: #E7D3A8 !important;
+  color: #17140E !important;
+}
+html[data-color-mode="light"] .home-banner .cta-ghost {
+  background: rgba(231, 211, 168, 0.16) !important;
+  color: #F0E2C2 !important;
+}
+.site-footer {
+  border-top: 0 !important;
+  margin-top: 26px;
+  padding-top: 22px;
+}
+
+/* 아이콘 타일의 1px 테두리만 제거(아이콘/사진 색은 그대로) */
+.filter-icon,
+.filter-icon.utility-icon,
+.filter-icon.section-icon,
+.filter-icon.tab-icon,
+.filter-icon.nav-menu-icon,
+.filter-icon.nav-menu-icon-glyph,
+.filter-icon.chip-icon,
+.filter-icon.panel-icon,
+.filter-icon.filter-icon-sub,
+.filter-icon.filter-icon-major,
+.utility-icon,
+.section-icon,
+.section-icon-img,
+.tab-icon,
+.nav-menu-icon,
+.nav-menu-icon-glyph,
+.chip-icon,
+.panel-icon,
+.shortcut-icon,
+.service-card-icon,
+.section-title .section-icon-img,
+.section-title .section-icon img,
+.filter-icon-major img,
+.filter-icon-sub img,
+.empty-message .empty-illust {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ---- 7. 접근성: 장식 테두리는 없애도 초점 링은 유지 ---- */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-card,
+  .card,
+  .service-card,
+  .summary-item {
+    transition: none;
+  }
+}

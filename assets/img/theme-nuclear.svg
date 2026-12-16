@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="nSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9f6f3"/>
+      <stop offset="1" stop-color="#e0f3ec"/>
+    </linearGradient>
+    <radialGradient id="nAtom" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#81ceb9"/>
+      <stop offset="1" stop-color="#43bd9a"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#nSky)"/>
+  <circle cx="1300" cy="190" r="150" fill="#f1ecf3" opacity="0.4"/>
+  <!-- 원자 (좌측) -->
+  <g transform="translate(440 440)">
+    <g fill="none" stroke="#43bd9a" stroke-width="9" opacity="0.7">
+      <ellipse cx="0" cy="0" rx="230" ry="90"/>
+      <ellipse cx="0" cy="0" rx="230" ry="90" transform="rotate(60)"/>
+      <ellipse cx="0" cy="0" rx="230" ry="90" transform="rotate(120)"/>
+    </g>
+    <circle cx="0" cy="0" r="52" fill="url(#nAtom)"/>
+    <circle cx="0" cy="0" r="26" fill="#e9f6f3" opacity="0.6"/>
+    <circle cx="230" cy="0" r="20" fill="#81ceb9"/>
+    <circle cx="-115" cy="-199" r="20" fill="#81ceb9"/>
+    <circle cx="-115" cy="199" r="20" fill="#81ceb9"/>
+  </g>
+  <!-- 원자력 발전소 냉각탑 (우측) -->
+  <g transform="translate(980 300)">
+    <path d="M60 0 C 20 160, 30 360, 0 500 H360 C 330 360, 340 160, 300 0 Z" fill="#b3dfcf" stroke="#43bd9a" stroke-width="6"/>
+    <path d="M60 0 C 20 160, 30 360, 0 500 H360 C 330 360, 340 160, 300 0 Z" fill="none" stroke="#43bd9a" stroke-width="6"/>
+    <path d="M30 60 C 110 100, 250 100, 330 60" fill="none" stroke="#43bd9a" stroke-width="5" opacity="0.6"/>
+    <path d="M20 200 C 110 240, 250 240, 340 200" fill="none" stroke="#43bd9a" stroke-width="5" opacity="0.6"/>
+    <!-- 증기 -->
+    <g fill="#f1ecf3" opacity="0.7">
+      <circle cx="180" cy="-50" r="46"/>
+      <circle cx="120" cy="-90" r="34"/>
+      <circle cx="240" cy="-96" r="38"/>
+    </g>
+  </g>
+  <!-- 전력 심볼(작게) -->
+  <g transform="translate(760 200)" fill="#81ceb9" opacity="0.7">
+    <path d="M0 0 L-26 70 L6 60 L-14 130 L36 46 L2 54 L28 0 Z"/>
+  </g>
+</svg>

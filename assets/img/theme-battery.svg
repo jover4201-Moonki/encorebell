@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="baSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef6e9"/>
+      <stop offset="1" stop-color="#e5f3df"/>
+    </linearGradient>
+    <linearGradient id="baBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c6e4b8"/>
+      <stop offset="1" stop-color="#95cc82"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#baSky)"/>
+  <circle cx="1330" cy="190" r="150" fill="#f1ecf3" opacity="0.4"/>
+  <!-- 큰 배터리 (중앙) -->
+  <g transform="translate(650 250)">
+    <!-- 단자 -->
+    <rect x="180" y="-60" width="90" height="60" rx="14" fill="#6cbb4d"/>
+    <rect x="330" y="-40" width="70" height="40" rx="10" fill="#6cbb4d"/>
+    <!-- 본체 -->
+    <rect x="0" y="0" width="460" height="420" rx="34" fill="url(#baBody)" stroke="#6cbb4d" stroke-width="7"/>
+    <!-- 충전 게이지 -->
+    <g fill="#edf8e7" opacity="0.9">
+      <rect x="60" y="70" width="340" height="46" rx="14"/>
+      <rect x="60" y="146" width="340" height="46" rx="14"/>
+      <rect x="60" y="222" width="240" height="46" rx="14"/>
+    </g>
+    <!-- 번개 -->
+    <path d="M250 300 L200 380 H 250 L 210 470 L 300 360 H 248 L 288 300 Z" fill="#f7f7e8" stroke="#6cbb4d" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+  <!-- 작은 배터리들 -->
+  <g transform="translate(150 400) rotate(-12)">
+    <rect x="0" y="0" width="130" height="260" rx="22" fill="#b5dca3" stroke="#6cbb4d" stroke-width="5"/>
+    <rect x="40" y="-26" width="50" height="30" rx="8" fill="#6cbb4d"/>
+    <g fill="#6cbb4d" opacity="0.5">
+      <rect x="26" y="40" width="78" height="24" rx="10"/>
+      <rect x="26" y="86" width="78" height="24" rx="10"/>
+      <rect x="26" y="132" width="52" height="24" rx="10"/>
+    </g>
+  </g>
+  <!-- 충전 표시 -->
+  <g transform="translate(1250 620)">
+    <circle r="80" fill="#c6e4b8" opacity="0.85"/>
+    <path d="M10 -50 L-30 20 H 6 L-14 60 L 44 -10 H 6 L 34 -50 Z" fill="#f7f7e8"/>
+  </g>
+  <!-- 궤도/전자 -->
+  <g fill="#95cc82" opacity="0.6">
+    <circle cx="820" cy="740" r="16"/>
+    <circle cx="1080" cy="700" r="12"/>
+    <circle cx="420" cy="200" r="14"/>
+  </g>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="shSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9edf7"/>
+      <stop offset="1" stop-color="#e5ebf5"/>
+    </linearGradient>
+    <linearGradient id="shHull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9eb3d6"/>
+      <stop offset="1" stop-color="#6087c3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#shSky)"/>
+  <circle cx="1320" cy="190" r="150" fill="#f1ecf3" opacity="0.4"/>
+  <!-- 파도 -->
+  <g fill="#a4bcdd" opacity="0.5">
+    <path d="M0 700 C 200 660, 400 740, 600 700 C 800 660, 1000 740, 1200 700 C 1400 660, 1500 720, 1600 700 V 900 H 0 Z"/>
+    <path d="M0 780 C 220 740, 420 820, 640 780 C 860 740, 1060 820, 1280 780 C 1440 752, 1520 800, 1600 780 V 900 H 0 Z" opacity="0.7"/>
+  </g>
+  <!-- 큰 선박 (중앙) -->
+  <g transform="translate(500 380)">
+    <path d="M-40 220 H 680 L 600 340 H 60 Z" fill="url(#shHull)"/>
+    <path d="M-40 220 H 680 L 600 340 H 60 Z" fill="none" stroke="#3b609b" stroke-width="6"/>
+    <rect x="80" y="60" width="360" height="160" rx="10" fill="#e8eef7"/>
+    <g fill="#6087c3" opacity="0.85">
+      <rect x="110" y="90" width="60" height="46" rx="6"/><rect x="190" y="90" width="60" height="46" rx="6"/><rect x="270" y="90" width="60" height="46" rx="6"/><rect x="350" y="90" width="60" height="46" rx="6"/>
+      <rect x="110" y="152" width="60" height="46" rx="6"/><rect x="190" y="152" width="60" height="46" rx="6"/><rect x="270" y="152" width="60" height="46" rx="6"/><rect x="350" y="152" width="60" height="46" rx="6"/>
+    </g>
+    <!-- 굴뚝 -->
+    <rect x="140" y="-20" width="50" height="90" rx="8" fill="#7390c6"/>
+    <rect x="250" y="-40" width="50" height="110" rx="8" fill="#7390c6"/>
+    <!-- 연기 -->
+    <g fill="#f1ecf3" opacity="0.7">
+      <circle cx="165" cy="-50" r="26"/><circle cx="210" cy="-80" r="20"/>
+      <circle cx="275" cy="-80" r="30"/><circle cx="330" cy="-110" r="22"/>
+    </g>
+  </g>
+  <!-- 닻 -->
+  <g transform="translate(1230 620)" fill="none" stroke="#6087c3" stroke-width="14" stroke-linecap="round" opacity="0.85">
+    <circle cx="0" cy="-60" r="26"/>
+    <line x1="0" y1="-34" x2="0" y2="90"/>
+    <line x1="-60" y1="-10" x2="60" y2="-10"/>
+    <path d="M-70 40 C -70 100, -30 120, 0 120 C 30 120, 70 100, 70 40"/>
+  </g>
+</svg>

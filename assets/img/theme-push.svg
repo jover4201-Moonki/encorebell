@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1e0"/>
+      <stop offset="1" stop-color="#ffe0ef"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#pSky)"/>
+  <circle cx="1300" cy="180" r="150" fill="#ffd0a8" opacity="0.5"/>
+  <circle cx="220" cy="740" r="170" fill="#ffc2de" opacity="0.5"/>
+  <!-- 큰 종 -->
+  <g transform="translate(820 340)">
+    <path d="M-150 60 a150 150 0 0 1 300 0 z" fill="#ffb55e" opacity="0.75"/>
+    <rect x="-30" y="-180" width="60" height="60" rx="18" fill="#ff9ec2" opacity="0.8"/>
+    <circle cx="0" cy="80" r="26" fill="#ffffff" opacity="0.85"/>
+  </g>
+  <circle cx="500" cy="300" r="40" fill="#ffffff" opacity="0.55"/>
+  <circle cx="1150" cy="640" r="52" fill="#ffffff" opacity="0.4"/>
+</svg>

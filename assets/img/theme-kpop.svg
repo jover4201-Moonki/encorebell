@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="kSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8eef7"/>
+      <stop offset="1" stop-color="#3f5697"/>
+    </linearGradient>
+    <linearGradient id="kBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b5d6ea" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#b5d6ea" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="kBeam2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9b1d5" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#e9b1d5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="kBeam3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9dab1" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#e9dab1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#e8eef7"/>
+  <rect y="360" width="1600" height="540" fill="url(#kSky)"/>
+  <!-- 무대 조명 빔 (다양한 색) -->
+  <path d="M180 40 L60 620 L360 620 Z" fill="url(#kBeam)" opacity="0.75"/>
+  <path d="M520 30 L380 640 L680 640 Z" fill="url(#kBeam2)" opacity="0.7"/>
+  <path d="M1080 30 L960 640 L1240 640 Z" fill="url(#kBeam3)" opacity="0.7"/>
+  <path d="M1420 40 L1300 620 L1580 620 Z" fill="url(#kBeam)" opacity="0.75"/>
+  <!-- 조명 기구 -->
+  <g>
+    <circle cx="180" cy="52" r="34" fill="#3c528a"/>
+    <circle cx="180" cy="52" r="20" fill="#b5d6ea"/>
+    <circle cx="520" cy="46" r="34" fill="#3c528a"/>
+    <circle cx="520" cy="46" r="20" fill="#e9b1d5"/>
+    <circle cx="1080" cy="46" r="34" fill="#3c528a"/>
+    <circle cx="1080" cy="46" r="20" fill="#e9dab1"/>
+    <circle cx="1420" cy="52" r="34" fill="#3c528a"/>
+    <circle cx="1420" cy="52" r="20" fill="#b5d6ea"/>
+  </g>
+  <rect x="0" y="0" width="1600" height="40" fill="#3a4a88"/>
+  <!-- 무대 바닥 라인 -->
+  <rect x="0" y="640" width="1600" height="14" fill="#b5d6ea" opacity="0.55"/>
+  <rect x="0" y="654" width="1600" height="246" fill="#394888" opacity="0.55"/>
+  <!-- 관객 실루엣 -->
+  <g fill="#2b3669" opacity="0.5">
+    <circle cx="180" cy="780" r="34"/><rect x="142" y="810" width="76" height="90" rx="20"/>
+    <circle cx="380" cy="810" r="30"/><rect x="346" y="838" width="68" height="62" rx="18"/>
+    <circle cx="600" cy="790" r="36"/><rect x="560" y="820" width="80" height="80" rx="22"/>
+    <circle cx="820" cy="812" r="30"/><rect x="786" y="840" width="68" height="60" rx="18"/>
+    <circle cx="1040" cy="788" r="36"/><rect x="1000" y="818" width="80" height="82" rx="22"/>
+    <circle cx="1260" cy="810" r="30"/><rect x="1226" y="838" width="68" height="62" rx="18"/>
+    <circle cx="1460" cy="784" r="34"/><rect x="1422" y="814" width="76" height="86" rx="20"/>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8f3e8"/>
+      <stop offset="1" stop-color="#f1e8d2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#pSky)"/>
+  <circle cx="1300" cy="190" r="150" fill="#f1ecf3" opacity="0.4"/>
+  <!-- 송전탑 (좌측) -->
+  <g transform="translate(360 180)" fill="none" stroke="#cba651" stroke-width="14" stroke-linecap="round">
+    <path d="M0 620 L120 0 L240 620"/>
+    <path d="M60 180 h120 M40 300 h160 M20 440 h200"/>
+    <path d="M120 0 L120 620"/>
+    <path d="M0 620 h240"/>
+  </g>
+  <!-- 송전탑 (우측) -->
+  <g transform="translate(1120 240) scale(0.85)" fill="none" stroke="#cba651" stroke-width="14" stroke-linecap="round" opacity="0.9">
+    <path d="M0 620 L120 0 L240 620"/>
+    <path d="M60 180 h120 M40 300 h160 M20 440 h200"/>
+    <path d="M120 0 L120 620"/>
+    <path d="M0 620 h240"/>
+  </g>
+  <!-- 전선 -->
+  <g fill="none" stroke="#c69f47" stroke-width="7" opacity="0.7" stroke-linecap="round">
+    <path d="M420 180 C 700 300, 900 300, 1180 240"/>
+    <path d="M400 300 C 700 420, 920 420, 1220 360"/>
+    <path d="M380 440 C 700 560, 940 560, 1260 480"/>
+  </g>
+  <!-- 번개 -->
+  <path d="M760 300 L700 520 L790 500 L720 720 L880 460 L790 480 L860 300 Z" fill="#eaddb8" stroke="#d8bd85" stroke-width="6" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,2984 @@
+/* 공연·방청 준비 안내 — 화면 모양
+   테마: 흰색·크림 바탕 + 코랄·세이지·머스타드 포인트(잇다웹 톤앤톤 컬러풀 참고, 독창 재구성).
+   실제 템플릿(api.itdaweb.com/uploads/demos/living-furniture-colorful-02)의 색·타이포·괘선·여백
+   "규칙"만 참고하고 가구 상품/이미지/코드는 복제하지 않았습니다.
+   글꼴: 전체를 하나의 고딕 스택으로 통일하고, 앱에 넣은 나눔바른고딕 OTF를 씁니다.
+   앱 전용 SVG 아이콘/그림을 씁니다. */
+
+/* ---- 글꼴 정책 ----
+   이전에 로컬 Gugi/DoHyeon/Jua 장식 글꼴을 @font-face로 싣고 제목·라벨에 나눠 썼으나,
+   사용자 요청으로 전체 글씨체를 한 고딕 스택으로 통일했습니다.
+   2026-12-14 사용자 요청: 첨부한 나눔바른고딕 OTF를 앱에 직접 넣어 씁니다.
+   - 보통 글씨: NanumBarunGothicLight.otf (300/400)
+   - 강조 글씨: NanumBarunGothicBold.otf (700)
+   인터넷 CDN이 막혀도 같은 모양이 나오도록 로컬 파일을 먼저 씁니다. */
+
+@font-face {
+  font-family: "NanumBarunGothicApp";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
+}
+@font-face {
+  font-family: "NanumBarunGothicApp";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
+}
+@font-face {
+  font-family: "NanumBarunGothicApp";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("assets/fonts/NanumBarunGothicBold.otf") format("opentype");
+}
+/* 2026-12-16 사용자 요청: '보러갈래?' 로고 글꼴을 나눔손글씨 암스테르담으로 지정합니다.
+   원본은 Regular(400) 한 가지 굵기이며, 로고에서는 font-weight 900 합성 굵기로 더 굵게 표시합니다. */
+@font-face {
+  font-family: "NanumAmSeuTeReuDamApp";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/NanumAmSeuTeReuDam.woff2?v=20261216-logo1") format("woff2");
+}
+
+:root {
+  /* 페이지 여백(반응형). .page padding과 .topbar 음수 margin이 항상 같은 값을
+     쓰도록 한 변수로 묶어 360px 이하에서도 가로 넘침이 생기지 않게 합니다. */
+  --page-pad: 16px;      /* 좌우 */
+  --page-pad-top: 16px;  /* 위 */
+  /* 컬러풀 가구 테마 팔레트: 흰색·크림 바탕 위 코랄/세이지/머스타드 포인트.
+     (템플릿 실제 값: 코랄 #F25F3A, 블루 포인트 #2749D8, 크림 #FDEFE8, 샌드 #F5F1E8,
+      코랄 텍스트 #C2401D, 진한 잉크 #1F1F1F / 보조 #555) */
+  --forest: #F25F3A;         /* 코랄(브랜드·선택 강조 기본, 이전 보라 대체) */
+  --forest-2: #F25F3A;       /* 코랄 */
+  --forest-deep: #C2401D;    /* 진한 코랄 (테두리·선택·버튼) */
+  --sage: #6E8B74;           /* 세이지(차분한 초록 회색) */
+  --sage-soft: #EDF2EC;      /* 세이지 옅은 바탕 */
+  --olive-gold: #C29A3E;     /* 머스타드(금색 포인트) */
+  --olive-gold-soft: #F6EFDC;/* 머스타드 옅은 바탕 */
+  --ivory: #FFFFFF;          /* 흰색 바탕 */
+  --ivory-2: #F7F6F2;
+  --charcoal: #1F1F1F;       /* 진한 본문 잉크 */
+  --charcoal-soft: #555555;  /* 보조 글씨 */
+
+  --bg: #FFFFFF;             /* 흰색 바탕(템플릿 기본) */
+  --bg-2: #F7F6F2;
+  --cream: #FDEFE8;          /* 크림(코랄빛 옅은 바탕, Event 영역) */
+  --sand: #F5F1E8;           /* 샌드(따뜻한 옅은 바탕) */
+  --card-bg: #ffffff;        /* 카드는 밝고 명확하게 */
+  --ink: #1F1F1F;            /* 진한 본문 */
+  --ink-soft: #555555;
+  --accent: #F25F3A;         /* 코랄 강조 */
+  --accent-dark: #C2401D;
+  --accent-soft: #FDEFE8;
+  --coral: #F25F3A;          /* 코랄 (템플릿 실제 값) */
+  --coral-soft: #FDEFE8;
+  --cyan: #2749D8;           /* 템플릿 포인트 블루 */
+  --cyan-soft: #EAF1FF;
+  --lime: #6E8B74;           /* 세이지 (기존 라임 대체) */
+  --lime-soft: #EDF2EC;
+  --line: #E3E3E3;           /* 카드 위 가는 선 (템플릿 --c-line) */
+  --line-gold: #CFCFCF;      /* 진한 선 (템플릿 --c-line-d) */
+  --warn-bg: #F6EFDC;
+  --warn-line: #E4CE93;
+  --focus: #C2401D;          /* 코랄 focus ring */
+
+  /* 소분류(장르·가수, 기업 분야): 항목마다 밝은 포인트 (기본은 세이지). */
+  --sub: #6E8B74;
+  --sub-soft: #EDF2EC;
+  --sub-active: #C2401D;
+  --sub-focus: #C2401D;
+
+  /* 제목 계층: 전체를 하나의 고딕 스택으로 통일(장식 글꼴 제거).
+     로고/큰 제목/라벨/세리프 변수 모두 같은 스택을 가리켜 규칙을 정리합니다.
+     2026-11-21: 나눔바른고딕(웹폰트 + PC용 로컬 폰트)을 맨 앞에 두어 모든 화면/입력에 적용합니다. */
+  --font-gothic: "NanumBarunGothicApp", "NanumBarunGothic", "NanumBarunGothicOTF", "나눔바른고딕", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-serif: var(--font-gothic);
+  --font-logo: "NanumAmSeuTeReuDamApp", var(--font-gothic);
+  --font-display: var(--font-gothic);
+  --font-label: var(--font-gothic);
+
+  /* 카드·버튼: 밝은 면 + 절제된 그림자(무거운 보라 그림자 제거). */
+  --major-grad: #ffffff;
+  --major-grad-active: linear-gradient(160deg, #F25F3A 0%, #C2401D 100%);
+  --sub-grad: #ffffff;
+  --sub-grad-active: linear-gradient(160deg, #F25F3A 0%, #C2401D 100%);
+  --major-shadow: 0 1px 4px rgba(31, 31, 31, 0.08);
+  --sub-shadow: 0 1px 3px rgba(31, 31, 31, 0.07);
+  --sidebar-grad: linear-gradient(180deg, #FFFFFF 0%, #F7F6F2 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  /* 앱 바탕 배경: 테마 색은 .app-bg 레이어가 담당합니다.
+     이미지 로드에 실패해도 .app-bg 색상은 그대로 남아 읽기 쉬운 바탕을 유지합니다. */
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-gothic);
+  font-size: 16px;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+
+/* 큰 제목·히어로 제목 계층: 고딕 700으로 또렷하게 */
+h1, .hero-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+/* 작은 제목·소제목 계층: 고딕 700 (영역별 색은 개별 규칙에서) */
+h2, h3, .section-title, .subsection-title {
+  font-family: var(--font-label);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+/* ---- 앱 바탕 배경 레이어 (대분류·소분류별 테마) ----
+   .app-bg: 흰색/크림 바탕색(항상 유지) / .app-bg-art: 주제별 대표 그림(은은하게).
+   두 레이어 모두 fixed·pointer-events:none 으로 본문 콘텐츠를 가리지 않습니다.
+   카드/글자는 밝은 배경 위에 남아 가독성을 유지합니다. */
+.app-bg,
+.app-bg-art {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* background-image는 보간되지 않으므로 transition에 넣지 않습니다.
+     색상만 부드럽게 바뀌고 그림은 즉시 교체됩니다. */
+  transition: background-color 0.35s ease;
+}
+.app-bg {
+  background-color: var(--theme-bg, #FFFFFF);
+  background-image: var(--theme-wash, none);
+}
+.app-bg-art {
+  background-image: var(--theme-art, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  /* 모티프가 잘리지 않도록 cover 대신 contain 으로 전체 그림을 보여줍니다.
+     화면 전체 크기를 채우며, 은은한 바탕 그림 역할(투명 레이어)을 유지합니다. */
+  background-size: contain;
+  /* 컬러풀 가구 톤: 그림이 뒤에서 은은하게 비칩니다(본문 카드 가독성 우선, 채도/투명도 절제). */
+  opacity: 0.16;
+}
+/* 대분류별 기본 테마 색: 흰색/크림/샌드 바탕 + 코랄·세이지·블루·머스타드의 은은한 워시.
+   (장르/분야를 고르면 더 구체적인 색으로 덮습니다.) 채도와 opacity는 절제합니다. */
+body[data-theme="공연"] { --theme-bg: #FFFFFF; --theme-wash: radial-gradient(1100px 480px at 82% -10%, rgba(242, 95, 58, 0.10), transparent 62%), radial-gradient(900px 420px at -8% 8%, rgba(194, 154, 62, 0.08), transparent 60%); }
+body[data-theme="팬미팅"] { --theme-bg: #FDEFE8; --theme-wash: radial-gradient(1100px 480px at 82% -10%, rgba(242, 95, 58, 0.14), transparent 62%), radial-gradient(900px 420px at -8% 8%, rgba(194, 64, 29, 0.08), transparent 60%); }
+body[data-theme="음악방송"] { --theme-bg: #F7F6F2; --theme-wash: radial-gradient(1100px 480px at 82% -10%, rgba(39, 73, 216, 0.10), transparent 62%), radial-gradient(900px 420px at -8% 8%, rgba(110, 139, 116, 0.08), transparent 60%); }
+body[data-theme="기업공시"] { --theme-bg: #F5F1E8; --theme-wash: radial-gradient(1100px 480px at 82% -10%, rgba(110, 139, 116, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 8%, rgba(194, 154, 62, 0.10), transparent 60%); }
+/* 장르 소분류 테마 색: 밝은 포인트 */
+body[data-theme="K-pop"] { --theme-bg: #FDEFE8; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(242, 95, 58, 0.14), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(39, 73, 216, 0.08), transparent 60%); }
+body[data-theme="발라드"] { --theme-bg: #F7F6F2; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(39, 73, 216, 0.10), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(110, 139, 116, 0.08), transparent 60%); }
+body[data-theme="70·80"] { --theme-bg: #F6EFDC; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(194, 154, 62, 0.14), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(242, 95, 58, 0.08), transparent 60%); }
+body[data-theme="트로트"] { --theme-bg: #FDEFE8; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(194, 64, 29, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(194, 154, 62, 0.08), transparent 60%); }
+body[data-theme="뮤지컬"] { --theme-bg: #F5F1E8; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(242, 95, 58, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(194, 154, 62, 0.08), transparent 60%); }
+/* 기업 분야 소분류 테마 색 (11개): 절제된 포인트 */
+body[data-theme="반도체"] { --theme-bg: #F7F6F2; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(39, 73, 216, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(39, 73, 216, 0.06), transparent 60%); }
+body[data-theme="전력"] { --theme-bg: #F6EFDC; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(194, 154, 62, 0.14), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(194, 154, 62, 0.08), transparent 60%); }
+body[data-theme="전선"] { --theme-bg: #F5F1E8; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(194, 64, 29, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(194, 154, 62, 0.08), transparent 60%); }
+body[data-theme="바이오"] { --theme-bg: #EDF2EC; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(110, 139, 116, 0.14), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(110, 139, 116, 0.08), transparent 60%); }
+body[data-theme="제약"] { --theme-bg: #EDF2EC; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(110, 139, 116, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(39, 73, 216, 0.06), transparent 60%); }
+body[data-theme="원자력"] { --theme-bg: #F6EFDC; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(194, 154, 62, 0.14), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(110, 139, 116, 0.08), transparent 60%); }
+body[data-theme="건설"] { --theme-bg: #F5F1E8; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(194, 154, 62, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(194, 64, 29, 0.08), transparent 60%); }
+body[data-theme="조선"] { --theme-bg: #F7F6F2; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(39, 73, 216, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(39, 73, 216, 0.06), transparent 60%); }
+body[data-theme="로봇"] { --theme-bg: #F7F6F2; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(39, 73, 216, 0.10), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(110, 139, 116, 0.08), transparent 60%); }
+body[data-theme="2차전지"] { --theme-bg: #EDF2EC; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(110, 139, 116, 0.14), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(194, 154, 62, 0.08), transparent 60%); }
+body[data-theme="ESS"] { --theme-bg: #EDF2EC; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(110, 139, 116, 0.14), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(110, 139, 116, 0.08), transparent 60%); }
+/* 유틸리티 탭 전용 테마 색 (알림/업데이트/안내) */
+body[data-theme="알림설정"] { --theme-bg: #FDEFE8; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(242, 95, 58, 0.14), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(194, 154, 62, 0.08), transparent 60%); }
+body[data-theme="업데이트상태"] { --theme-bg: #F7F6F2; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(39, 73, 216, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(110, 139, 116, 0.06), transparent 60%); }
+body[data-theme="이용안내"] { --theme-bg: #F5F1E8; --theme-wash: radial-gradient(1100px 500px at 84% -12%, rgba(194, 154, 62, 0.12), transparent 62%), radial-gradient(900px 420px at -8% 10%, rgba(242, 95, 58, 0.08), transparent 60%); }
+
+/* 모션 최소화 선호 시 배경 전환도 끕니다. */
+@media (prefers-reduced-motion: reduce) {
+  .app-bg,
+  .app-bg-art {
+    transition: none;
+  }
+}
+
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--page-pad-top) var(--page-pad) 48px;
+}
+
+/* 화면 낭독기 전용 텍스트(레이블 등). 시각적으로는 숨깁니다. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- 상단 헤더(홈페이지형) ----
+   브랜드 로고 + 통합 검색 + 유틸 3 + 가로 대분류 내비.
+   슬림 흰 헤더 + 옅은 하단선(템플릿 규칙 참고), 강조는 코랄 한 색으로 절제합니다. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: calc(-1 * var(--page-pad-top)) calc(-1 * var(--page-pad)) 16px;
+  padding: 10px var(--page-pad) 0;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line-gold);
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  flex: 0 0 auto;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+.brand-text {
+  font-family: var(--font-logo);
+  font-size: 1rem;
+  color: var(--forest);
+  white-space: nowrap;
+}
+.top-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 180px;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 4px 4px 12px;
+  box-shadow: 0 1px 4px rgba(31, 31, 31, 0.06);
+}
+.top-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(242, 95, 58, 0.16);
+}
+.top-search-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+#search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  padding: 8px 0;
+}
+#search-input:focus {
+  outline: none;
+}
+.top-search-btn {
+  flex: 0 0 auto;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  color: #ffffff;
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.top-search-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* 헤더 안 유틸 내비: 사이드바용 .utility-nav의 위 여백/구분선/패딩을 상속하지 않도록 초기화합니다.
+   (사이드바 규칙은 아래 기본 .utility-nav에 그대로 유지됩니다.) */
+.topbar .utility-nav {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+.topbar .utility-nav .utility-filters {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* 헤더 안 유틸 버튼은 작은 pill로 압축합니다(사이드바 52px 규칙과 분리). */
+.topbar .utility-filters .utility-btn {
+  width: auto;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 0.82rem;
+  border-radius: 999px;
+}
+.topbar .utility-filters .utility-btn .tab-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+.topbar .utility-filters .utility-btn .filter-label {
+  white-space: nowrap;
+}
+
+/* 모바일 헤더 정돈: 로고 1행 / 통합 검색 1행(넓게) / 유틸 3개 1행(row).
+   PC(≥720px)에서는 .topbar-inner가 nowrap이라 한 줄에 나란히 놓입니다. */
+@media (max-width: 719px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .brand {
+    flex: 1 1 100%;
+  }
+  .top-search {
+    flex: 1 1 100%;
+    order: 2;
+  }
+  .topbar .utility-nav {
+    flex: 1 1 100%;
+    order: 3;
+    /* 고딕 본문 글꼴로 상단 안내 버튼 3개 폭이 커져, flex 부모가 내용 폭에 밀려
+       문서 전체가 6px 가로로 넘치던 문제를 막습니다. 래퍼가 부모 폭을 넘지 않게 합니다. */
+    min-width: 0;
+    max-width: 100%;
+  }
+  .topbar .utility-nav .utility-filters {
+    /* 버튼 3개가 한 행 폭을 넘으면 잘라내지 않고 줄바꿈되도록 wrap 합니다. */
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px;
+    /* flex 부모 안에서 내용 최소 폭이 레이아웃을 밀지 않도록 0으로 둡니다. */
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* 321px 가용 폭에서도 3개가 들어가도록 버튼을 축소하되, 라벨은 자르지 않고 필요하면 줄바꿈합니다. */
+  .topbar .utility-filters .utility-btn {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: 30px;
+    padding: 4px 6px;
+    gap: 4px;
+    font-size: 12px;
+    /* 라벨 잘림 대신 자연스러운 줄바꿈(overflow-hidden/ellipsis 미사용). */
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+    line-height: 1.2;
+  }
+  .topbar .utility-filters .utility-btn .filter-label {
+    min-width: 0;
+    white-space: normal;
+  }
+  .topbar .utility-filters .utility-btn .tab-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+  }
+  /* 모바일(≤719px): 대분류 hero 사진 높이를 낮춰 첫 화면을 다 차지하지 않게 하고,
+     폭 100%·object-fit: cover 로 가로 넘침이 생기지 않도록 합니다. */
+  .hero-art img {
+    max-height: 148px;
+  }
+}
+
+/* 가로 대분류 내비: 선택 항목은 코랄 밑줄 + 색 강조(슬림 흰 헤더 규칙 참고, 색은 우리 것). */
+.primary-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  margin-top: 8px;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+.primary-link {
+  position: relative;
+  flex: 0 0 auto;
+  text-decoration: none;
+  font-family: var(--font-label);
+  font-size: 0.95rem;
+  color: var(--charcoal-soft);
+  padding: 8px 12px 12px;
+  white-space: nowrap;
+}
+.primary-link::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 4px;
+  height: 3px;
+  border-radius: 999px;
+  background: transparent;
+}
+.primary-link.is-active {
+  color: var(--forest-deep);
+  font-weight: 700;
+}
+.primary-link.is-active::after {
+  background: var(--accent);
+}
+.primary-link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* 분류 탭은 button으로 바꿔 dropdown을 여는 컨트롤로 씁니다(홈은 링크 그대로). */
+button.primary-link {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-label);
+}
+button.primary-link[aria-expanded="true"] {
+  color: var(--forest-deep);
+  font-weight: 700;
+}
+button.primary-link[aria-expanded="true"]::after {
+  background: var(--accent);
+}
+
+/* 상단 분류 탭 아래로 뜨는 흰색 둥근 floating 카드(header 하단 overlay, 전체화면 어둡게 없음).
+   .topbar(position:sticky)를 기준으로 primary-nav 바로 아래에 absolute 배치합니다.
+   사용자 요청으로 더 작게: 폭 160px(좁은 화면만 100vw-24px), 행 26px, 설명 숨김.
+   PC/모바일 상충 미디어 규칙 없이 positionPrimaryMenu가 위치/클램프를 계산합니다. */
+.nav-dropdown {
+  position: absolute;
+  left: var(--page-pad);
+  right: auto;
+  top: 100%;
+  z-index: 40;
+  margin-top: 6px;
+  width: 160px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border: 1px solid var(--line-gold);
+  border-radius: 8px;
+  box-shadow: 0 10px 26px rgba(31, 31, 31, 0.14);
+  padding: 4px;
+  max-height: min(60vh, 190px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nav-dropdown[hidden] {
+  display: none;
+}
+.nav-menu {
+  display: grid;
+  gap: 2px;
+}
+/* display:grid가 hidden UA 규칙을 덮으므로, hidden 패널은 반드시 숨깁니다(선택 패널만 표시). */
+.nav-menu[hidden] {
+  display: none;
+}
+/* 첫 행: 부모 전체 목록 링크 */
+.nav-menu-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  min-height: 26px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--forest-deep);
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+}
+.nav-menu-all:hover,
+.nav-menu-all:focus-visible {
+  background: #F8E0D6;
+}
+/* 하위 메뉴 행: 아이콘 + 제목(설명은 숨김). 행 높이 26px. */
+.nav-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  min-height: 26px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid transparent;
+}
+.nav-menu-item:hover,
+.nav-menu-item:focus-visible {
+  background: var(--accent-soft);
+  border-color: var(--line);
+}
+.nav-menu-item.is-active {
+  background: #F8E0D6;
+  border-color: var(--line-gold);
+}
+.nav-menu-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.nav-menu-label {
+  font-family: var(--font-label);
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--charcoal);
+  white-space: nowrap;
+}
+/* 설명은 모든 크기에서 숨기고 아이콘+이름만 보여 행 높이를 낮춥니다(DOM은 보존). */
+.nav-menu-desc {
+  display: none;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.2;
+}
+.nav-menu-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  background: var(--menu-bg, var(--accent-soft));
+  color: var(--menu-accent, var(--forest-deep));
+  border: 1px solid var(--menu-border, var(--line));
+}
+.nav-menu-icon img {
+  width: 11px;
+  height: 11px;
+}
+.nav-menu-icon .filter-icon {
+  margin: 0;
+}
+
+/* 장르·기업 분야별 색: 왼쪽 분류와 같은 값(.filters-sub 팔레트)을 재사용해 항목별로 다양화합니다.
+   컬러풀 가구 테마에 맞춰 코랄/세이지/머스타드/블루의 절제된 톤으로 재배색했습니다. */
+.nav-menu-item[data-nav-value="K-pop"] { --menu-bg: #FBE6DE; --menu-accent: #C2401D; --menu-border: #F0CDBF; }
+.nav-menu-item[data-nav-value="발라드"] { --menu-bg: #EAF1FF; --menu-accent: #2749D8; --menu-border: #C5D4F4; }
+.nav-menu-item[data-nav-value="70·80"] { --menu-bg: #F6EFDC; --menu-accent: #A97F1F; --menu-border: #E7D6A6; }
+.nav-menu-item[data-nav-value="트로트"] { --menu-bg: #FBE6DE; --menu-accent: #C2401D; --menu-border: #F0CDBF; }
+.nav-menu-item[data-nav-value="뮤지컬"] { --menu-bg: #F6EFDC; --menu-accent: #A97F1F; --menu-border: #E7D6A6; }
+.nav-menu-item[data-nav-value="반도체"] { --menu-bg: #EAF1FF; --menu-accent: #2749D8; --menu-border: #C5D4F4; }
+.nav-menu-item[data-nav-value="전력"] { --menu-bg: #F6EFDC; --menu-accent: #A97F1F; --menu-border: #E7D6A6; }
+.nav-menu-item[data-nav-value="전선"] { --menu-bg: #FBE6DE; --menu-accent: #C2401D; --menu-border: #F0CDBF; }
+.nav-menu-item[data-nav-value="바이오"] { --menu-bg: #EDF2EC; --menu-accent: #4F6B55; --menu-border: #CFDCCF; }
+.nav-menu-item[data-nav-value="제약"] { --menu-bg: #EDF2EC; --menu-accent: #4F6B55; --menu-border: #CFDCCF; }
+.nav-menu-item[data-nav-value="원자력"] { --menu-bg: #F6EFDC; --menu-accent: #A97F1F; --menu-border: #E7D6A6; }
+.nav-menu-item[data-nav-value="건설"] { --menu-bg: #F6EFDC; --menu-accent: #A97F1F; --menu-border: #E7D6A6; }
+.nav-menu-item[data-nav-value="조선"] { --menu-bg: #EAF1FF; --menu-accent: #2749D8; --menu-border: #C5D4F4; }
+.nav-menu-item[data-nav-value="로봇"] { --menu-bg: #EAF1FF; --menu-accent: #2749D8; --menu-border: #C5D4F4; }
+.nav-menu-item[data-nav-value="2차전지"] { --menu-bg: #EDF2EC; --menu-accent: #4F6B55; --menu-border: #CFDCCF; }
+.nav-menu-item[data-nav-value="ESS"] { --menu-bg: #EDF2EC; --menu-accent: #4F6B55; --menu-border: #CFDCCF; }
+
+/* ---- 홈 뷰: 좌측 사이드바 없는 넓은 본문 ---- */
+.home-view[hidden] {
+  display: none;
+}
+/* 홈 대표배너: 실제 폭 가득 큰 사진 히어로(좌측 텍스트 오버레이).
+   사진은 앱 전용 테마 이미지(실제 행사 사진 아님)로 background-image에 크게 깔고,
+   좌측 어두운 영역 위에 흰 텍스트를 올립니다. 오른쪽은 무대 사진이 비칩니다. */
+.home-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 240px;
+  padding: 30px 22px;
+  border-radius: 4px;
+  background-color: #14110f;
+  background-image:
+    linear-gradient(90deg, rgba(12, 10, 9, 0.9) 0%, rgba(12, 10, 9, 0.72) 22%, rgba(12, 10, 9, 0.5) 42%, rgba(12, 10, 9, 0.22) 64%, rgba(12, 10, 9, 0) 90%, rgba(12, 10, 9, 0) 100%),
+    url("assets/img/hero-v3-home.webp");
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.home-banner-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 34rem;
+  min-width: 0;
+}
+.home-banner-eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #F6C9B6;
+}
+.home-banner-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.95rem;
+  line-height: 1.22;
+  color: #ffffff;
+}
+.home-banner-text {
+  margin: 0 0 18px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+.home-banner-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.home-banner-caption {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 1;
+  margin: 0;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.62);
+  letter-spacing: 0.02em;
+}
+.cta {
+  display: inline-block;
+  text-decoration: none;
+  font-family: var(--font-label);
+  font-size: 0.95rem;
+  padding: 11px 20px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+}
+.cta-primary {
+  color: #ffffff;
+  background: var(--accent);
+  box-shadow: 0 4px 12px rgba(31, 31, 31, 0.18);
+}
+.cta-primary:hover {
+  background: var(--accent-dark);
+}
+/* 사진 위에서는 흰색 outline CTA(템플릿 규칙 참고). */
+.cta-ghost {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.82);
+}
+.cta-ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.cta:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* 분류 아이콘 바로가기 4개 */
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  padding: 14px 8px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 4px rgba(31, 31, 31, 0.05);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.shortcut:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.shortcut-icon {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+.shortcut-label {
+  font-family: var(--font-label);
+  font-size: 0.95rem;
+  color: var(--charcoal);
+}
+.shortcut:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 홈 섹션 공통: 중앙 작은 라벨 양옆 얇은 가로선(템플릿 'sec-title' 규칙 참고).
+   흰/옅은 크림/샌드 면을 교차하고 상하여백으로 구획 리듬을 만듭니다.
+   기존 제목(.home-section-title)·전체 보기 링크·id는 그대로 보존합니다. */
+.home-section {
+  margin: 0;
+  padding: 28px 0;
+}
+/* 면 교차: 공시=옅은 크림, 공연·방청=흰색, 앱 안내=샌드. */
+.home-section--cream {
+  background: var(--cream);
+}
+.home-section--plain {
+  background: #ffffff;
+}
+.home-section--sand {
+  background: var(--sand);
+}
+/* 좌우 여백이 있는 경우 면이 화면 가장자리까지 닿도록 좌우로 살짝 넓힙니다(가로 넘침 없음). */
+.home-section--cream,
+.home-section--plain,
+.home-section--sand {
+  padding-left: clamp(0px, var(--page-pad) - 16px, 8px);
+  padding-right: clamp(0px, var(--page-pad) - 16px, 8px);
+}
+/* 중앙 작은 라벨 + 양옆 얇은 선: ::before/::after 가 라벨 텍스트를 가운데 두고 남는 폭을
+   나눠 가로선을 그립니다(flex). 라벨은 대문자 영문 섹션명처럼 작고 절제되게. */
+.home-section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--charcoal-soft);
+  text-align: center;
+}
+.home-section-label::before,
+.home-section-label::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--line-gold);
+}
+.home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.home-section-title {
+  margin: 0 0 4px;
+  font-family: var(--font-label);
+  font-size: 1.15rem;
+  color: var(--charcoal);
+}
+.home-section-more {
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+  color: var(--forest-deep);
+  text-decoration: none;
+}
+.home-section-more:hover {
+  text-decoration: underline;
+}
+.home-section-note {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: var(--charcoal-soft);
+}
+.home-empty {
+  margin: 0;
+  padding: 16px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px dashed var(--line-gold);
+  color: var(--charcoal-soft);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.home-empty-link {
+  color: var(--forest-deep);
+}
+.home-empty-links {
+  margin: 6px 0 0;
+  color: var(--charcoal-soft);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  text-align: center;
+}
+.home-disclosure-list,
+.home-event-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+/* 홈 카드: 흰 면 + 얇은 테두리 + 4px 각진 모서리(컬러풀 가구 톤). */
+.home-card {
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(31, 31, 31, 0.06);
+}
+.chip {
+  display: inline-block;
+  font-size: 0.74rem;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  line-height: 1.6;
+}
+.chip-company {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+.chip-code {
+  background: var(--cyan-soft);
+  color: #1E35A0;
+}
+.chip-major {
+  background: var(--coral-soft);
+  color: var(--accent-dark);
+}
+.chip-genre {
+  background: var(--sage-soft);
+  color: #3F5A45;
+}
+/* 상태 배지(진행중/예정/최근 종료/미확인) — 계산값이며 색으로 구분합니다. */
+.chip-status {
+  font-weight: 600;
+}
+.chip-status-ongoing {
+  background: #DCF3E4;
+  color: #1F6B3B;
+}
+.chip-status-upcoming {
+  background: #E4ECFB;
+  color: #1E40A0;
+}
+.chip-status-ended {
+  background: #EFEFEF;
+  color: #555555;
+}
+.chip-status-unknown {
+  background: #FBEFDC;
+  color: #8A5A12;
+}
+
+/* 추천 분류: 선택한 분류 칩 + 초기화 영역. */
+.selected-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--cream, #FFFDF7);
+}
+.selected-filters-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--charcoal, #333);
+}
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip-selected {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--cyan-soft, #E6F3F2);
+  color: #1F5F5A;
+  border: 1px solid #C2DEDB;
+  border-radius: 999px;
+  padding: 3px 6px 3px 10px;
+  font-size: 0.78rem;
+  max-width: 100%;
+}
+.chip-selected .chip-icon {
+  font-size: 0.85rem;
+}
+.chip-selected .chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-remove {
+  border: none;
+  background: rgba(31, 31, 31, 0.08);
+  color: inherit;
+  border-radius: 999px;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0;
+}
+.chip-remove:hover {
+  background: rgba(31, 31, 31, 0.18);
+}
+.reset-btn {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--charcoal, #333);
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reset-btn:hover {
+  background: var(--accent-soft, #FBE6DE);
+}
+
+/* 행사 카드의 분류 배지 줄. */
+.card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 0;
+}
+/* 분류 태그 줄 바로 뒤 안내 보기 버튼(카드에서 두 요소가 직접 이어짐, 다크/라이트 공통). */
+.card-badges + .detail-btn {
+  margin-top: 10px;
+}
+.chip-badge {
+  background: #EEF2F0;
+  color: #40514A;
+}
+.badge-sep {
+  color: #9AA5A0;
+}
+
+/* 음악방송 참여방식 표시. */
+.broadcast-guide-participation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0;
+}
+.chip-sub {
+  background: var(--sage-soft, #EDF2EC);
+  color: #3F5A45;
+}
+
+/* 홈 분류 빠른 필터(건수 포함) */
+.home-category-filters,
+.home-status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+/* 2026-11-21: 대분류(공연) 화면 상태 필터. 홈 상태 필터와 같은 모양을 공유합니다. */
+.browse-status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.browse-status-filters[hidden] {
+  display: none;
+}
+.home-cat-chip,
+.home-status-chip {
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--charcoal);
+  cursor: pointer;
+}
+.home-cat-chip.is-active,
+.home-status-chip.is-active {
+  background: var(--forest-deep);
+  border-color: var(--forest-deep);
+  color: #ffffff;
+  font-weight: 600;
+}
+.home-cat-chip:hover,
+.home-status-chip:hover {
+  border-color: var(--forest-deep);
+}
+/* 홈 ‘더 보기’ 버튼(잘림 방지) */
+.home-event-more {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 10px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--forest-deep);
+  background: #ffffff;
+  color: var(--forest-deep);
+  cursor: pointer;
+}
+.home-event-more:hover {
+  background: var(--forest-deep);
+  color: #ffffff;
+}
+/* 보류된 공시 접기 영역 */
+.home-section--deferred .home-section-label {
+  color: var(--charcoal-soft);
+}
+.home-disclosure-fold {
+  border: 1px dashed var(--line-gold);
+  border-radius: 4px;
+  padding: 10px 14px;
+  background: #ffffff;
+}
+.home-disclosure-fold > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--forest-deep);
+}
+.home-disclosure-fold > .home-card {
+  margin-top: 10px;
+}
+
+/* 서비스 소개 카드(정적 기능 안내) — 실제 자료 카드와 구분되는 톤 */
+.home-service-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.service-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  padding: 14px 16px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+.service-card:hover {
+  border-color: var(--accent);
+}
+.service-card-icon {
+  width: 30px;
+  height: 30px;
+  display: block;
+  margin-bottom: 2px;
+}
+.service-card-title {
+  font-family: var(--font-label);
+  font-size: 1rem;
+  color: var(--charcoal);
+}
+.service-card-text {
+  font-size: 0.85rem;
+  color: var(--charcoal-soft);
+}
+.service-card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 음악방송 공식 신청 안내(가이드) 영역 — 회차 모집과 방송별 신청 방법을 분리합니다. */
+.broadcast-guide {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #ffffff;
+}
+.broadcast-guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+.broadcast-guide-title {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  color: var(--charcoal);
+}
+.broadcast-guide-note {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: var(--charcoal-soft);
+}
+.broadcast-guide-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.broadcast-guide-card {
+  padding: 12px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: #FBFAF6;
+}
+.broadcast-guide-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.broadcast-guide-name {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--charcoal);
+}
+.broadcast-guide-source {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--charcoal-soft);
+}
+.broadcast-guide-method {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: var(--charcoal);
+  line-height: 1.6;
+}
+.broadcast-guide-list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  font-size: 0.86rem;
+  color: var(--charcoal-soft);
+  line-height: 1.7;
+}
+.broadcast-guide-list.unknown {
+  color: #8A5A12;
+}
+.broadcast-guide-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--charcoal);
+  margin: 8px 0 2px;
+}
+.broadcast-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.broadcast-guide-btn {
+  display: inline-block;
+  font: inherit;
+  font-size: 0.86rem;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--forest-deep);
+  background: #ffffff;
+  color: var(--forest-deep);
+  text-decoration: none;
+}
+.broadcast-guide-btn:hover {
+  background: var(--forest-deep);
+  color: #ffffff;
+}
+.broadcast-guide-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.broadcast-guide-verified {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--charcoal-soft);
+}
+.broadcast-guide-unverified {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-gold);
+  border-radius: 4px;
+  font-size: 0.84rem;
+  color: var(--charcoal-soft);
+  line-height: 1.7;
+}
+.broadcast-guide-unverified strong {
+  color: #8A5A12;
+}
+.broadcast-guide-recruit {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-gold);
+  border-radius: 4px;
+  background: #FFFDF7;
+  font-size: 0.9rem;
+  color: var(--charcoal);
+  line-height: 1.7;
+}
+.broadcast-guide-recruit strong {
+  color: #8A5A12;
+}
+.broadcast-guide-event-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.86rem;
+  color: var(--charcoal);
+  line-height: 1.7;
+}
+.broadcast-guide-event-item {
+  margin: 0 0 4px;
+}
+.broadcast-guide-event-title {
+  display: block;
+  color: var(--charcoal);
+}
+.broadcast-guide-event-meta {
+  display: block;
+  color: var(--charcoal-soft);
+}
+
+/* 하단 내비 */
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-bottom: 10px;
+}
+.footer-nav a {
+  color: var(--forest-deep);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.footer-nav a:hover {
+  text-decoration: underline;
+}
+
+/* 분류 상세뷰는 홈에서 통째로 숨깁니다. */
+#browse-shell[hidden] {
+  display: none;
+}
+
+/* ---- 히어로 (컬러풀 가구: 흰/크림 바탕 + 코랄·머스타드 포인트) ---- */
+.hero {
+  position: relative;
+  margin: 4px 0 20px;
+  padding: 22px 22px 18px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 4px rgba(31, 31, 31, 0.05);
+  overflow: visible;
+}
+/* 얇은 안쪽 괘선: 과하지 않게 옅은 선 하나만 남깁니다. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.hero-copy {
+  position: relative;
+  z-index: 2;
+}
+.hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+}
+.hero-mark {
+  width: 30px;
+  height: 30px;
+  display: block;
+  flex: 0 0 auto;
+}
+.hero-brand-text {
+  font-family: var(--font-logo);
+  font-size: 0.98rem;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  color: var(--forest);
+  text-transform: none;
+}
+.hero-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.1rem;
+  line-height: 1.24;
+  color: var(--charcoal);
+}
+.hero-intro {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  color: var(--charcoal-soft);
+}
+/* 오버랩 패널: 진한 잉크 바탕 + 흰 텍스트 (히어로 오른쪽 아래로 겹침) */
+.hero-panel {
+  position: relative;
+  z-index: 3;
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  background: var(--charcoal);
+  color: #ffffff;
+  border-radius: 2px;
+  border: 1px solid var(--charcoal);
+  box-shadow: 0 4px 14px rgba(31, 31, 31, 0.22);
+}
+.hero-panel-label {
+  margin: 0 0 3px;
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  color: #F6C9B6;
+}
+.hero-panel-text {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.hero-tag {
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--forest-deep);
+  line-height: 1.5;
+}
+.hero-tag-lav {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-color: var(--line);
+}
+.hero-tag-coral {
+  background: var(--coral-soft);
+  color: var(--accent-dark);
+  border-color: var(--line);
+}
+.hero-tag-cyan {
+  background: var(--cyan-soft);
+  color: #1E35A0;
+  border-color: var(--line);
+}
+.hero-tag-lime {
+  background: var(--sage-soft);
+  color: #3F5A45;
+  border-color: var(--line);
+}
+
+.hero-art {
+  margin: 16px 0 0;
+  /* 그리드/플렉스 부모 안에서 사진의 고유 폭이 레이아웃을 밀지 않도록 최소 폭을 0으로 두고,
+     넘치는 부분은 잘라 부모 폭을 넘지 않게 합니다(가로 넘침 방지). */
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+/* 대분류별 테마 사진(공연/팬미팅/음악방송/기업공시). 실제 행사 사진이 아닙니다.
+   고정 비율 박스(aspect-ratio) + object-fit: cover 로 크기가 안정적이고(레이아웃 흔들림 없음),
+   가로로 긴 화면에서도 배경처럼 꽉 채웁니다. 주요 모티프가 가장자리에 몰리지 않게
+   object-position: center 로 중앙을 기준으로 잘라 핵심이 최소한만 잘립니다.
+   모바일: 첫 화면을 다 차지하지 않도록 높이를 줄입니다. */
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 148px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+/* 사진 고지 캡션: 실제 연예인/공식 방송 로고 이미지가 아님을 명확히 밝힙니다. */
+.hero-art-caption {
+  margin: 6px 2px 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: var(--charcoal-soft);
+  /* 캡션은 고정 높이 안에 갇히지 않고 필요하면 줄바꿈되어 전체가 보이게 합니다. */
+  height: auto;
+  white-space: normal;
+  overflow: visible;
+}
+
+/* 분류 상세뷰 압축 히어로: 검색/결과가 첫 화면에 보이도록 낮게 줄입니다. */
+.hero-compact {
+  margin: 0 0 14px;
+  padding: 16px 18px 14px;
+}
+.hero-compact .hero-brand {
+  margin-bottom: 6px;
+}
+.hero-compact .hero-title {
+  font-size: 1.5rem;
+  margin: 0 0 8px;
+}
+.hero-compact .hero-art {
+  margin-top: 10px;
+}
+.hero-compact .hero-art img {
+  /* 모바일/태블릿 기본(압축 히어로). PC는 아래 @media(min-width:720px)에서 180px로 키웁니다. */
+  max-height: 128px;
+}
+.hero-compact .hero-panel {
+  margin-top: 10px;
+  padding: 10px 14px;
+}
+
+/* 모션 최소화 선호 시 전환을 끕니다. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* 레이아웃: 360px에서는 세로 1단(상단 details), PC에서는 왼쪽 사이드바 + 오른쪽 콘텐츠 */
+.layout {
+  display: block;
+}
+/* 오른쪽 콘텐츠(main): 흰색 바탕 + 옅은 테두리. 레이아웃 구조(그리드 열/폭)는 바꾸지 않습니다. */
+.content {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 16px;
+}
+.sidebar {
+  margin-bottom: 8px;
+}
+/* 왼쪽 메뉴: 흰색/샌드 톤으로 오른쪽과 명확히 구분합니다. */
+.sidebar-details {
+  background: var(--sidebar-grad);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 1px 4px rgba(31, 31, 31, 0.05);
+}
+.sidebar-summary {
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+  padding: 8px 2px;
+  color: var(--charcoal);
+}
+.sidebar-summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+.filter-nav {
+  margin: 14px 0;
+}
+/* 대분류 제목 카드·장르 제목 카드·모든 '전체' 버튼은 화면에서 제거했습니다.
+   (계획에 따라 제목칸은 빈 카드로 남기지 않고 접근성용 숨김 라벨로만 유지합니다.) */
+.filter-group-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.filter-group-title .title-dot {
+  display: none;
+}
+/* 대분류 목록: 선택 버튼과 그 바로 아래 소분류 패널이 번갈아 쌓입니다. */
+#major-filters {
+  display: block;
+}
+.major-filter-group {
+  display: block;
+}
+/* 소분류 패널: 선택한 버튼 바로 뒤에 옵니다.
+   별도 흰 카드(배경/테두리/안쪽 여백)를 없애 하위 버튼이 대분류 너비의 60%를
+   그대로 유지하도록 합니다(패널은 너비 100%, margin만 둡니다). */
+.sub-panel {
+  width: 100%;
+  margin: 8px 0 12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.sub-panel .sub-title {
+  margin: 0 0 8px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  color: var(--charcoal);
+}
+/* 장르/분야 제목: 화면에는 보이지 않게 하고 접근성 텍스트로만 유지.
+   아이콘 목록이 부모 버튼 바로 밑에서 시작하도록 여백도 두지 않습니다. */
+.sub-panel .sub-title-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* 가수·주체 안내(자료가 있을 때만 표시). */
+.sub-note {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+/* 유틸리티 탭(알림/업데이트/안내): 주요 분류와 구별되는 별도 메뉴.
+   주요 분류 버튼과 같은 100%·52px 크기를 유지하되, 옅은 구분선으로 나눕니다.
+   탭마다 전용 포인트 색(코랄/블루/머스타드)을 주되 절제된 톤입니다. */
+.utility-nav {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.utility-filters {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 8px;
+}
+.utility-filters .utility-btn {
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 0 16px;
+  font-family: var(--font-label);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--charcoal);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.utility-filters .utility-btn[data-view="push"] {
+  --util-accent: #C29A3E;
+  --util-soft: var(--olive-gold-soft);
+  --util-active: linear-gradient(160deg, #C29A3E 0%, #A97F1F 100%);
+}
+.utility-filters .utility-btn[data-view="updates"] {
+  --util-accent: #2749D8;
+  --util-soft: var(--cyan-soft);
+  --util-active: linear-gradient(160deg, #2749D8 0%, #1E35A0 100%);
+}
+.utility-filters .utility-btn[data-view="about"] {
+  --util-accent: #F25F3A;
+  --util-soft: var(--accent-soft);
+  --util-active: linear-gradient(160deg, #F25F3A 0%, #C2401D 100%);
+}
+.utility-filters .utility-btn:hover {
+  border-color: var(--util-accent, #F25F3A);
+  background: var(--util-soft, var(--accent-soft));
+}
+.utility-filters .utility-btn.is-active {
+  background: var(--util-active, var(--sub-grad-active));
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--sub-shadow);
+}
+.utility-filters .utility-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.utility-filters .utility-icon {
+  flex: 0 0 auto;
+  font-size: 0.9em;
+  line-height: 1;
+  opacity: 0.72;
+}
+/* 유틸리티 탭 아이콘 이미지 (로컬 SVG, 장식) */
+.utility-filters .utility-btn .tab-icon {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: block;
+  border-radius: 4px;
+}
+
+/* 검색 뷰 묶음: 검색 뷰 숨김은 hidden 속성으로 처리하며 레이아웃을 유지합니다. */
+.browse-view[hidden] {
+  display: none;
+}
+.utility-view[hidden] {
+  display: none;
+}
+
+/* 접근성: 본문 바로 가기 */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--forest);
+  color: var(--ivory);
+  padding: 10px 14px;
+  border-radius: 0 0 4px 0;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* 머리말 */
+.site-header {
+  padding: 20px 4px 12px;
+}
+.site-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.8rem;
+  line-height: 1.3;
+  color: var(--charcoal);
+}
+.site-intro {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--charcoal-soft);
+}
+
+/* 공통 */
+.section-title {
+  margin: 30px 0 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--charcoal);
+  border-left: none;
+  border-bottom: 2px solid var(--charcoal);
+  padding: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* 섹션 제목 왼쪽 장식 아이콘(aria-hidden, 실제 라벨 텍스트는 그대로 유지).
+   로컬 SVG 아이콘 이미지가 있으면 이미지로, 없으면 글리프로 표시합니다. */
+.section-title .section-icon {
+  flex: 0 0 auto;
+  font-size: 0.9em;
+  line-height: 1;
+  opacity: 0.85;
+}
+.section-title .section-icon-img {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: block;
+  border-radius: 4px;
+}
+/* 섹션별 작은 제목 색: 컬러풀 가구 테마의 절제된 포인트(코랄/세이지/블루/머스타드). */
+#finder-title { color: var(--forest-deep); }
+#list-title { color: #4F6B55; }
+#detail-title { color: #1E35A0; }
+#disclosure-title { color: #4F6B55; }
+#push-title { color: #C2401D; }
+#status-title { color: #1E35A0; }
+#about-title { color: #A97F1F; }
+.section-title .section-text {
+  min-width: 0;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+.field label,
+.filter-label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+input[type="search"] {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--charcoal);
+  background: #ffffff;
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+}input[type="search"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--forest);
+}
+
+/* 분류 버튼 */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 대분류: 한 열 정렬(공연·팬미팅·음악방송·기업공시), 전체 너비 100%·높이 52px 고정.
+   선택자에 [data-major]를 붙여, DOM이 이동한 뒤에도 하위(장르·분야·가수) 버튼까지
+   크기·색을 덮어쓰지 않도록 대분류 버튼에만 적용합니다.
+   컬러풀 가구 톤: 흰 바탕 + 얇은 테두리 + 항목별 얇은 왼쪽 띠(코랄/머스타드/블루/세이지). */
+#major-filters .filter-btn[data-major] {
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 0 16px;
+  font-family: var(--font-label);
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--major-accent, #F25F3A);
+  border-radius: 4px;
+  background: var(--major-grad);
+  color: var(--charcoal);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+#major-filters .filter-btn[data-major]:hover {
+  border-color: var(--major-accent, #F25F3A);
+  background: var(--major-soft, var(--accent-soft));
+}
+#major-filters .filter-btn[data-major].is-active {
+  background: var(--major-grad-active);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: var(--major-shadow);
+}
+#major-filters .filter-btn[data-major].is-active .filter-icon-major {
+  opacity: 1;
+}
+#major-filters .filter-btn[data-major]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 대분류별 구분: 4개 항목 각기 다른 절제된 포인트 (코랄/머스타드/블루/세이지). */
+#major-filters .filter-btn[data-major="공연"] {
+  --major-accent: #F25F3A;
+  --major-soft: var(--accent-soft);
+  --major-grad-active: linear-gradient(160deg, #F25F3A 0%, #C2401D 100%);
+  color: var(--accent-dark);
+}
+#major-filters .filter-btn[data-major="팬미팅"] {
+  --major-accent: #C29A3E;
+  --major-soft: var(--olive-gold-soft);
+  --major-grad-active: linear-gradient(160deg, #C29A3E 0%, #A97F1F 100%);
+  color: #A97F1F;
+}
+#major-filters .filter-btn[data-major="음악방송"] {
+  --major-accent: #2749D8;
+  --major-soft: var(--cyan-soft);
+  --major-grad-active: linear-gradient(160deg, #2749D8 0%, #1E35A0 100%);
+  color: #1E35A0;
+}
+#major-filters .filter-btn[data-major="기업공시"] {
+  --major-accent: #6E8B74;
+  --major-soft: var(--sage-soft);
+  --major-grad-active: linear-gradient(160deg, #6E8B74 0%, #4F6B55 100%);
+  color: #4F6B55;
+}
+
+/* 공통 버튼 기본값(소분류가 아닌 곳에서도 사용) */
+.filter-btn {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 10px 16px;
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--charcoal);
+  cursor: pointer;
+}
+.filter-btn:hover {
+  background: var(--accent-soft);
+}
+.filter-btn.is-active {
+  background: var(--accent);
+  color: #ffffff;
+}
+.filter-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 소분류(장르·가수, 기업 분야): 대분류 컨테이너 기준 너비 60%·높이 32px로 시각적으로 더 작게.
+   왼쪽 정렬, 글씨 14px 유지. transform 축소를 쓰지 않아 레이아웃 공간은 그대로 차지합니다.
+   컬러풀 가구 톤: 코랄/세이지/머스타드/블루의 절제된 면 + 얇은 왼쪽 띠. */
+.filters-sub {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.filters-sub .filter-btn {
+  width: 60%;
+  max-width: 60%;
+  /* 텍스트가 잘리지 않도록 높이는 내용에 맞춰 늘어나게 합니다(최소 높이는 기존값 유지).
+     긴 분류명은 white-space: normal 로 2~3줄까지 자연스럽게 줄바꿈됩니다. */
+  height: auto;
+  min-height: 32px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 6px 12px 6px 10px;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+  border: 1px solid var(--sub-border, var(--line));
+  border-left: 5px solid var(--sub-accent, #F25F3A);
+  border-radius: 4px;
+  background: var(--sub-bg, #ffffff);
+  color: var(--sub-text, var(--charcoal));
+  /* 잘림(ellipsis) 대신 자연스러운 줄바꿈으로 전체 분류명을 읽을 수 있게 합니다. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+/* 라벨 텍스트: 남는 폭을 채우며 여러 줄로 늘어납니다. 아이콘은 축소하지 않습니다. */
+.filters-sub .filter-btn .filter-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+/* 축 아이콘은 고정 크기로 두어 줄바꿈/높이 변화에도 축소되지 않게 합니다. */
+.filters-sub .filter-btn .filter-icon-sub {
+  flex: 0 0 auto;
+}
+.filters-sub .filter-btn:hover {
+  background: var(--sub-bg-strong, var(--accent-soft));
+  border-color: var(--sub-accent, #F25F3A);
+}
+.filters-sub .filter-btn.is-active {
+  background: var(--sub-accent, #F25F3A);
+  border-color: var(--sub-accent, #F25F3A);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(31, 31, 31, 0.16);
+}
+/* 선택된 소분류에는 체크 느낌의 오른쪽 표시를 더합니다. */
+.filters-sub .filter-btn.is-active::after {
+  content: "✓";
+  margin-left: auto;
+  font-weight: 700;
+  color: #ffffff;
+}
+.filters-sub .filter-btn:focus-visible {
+  outline: 3px solid var(--sub-focus);
+  outline-offset: 2px;
+}
+
+/* 장르·기업 분야별 절제된 포인트 구분 (코랄/세이지/머스타드/블루). */
+.filters-sub .filter-btn[data-genre="K-pop"] { --sub-accent: #F25F3A; --sub-bg: #FBE6DE; --sub-bg-strong: #F6D6C8; --sub-border: #F0CDBF; --sub-text: #C2401D; }
+.filters-sub .filter-btn[data-genre="발라드"] { --sub-accent: #2749D8; --sub-bg: #EAF1FF; --sub-bg-strong: #D8E4FB; --sub-border: #C5D4F4; --sub-text: #1E35A0; }
+.filters-sub .filter-btn[data-genre="70·80"] { --sub-accent: #C29A3E; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #A97F1F; }
+.filters-sub .filter-btn[data-genre="트로트"] { --sub-accent: #C2401D; --sub-bg: #FBE6DE; --sub-bg-strong: #F6D6C8; --sub-border: #F0CDBF; --sub-text: #A8361A; }
+.filters-sub .filter-btn[data-genre="뮤지컬"] { --sub-accent: #A97F1F; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #8A6614; }
+.filters-sub .filter-btn[data-minor="반도체"] { --sub-accent: #2749D8; --sub-bg: #EAF1FF; --sub-bg-strong: #D8E4FB; --sub-border: #C5D4F4; --sub-text: #1E35A0; }
+.filters-sub .filter-btn[data-minor="전력"] { --sub-accent: #C29A3E; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #A97F1F; }
+.filters-sub .filter-btn[data-minor="전선"] { --sub-accent: #C2401D; --sub-bg: #FBE6DE; --sub-bg-strong: #F6D6C8; --sub-border: #F0CDBF; --sub-text: #A8361A; }
+.filters-sub .filter-btn[data-minor="바이오"] { --sub-accent: #6E8B74; --sub-bg: #EDF2EC; --sub-bg-strong: #D9E4D8; --sub-border: #CFDCCF; --sub-text: #4F6B55; }
+.filters-sub .filter-btn[data-minor="제약"] { --sub-accent: #4F6B55; --sub-bg: #EDF2EC; --sub-bg-strong: #D9E4D8; --sub-border: #CFDCCF; --sub-text: #3F5A45; }
+.filters-sub .filter-btn[data-minor="원자력"] { --sub-accent: #C29A3E; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #A97F1F; }
+.filters-sub .filter-btn[data-minor="건설"] { --sub-accent: #A97F1F; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #8A6614; }
+.filters-sub .filter-btn[data-minor="조선"] { --sub-accent: #2749D8; --sub-bg: #EAF1FF; --sub-bg-strong: #D8E4FB; --sub-border: #C5D4F4; --sub-text: #1E35A0; }
+.filters-sub .filter-btn[data-minor="로봇"] { --sub-accent: #1E35A0; --sub-bg: #EAF1FF; --sub-bg-strong: #D8E4FB; --sub-border: #C5D4F4; --sub-text: #1E35A0; }
+.filters-sub .filter-btn[data-minor="2차전지"] { --sub-accent: #4F6B55; --sub-bg: #EDF2EC; --sub-bg-strong: #D9E4D8; --sub-border: #CFDCCF; --sub-text: #3F5A45; }
+.filters-sub .filter-btn[data-minor="ESS"] { --sub-accent: #6E8B74; --sub-bg: #EDF2EC; --sub-bg-strong: #D9E4D8; --sub-border: #CFDCCF; --sub-text: #4F6B55; }
+
+/* 추천 분류 축 값(공연 종류 / 직업 분야 / 음악 프로그램)별 포인트 색. */
+.filters-sub .filter-btn[data-genre="K-pop·아이돌"] { --sub-accent: #F25F3A; --sub-bg: #FBE6DE; --sub-bg-strong: #F6D6C8; --sub-border: #F0CDBF; --sub-text: #C2401D; }
+.filters-sub .filter-btn[data-genre="발라드·R&B"] { --sub-accent: #2749D8; --sub-bg: #EAF1FF; --sub-bg-strong: #D8E4FB; --sub-border: #C5D4F4; --sub-text: #1E35A0; }
+.filters-sub .filter-btn[data-genre="힙합·댄스·전자음악"] { --sub-accent: #7A3FC2; --sub-bg: #F2E9FB; --sub-bg-strong: #E5D7F6; --sub-border: #D9C8EF; --sub-text: #5A2A96; }
+.filters-sub .filter-btn[data-genre="록·밴드·인디"] { --sub-accent: #B4462B; --sub-bg: #FAE9E2; --sub-bg-strong: #F1D8CD; --sub-border: #E8CBC0; --sub-text: #8C3620; }
+.filters-sub .filter-btn[data-genre="트로트"] { --sub-accent: #C2401D; --sub-bg: #FBE6DE; --sub-bg-strong: #F6D6C8; --sub-border: #F0CDBF; --sub-text: #A8361A; }
+.filters-sub .filter-btn[data-genre="7080·추억의 음악"] { --sub-accent: #C29A3E; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #A97F1F; }
+.filters-sub .filter-btn[data-genre="뮤지컬·연극"] { --sub-accent: #A97F1F; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #8A6614; }
+.filters-sub .filter-btn[data-genre="클래식·재즈·국악"] { --sub-accent: #2F7F7A; --sub-bg: #E6F3F2; --sub-bg-strong: #D2E9E7; --sub-border: #C2DEDB; --sub-text: #1F5F5A; }
+.filters-sub .filter-btn[data-genre="페스티벌·복합 공연"] { --sub-accent: #D06A2C; --sub-bg: #FBEDE0; --sub-bg-strong: #F5DCC6; --sub-border: #EDD1B8; --sub-text: #A94F1C; }
+.filters-sub .filter-btn[data-genre="기타·장르 미확인"] { --sub-accent: #8A8A8A; --sub-bg: #F1F1F1; --sub-bg-strong: #E4E4E4; --sub-border: #DCDCDC; --sub-text: #5F5F5F; }
+.filters-sub .filter-btn[data-genre="가수·아이돌"] { --sub-accent: #F25F3A; --sub-bg: #FBE6DE; --sub-bg-strong: #F6D6C8; --sub-border: #F0CDBF; --sub-text: #C2401D; }
+.filters-sub .filter-btn[data-genre="배우"] { --sub-accent: #2749D8; --sub-bg: #EAF1FF; --sub-bg-strong: #D8E4FB; --sub-border: #C5D4F4; --sub-text: #1E35A0; }
+.filters-sub .filter-btn[data-genre="코미디언"] { --sub-accent: #D06A2C; --sub-bg: #FBEDE0; --sub-bg-strong: #F5DCC6; --sub-border: #EDD1B8; --sub-text: #A94F1C; }
+.filters-sub .filter-btn[data-genre="방송인"] { --sub-accent: #7A3FC2; --sub-bg: #F2E9FB; --sub-bg-strong: #E5D7F6; --sub-border: #D9C8EF; --sub-text: #5A2A96; }
+.filters-sub .filter-btn[data-genre="뮤지컬·성우"] { --sub-accent: #A97F1F; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #8A6614; }
+.filters-sub .filter-btn[data-genre="크리에이터"] { --sub-accent: #2F7F7A; --sub-bg: #E6F3F2; --sub-bg-strong: #D2E9E7; --sub-border: #C2DEDB; --sub-text: #1F5F5A; }
+.filters-sub .filter-btn[data-genre="스포츠·e스포츠"] { --sub-accent: #B4462B; --sub-bg: #FAE9E2; --sub-bg-strong: #F1D8CD; --sub-border: #E8CBC0; --sub-text: #8C3620; }
+.filters-sub .filter-btn[data-genre="기타·분야 미확인"] { --sub-accent: #8A8A8A; --sub-bg: #F1F1F1; --sub-bg-strong: #E4E4E4; --sub-border: #DCDCDC; --sub-text: #5F5F5F; }
+.filters-sub .filter-btn[data-genre="뮤직뱅크"] { --sub-accent: #2749D8; --sub-bg: #EAF1FF; --sub-bg-strong: #D8E4FB; --sub-border: #C5D4F4; --sub-text: #1E35A0; }
+.filters-sub .filter-btn[data-genre="쇼! 음악중심"] { --sub-accent: #F25F3A; --sub-bg: #FBE6DE; --sub-bg-strong: #F6D6C8; --sub-border: #F0CDBF; --sub-text: #C2401D; }
+.filters-sub .filter-btn[data-genre="인기가요"] { --sub-accent: #D06A2C; --sub-bg: #FBEDE0; --sub-bg-strong: #F5DCC6; --sub-border: #EDD1B8; --sub-text: #A94F1C; }
+.filters-sub .filter-btn[data-genre="쇼챔피언"] { --sub-accent: #C29A3E; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #A97F1F; }
+.filters-sub .filter-btn[data-genre="더쇼"] { --sub-accent: #7A3FC2; --sub-bg: #F2E9FB; --sub-bg-strong: #E5D7F6; --sub-border: #D9C8EF; --sub-text: #5A2A96; }
+.filters-sub .filter-btn[data-genre="Simply K-Pop 등"] { --sub-accent: #2F7F7A; --sub-bg: #E6F3F2; --sub-bg-strong: #D2E9E7; --sub-border: #C2DEDB; --sub-text: #1F5F5A; }
+.filters-sub .filter-btn[data-genre="기타 음악 프로그램·특집"] { --sub-accent: #8A8A8A; --sub-bg: #F1F1F1; --sub-bg-strong: #E4E4E4; --sub-border: #DCDCDC; --sub-text: #5F5F5F; }
+
+/* 음악방송 참여방식 축 값 색. */
+.filters-sub .filter-btn[data-participation="일반 방청"] { --sub-accent: #2749D8; --sub-bg: #EAF1FF; --sub-bg-strong: #D8E4FB; --sub-border: #C5D4F4; --sub-text: #1E35A0; }
+.filters-sub .filter-btn[data-participation="팬클럽 참여·사전녹화"] { --sub-accent: #F25F3A; --sub-bg: #FBE6DE; --sub-bg-strong: #F6D6C8; --sub-border: #F0CDBF; --sub-text: #C2401D; }
+.filters-sub .filter-btn[data-participation="생방송 참여"] { --sub-accent: #D06A2C; --sub-bg: #FBEDE0; --sub-bg-strong: #F5DCC6; --sub-border: #EDD1B8; --sub-text: #A94F1C; }
+.filters-sub .filter-btn[data-participation="특집·야외 공개방송"] { --sub-accent: #2F7F7A; --sub-bg: #E6F3F2; --sub-bg-strong: #D2E9E7; --sub-border: #C2DEDB; --sub-text: #1F5F5A; }
+.filters-sub .filter-btn[data-participation="일반 신청 안내"] { --sub-accent: #7A3FC2; --sub-bg: #F2E9FB; --sub-bg-strong: #E5D7F6; --sub-border: #D9C8EF; --sub-text: #5A2A96; }
+
+/* 장식 아이콘 공통: 접근성 트리에서 제외된 시각 장식만 담당합니다. */
+.filter-icon {
+  flex: 0 0 auto;
+  line-height: 1;
+  font-style: normal;
+}
+.filter-icon-major {
+  font-size: 0.9em;
+  opacity: 0.72;
+}
+.filter-icon-sub {
+  font-size: 0.9em;
+  opacity: 0.9;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  text-align: center;
+  background: var(--sub-accent, #0ea5e9);
+  filter: saturate(1.1);
+}
+.filters-sub .filter-btn.is-active .filter-icon-sub {
+  background: rgba(255, 255, 255, 0.28);
+}
+/* 대분류 아이콘 이미지 (로컬 SVG, 장식). 좌측 탭에서 적극 사용합니다. */
+#major-filters .filter-btn[data-major] .major-icon-img {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: block;
+  border-radius: 9px;
+}
+/* 라벨은 남은 공간을 채우고 필요하면 말줄임합니다(긴 기업 분류 줄넘침 방지). */
+.filter-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result-count {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  color: var(--charcoal-soft);
+}
+
+/* 카드 목록 */
+.card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(35, 50, 46, 0.04);
+}
+.card-status {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ivory);
+  background: var(--forest);
+  border-radius: 2px;
+}
+.card-title {
+  margin: 0 0 8px;
+  font-family: var(--font-label);
+  font-size: 1.12rem;
+  line-height: 1.4;
+  color: var(--charcoal);
+}
+.card-meta {
+  margin: 2px 0;
+  font-size: 0.92rem;
+  color: var(--charcoal-soft);
+}
+.card-check {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--charcoal-soft);
+}
+.card-category {
+  margin: 6px 0 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--olive-gold);
+}
+
+.detail-btn {
+  display: inline-block;
+  font-family: var(--font-label);
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 10px 20px;
+  border: 1px solid var(--forest);
+  border-radius: 4px;
+  background: var(--forest);
+  color: var(--ivory);
+  cursor: pointer;
+}
+.detail-btn:hover {
+  background: var(--forest-deep);
+  border-color: var(--forest-deep);
+}
+.detail-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 빈 결과 */
+.empty-message {
+  margin: 12px 0;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid var(--line-gold);
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+/* 빈 결과 전용 장식 일러스트: 텍스트를 밀지 않도록 가운데에 작게. */
+.empty-message .empty-illust {
+  display: block;
+  width: 168px;
+  max-width: 70%;
+  height: auto;
+  margin: 4px auto 10px;
+}
+.empty-message .empty-text {
+  display: block;
+}
+
+/* 상세 */
+.detail {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 18px;
+}
+.detail:focus {
+  outline: none;
+}
+.detail-placeholder {
+  margin: 0;
+  color: var(--charcoal-soft);
+  font-size: 0.95rem;
+}
+.detail-block {
+  margin: 0 0 22px;
+}
+.detail-block:last-child {
+  margin-bottom: 0;
+}
+.detail-block-title {
+  margin: 0 0 10px;
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  color: var(--forest);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-gold);
+}
+.detail-block-title:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.detail-status {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 3px 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ivory);
+  background: var(--forest);
+  border-radius: 2px;
+}
+.fact-list {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 0.95rem;
+}
+.fact-list li {
+  margin: 2px 0;
+}
+.detail-summary {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  color: var(--charcoal-soft);
+}
+
+.step-list {
+  margin: 0;
+  padding-left: 20px;
+}
+.step-list li {
+  margin: 6px 0;
+}
+
+.block-note {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--charcoal-soft);
+}
+
+/* 시간표 */
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.schedule-table th,
+.schedule-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.schedule-table th {
+  width: 34%;
+  font-family: var(--font-label);
+  color: var(--forest);
+  background: var(--sage-soft);
+}
+.schedule-table td {
+  word-break: keep-all;
+}
+
+/* 조건 */
+.condition-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.95rem;
+}
+.condition-list li {
+  margin: 6px 0;
+}
+.unknown-note,
+.limit-note {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  border-radius: 4px;
+}
+.unknown-note {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+}
+.limit-note {
+  background: var(--sage-soft);
+  border: 1px solid var(--sage);
+  color: var(--forest);
+  font-weight: 700;
+}
+
+/* 메모 */
+.memory-warning {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: 4px;
+}
+.memory-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.memory-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.memory-item input[type="checkbox"] {
+  margin-top: 4px;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--forest);
+  flex: 0 0 auto;
+}
+.memory-item label {
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.memory-item input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 출처 */
+.source-list {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+.source-list li {
+  margin: 6px 0;
+}
+.source-list a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.source-list a:hover {
+  color: var(--olive-gold);
+}
+.source-list a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.source-note {
+  margin: 4px 0;
+  font-size: 0.88rem;
+  color: var(--charcoal-soft);
+}
+
+/* 안내 목록 */
+.about-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.92rem;
+  color: var(--charcoal-soft);
+}
+.about-list li {
+  margin: 6px 0;
+}
+
+/* 꼬리말 */
+.site-footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-gold);
+  font-size: 0.85rem;
+  color: var(--charcoal-soft);
+}
+.site-footer p {
+  margin: 0;
+}
+
+/* 기업 공시 대상 목록 */
+.subsection-title {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+  color: var(--forest);
+}
+.company-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* 기업이 많아도 핵심 화면을 밀지 않도록 최대 높이에서 스크롤합니다. */
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.company-details {
+  margin: 0 0 8px;
+}
+.company-summary-toggle {
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-weight: 700;
+  color: var(--forest);
+  padding: 8px 2px;
+}
+.company-summary-toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.company-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.92rem;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--charcoal);
+  cursor: pointer;
+}
+.company-btn:hover {
+  border-color: var(--forest);
+}
+.company-btn.is-selected {
+  border-color: var(--forest);
+  background: var(--sage-soft);
+}
+.company-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.company-name {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.company-code {
+  color: var(--forest);
+  font-weight: 700;
+}
+.company-theme,
+.company-sectors {
+  color: var(--charcoal-soft);
+  font-size: 0.85rem;
+}
+
+/* 확인된 공시 */
+.disclosure-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.disclosure-card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px;
+}
+.disclosure-title {
+  margin: 0 0 8px;
+  font-family: var(--font-label);
+  font-size: 1rem;
+  color: var(--charcoal);
+  /* 긴 공시 제목이 카드 밖으로 넘치지 않도록 정상 줄바꿈합니다.
+     (상위 word-break: keep-all 을 되돌리고 긴 단어도 필요 시 분리) */
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.disclosure-meta {
+  margin: 2px 0;
+  font-size: 0.88rem;
+  color: var(--charcoal-soft);
+}
+.disclosure-summary {
+  margin: 8px 0;
+  font-size: 0.92rem;
+}
+.disclosure-link {
+  margin: 8px 0 0;
+}
+.disclosure-link a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.disclosure-link a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.status-note {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: 4px;
+  font-size: 0.92rem;
+}
+
+/* 업데이트 상태 */
+.update-status {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px;
+}
+.status-line {
+  margin: 4px 0;
+  font-size: 0.92rem;
+}
+.schedule-notice {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--sage-soft);
+  border: 1px solid var(--sage);
+  border-radius: 4px;
+  font-size: 0.92rem;
+  color: var(--forest);
+}
+.schedule-notice p {
+  margin: 4px 0;
+}
+.schedule-state {
+  font-weight: 700;
+}
+
+/* 아주 좁은 화면 보정 */
+@media (max-width: 360px) {
+  :root {
+    --page-pad: 12px;
+    --page-pad-top: 12px;
+  }
+  .page {
+    padding: var(--page-pad-top) var(--page-pad) 40px;
+  }
+  .site-title {
+    font-size: 1.4rem;
+  }
+  .hero-title {
+    font-size: 1.72rem;
+  }
+  .hero {
+    padding: 14px 14px 12px;
+    border-radius: 5px;
+  }
+  /* 360px 모바일: 대분류 사진 높이를 낮춰 첫 화면을 다 차지하지 않게 하고, 가로 넘침이 없도록 합니다. */
+  .hero-art img {
+    max-height: 128px;
+    border-radius: 6px;
+  }
+  .hero-art-caption {
+    font-size: 0.62rem;
+    margin-top: 4px;
+  }
+  /* 360px: 큰 사진 위 텍스트가 눌리지 않도록 여백/최소 높이를 줄입니다(가로 넘침 없음). */
+  .home-banner {
+    min-height: 200px;
+    padding: 22px 16px;
+    border-radius: 3px;
+  }
+  .home-banner-title {
+    font-size: 1.6rem;
+  }
+  .home-banner-caption {
+    font-size: 0.62rem;
+  }
+  .detail-btn,
+  .filter-btn {
+    width: 100%;
+  }
+  /* 소분류(장르·가수·기업분야)는 전 해상도에서 60% 너비를 유지합니다. */
+  .filters-sub .filter-btn {
+    width: 60%;
+    max-width: 60%;
+    /* 360px에서도 긴 분류명이 잘리지 않도록 높이는 내용에 맞춥니다. */
+    height: auto;
+    min-height: 32px;
+  }
+  #major-filters .filter-btn[data-major] {
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+  }
+  .schedule-table th {
+    width: 40%;
+  }
+}
+
+/* PC: 왼쪽 고정 사이드바 + 오른쪽 콘텐츠.
+   361px 이상에서 2단으로 전환하며, 360px 이하에서는 위 세로 1단을 유지합니다. */
+@media (min-width: 720px) {
+  :root {
+    --page-pad: 24px;
+    --page-pad-top: 24px;
+  }
+  .page {
+    max-width: 1080px;
+    padding: var(--page-pad-top) var(--page-pad) 56px;
+  }
+  .topbar {
+    margin: calc(-1 * var(--page-pad-top)) calc(-1 * var(--page-pad)) 20px;
+    padding: 12px var(--page-pad) 0;
+  }
+  .topbar-inner {
+    flex-wrap: nowrap;
+  }
+  .top-search {
+    max-width: 460px;
+  }
+  .primary-nav {
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .primary-link {
+    font-size: 1rem;
+    padding: 10px 16px 14px;
+  }
+
+  /* 홈: 넓은 본문(좌측 사이드바 없음). 배너는 실제 폭 가득 큰 사진, 바로가기 4열, 카드 2열. */
+  .home-banner {
+    min-height: 320px;
+    padding: 44px 40px;
+    background-position: center right;
+  }
+  .home-banner-title {
+    font-size: 2.5rem;
+  }
+  .home-shortcuts {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .home-disclosure-list,
+  .home-event-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .home-service-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  /* PC: 구획 상하여백을 넓혀(48~56) 섹션 리듬을 만듭니다. */
+  .home-section {
+    padding: 52px 0;
+  }
+  .home-section-label {
+    margin-bottom: 8px;
+  }
+  .home-section-title {
+    font-size: 1.3rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* PC 히어로: 비대칭 2열(텍스트 / 사진 넓게) + 사진 아래로 겹치는 짙은 안내 패널.
+     사진 열을 더 넓히고 높이를 적정하게 올려 사진이 주인공이 되게 합니다. */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "copy art"
+      "copy caption"
+      "copy panel";
+    align-items: start;
+    column-gap: 26px;
+    row-gap: 6px;
+    padding: 26px 28px 22px;
+  }
+  .hero-copy {
+    grid-area: copy;
+    min-width: 0;
+    align-self: center;
+  }
+  .hero-art {
+    grid-area: art;
+    margin: 0;
+    min-width: 0;
+  }
+  .hero-art-caption {
+    grid-area: caption;
+    margin: 4px 2px 0;
+  }
+  .hero-art img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    /* PC: 사진을 충분히 크게(180~220px). 태블릿/모바일은 위 기본 128~148px를 씁니다. */
+    max-height: 220px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 8px;
+  }
+  /* 안내 패널: 사진/캡션 아래 별도 행으로, 겹치지 않고 또렷한 여백을 둡니다. */
+  .hero-panel {
+    grid-area: panel;
+    margin: 4px 0 0 22px;
+    padding: 14px 18px;
+  }
+  /* 분류 상세뷰 압축 히어로: PC에서도 낮게 유지해 검색/결과가 첫 화면에 보이게 합니다. */
+  .hero-compact {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    padding: 18px 22px 14px;
+  }
+  .hero-compact .hero-title {
+    font-size: 1.7rem;
+  }
+  .hero-compact .hero-art img {
+    /* PC에서는 압축 히어로도 최소 180px로 키워 사진이 작게 잘리지 않게 합니다. */
+    max-height: 180px;
+  }
+  .hero-compact .hero-panel {
+    margin: 4px 0 0 16px;
+    padding: 10px 14px;
+  }
+  .hero-title {
+    font-size: 2.5rem;
+  }
+  .sidebar {
+    position: sticky;
+    top: 16px;
+    margin-bottom: 0;
+    /* PC: 기업 분야 11개를 펼쳐도 사이드바가 뷰포트보다 길어져 하단 유틸리티
+       탭이 화면 밖으로 나가지 않도록, 사이드바에 최대 높이를 두고 내부에서
+       자체 스크롤되게 합니다. (24px 상단 패딩 + 16px sticky top = 32px 여유) */
+    max-height: calc(100vh - 32px); /* dvh 미지원 브라우저용 fallback */
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* 가느다란 스크롤바(지원 브라우저). 미지원이면 기본 스크롤바 유지. */
+    scrollbar-width: thin;
+    scrollbar-color: #c9b8f0 transparent;
+  }
+  .sidebar::-webkit-scrollbar {
+    width: 8px;
+  }
+  .sidebar::-webkit-scrollbar-thumb {
+    background: #c9b8f0;
+    border-radius: 999px;
+  }
+  .sidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .sidebar-details {
+    padding: 12px 14px;
+  }
+  .filters-column {
+    flex-direction: column;
+  }
+  .filters-column .filter-btn {
+    width: 100%;
+    text-align: left;
+  }
+  /* 소분류(장르·가수·기업분야)는 PC에서도 60% 너비를 유지하되,
+     긴 분류명은 잘리지 않도록 높이는 내용에 맞춥니다(최소 32px). */
+  .filters-sub .filter-btn {
+    width: 60%;
+    max-width: 60%;
+    height: auto;
+    min-height: 32px;
+    text-align: left;
+  }
+  #major-filters .filter-btn[data-major] {
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+  }
+}
+
+/* 대분류 select */
+.major-select {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--charcoal);
+  background: #ffffff;
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  /* 긴 분류명도 잘리지 않고 읽히도록 줄바꿈/넘침을 허용합니다. */
+  white-space: normal;
+  text-overflow: clip;
+  height: auto;
+  min-height: 44px;
+}
+.major-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--forest);
+}
+
+.field-help {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--charcoal-soft);
+}
+
+/* 사이드바 안내 */
+.sidebar-note {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: 4px;
+}
+
+/* 찾을 항목 추천 목록 */
+.suggestions {
+  margin: 12px 0 0;
+}
+.suggestions-title {
+  margin: 0 0 6px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--forest);
+}
+.suggestion-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.suggestion-btn {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.92rem;
+  padding: 10px 12px;
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--charcoal);
+  cursor: pointer;
+}
+.suggestion-btn:hover {
+  border-color: var(--forest);
+  background: var(--sage-soft);
+}
+.suggestion-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.suggestion-type {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ivory);
+  background: var(--forest);
+  border-radius: 2px;
+  padding: 2px 8px;
+}
+.suggestion-label {
+  word-break: keep-all;
+}
+.suggestions-empty {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--charcoal-soft);
+}
+
+/* 휴대폰 푸시 알림 설정 (준비 중 표시만) */
+.push-notice {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px;
+}
+.push-state {
+  margin: 0 0 8px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  color: var(--forest);
+}
+
+/* 푸시 동작 버튼과 상태 */
+.push-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.push-btn {
+  font-family: inherit;
+  font-size: 0.92rem;
+  padding: 10px 14px;
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--charcoal);
+  cursor: pointer;
+}
+.push-btn:hover:not(:disabled) {
+  border-color: var(--forest);
+  background: var(--sage-soft);
+}
+.push-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.push-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.push-btn-primary {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--ivory);
+}
+.push-btn-primary:hover:not(:disabled) {
+  background: var(--forest-deep);
+  border-color: var(--forest-deep);
+}
+.push-status {
+  margin: 8px 0;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  background: var(--sage-soft);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.push-env-note {
+  margin: 8px 0;
+  font-size: 0.85rem;
+  color: var(--charcoal-soft);
+}
+.push-diag {
+  margin: 6px 0;
+  font-size: 0.8rem;
+  color: var(--charcoal-soft);
+}
+/* JS 미동작 시에는 '상태 다시 확인' 버튼을 숨겨 혼란을 줄입니다. */
+#push-recheck {
+  display: none;
+}
+body.push-js #push-recheck {
+  display: inline-block;
+}
+
+/* 문자(SMS) 수신 등록 영역 — 푸시와 별도 구획. 전화번호 폼/동의/상태. */
+.sms-section {
+  margin-top: 22px;
+}
+.push-help {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--charcoal);
+  line-height: 1.55;
+}
+.push-help strong {
+  color: var(--forest-deep);
+}
+.sms-form {
+  margin: 4px 0 12px;
+}
+.sms-label {
+  display: block;
+  margin: 4px 0 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+.sms-input {
+  width: 100%;
+  max-width: 320px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--charcoal);
+  background: #ffffff;
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+}
+.sms-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sms-hint {
+  margin: 4px 0 10px;
+  font-size: 0.8rem;
+  color: var(--charcoal-soft);
+}
+.sms-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--charcoal);
+  line-height: 1.5;
+}
+.sms-consent input {
+  margin-top: 2px;
+  flex: 0 0 auto;
+}
+.sms-consent em {
+  font-style: normal;
+  color: var(--charcoal-soft);
+  font-size: 0.82rem;
+}
+.sms-meta {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--charcoal-soft);
+}

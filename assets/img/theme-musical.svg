@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="muSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f0e8"/>
+      <stop offset="1" stop-color="#f1e5d6"/>
+    </linearGradient>
+    <linearGradient id="muCurtain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ca776c"/>
+      <stop offset="1" stop-color="#a04336"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#muSky)"/>
+  <!-- 극장 커튼(상단) -->
+  <path d="M0 0 H1600 V90 C 1200 150, 400 150, 0 90 Z" fill="url(#muCurtain)"/>
+  <path d="M0 0 H1600 V40 C 1200 90, 400 90, 0 40 Z" fill="#c35d51" opacity="0.7"/>
+  <!-- 좌우 커튼 -->
+  <path d="M0 90 H200 C 160 320, 200 560, 140 900 H0 Z" fill="url(#muCurtain)" opacity="0.92"/>
+  <path d="M1600 90 H1400 C 1440 320, 1400 560, 1460 900 H1600 Z" fill="url(#muCurtain)" opacity="0.92"/>
+  <!-- 가운데 스포트라이트 -->
+  <path d="M800 96 L640 700 L960 700 Z" fill="#f7f2e3" opacity="0.5"/>
+  <!-- 무대 바닥 -->
+  <rect x="0" y="700" width="1600" height="200" fill="#c08d5d" opacity="0.28"/>
+  <rect x="0" y="700" width="1600" height="14" fill="#d3ad88" opacity="0.6"/>
+  <!-- 가면(코미디/비극) -->
+  <g transform="translate(680 320)">
+    <!-- 웃는 가면 -->
+    <path d="M0 0 C 0 -60, 110 -60, 110 0 C 110 80, 90 150, 55 170 C 20 150, 0 80, 0 0 Z" fill="#f8f3e7" stroke="#d3ad88" stroke-width="6"/>
+    <circle cx="34" cy="50" r="9" fill="#c28659"/>
+    <circle cx="76" cy="50" r="9" fill="#c28659"/>
+    <path d="M30 100 C 45 128, 65 128, 80 100" fill="none" stroke="#c28659" stroke-width="7" stroke-linecap="round"/>
+    <!-- 우는 가면 -->
+    <g transform="translate(150 0)">
+      <path d="M0 0 C 0 -60, 110 -60, 110 0 C 110 80, 90 150, 55 170 C 20 150, 0 80, 0 0 Z" fill="#eddff4" stroke="#bfa9da" stroke-width="6"/>
+      <circle cx="34" cy="50" r="9" fill="#8e6ec3"/>
+      <circle cx="76" cy="50" r="9" fill="#8e6ec3"/>
+      <path d="M30 118 C 45 96, 65 96, 80 118" fill="none" stroke="#8e6ec3" stroke-width="7" stroke-linecap="round"/>
+    </g>
+  </g>
+  <!-- 별/반짝임 -->
+  <g fill="#e8d8ba" opacity="0.85">
+    <path d="M500 300 l7 17 18 3 -13 12 3 18 -15 -9 -15 9 3 -18 -13 -12 18 -3 z"/>
+    <path d="M1120 260 l7 17 18 3 -13 12 3 18 -15 -9 -15 9 3 -18 -13 -12 18 -3 z"/>
+    <path d="M1240 520 l6 14 15 2 -11 11 3 15 -13 -7 -13 7 3 -15 -11 -11 15 -2 z"/>
+  </g>
+</svg>

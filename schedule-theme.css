@@ -1,0 +1,1186 @@
+/* 2026-12-13 이어가기 — 13개 메뉴·언어·날짜/지역·목록/달력·공연장·Canvas 배너·무테두리.
+   ticket-theme.css 뒤에 마지막으로 얹는 화면 마무리 레이어입니다.
+   - 장식용 바깥선을 걷고 표면색·여백·알약형 버튼으로 구분합니다.
+   - 선택 상태·키보드 초점은 배경 대비와 outline으로 또렷하게 남깁니다.
+   - 배너 그림은 <canvas>로만 그리며 이미지 파일·Base64를 쓰지 않습니다. */
+
+/* ---------------------------------------------------------------------------
+   1. 상단 메뉴·언어
+   --------------------------------------------------------------------------- */
+html[data-color-mode] .primary-nav {
+  gap: 4px;
+  padding-bottom: 12px;
+}
+html[data-color-mode] .primary-link {
+  padding: 9px 12px;
+  border: 0 !important;
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* 2026-12-13 사용자 요청: 상단 주메뉴 알약의 앞 아이콘을 표시하지 않습니다. */
+html[data-color-mode] .primary-link {
+  gap: 0;
+}
+html[data-color-mode] .primary-link::before {
+  display: none !important;
+}
+html[data-color-mode] .primary-link:hover,
+html[data-color-mode] .primary-link:focus-visible {
+  background: var(--td-soft);
+  color: var(--td-ink);
+}
+html[data-color-mode] .primary-link.is-active {
+  background: var(--td-ink);
+  color: var(--td-bg);
+}
+html[data-color-mode] .primary-link:focus-visible,
+html[data-color-mode] .language-select:focus-visible,
+html[data-color-mode] .mobile-menu-select:focus-visible,
+html[data-color-mode] .schedule-filter-select:focus-visible,
+html[data-color-mode] .view-toggle-btn:focus-visible,
+html[data-color-mode] .calendar-nav-btn:focus-visible,
+html[data-color-mode] .venue-card:focus-visible,
+html[data-color-mode] .venue-back:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode] .language-switch {
+  order: 3;
+  display: inline-flex;
+  align-items: center;
+}
+html[data-color-mode] .language-select {
+  height: 34px;
+  padding: 0 30px 0 12px;
+  background-color: var(--td-surface);
+  border: 0;
+  border-radius: 999px;
+  color: var(--td-ink-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C887F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 13px;
+}
+html[data-color-mode] .color-mode-switch {
+  order: 4;
+}
+html[data-color-mode] .top-search {
+  order: 5;
+}
+html[data-color-mode] .mobile-menu {
+  display: none;
+}
+html[data-color-mode] .mobile-menu-label {
+  color: var(--td-ink-faint);
+  font-size: 12px;
+}
+html[data-color-mode] .mobile-menu-select {
+  height: 40px;
+  padding: 0 34px 0 14px;
+  background-color: var(--td-surface);
+  border: 0;
+  border-radius: 999px;
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 14px;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C887F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+}
+
+/* ---------------------------------------------------------------------------
+   2. 홈 배너 — 왼쪽 안내 + 오른쪽 Canvas 그림, 아래에 다가오는 일정
+   --------------------------------------------------------------------------- */
+html[data-color-mode] .home-view .home-banner {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 480px) !important;
+  align-items: center;
+  gap: 28px;
+  min-height: 0;
+  margin: 6px 0 0;
+  padding: 30px 32px;
+  background:
+    radial-gradient(760px 360px at 88% 0%, color-mix(in srgb, var(--td-accent) 13%, transparent), transparent 65%),
+    radial-gradient(520px 280px at 4% 100%, color-mix(in srgb, var(--td-gold) 9%, transparent), transparent 70%),
+    var(--td-surface) !important;
+  border: 0 !important;
+  border-radius: 22px;
+  box-shadow: none !important;
+}
+html[data-color-mode] .home-banner-copy {
+  max-width: 640px;
+}
+html[data-color-mode] .home-banner-eyebrow {
+  margin: 0 0 8px;
+  color: var(--td-accent-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+html[data-color-mode] .home-banner-title {
+  margin: 0 0 12px;
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 900;
+  line-height: 1.18;
+  letter-spacing: -0.8px;
+}
+html[data-color-mode] .home-banner-text {
+  max-width: 640px;
+  margin: 0 0 18px;
+  color: color-mix(in srgb, var(--td-ink) 88%, var(--td-accent) 12%);
+  /* 2026-12-14 사용자 요청: 18px(13.5pt)에서 2pt 작은 15.5px, 보통 굵기. */
+  font-size: 15.5px;
+  font-weight: 400;
+  letter-spacing: -0.2px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+html[data-color-mode] .home-lead-accent {
+  color: var(--td-accent-strong);
+  font-weight: 400;
+}
+html[data-color-mode] .home-banner-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-color-mode] .home-banner-cta .cta {
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+html[data-color-mode] .home-banner-cta .cta-primary {
+  background: var(--td-accent) !important;
+  color: #FFFFFF !important;
+}
+/* 다크 모드의 파스텔 블루 바탕 위에서는 흰 글자 대신 짙은 잉크색을 씁니다. */
+html[data-color-mode="dark"] .home-banner-cta .cta-primary {
+  color: var(--td-on-accent) !important;
+}
+html[data-color-mode] .home-banner-cta .cta-ghost {
+  background: var(--td-soft) !important;
+  color: var(--td-ink) !important;
+}
+html[data-color-mode] .home-banner-cta .cta-ghost:hover,
+html[data-color-mode] .home-banner-cta .cta-primary:hover {
+  filter: brightness(1.05);
+  text-decoration: none;
+}
+html[data-color-mode] .home-banner-art {
+  min-width: 0;
+  margin: 0;
+}
+html[data-color-mode] #home-stage-art,
+html[data-color-mode] #browse-stage-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 660 / 260;
+  border-radius: 16px;
+}
+html[data-color-mode] .home-banner-agenda {
+  display: grid !important;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 0;
+  padding: 16px 20px;
+  background: var(--td-surface);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: none;
+  color: var(--td-ink);
+}
+html[data-color-mode] .home-banner-agenda[hidden] {
+  display: none !important;
+}
+html[data-color-mode] .home-agenda-label {
+  margin: 0;
+  color: var(--td-accent-strong);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+html[data-color-mode] .home-agenda-title {
+  margin: 2px 0 0;
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+html[data-color-mode] .home-agenda-list {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  gap: 2px;
+}
+html[data-color-mode] .home-agenda-link {
+  grid-template-columns: 64px minmax(0, 1fr) 16px;
+  padding: 9px 8px;
+  border-radius: 10px;
+  color: var(--td-ink);
+}
+html[data-color-mode] .home-agenda-link:hover,
+html[data-color-mode] .home-agenda-link:focus-visible {
+  background: var(--td-soft);
+  color: var(--td-ink);
+}
+html[data-color-mode] .home-agenda-date {
+  color: var(--td-accent-strong);
+}
+html[data-color-mode] .home-agenda-event {
+  color: var(--td-ink);
+}
+html[data-color-mode] .home-agenda-meta {
+  color: var(--td-ink-faint);
+}
+html[data-color-mode] .home-agenda-arrow {
+  color: var(--td-gold);
+}
+
+/* 분류 히어로 — 얇은 제목 띠 + 오른쪽 Canvas */
+html[data-color-mode][data-hide-banner-images="true"] .hero.hero-compact {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
+  align-items: center;
+  gap: 18px;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  margin: 4px 0 12px;
+  padding: 16px 20px !important;
+  background: var(--td-surface);
+  border: 0 !important;
+  border-radius: 18px;
+}
+html[data-color-mode][data-hide-banner-images="true"] .hero.hero-compact .hero-art {
+  display: block !important;
+  position: static !important;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  height: auto !important;
+  overflow: visible !important;
+  border-radius: 16px;
+}
+html[data-color-mode][data-hide-banner-images="true"] .hero.hero-compact .hero-art canvas {
+  width: 100%;
+  height: auto !important;
+}
+html[data-color-mode][data-hide-banner-images="true"] .hero.hero-compact .hero-panel {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0 !important;
+}
+html[data-color-mode] .hero.hero-compact .hero-panel-label {
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+html[data-color-mode] .hero.hero-compact .hero-panel-text {
+  color: var(--td-ink-soft);
+  font-size: 13px;
+}
+/* 배너 안 검색: 왼쪽 글자 흐름 안에서 바로 찾기 */
+html[data-color-mode] .hero-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 14px;
+  padding: 5px 5px 5px 14px;
+  background: var(--td-soft);
+  border: 0;
+  border-radius: 999px;
+}
+html[data-color-mode] .hero-search svg {
+  flex: 0 0 auto;
+  color: var(--td-ink-faint);
+}
+html[data-color-mode] .hero-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 2px;
+  background: transparent;
+  border: 0;
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+html[data-color-mode] .hero-search input::placeholder {
+  color: var(--td-ink-faint);
+  opacity: 1;
+}
+html[data-color-mode] .hero-search-btn {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 16px;
+  background: var(--td-ink);
+  border: 0;
+  border-radius: 999px;
+  color: var(--td-bg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-color-mode] .hero-search-btn:hover {
+  background: var(--td-accent);
+  color: var(--td-on-accent);
+}
+html[data-color-mode] .hero-search:focus-within {
+  background: var(--td-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--td-gold) 32%, transparent);
+}
+html[data-color-mode] .hero.hero-compact .hero-panel {
+  display: block;
+}
+/* 검색은 배너 안 한 곳에서만 보여 줍니다(상단 검색은 같은 상태를 쓰는 숨김 입력). */
+html[data-color-mode] .top-search {
+  display: none !important;
+}
+/* 이전 디자인의 3건 일정 패널은 최종 시안의 배너·결과 흐름과 중복되어 숨깁니다. */
+html[data-color-mode] .home-banner-agenda {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+   3. 날짜·지역·보기 전환
+   --------------------------------------------------------------------------- */
+html[data-color-mode] .schedule-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+html[data-color-mode] .schedule-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+html[data-color-mode] .schedule-filter-label {
+  color: var(--td-ink-faint);
+  font-size: 12px;
+}
+html[data-color-mode] .schedule-filter-select {
+  height: 38px;
+  padding: 0 32px 0 13px;
+  background-color: var(--td-surface);
+  border: 0;
+  border-radius: 999px;
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 13px;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C887F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 13px;
+}
+html[data-color-mode] .view-toggle {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  background: var(--td-surface);
+  border-radius: 999px;
+}
+html[data-color-mode] .view-toggle-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--td-ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+}
+html[data-color-mode] .view-toggle-btn.is-active {
+  background: var(--td-ink);
+  color: var(--td-bg);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------
+   4. 월별 달력
+   --------------------------------------------------------------------------- */
+html[data-color-mode] .schedule-calendar {
+  margin: 4px 0 18px;
+  padding: 14px;
+  background: var(--td-surface);
+  border: 0;
+  border-radius: 18px;
+}
+html[data-color-mode] .schedule-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+html[data-color-mode] .schedule-calendar-title {
+  margin: 0;
+  color: var(--td-ink);
+  font-size: 17px;
+  font-weight: 800;
+}
+html[data-color-mode] .calendar-nav-btn {
+  width: 36px;
+  height: 36px;
+  background: var(--td-soft);
+  border: 0;
+  border-radius: 50%;
+  color: var(--td-ink);
+  font-size: 20px;
+  line-height: 1;
+}
+html[data-color-mode] .calendar-nav-btn:hover {
+  background: var(--td-soft-2);
+}
+html[data-color-mode] .schedule-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+html[data-color-mode] .schedule-calendar-weekday {
+  padding: 4px 0;
+  color: var(--td-ink-faint);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+html[data-color-mode] .schedule-calendar-cell {
+  min-height: 92px;
+  padding: 5px;
+  background: color-mix(in srgb, var(--td-ink) 3%, transparent);
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+}
+html[data-color-mode] .schedule-calendar-cell.is-empty {
+  background: transparent;
+}
+html[data-color-mode] .schedule-calendar-cell.is-today {
+  background: color-mix(in srgb, var(--td-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--td-accent) 45%, transparent);
+}
+html[data-color-mode] .schedule-calendar-day {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--td-ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+html[data-color-mode] .schedule-calendar-cell.is-today .schedule-calendar-day {
+  color: var(--td-accent-strong);
+}
+html[data-color-mode] .schedule-calendar-event {
+  display: block;
+  overflow: hidden;
+  margin-bottom: 2px;
+  padding: 2px 4px;
+  background: color-mix(in srgb, var(--td-ink) 7%, transparent);
+  border-radius: 5px;
+  color: var(--td-ink);
+  font-size: 10px;
+  line-height: 1.3;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-color-mode] .schedule-calendar-event:hover,
+html[data-color-mode] .schedule-calendar-event:focus-visible {
+  background: var(--td-ink);
+  color: var(--td-bg);
+  text-decoration: none;
+}
+html[data-color-mode] .schedule-calendar-more {
+  display: block;
+  color: var(--td-ink-faint);
+  font-size: 10px;
+}
+html[data-color-mode] .schedule-calendar-unknown {
+  margin-top: 12px;
+  padding-top: 10px;
+  background: transparent;
+}
+html[data-color-mode] .schedule-calendar-unknown-title {
+  margin: 0 0 6px;
+  color: var(--td-accent-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-color-mode] .schedule-calendar-unknown ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-color-mode] .schedule-calendar-unknown a {
+  color: var(--td-ink-soft);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+/* ---------------------------------------------------------------------------
+   5. 공연장
+   --------------------------------------------------------------------------- */
+html[data-color-mode] #venue-area {
+  margin: 4px 0 24px;
+}
+html[data-color-mode] .venue-head {
+  margin-bottom: 16px;
+}
+html[data-color-mode] .venue-title {
+  margin: 0 0 6px;
+  color: var(--td-ink);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+html[data-color-mode] .venue-lead,
+html[data-color-mode] .venue-hint {
+  margin: 0 0 4px;
+  color: var(--td-ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+html[data-color-mode] .venue-hint {
+  color: var(--td-ink-faint);
+  font-size: 12px;
+}
+html[data-color-mode] .venue-result-count {
+  margin: 0 0 10px;
+  color: var(--td-accent-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-color-mode] .venue-group {
+  margin: 0 0 18px;
+}
+html[data-color-mode] .venue-group-title {
+  margin: 0 0 8px;
+  color: var(--td-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+html[data-color-mode] .venue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+html[data-color-mode] .venue-card {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--td-surface);
+  border: 0;
+  border-radius: 14px;
+  color: var(--td-ink);
+  font-family: inherit;
+  text-align: left;
+}
+html[data-color-mode] .venue-card:hover {
+  background: var(--td-soft);
+}
+html[data-color-mode] .venue-card-name {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+html[data-color-mode] .venue-card-meta {
+  display: block;
+  color: var(--td-ink-faint);
+  font-size: 11px;
+}
+html[data-color-mode] .venue-back {
+  margin: 0 0 12px;
+  padding: 8px 13px;
+  background: var(--td-surface);
+  border: 0;
+  border-radius: 999px;
+  color: var(--td-ink-soft);
+  font-family: inherit;
+  font-size: 12px;
+}
+html[data-color-mode] .venue-detail-head {
+  margin: 0 0 12px;
+}
+html[data-color-mode] .venue-name {
+  margin: 0 0 4px;
+  color: var(--td-ink);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+html[data-color-mode] .venue-region,
+html[data-color-mode] .venue-count {
+  margin: 0 0 3px;
+  color: var(--td-ink-faint);
+  font-size: 12px;
+}
+html[data-color-mode] .venue-event-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-color-mode] .venue-event-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 11px 14px;
+  background: var(--td-surface);
+  border-radius: 12px;
+  color: var(--td-ink);
+  text-decoration: none;
+}
+html[data-color-mode] .venue-event-link:hover,
+html[data-color-mode] .venue-event-link:focus-visible {
+  background: var(--td-soft);
+  color: var(--td-ink);
+}
+html[data-color-mode] .venue-event-title {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+html[data-color-mode] .venue-event-date {
+  color: var(--td-ink-faint);
+  font-size: 11px;
+}
+html[data-color-mode] .venue-empty {
+  color: var(--td-ink-soft);
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------------------
+   6. 무테두리 — 장식용 선을 걷고 표면·여백으로 구분
+   --------------------------------------------------------------------------- */
+html[data-color-mode] .card,
+html[data-color-mode] .sidebar-details,
+html[data-color-mode] .hero.hero-compact,
+html[data-color-mode] .detail,
+html[data-color-mode] .service-card,
+html[data-color-mode] .push-notice,
+html[data-color-mode] .update-status,
+html[data-color-mode] .empty-message,
+html[data-color-mode] .broadcast-guide,
+html[data-color-mode] .broadcast-guide-card,
+html[data-color-mode] .discovery-guide-card {
+  border: 0 !important;
+}
+html[data-color-mode] .card:hover,
+html[data-color-mode] .card:focus-within,
+html[data-color-mode] .service-card:hover {
+  border: 0 !important;
+  background: var(--td-soft) !important;
+}
+html[data-color-mode] .topbar {
+  border-bottom: 0 !important;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--td-ink) 6%, transparent);
+}
+html[data-color-mode] .site-footer {
+  border-top: 0 !important;
+}
+html[data-color-mode] .top-search {
+  border: 0 !important;
+  box-shadow: none;
+}
+html[data-color-mode] .top-search:focus-within {
+  border: 0 !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--td-gold) 30%, transparent);
+}
+html[data-color-mode] .color-mode-btn,
+html[data-color-mode] .home-status-chip,
+html[data-color-mode] .home-cat-chip,
+html[data-color-mode] .home-event-more,
+html[data-color-mode] .reset-btn,
+html[data-color-mode] .push-btn,
+html[data-color-mode] .broadcast-guide-btn,
+html[data-color-mode] .broadcast-guide-jump-btn,
+html[data-color-mode] .td-btn-ghost,
+html[data-color-mode] .filters-sub .filter-btn,
+html[data-color-mode] .browse-sort-select,
+html[data-color-mode] .top-search-btn {
+  border: 0 !important;
+}
+html[data-color-mode] .home-status-chip.is-active,
+html[data-color-mode] .home-cat-chip.is-active,
+html[data-color-mode] .filters-sub .filter-btn.is-active {
+  border: 0 !important;
+}
+html[data-color-mode] #major-filters .filter-btn[data-major] {
+  border: 0 !important;
+  border-left: 0 !important;
+}
+html[data-color-mode] .td-btn-primary,
+html[data-color-mode] .cta-primary {
+  border: 0 !important;
+}
+html[data-color-mode] .home-status-chip:focus-visible,
+html[data-color-mode] .home-cat-chip:focus-visible,
+html[data-color-mode] .filters-sub .filter-btn:focus-visible,
+html[data-color-mode] .td-btn:focus-visible,
+html[data-color-mode] .browse-sort-select:focus-visible,
+html[data-color-mode] .reset-btn:focus-visible,
+html[data-color-mode] .home-event-more:focus-visible,
+html[data-color-mode] .color-mode-btn:focus-visible,
+html[data-color-mode] .home-status-chip[aria-pressed="true"]:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode] .card:focus-within,
+html[data-color-mode] .service-card:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+
+/* 2026-12-13 사용자 요청: 모든 탭의 사이드바 분류/직업 분야 아이콘을 표시하지 않습니다. */
+html[data-color-mode] .sidebar .filter-btn .filter-icon-sub,
+html[data-color-mode] .sidebar .filter-btn .filter-icon-major,
+html[data-color-mode] .sidebar .filter-btn .major-icon-img,
+html[data-color-mode] .sidebar .filter-btn .icon-vector,
+html[data-color-mode] .sidebar .minor-inline-btn .filter-icon-sub {
+  display: none !important;
+}
+html[data-color-mode] .sidebar .filter-btn,
+html[data-color-mode] .sidebar .minor-inline-btn {
+  gap: 0;
+}
+/* ---------------------------------------------------------------------------
+   7. 카드 포스터 — 확인된 공식 포스터만 왼쪽에 작게
+   --------------------------------------------------------------------------- */
+/* 2026-12-13 사용자 요청: 카드 상단 분류 색 띠(파란 줄 등)를 표시하지 않습니다.
+   분류는 카드의 작은 분류 글자로 계속 확인할 수 있습니다. */
+html[data-color-mode] .td-card-stripe {
+  display: none !important;
+}
+html[data-color-mode] .card-list {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+html[data-color-mode] .td-card-body.has-poster {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: start;
+}
+html[data-color-mode] .td-card-body.has-poster > :not(.card-poster-link) {
+  grid-column: 2;
+  min-width: 0;
+}
+html[data-color-mode] .card-poster-link {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  display: block;
+  border-radius: 10px;
+}
+html[data-color-mode] .td-card-poster {
+  display: block;
+  width: 76px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--td-soft);
+}
+html[data-color-mode] .td-card-body.has-poster .td-card-head {
+  display: block;
+}
+html[data-color-mode] .td-card-body.has-poster .td-status {
+  margin-top: 4px;
+}
+
+/* ---------------------------------------------------------------------------
+   8. 좁은 화면
+   --------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  html[data-color-mode] .home-view .home-banner {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 24px 20px;
+  }
+  html[data-color-mode] .home-banner-art {
+    order: -1;
+    max-width: 520px;
+  }
+  html[data-color-mode][data-hide-banner-images="true"] .hero.hero-compact {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 300px);
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-color-mode] .mobile-menu {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+  html[data-color-mode] .hero-search {
+    max-width: none;
+  }
+  html[data-color-mode] .hero-search input {
+    font-size: 13px;
+  }
+  html[data-color-mode] .hero-search-btn {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+  html[data-color-mode] .primary-nav {
+    display: none;
+  }
+  html[data-color-mode] .topbar .utility-nav {
+    order: 2;
+  }
+  html[data-color-mode] .language-switch {
+    order: 3;
+  }
+  html[data-color-mode] .color-mode-switch {
+    order: 4;
+  }
+  html[data-color-mode] .top-search {
+    order: 5;
+  }
+  html[data-color-mode] .home-banner-agenda {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px;
+  }
+  html[data-color-mode] .home-agenda-list {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  html[data-color-mode][data-hide-banner-images="true"] .hero.hero-compact {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px !important;
+  }
+  html[data-color-mode][data-hide-banner-images="true"] .hero.hero-compact .hero-art {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 360px;
+    margin-top: 10px;
+  }
+  html[data-color-mode][data-hide-banner-images="true"] .hero.hero-compact .hero-panel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  html[data-color-mode] .schedule-calendar {
+    padding: 10px 6px;
+  }
+  html[data-color-mode] .schedule-calendar-grid {
+    gap: 2px;
+  }
+  html[data-color-mode] .schedule-calendar-cell {
+    min-height: 54px;
+    padding: 3px;
+  }
+  html[data-color-mode] .schedule-calendar-event {
+    width: 6px;
+    height: 6px;
+    margin: 0 0 3px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--td-accent);
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+  }
+  html[data-color-mode] .schedule-calendar-more {
+    font-size: 9px;
+  }
+  html[data-color-mode] .schedule-calendar-day {
+    font-size: 10px;
+  }
+  html[data-color-mode] .view-toggle {
+    margin-left: 0;
+  }
+  html[data-color-mode] .venue-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  html[data-color-mode] .home-view .home-banner {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+  html[data-color-mode] .home-banner-title {
+    font-size: 25px;
+  }
+  html[data-color-mode] .home-banner-text {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  html[data-color-mode] .schedule-filter-row {
+    gap: 6px;
+  }
+  html[data-color-mode] .schedule-filter {
+    flex: 1 1 46%;
+  }
+  html[data-color-mode] .schedule-filter-select {
+    width: 100%;
+    min-width: 0;
+  }
+  html[data-color-mode] .view-toggle {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  html[data-color-mode] .schedule-calendar-weekday {
+    font-size: 9px;
+  }
+  html[data-color-mode] .schedule-calendar-cell {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-color-mode] .card,
+  html[data-color-mode] .service-card {
+    transition: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   2026-12-14 C안: 필터 2단 그룹 카드
+   - 위 줄: 상태 칩 + 목록/달력
+   - 아래 줄: 기간·지역 + 정렬 + 초기화
+   --------------------------------------------------------------------------- */
+html[data-color-mode] .filter-panel {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  background: var(--td-surface);
+  border: 1px solid var(--td-line);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(23, 32, 42, 0.03);
+}
+html[data-color-mode] .filter-panel-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+html[data-color-mode] .filter-panel-top {
+  justify-content: space-between;
+}
+html[data-color-mode] .filter-panel-top + .filter-panel-bottom {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--td-line);
+}
+html[data-color-mode] .filter-panel-bottom {
+  flex-wrap: wrap;
+}
+html[data-color-mode] .filter-panel .home-status-filters,
+html[data-color-mode] .filter-panel .browse-status-filters {
+  margin: 0;
+  min-width: 0;
+}
+html[data-color-mode] .filter-panel .view-toggle {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+html[data-color-mode] .filter-panel .schedule-filter-row {
+  margin: 0;
+}
+html[data-color-mode] .filter-panel .browse-sort-row {
+  margin: 0;
+}
+html[data-color-mode] .filter-panel-divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 22px;
+  background: var(--td-line);
+}
+html[data-color-mode] .filter-reset {
+  height: 34px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--td-accent-strong);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-color-mode] .filter-reset:hover {
+  text-decoration: underline;
+}
+html[data-color-mode] .filter-reset:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  html[data-color-mode] .filter-panel {
+    padding: 10px;
+    border-radius: 16px;
+  }
+  html[data-color-mode] .filter-panel-top {
+    gap: 8px;
+  }
+  html[data-color-mode] .filter-panel-top .home-status-filters,
+  html[data-color-mode] .filter-panel-top .browse-status-filters {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent);
+  }
+  html[data-color-mode] .filter-panel-top .home-status-filters::-webkit-scrollbar,
+  html[data-color-mode] .filter-panel-top .browse-status-filters::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-color-mode] .filter-panel-top .home-status-chip,
+  html[data-color-mode] .filter-panel-top .browse-status-filters .home-status-chip {
+    flex: 0 0 auto;
+  }
+  html[data-color-mode] .filter-panel-top .view-toggle {
+    flex: 0 0 auto;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+  html[data-color-mode] .filter-panel-bottom {
+    gap: 8px;
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter-row {
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter-select {
+    width: 100%;
+    min-width: 0;
+  }
+  html[data-color-mode] .filter-panel-divider {
+    display: none;
+  }
+  html[data-color-mode] .filter-panel-bottom .browse-sort-row {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  html[data-color-mode] .filter-reset {
+    margin-left: auto;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   2026-12-14 사용자 요청: 홈페이지 내용의 굵기 정리
+   - 제목·분류처럼 강조할 글씨만 굵게 두고,
+   - 날짜·장소·상태·버튼·작은 라벨은 보통 굵기로 표시합니다.
+   --------------------------------------------------------------------------- */
+html[data-color-mode] .top-notice-text b,
+html[data-color-mode] .home-section-label,
+html[data-color-mode] .summary-group-heading,
+html[data-color-mode] .home-status-chip,
+html[data-color-mode] .home-status-chip.is-active,
+html[data-color-mode] .home-cat-chip,
+html[data-color-mode] .home-cat-chip.is-active,
+html[data-color-mode] .view-toggle-btn,
+html[data-color-mode] .view-toggle-btn.is-active,
+html[data-color-mode] .filter-reset,
+html[data-color-mode] .hero-search-btn,
+html[data-color-mode] .td-card-kicker,
+html[data-color-mode] .td-card-booking,
+html[data-color-mode] .td-status,
+html[data-color-mode] .event-rating,
+html[data-color-mode] .td-card-spec dt,
+html[data-color-mode] .td-btn,
+html[data-color-mode] .card-link a,
+html[data-color-mode] .home-event-more,
+html[data-color-mode] .schedule-calendar-weekday,
+html[data-color-mode] .schedule-calendar-day {
+  font-weight: 400;
+}
+/* 상세 주소로 열면 목록 없이 안내 본문이 먼저 보입니다. */
+html[data-color-mode] #browse-shell:not([hidden]):has(#browse-view:not([hidden]) .detail-hero) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#browse-shell:has(#browse-view:not([hidden]) .detail-hero) > .hero,
+#browse-shell:has(#browse-view:not([hidden]) .detail-hero) .sidebar,
+#browse-view:has(.detail-hero) :is(.finder, .list-section, #broadcast-guide-area),
+.detail-section:has(.detail-placeholder) {
+  display: none !important;
+}
+html[data-color-mode] #browse-shell:has(.detail-hero) > .layout > #main.content {
+  grid-column: 1 / -1 !important;
+  grid-row: auto !important;
+  min-width: 0;
+}
+html[data-color-mode] #events-area:has(.detail-hero) {
+  display: block !important;
+}
+html[data-color-mode] #events-area .detail-section {
+  margin-top: 0;
+}
+html[data-color-mode] :is(.td-card-title, .detail-hero-title) a.event-title-link {
+  color: inherit !important;
+  font: inherit !important;
+  text-decoration: none !important;
+}
+html[data-color-mode] :is(.td-card-title, .detail-hero-title) a.event-title-link:hover {
+  text-decoration: underline !important;
+  text-underline-offset: 0.18em;
+}
+html[data-color-mode] .booking-poster-link {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+}
+html[data-color-mode] :is(.card-poster-link, .booking-poster-link):is(:hover, :focus-visible),
+html[data-color-mode] a.event-title-link:focus-visible {
+  outline: 3px solid #4285ff !important;
+  outline-offset: 2px;
+}
+html[data-color-mode] .event-poster-detail .booking-poster-link:is(:hover, :focus-visible) img {
+  border-radius: 12px;
+  outline: 3px solid #4285ff;
+  outline-offset: -3px;
+}
+html[data-color-mode] :is(.td-card, .detail, .detail-block, .detail-columns,
+  .td-card-spec, .td-card-foot, .fact-list li, .event-poster-detail, .block-note,
+  .limit-note, .source-note, .push-notice, .update-status, .service-card, .empty-message,
+  .broadcast-guide, .broadcast-guide-card, .discovery-guide-card, .event-summary,
+  .summary-item, .sidebar-details, .sidebar .filter-nav, .sidebar .filter-btn,
+  .sidebar .major-filter-group, .sidebar .sub-panel, .sidebar .filters-sub,
+  .sidebar .minor-inline, .sidebar .sub-title, .filter-panel,
+  .sidebar .minor-inline-btn, .venue-card, .venue-event-link) {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-color-mode] .detail .schedule-table :is(td, th) {
+  border: 0 !important;
+}

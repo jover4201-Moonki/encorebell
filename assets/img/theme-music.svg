@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8eef7"/>
+      <stop offset="1" stop-color="#e6edf7"/>
+    </linearGradient>
+    <linearGradient id="mBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a685b1"/>
+      <stop offset="1" stop-color="#745280"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#mSky)"/>
+  <circle cx="1300" cy="180" r="160" fill="#f1ecf3" opacity="0.35"/>
+  <!-- 음파 -->
+  <g fill="none" stroke="#9bb3dd" stroke-width="10" stroke-linecap="round" opacity="0.55">
+    <path d="M200 420 v 90 M270 380 v 170 M340 340 v 250 M410 400 v 130"/>
+    <path d="M1400 420 v 90 M1330 380 v 170 M1260 340 v 250 M1190 400 v 130"/>
+  </g>
+  <!-- 방송 카메라 -->
+  <g transform="translate(560 300)">
+    <rect x="0" y="120" width="330" height="200" rx="26" fill="url(#mBody)"/>
+    <rect x="330" y="150" width="120" height="140" rx="18" fill="#b499bd"/>
+    <circle cx="470" cy="220" r="52" fill="#3d4b84"/>
+    <circle cx="470" cy="220" r="30" fill="#b5c8ea" opacity="0.8"/>
+    <circle cx="470" cy="220" r="14" fill="#f1ecf3" opacity="0.7"/>
+    <rect x="40" y="70" width="120" height="60" rx="12" fill="#b499bd"/>
+    <!-- 받침 -->
+    <rect x="130" y="320" width="60" height="70" rx="10" fill="#9871a5"/>
+    <rect x="60" y="386" width="200" height="20" rx="10" fill="#9871a5"/>
+    <!-- 상태등 -->
+    <circle cx="290" cy="90" r="16" fill="#e29a9a"/>
+  </g>
+  <!-- 마이크 -->
+  <g transform="translate(300 560)">
+    <rect x="70" y="0" width="36" height="180" rx="18" fill="#c6cce5"/>
+    <ellipse cx="88" cy="-10" rx="46" ry="58" fill="#e8ebf7"/>
+    <ellipse cx="88" cy="-10" rx="30" ry="40" fill="#a0add5" opacity="0.5"/>
+  </g>
+  <!-- LIVE 표시 -->
+  <g transform="translate(1120 560)">
+    <rect width="220" height="90" rx="18" fill="#e29a9a" opacity="0.85"/>
+    <circle cx="46" cy="45" r="14" fill="#f1ecf3"/>
+    <g fill="#f1ecf3">
+      <rect x="80" y="34" width="22" height="22" rx="5"/>
+      <rect x="112" y="34" width="22" height="22" rx="5"/>
+      <rect x="144" y="34" width="22" height="22" rx="5"/>
+    </g>
+  </g>
+</svg>

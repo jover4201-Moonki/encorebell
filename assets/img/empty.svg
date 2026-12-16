@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-labelledby="emptyTitle emptyDesc" preserveAspectRatio="xMidYMid meet">
+  <title id="emptyTitle">결과 없음 장식 일러스트</title>
+  <desc id="emptyDesc">돋보기와 빈 티켓을 밝은 색 도형으로 그린 장식 그림입니다. 실제 공연 사진이 아닙니다.</desc>
+  <defs>
+    <linearGradient id="eTicket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f0ff"/>
+      <stop offset="1" stop-color="#ffe6f2"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="52" cy="44" r="6" fill="#ffd66b" opacity="0.85"/>
+  <circle cx="196" cy="38" r="4.5" fill="#5ee7d6"/>
+  <circle cx="206" cy="112" r="5" fill="#ff8ab0" opacity="0.85"/>
+  <circle cx="36" cy="118" r="4" fill="#a7e07a"/>
+
+  <g transform="rotate(-10 120 92)">
+    <rect x="64" y="56" width="118" height="72" rx="12" fill="url(#eTicket)" stroke="#d7b8f5" stroke-width="2"/>
+    <circle cx="88" cy="92" r="7" fill="#8b5cf6" opacity="0.9"/>
+    <g fill="#b79dd8">
+      <rect x="106" y="72" width="60" height="7" rx="3.5"/>
+      <rect x="106" y="88" width="44" height="7" rx="3.5"/>
+      <rect x="106" y="104" width="52" height="7" rx="3.5"/>
+    </g>
+    <line x1="150" y1="60" x2="150" y2="124" stroke="#d7b8f5" stroke-width="2" stroke-dasharray="4 5"/>
+  </g>
+
+  <g>
+    <circle cx="150" cy="96" r="34" fill="#ffffff" opacity="0.6" stroke="#06b6d4" stroke-width="9"/>
+    <circle cx="150" cy="96" r="34" fill="none" stroke="#0e7490" stroke-width="3" opacity="0.4"/>
+    <line x1="175" y1="121" x2="196" y2="142" stroke="#0e7490" stroke-width="11" stroke-linecap="round"/>
+    <path d="M138 84 a18 18 0 0 1 14 -8" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+  </g>
+</svg>

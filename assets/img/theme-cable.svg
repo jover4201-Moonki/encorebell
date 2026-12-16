@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f0e8"/>
+      <stop offset="1" stop-color="#f3e7dc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#cSky)"/>
+  <circle cx="1320" cy="200" r="150" fill="#f1ecf3" opacity="0.4"/>
+  <!-- 큰 케이블 코일 (좌측) -->
+  <g transform="translate(400 460)" fill="none" stroke="#d4a889" stroke-width="26" stroke-linecap="round">
+    <circle cx="0" cy="0" r="200" opacity="0.85"/>
+    <circle cx="0" cy="0" r="140" opacity="0.7"/>
+    <circle cx="0" cy="0" r="80" opacity="0.55"/>
+  </g>
+  <g transform="translate(400 460)">
+    <circle cx="0" cy="0" r="30" fill="#c68557"/>
+  </g>
+  <!-- 단면 케이블 (우측) : 동심 구조 -->
+  <g transform="translate(1000 300)">
+    <circle cx="140" cy="140" r="150" fill="#e1c1ad"/>
+    <circle cx="140" cy="140" r="112" fill="#ce9e7e"/>
+    <circle cx="140" cy="140" r="76" fill="#c17a53"/>
+    <circle cx="140" cy="140" r="42" fill="#dfbf9d"/>
+    <circle cx="140" cy="140" r="16" fill="#e5cbb2"/>
+  </g>
+  <!-- 나선 케이블 라인 -->
+  <g transform="translate(640 640)">
+    <path d="M0 0 C 80 -40, 80 40, 160 0 C 240 -40, 240 40, 320 0 C 400 -40, 400 40, 480 0 C 560 -40, 560 40, 640 0" fill="none" stroke="#c68557" stroke-width="16" stroke-linecap="round" opacity="0.75"/>
+  </g>
+  <!-- 플러그 -->
+  <g transform="translate(700 180)">
+    <rect x="0" y="0" width="200" height="110" rx="30" fill="#c68557"/>
+    <rect x="200" y="30" width="70" height="16" rx="8" fill="#c6cce5"/>
+    <rect x="200" y="66" width="70" height="16" rx="8" fill="#c6cce5"/>
+  </g>
+</svg>
