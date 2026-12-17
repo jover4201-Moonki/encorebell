@@ -29860,14 +29860,14 @@ window.GUIDE_UPDATES = {
       "categoryLabel": "기타 행사·방송 · KBS 공개방청",
       "artist": "KBS 개그콘서트",
       "title": "개그콘서트-지정석&자유석 공개방청 (2026-12-23 회차)",
-      "statusLabel": "공식 목록 신청가능 표시 · 마감 12-16 23:59",
+      "statusLabel": "?? ?? ? 12-16 23:59 ??",
       "checkDate": "2026-12-15",
       "startDate": "2026-12-23",
       "endDate": "2026-12-23",
       "dateText": "2026-12-23 19:00 · 한국 시각 · 공식 목록의 방청일시",
       "placeText": "KBS 신관 공개홀 - 개그콘서트 · 서울",
       "ageText": "15세 이상",
-      "summary": "KBS 공식 방청 목록에서 2026-12-23 19:00 개그콘서트 회차의 신청가능 표시를 직접 확인했습니다. 신청 기간은 2026-12-03 12:00~2026-12-16 23:59로 확인되었습니다. 로그인 상세 조건은 신청 전 공식 화면에서 다시 확인하세요.",
+      "summary": "KBS ?? ?? ???? 2026-12-23 19:00 ????? ??? ?? ??? 2026-12-03 12:00~2026-12-16 23:59? ??????, ?? ?? ???? ???? ???? ????. ??? ?? ??? ?? ? ?? ???? ?? ?????.",
       "steps": [
         "공식 회차 목록에서 날짜와 신청 상태를 다시 확인합니다.",
         "KBS 회원 로그인 후 해당 회차의 신청 기간·자격·동반자 조건을 확인하고 공식 화면에서 신청합니다.",
@@ -29920,9 +29920,9 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "2026년 12월 15일 KBS 공식 공개 방청 목록과 KBS 방청신청 목록에서 방청일시·장소·발표일·등급·신청 기간을 확인했습니다. 정원·로그인 상세 조건은 미확인입니다.",
-      "verifiedAt": "2026-12-15T22:29:57+09:00",
+      "verifiedAt": "2026-12-17T19:01:04+09:00",
       "scopeNote": "KBS 공식 공개방청 목록에서 확인한 회차입니다.",
-      "categoryCheckedAt": "2026-12-15T22:29:57+09:00",
+      "categoryCheckedAt": "2026-12-17T19:01:04+09:00",
       "broadcaster": "KBS",
       "program": "개그콘서트",
       "region": "서울",
@@ -31535,9 +31535,90 @@ window.GUIDE_UPDATES = {
       "posterSourceUrl": "https://gayo.sbs.co.kr/",
       "posterMediaKind": "program-art",
       "broadcastProgram": "기타 음악 프로그램·특집"
+    },
+    {
+      "id": "kbs-gagconcert-20270106",
+      "category": "기타 행사·방송",
+      "categoryLabel": "기타 행사·방송 · KBS 공개방청",
+      "artist": "KBS 개그콘서트",
+      "title": "?????-???&??? ???? (2027-01-06 ??)",
+      "statusLabel": "?? ?? ???? ?? ? ?? 12-30 23:59",
+      "checkDate": "2026-12-17",
+      "startDate": "2027-01-06",
+      "endDate": "2027-01-06",
+      "dateText": "2027-01-06 19:00 ? ?? ?? ? ?? ??? ????",
+      "placeText": "KBS ?? ??? - ????? ? ??",
+      "ageText": "15? ??",
+      "summary": "KBS ?? ?? ???? 2027-01-06 19:00 ????? ??? ???? ??? ?? ??????. ?? ??? 2026-12-17 12:00~2026-12-30 23:59? ???????. ??? ?? ??? ?? ? ?? ???? ?? ?????.",
+      "steps": [
+        "공식 회차 목록에서 날짜와 신청 상태를 다시 확인합니다.",
+        "KBS 회원 로그인 후 해당 회차의 신청 기간·자격·동반자 조건을 확인하고 공식 화면에서 신청합니다.",
+        "KBS 방청 확인/취소에서 당첨 여부를 확인하고, 지정석은 당첨 후 좌석 선택·방청권을 확인합니다."
+      ],
+      "scheduleNote": "한국 시각입니다. 공개 목록에 표시된 방청일시·당첨 발표일·신청 기간이며, 현장 출석시각은 미확인입니다.",
+      "schedule": [
+        {
+          "label": "????",
+          "value": "2027-01-06 19:00 ? ?? ??"
+        },
+        {
+          "label": "?? ???",
+          "value": "2026-12-31 ? ?? ?? ???"
+        },
+        {
+          "label": "?? ??",
+          "value": "2026-12-17 12:00 ~ 2026-12-30 23:59 ? ?? ??"
+        }
+      ],
+      "conditionsTitle": "회차 조건과 공통 방청 준비",
+      "conditionsNote": "연령·장소는 해당 회차 목록, 나머지는 KBS 공통 가이드 기준입니다.",
+      "conditions": [
+        "공식 회차 관람 등급: 15세 이상",
+        "공식 회차 장소: KBS 신관 공개홀 - 개그콘서트",
+        "신청은 KBS 회원 로그인 후 진행합니다.",
+        "KBS 공통 가이드는 본인·동반자 신분증과 방청권·좌석권 확인을 안내합니다. 회차별 좌석·동반자·현장 조건은 신청 상세에서 확인하세요."
+      ],
+      "unknownNote": "정원·세부 자격·현장 출석시각은 미확인입니다. 공개 목록과 KBS 방청신청 목록에서 신청 기간을 확인했으며 로그인한 신청 상세를 확인한 것은 아닙니다.",
+      "resultTitle": "공식 당첨 결과 확인",
+      "resultNote": "KBS 방청 확인/취소에서 확인합니다. 이 앱은 개인 신청·당첨 결과를 조회하지 않습니다.",
+      "memoryTitle": "개인 방청 준비 메모 — 공식 신청이 아닙니다",
+      "memory": [
+        "공식 회차 신청 상태·마감 확인",
+        "KBS 공식 신청 내역·당첨 여부 확인",
+        "방청권·신분증·현장 안내 확인"
+      ],
+      "sources": [
+        {
+          "label": "KBS 개그콘서트 공식 회차 신청 목록",
+          "url": "https://kbsticket.kbs.co.kr/requestnew/list.do?m_seq=8"
+        },
+        {
+          "label": "KBS 공식 공통 방청 가이드",
+          "url": "https://kbsticket.kbs.co.kr/popupnew/guide.do"
+        },
+        {
+          "label": "KBS 방청신청",
+          "url": "https://fun.kbs.co.kr/"
+        }
+      ],
+      "sourceNote": "2026? 12? 17? KBS ?? ?? ?? ??? KBS ???? ???API?? ????????????????? ??? ??????. ?????? ?? ??? ??????.",
+      "verifiedAt": "2026-12-17T19:01:04+09:00",
+      "scopeNote": "KBS 공식 공개방청 목록에서 확인한 회차입니다.",
+      "categoryCheckedAt": "2026-12-17T19:01:04+09:00",
+      "broadcaster": "KBS",
+      "program": "개그콘서트",
+      "region": "서울",
+      "applicationStart": "2026-12-17T12:00:00+09:00",
+      "applicationEnd": "2026-12-30T23:59:00+09:00",
+      "posterUrl": "https://kbsticket.kbs.co.kr/upload/program/1713484333400.jpg",
+      "posterSourceUrl": "https://event.kbs.co.kr/",
+      "posterMediaKind": "program-art",
+      "otherTypes": [
+        "????????"
+      ]
     }
   ],
-  "eventsUpdatedAt": "2026-12-16T19:03:40+09:00",
+  "eventsUpdatedAt": "2026-12-17T19:01:04+09:00",
   "broadcastGuides": [
     {
       "id": "broadcast-guide-sbs-inkigayo",
@@ -31737,7 +31818,7 @@ window.GUIDE_UPDATES = {
   "broadcastGuideUnverified": [],
   "coverage": {
     "eventStatus": "partial",
-    "eventCheckedAt": "2026-12-16T19:03:40+09:00",
+    "eventCheckedAt": "2026-12-17T19:01:04+09:00",
     "eventScope": "2026-11-21 네이버 연극 진행중(ingplan, u8=000002) 목록 u7=0..52 실제 조회(53페이지 모두 성공, 521행·491 unique). 오픈런 62건(정확 시작일 + 기준일, 종료일 임의생성 없음)과 신규 일반 연극 44건을 반영. 단독 콘서트를 뮤지컬 작품처럼 분류하지 않도록 서경수·차지연 장르 정정(출연자 분야는 별도 설명). 이 목록은 인기순 정렬로 호출마다 일부 순환되어 '전수'가 아니며, 미보유 항목 일부는 추가 확인이 필요합니다.",
     "eventUnverified": [
       "YES24 목록과 Weverse에서 이번에 개별 공지 본문을 확보하지 못했습니다.",
@@ -32216,8 +32297,8 @@ window.GUIDE_UPDATES = {
       "kbsApplicationPeriodsApplied": 17,
       "report": "docs/progress/2026-12-15-broadcast-full/report.md"
     },
-    "eventDailyLastCheckAt": "2026-12-16T19:03:40+09:00",
-    "eventDailyCheckNote": "2026-12-16 19:00 KST 1? ??: KBS fun.kbs.co.kr ?? ???? ???API? ?? ??. ?? ??? ?? ?? ???? ????? ??."
+    "eventDailyLastCheckAt": "2026-12-17T19:01:04+09:00",
+    "eventDailyCheckNote": "2026-12-17 19:00 KST 1? ??: KBS fun.kbs.co.kr ?? ???? ???API ? kbsticket ????? ?? ??. ?? ??? ?? ?? ???? ????? ??."
   },
   "discoveryCheckedAt": "2026-12-15T22:29:57+09:00",
   "discoveryCoverage": {

@@ -1,0 +1,147 @@
+/* ============================================================================
+   2026-12-17 P1 기능 레이어 (p0-features.css 뒤에 로드)
+   - 주제별 묶음: 홈 빠른 칩 줄의 주제 칩 + 주요 일정 화면 상단 주제 카드
+   - 알림 설정: 실제로 바뀐 내용만 안내하고 누르면 해당 공연으로 이동 안내
+   ============================================================================ */
+
+html[data-color-mode] [hidden] {
+  display: none !important;
+}
+
+/* ---- 홈 빠른 칩 줄: 주제별 묶음 칩 ---- */
+html[data-color-mode] .quick-filter-divider {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 2px;
+  background: var(--td-line);
+}
+html[data-color-mode] .quick-filter-chip.topic-chip {
+  background: var(--td-soft);
+}
+html[data-color-mode] .quick-filter-chip.topic-chip.is-active {
+  background: var(--td-accent);
+  border-color: var(--td-accent);
+  color: var(--td-on-accent);
+}
+
+/* ---- 주요 일정 화면: 주제별 묶음 카드 ---- */
+html[data-color-mode] .topic-collections {
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 1px solid var(--td-line);
+  border-radius: 16px;
+  background: var(--td-surface);
+}
+html[data-color-mode] .topic-collections-title {
+  margin: 0 0 10px;
+  color: var(--td-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+html[data-color-mode] .topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+  gap: 10px;
+}
+html[data-color-mode] .topic-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 11px 12px;
+  border: 1px solid var(--td-line);
+  border-radius: 13px;
+  background: var(--td-soft);
+  color: var(--td-ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+html[data-color-mode] .topic-card:hover,
+html[data-color-mode] .topic-card:focus-visible {
+  border-color: var(--td-accent);
+}
+html[data-color-mode] .topic-card.is-active {
+  border-color: var(--td-accent);
+  background: var(--td-accent-soft);
+}
+html[data-color-mode] .topic-card:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode] .topic-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--td-ink);
+}
+html[data-color-mode] .topic-card-desc {
+  flex: 1 1 auto;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--td-ink-soft);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] .topic-card-count {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--td-accent-strong);
+}
+
+/* ---- 알림 설정: 알림 받는 내용 안내 ---- */
+html[data-color-mode] .push-guide {
+  margin: 10px 0 12px;
+  padding: 11px 13px;
+  border-radius: 13px;
+  background: var(--td-soft);
+  color: var(--td-ink);
+}
+html[data-color-mode] .push-guide-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+html[data-color-mode] .push-guide-list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--td-ink-soft);
+}
+html[data-color-mode] .push-guide-list li {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  html[data-color-mode] .topic-collections {
+    padding: 12px;
+  }
+  html[data-color-mode] .topic-card {
+    min-height: 92px;
+    padding: 12px;
+  }
+  html[data-color-mode] .push-guide-list {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-color-mode] .topic-card {
+    transition: none !important;
+  }
+}
+html[data-color-mode][data-reduce-motion="true"] .topic-card {
+  transition: none !important;
+}

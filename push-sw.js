@@ -11,7 +11,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(self.clients.claim());
 });
 
-// 푸시 수신: 제목·요약을 안전하게 표시하고, 클릭 시 고정 앱 루트를 엽니다.
+// 푸시 수신: 제목·요약을 안전하게 표시하고, 클릭 시 서버가 지정한 같은 사이트 안 경로로 이동합니다.
 self.addEventListener("push", function (event) {
   var payload = { title: "공연·방청 준비 안내", summary: "새 알림이 도착했습니다.", url: "/" };
   if (event.data) {
@@ -51,19 +51,35 @@ self.addEventListener("push", function (event) {
   );
 });
 
-// 알림 클릭: 고정 앱 루트(같은 origin)를 엽니다.
+// 알림 클릭: 같은 사이트 안의 경로(예: /#/event/<id>)를 현재 서비스 범위 기준으로 엽니다.
+// 하위 경로에 배포해도 알림을 누르면 해당 공연 상세로 이동합니다.
+function resolveNotificationTarget(rawUrl) {
+  var scope = (self.registration && self.registration.scope) || "/";
+  var path = typeof rawUrl === "string" && rawUrl.indexOf("/") === 0 && rawUrl.indexOf("//") !== 0 ? rawUrl : "/";
+  try {
+    return new URL(path.replace(/^\/+/, ""), scope).href;
+  } catch (err) {
+    return scope;
+  }
+}
+
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  var target = "/";
-  if (event.notification.data && typeof event.notification.data.url === "string") {
-    target = event.notification.data.url;
-  }
+  var target = resolveNotificationTarget(
+    event.notification.data && typeof event.notification.data.url === "string"
+      ? event.notification.data.url
+      : "/"
+  );
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clientList) {
       for (var i = 0; i < clientList.length; i += 1) {
         var client = clientList[i];
+        if ("navigate" in client) {
+          return Promise.resolve(client.navigate(target)).then(function () {
+            return "focus" in client ? client.focus() : client;
+          });
+        }
         if ("focus" in client) {
-          client.navigate(target);
           return client.focus();
         }
       }

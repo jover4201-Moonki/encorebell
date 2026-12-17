@@ -23,10 +23,14 @@
        분류 알약, 공지 띠, 정보 카드. 기존 테마 뒤에 마지막으로 얹습니다. -->
   <link rel="stylesheet" href="ticket-theme.css?v=20261216-question4" />
   <!-- 2026-12-13 이어가기: 13개 메뉴·언어·날짜/지역·목록/달력·공연장·Canvas 배너·무테두리 마무리. -->
-  <link rel="stylesheet" href="schedule-theme.css?v=20261217-utility3" />
+  <link rel="stylesheet" href="schedule-theme.css?v=20261217-center1" />
   <link rel="stylesheet" href="stage-theme.css?v=20261216-favnotify1" />
   <!-- 2026-12-17 휴대폰 사용성: 헤더·필터·배너 압축, 글씨·터치 영역 확대, 유틸리티 화면/안내 카드 보정. -->
   <link rel="stylesheet" href="mobile-ux.css?v=20261217-mobile1" />
+  <!-- 2026-12-17 P0 개선: 상황별 바로가기·적용 조건·결과 내 재검색·플래너·읽기 설정·상세 고정 바. -->
+  <link rel="stylesheet" href="p0-features.css?v=20261217-p0a" />
+  <!-- 2026-12-17 P1 개선: 주제별 묶음·알림 받는 내용 안내. -->
+  <link rel="stylesheet" href="p1-features.css?v=20261217-p1a" />
   <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
   <link rel="icon" href="push-icon.svg" type="image/svg+xml" />
@@ -131,6 +135,22 @@
          app.js 최초 렌더가 끝나면 hidden 으로 숨깁니다. -->
     <div class="app-skeleton" id="app-skeleton" role="status" aria-live="polite">
       <span class="sr-only">행사 정보를 불러오는 중입니다.</span>
+      <p class="sk-slow" data-boot-text="slow">잠시만 기다려 주세요. 창을 닫지 않아도 됩니다.</p>
+      <div class="sk-timeout" role="alert">
+        <p class="sk-timeout-title" data-boot-text="error">행사 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+        <div class="sk-timeout-actions">
+          <button type="button" class="sk-retry" data-boot-text="retry">다시 시도</button>
+          <details class="sk-official-sources">
+            <summary data-boot-text="sources">공식 출처 보기</summary>
+            <ul>
+              <li><a href="https://nol.yanolja.com/ticket/" target="_blank" rel="noopener noreferrer">NOL 티켓</a></li>
+              <li><a href="https://ticket.yes24.com/" target="_blank" rel="noopener noreferrer">YES24 티켓</a></li>
+              <li><a href="https://fun.kbs.co.kr/" target="_blank" rel="noopener noreferrer">KBS 방청 안내</a></li>
+              <li><a href="https://programs.sbs.co.kr/" target="_blank" rel="noopener noreferrer">SBS 프로그램</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
       <div class="sk-hero" aria-hidden="true">
         <span class="sk-line sk-line-title"></span>
         <span class="sk-line sk-line-title sk-line-short"></span>
@@ -193,7 +213,6 @@
           </span>
         </li>
       </ul>
-      <p class="sk-timeout">화면을 불러오지 못했습니다. 새로고침해 주세요.</p>
     </div>
 
     <!-- 홈 뷰: 좌측 사이드바 없이 넓은 본문. banner → 공연 확인 → 유틸 카드. -->
@@ -251,6 +270,8 @@
         <div class="home-section-head">
           <h2 class="home-section-title" id="home-event-title" data-i18n="homeSectionTitle">다가오는 행사</h2>
         </div>
+        <!-- 2026-12-17 P0: 상황별 바로가기(오늘·이번 주말·이번 달·오픈 예정·마감 임박). -->
+        <div class="quick-filter-row" id="home-quick-filters" role="group" aria-label="상황별 바로가기"></div>
         <!-- 분류 빠른 필터는 상단 주메뉴와 중복이므로 화면에서 숨깁니다(app.js가 채우던 영역은 그대로 둡니다). -->
         <div class="home-category-filters" id="home-category-filters" role="group" aria-label="행사 분류 빠른 필터" hidden></div>
         <!-- 2026-12-14 C안: 위 줄(상태·보기)과 아래 줄(기간·지역·정렬·초기화)을 한 카드로 묶습니다. -->
@@ -269,6 +290,7 @@
                 <span class="schedule-filter-label" data-i18n="period">기간</span>
                 <select class="schedule-filter-select" id="home-date-filter">
                   <option value="all" data-i18n="allDates">전체 일정</option>
+                  <option value="today" data-i18n="dateToday">오늘</option>
                   <option value="weekend" data-i18n="weekend">이번 주말</option>
                   <option value="month" data-i18n="month">이번 달</option>
                 </select>
@@ -295,6 +317,8 @@
             <button type="button" class="filter-reset" id="home-filter-reset" data-i18n="resetFilters">초기화</button>
           </div>
         </div>
+        <!-- 2026-12-17 P0: 현재 적용된 조건 요약 칩(각각 해제 가능). -->
+        <div class="applied-conditions" id="home-applied-conditions" role="region" aria-label="적용 조건" hidden></div>
         <!-- 달력 보기: 선택한 분류·날짜·지역·상태 조건의 날짜 확인 회차를 배치합니다. -->
         <div class="schedule-calendar" id="home-calendar" hidden></div>
         <div class="home-event-list" id="home-event-list"></div>
@@ -396,6 +420,15 @@
           </div>
 
           <p class="result-count" id="result-count" aria-live="polite"></p>
+          <!-- 2026-12-17 P0: 검색 결과 안에서 검색어를 더해 다시 좁힙니다(원 검색어와 AND). -->
+          <div class="refine-bar" id="browse-refine-bar" hidden>
+            <label class="refine-label" for="refine-search-input" data-i18n="refineLabel">결과 내 재검색</label>
+            <div class="refine-field">
+              <input id="refine-search-input" type="search" autocomplete="off"
+                data-i18n-placeholder="refinePlaceholder" data-i18n-aria="refineLabel" placeholder="결과 안에서 검색어 더하기" />
+              <button type="button" class="refine-clear" id="refine-clear-btn" data-i18n="refineClear" hidden>지우기</button>
+            </div>
+          </div>
         </section>
 
         <!-- 공연장 화면: 실제 자료의 공연장을 지역·장소로 묶어 보여 줍니다. -->
@@ -409,6 +442,8 @@
 
           <section class="list-section" aria-labelledby="list-title">
             <h2 id="list-title" class="section-title">행사 목록</h2>
+            <!-- 2026-12-17 P0: 분류 목록 상단 상황별 바로가기. -->
+            <div class="quick-filter-row" id="browse-quick-filters" role="group" aria-label="상황별 바로가기"></div>
 
             <!-- 2026-12-14 C안: 상태·보기 / 기간·지역·정렬·초기화를 한 카드로 묶습니다. -->
             <div class="filter-panel" id="browse-filter-panel">
@@ -429,6 +464,7 @@
                     <span class="schedule-filter-label" data-i18n="period">기간</span>
                     <select class="schedule-filter-select" id="browse-date-filter">
                       <option value="all" data-i18n="allDates">전체 일정</option>
+                      <option value="today" data-i18n="dateToday">오늘</option>
                       <option value="weekend" data-i18n="weekend">이번 주말</option>
                       <option value="month" data-i18n="month">이번 달</option>
                     </select>
@@ -455,6 +491,8 @@
                 <button type="button" class="filter-reset" id="browse-filter-reset" data-i18n="resetFilters">초기화</button>
               </div>
             </div>
+            <!-- 2026-12-17 P0: 현재 적용된 조건 요약 칩(각각 해제 가능). -->
+            <div class="applied-conditions" id="browse-applied-conditions" role="region" aria-label="적용 조건" hidden></div>
             <div class="schedule-calendar" id="browse-calendar" hidden></div>
 
             <!-- 요약 목록: 전체 카드보다 먼저 제목·일정·장소(방송·방청은 방청일/방송일)를 간단히 보여 줍니다.
@@ -463,10 +501,12 @@
 
             <ul class="card-list" id="event-list"></ul>
 
-            <p class="empty-message" id="empty-message" hidden>
+            <div class="empty-message" id="empty-message" hidden>
               <img class="empty-illust" src="assets/img/empty.svg" width="240" height="160" alt="" decoding="async" />
               <span class="empty-text">조건에 맞는 행사가 없습니다. 검색어나 분류를 바꿔 보세요.</span>
-            </p>
+              <!-- 2026-12-17 P0: 빈 결과에서 다른 검색어 예시·검색 지우기·전체 보기. -->
+              <div class="empty-actions" id="empty-actions" hidden></div>
+            </div>
 
             <p class="empty-message" id="expired-message" hidden>
               진행 중이거나 예정된 행사가 없습니다.
@@ -497,6 +537,16 @@
           <h2 id="push-title" class="section-title">기기 알림</h2>
           <div class="push-notice">
             <p class="push-help" data-i18n="pushHelp">알림을 받을 기기에서 등록하세요.</p>
+            <!-- 2026-12-17 P1: 실제로 바뀐 내용만 보내고, 누르면 해당 공연으로 이동한다는 안내. -->
+            <div class="push-guide">
+              <h3 class="push-guide-title" data-i18n="pushNoticeTitle">알림 받는 내용</h3>
+              <ul class="push-guide-list">
+                <li data-i18n="pushNotice1">내 목록에 찜한 공연과 방청 안내의 실제 내용이 바뀐 경우에만 알림을 보냅니다.</li>
+                <li data-i18n="pushNotice2">확인 시각이나 포스터만 바뀐 경우는 알림을 보내지 않습니다.</li>
+                <li data-i18n="pushNotice3">알림을 누르면 바뀐 공연의 안내 화면으로 이동합니다.</li>
+                <li data-i18n="pushNotice4">하루 한 번, 바뀐 내용을 모아서 보냅니다.</li>
+              </ul>
+            </div>
             <p class="push-state" id="push-state" data-i18n="pushPreparing">알림 준비 중</p>
 
             <div class="push-actions">
@@ -572,6 +622,8 @@
         <div id="collections-view" class="utility-view" hidden>
         <section class="status-section collections-section" aria-labelledby="collections-title">
           <h2 id="collections-title" class="section-title">오픈·마감·당첨 발표</h2>
+          <!-- 2026-12-17 P1: 공식 일정·지역·관람 연령·분류로 만든 주제별 묶음. -->
+          <div class="topic-collections" id="topic-collections" hidden></div>
           <div class="collection-tabs" id="collection-tabs" role="group" aria-label="일정 종류" data-i18n-aria="collectionsFilterLabel"></div>
           <p class="collection-count" id="collection-count" aria-live="polite"></p>
           <div id="collection-list" class="collection-list"></div>
@@ -645,7 +697,9 @@
   <script src="ratings.js?v=20261211-ratings-final1"></script>
   <!-- 2026-12-16: 화면에 표시되는 행사·안내·장소·상태·UI 문구의 en/ja/zh 번역 사전. -->
   <script src="i18n-data.js?v=20261216-i18n1"></script>
-  <script src="app.js?v=20261217-mobile1"></script>
+  <!-- 2026-12-17 P0: 로딩이 길어질 때 안내·다시 시도·오류 배너를 앱 초기화와 별개로 처리합니다. -->
+  <script src="boot-fallback.js?v=20261217-p0a"></script>
+  <script src="app.js?v=20261217-back1"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
   <script src="push-client.js?v=20261216-favnotify1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->
