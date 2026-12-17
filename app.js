@@ -32,6 +32,7 @@
 //   src/app/14-stage.js
 //   src/app/15-init.js
 //   src/app/16-content-i18n.js
+//   src/app/17-app-update.js
 
 // 공연·방청 준비 안내 — 화면 동작
 // 종료 다음날부터 숨김 판정,
@@ -6962,6 +6963,15 @@
         saved: "내 목록",
         savedTitle: "내 목록",
         savedNote: "찜한 공연과 방청 안내는 이 기기에 저장되며, 알림을 등록하면 그 기기의 알림 발송에만 함께 사용됩니다. 공식 예매·신청과 무관합니다.",
+        updateAvailableTitle: "새 버전이 있습니다",
+        updateAvailableText: "업데이트를 누르면 새 파일을 내려받아 설치 화면을 엽니다.",
+        updateLater: "나중에",
+        updateNow: "업데이트",
+        updatePreparing: "업데이트를 준비하는 중입니다.",
+        updateDownloading: "내려받는 중 {value}%",
+        updatePermission: "설치를 허용한 뒤 앱으로 돌아와 주세요.",
+        updateInstaller: "설치 화면에서 설치를 눌러 주세요.",
+        updateError: "업데이트 파일을 내려받지 못했습니다. 잠시 후 다시 시도해 주세요.",
         savedFavorites: "찜한 공연", savedFavoriteGuides: "찜한 방청 안내", savedRecentEvents: "최근 본 공연", savedRecentSearches: "최근 검색어",
         savedEmptyFavorites: "찜한 공연이 없습니다.",
         savedEmptyFavoriteGuides: "찜한 방청 안내가 없습니다.",
@@ -7200,6 +7210,15 @@
         saved: "My list",
         savedTitle: "My list",
         savedNote: "Saved events and broadcast guides are stored on this device and are shared only for notifications on this device when you enable alerts. They are not bookings or applications.",
+        updateAvailableTitle: "A new version is available",
+        updateAvailableText: "Tap Update to download the new file and open the install screen.",
+        updateLater: "Later",
+        updateNow: "Update",
+        updatePreparing: "Preparing the update.",
+        updateDownloading: "Downloading {value}%",
+        updatePermission: "Allow installs, then come back to the app.",
+        updateInstaller: "Tap Install on the install screen.",
+        updateError: "Could not download the update file. Please try again later.",
         savedFavorites: "Saved events", savedFavoriteGuides: "Saved broadcast guides", savedRecentEvents: "Recently viewed", savedRecentSearches: "Recent searches",
         savedEmptyFavorites: "No saved events.",
         savedEmptyFavoriteGuides: "No saved broadcast guides.",
@@ -7437,6 +7456,15 @@
         saved: "マイリスト",
         savedTitle: "マイリスト",
         savedNote: "お気に入りのイベントと観覧案内はこの端末に保存され、通知を登録するとこの端末への通知送信にのみ使用されます。公式の予約・申込とは関係ありません。",
+        updateAvailableTitle: "新しいバージョンがあります",
+        updateAvailableText: "更新を押すと新しいファイルをダウンロードしてインストール画面を開きます。",
+        updateLater: "あとで",
+        updateNow: "更新",
+        updatePreparing: "更新の準備をしています。",
+        updateDownloading: "ダウンロード中 {value}%",
+        updatePermission: "インストールを許可してからアプリに戻ってください。",
+        updateInstaller: "インストール画面で「インストール」を押してください。",
+        updateError: "更新ファイルをダウンロードできませんでした。しばらくしてからもう一度お試しください。",
         savedFavorites: "お気に入り", savedFavoriteGuides: "お気に入りの観覧案内", savedRecentEvents: "最近見たイベント", savedRecentSearches: "最近の検索",
         savedEmptyFavorites: "お気に入りはありません。",
         savedEmptyFavoriteGuides: "お気に入りの観覧案内はありません。",
@@ -7674,6 +7702,15 @@
         saved: "我的列表",
         savedTitle: "我的列表",
         savedNote: "收藏的活动和观演指南保存在此设备，注册通知后仅用于向该设备发送提醒。与官方购票或申请无关。",
+        updateAvailableTitle: "有新版本",
+        updateAvailableText: "点击更新即可下载新文件并打开安装界面。",
+        updateLater: "稍后",
+        updateNow: "更新",
+        updatePreparing: "正在准备更新。",
+        updateDownloading: "正在下载 {value}%",
+        updatePermission: "请允许安装后返回应用。",
+        updateInstaller: "请在安装界面点击“安装”。",
+        updateError: "未能下载更新文件。请稍后重试。",
         savedFavorites: "收藏的活动", savedFavoriteGuides: "收藏的观演指南", savedRecentEvents: "最近查看", savedRecentSearches: "最近搜索",
         savedEmptyFavorites: "没有收藏的活动。",
         savedEmptyFavoriteGuides: "没有收藏的观演指南。",
@@ -15802,4 +15839,322 @@
   }
 
   initContentLocalization();
+
+  // ---- 2026-12-17 앱 파일 자동 업데이트 안내 ----
+  var APP_UPDATE_MANIFEST_URL = "https://jover4201-moonki.github.io/encorebell/app-update.json";
+  var APP_UPDATE_URL_PREFIX = "https://jover4201-moonki.github.io/encorebell/";
+  var APP_UPDATE_DISMISS_KEY = "guide-update-dismissed";
+  var APP_UPDATE_DISMISS_MS = 12 * 60 * 60 * 1000;
+  var appUpdateInfo = null;
+  var appUpdateModal = null;
+  var appUpdateBusy = false;
+  var appUpdateLastFocus = null;
+
+  function getAppUpdateNative() {
+    var native = typeof window !== "undefined" ? window.EncoreBellUpdater : null;
+    if (!native || typeof native.getVersionCode !== "function" || typeof native.downloadAndInstall !== "function") {
+      return null;
+    }
+    return native;
+  }
+
+  function getAppNativeVersionCode() {
+    var native = getAppUpdateNative();
+    if (!native) {
+      return 0;
+    }
+    try {
+      var code = parseInt(native.getVersionCode(), 10);
+      return isFinite(code) ? code : 0;
+    } catch (err) {
+      return 0;
+    }
+  }
+
+  function appUpdateWasDismissed(versionCode) {
+    try {
+      var raw = localStorage.getItem(APP_UPDATE_DISMISS_KEY);
+      if (!raw) {
+        return false;
+      }
+      var data = JSON.parse(raw);
+      if (!data || Number(data.versionCode) !== Number(versionCode)) {
+        return false;
+      }
+      var at = Number(data.at) || 0;
+      return Date.now() - at < APP_UPDATE_DISMISS_MS;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function rememberAppUpdateDismissed(versionCode) {
+    try {
+      localStorage.setItem(
+        APP_UPDATE_DISMISS_KEY,
+        JSON.stringify({ versionCode: Number(versionCode), at: Date.now() })
+      );
+    } catch (err) {
+      // 저장할 수 없으면 다음 실행에서 다시 안내합니다.
+    }
+  }
+
+  function isValidAppUpdateManifest(data) {
+    if (!data || typeof data !== "object") {
+      return false;
+    }
+    var versionCode = parseInt(data.versionCode, 10);
+    var url = typeof data.apkUrl === "string" ? data.apkUrl.trim() : "";
+    var sha = typeof data.sha256 === "string" ? data.sha256.trim().toLowerCase() : "";
+    if (!isFinite(versionCode) || versionCode <= 0) {
+      return false;
+    }
+    if (url.indexOf(APP_UPDATE_URL_PREFIX) !== 0 || !/\.apk$/i.test(url)) {
+      return false;
+    }
+    if (!/^[0-9a-f]{64}$/.test(sha)) {
+      return false;
+    }
+    return true;
+  }
+
+  function setAppUpdateStatus(text, isError) {
+    if (!appUpdateModal) {
+      return;
+    }
+    var status = appUpdateModal.querySelector(".app-update-status");
+    if (!status) {
+      return;
+    }
+    status.textContent = text || "";
+    status.classList.toggle("is-error", !!isError);
+  }
+
+  function setAppUpdateBusy(busy) {
+    appUpdateBusy = !!busy;
+    if (!appUpdateModal) {
+      return;
+    }
+    var button = appUpdateModal.querySelector(".app-update-now");
+    if (button) {
+      button.disabled = appUpdateBusy;
+    }
+    var later = appUpdateModal.querySelector(".app-update-later");
+    if (later) {
+      later.disabled = appUpdateBusy;
+    }
+  }
+
+  function closeAppUpdateModal() {
+    if (!appUpdateModal) {
+      return;
+    }
+    appUpdateModal.hidden = true;
+    appUpdateModal.setAttribute("aria-hidden", "true");
+    if (appUpdateLastFocus && typeof appUpdateLastFocus.focus === "function") {
+      try {
+        appUpdateLastFocus.focus();
+      } catch (err) {
+        // 초점 복원 실패는 무시합니다.
+      }
+    }
+    appUpdateLastFocus = null;
+  }
+
+  function ensureAppUpdateModal() {
+    if (appUpdateModal) {
+      return appUpdateModal;
+    }
+    var backdrop = document.createElement("div");
+    backdrop.className = "app-update-backdrop";
+    backdrop.id = "app-update-backdrop";
+    backdrop.hidden = true;
+    backdrop.setAttribute("aria-hidden", "true");
+
+    var modal = document.createElement("section");
+    modal.className = "app-update-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "app-update-title");
+    modal.setAttribute("aria-describedby", "app-update-text");
+
+    var title = document.createElement("h2");
+    title.className = "app-update-title";
+    title.id = "app-update-title";
+
+    var text = document.createElement("p");
+    text.className = "app-update-text";
+    text.id = "app-update-text";
+
+    var status = document.createElement("p");
+    status.className = "app-update-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+
+    var actions = document.createElement("div");
+    actions.className = "app-update-actions";
+
+    var later = document.createElement("button");
+    later.type = "button";
+    later.className = "app-update-later";
+    later.addEventListener("click", function () {
+      if (appUpdateBusy) {
+        return;
+      }
+      if (appUpdateInfo) {
+        rememberAppUpdateDismissed(appUpdateInfo.versionCode);
+      }
+      closeAppUpdateModal();
+    });
+
+    var now = document.createElement("button");
+    now.type = "button";
+    now.className = "app-update-now";
+    now.addEventListener("click", function () {
+      startAppUpdateDownload();
+    });
+
+    actions.appendChild(later);
+    actions.appendChild(now);
+    modal.appendChild(title);
+    modal.appendChild(text);
+    modal.appendChild(status);
+    modal.appendChild(actions);
+    backdrop.appendChild(modal);
+    document.body.appendChild(backdrop);
+
+    document.addEventListener("keydown", function (ev) {
+      if (!appUpdateModal || appUpdateModal.hidden) {
+        return;
+      }
+      if (ev.key === "Escape" && !appUpdateBusy) {
+        if (appUpdateInfo) {
+          rememberAppUpdateDismissed(appUpdateInfo.versionCode);
+        }
+        closeAppUpdateModal();
+      }
+    });
+
+    appUpdateModal = backdrop;
+    return appUpdateModal;
+  }
+
+  function showAppUpdateModal(info) {
+    var modal = ensureAppUpdateModal();
+    appUpdateInfo = info;
+    modal.querySelector(".app-update-title").textContent = tr("updateAvailableTitle");
+    modal.querySelector(".app-update-text").textContent = tr("updateAvailableText");
+    modal.querySelector(".app-update-later").textContent = tr("updateLater");
+    modal.querySelector(".app-update-now").textContent = tr("updateNow");
+    setAppUpdateStatus("", false);
+    setAppUpdateBusy(false);
+    appUpdateLastFocus = document.activeElement || null;
+    modal.hidden = false;
+    modal.setAttribute("aria-hidden", "false");
+    var now = modal.querySelector(".app-update-now");
+    if (now && typeof now.focus === "function") {
+      try {
+        now.focus();
+      } catch (err) {
+        // 초점 이동 실패는 무시합니다.
+      }
+    }
+  }
+
+  function startAppUpdateDownload() {
+    if (appUpdateBusy || !appUpdateInfo) {
+      return;
+    }
+    var native = getAppUpdateNative();
+    if (!native) {
+      return;
+    }
+    var accepted = false;
+    try {
+      accepted = native.downloadAndInstall(appUpdateInfo.apkUrl, appUpdateInfo.sha256);
+    } catch (err) {
+      accepted = false;
+    }
+    if (!accepted) {
+      setAppUpdateStatus(tr("updateError"), true);
+      return;
+    }
+    setAppUpdateBusy(true);
+    setAppUpdateStatus(tr("updatePreparing"), false);
+  }
+
+  window.__encorebellUpdateEvent = function (payload) {
+    var data = payload;
+    if (typeof payload === "string") {
+      try {
+        data = JSON.parse(payload);
+      } catch (err) {
+        return;
+      }
+    }
+    if (!data || !data.status) {
+      return;
+    }
+    if (data.status === "downloading") {
+      setAppUpdateBusy(true);
+      var percent = parseInt(data.percent, 10);
+      if (!isFinite(percent)) {
+        percent = 0;
+      }
+      if (percent < 0) percent = 0;
+      if (percent > 100) percent = 100;
+      setAppUpdateStatus(tr("updateDownloading", { value: percent }), false);
+    } else if (data.status === "permission") {
+      setAppUpdateBusy(false);
+      setAppUpdateStatus(tr("updatePermission"), false);
+    } else if (data.status === "installer") {
+      setAppUpdateBusy(false);
+      setAppUpdateStatus(tr("updateInstaller"), false);
+    } else if (data.status === "error") {
+      setAppUpdateBusy(false);
+      setAppUpdateStatus(tr("updateError"), true);
+    }
+  };
+
+  function checkForAppUpdate() {
+    if (!getAppUpdateNative()) {
+      return;
+    }
+    if (typeof fetch !== "function") {
+      return;
+    }
+    fetch(APP_UPDATE_MANIFEST_URL + "?t=" + Date.now())
+      .then(function (response) {
+        if (!response || !response.ok) {
+          throw new Error("update manifest status");
+        }
+        return response.json();
+      })
+      .then(function (data) {
+        if (!isValidAppUpdateManifest(data)) {
+          return;
+        }
+        var versionCode = parseInt(data.versionCode, 10);
+        if (versionCode <= getAppNativeVersionCode()) {
+          return;
+        }
+        if (appUpdateWasDismissed(versionCode)) {
+          return;
+        }
+        showAppUpdateModal({
+          versionCode: versionCode,
+          versionName: typeof data.versionName === "string" ? data.versionName : "",
+          apkUrl: String(data.apkUrl).trim(),
+          sha256: String(data.sha256).trim().toLowerCase()
+        });
+      })
+      .catch(function () {
+        // 네트워크가 없거나 확인에 실패하면 조용히 지나갑니다(다음 실행에서 다시 확인).
+      });
+  }
+
+  // 안드로이드 앱에서만 시작 후 잠시 뒤에 새 버전을 확인합니다.
+  if (getAppUpdateNative()) {
+    window.setTimeout(checkForAppUpdate, 1200);
+  }
 })();
