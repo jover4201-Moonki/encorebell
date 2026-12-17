@@ -1351,3 +1351,160 @@ html[data-color-mode="dark"] .topbar .brand .brand-logo-light {
     width: 140px;
   }
 }
+
+/* 2026-12-17: 상단 유틸 메뉴(알림 설정·업데이트·주요 일정·내 목록)를 한눈에 들어오게 강조 */
+html[data-color-mode] .topbar .utility-filters {
+  gap: 6px;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  gap: 7px;
+  border: 1px solid var(--td-line);
+  background: var(--td-surface);
+  color: var(--td-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  box-shadow: var(--td-shadow);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn .filter-label {
+  line-height: 1.2;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn .utility-icon,
+html[data-color-mode] .topbar .utility-filters .utility-btn .tab-icon {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn .utility-icon img {
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn:hover {
+  border-color: var(--td-gold);
+  background: color-mix(in srgb, var(--td-surface) 86%, var(--td-gold) 14%);
+  color: var(--td-ink);
+  box-shadow: var(--td-shadow);
+  text-decoration: none;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn.is-active {
+  border-color: var(--td-accent);
+  background: var(--td-accent-soft);
+  color: var(--td-accent-strong);
+  font-weight: 700;
+  box-shadow: var(--td-shadow);
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode="light"] .topbar .utility-filters .utility-btn {
+  background: #FFFFFF;
+  border-color: #E3DACB;
+  color: #1F1D1A;
+  box-shadow: 0 2px 8px rgba(23, 32, 42, 0.07);
+}
+html[data-color-mode="light"] .topbar .utility-filters .utility-btn:hover {
+  background: #FFF8EC;
+  border-color: var(--td-gold);
+  color: #1F1D1A;
+}
+html[data-color-mode="light"] .topbar .utility-filters .utility-btn.is-active {
+  background: var(--td-accent-soft);
+  border-color: var(--td-accent);
+  color: #8A4A14;
+}
+@media (max-width: 640px) {
+  html[data-color-mode] .topbar .utility-filters {
+    gap: 5px;
+  }
+  html[data-color-mode] .topbar .utility-filters .utility-btn {
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: none;
+  }
+  html[data-color-mode] .topbar .utility-filters .utility-btn .tab-icon,
+  html[data-color-mode] .topbar .utility-filters .utility-btn .utility-icon {
+    display: none;
+  }
+}
+
+/* 2026-12-17 강조 2차: 기존 테마의 '배경/테두리 없음 !important'를 덮어써서 또렷한 알약 버튼으로 표시 */
+html[data-color-mode] .topbar .utility-filters .utility-btn {
+  box-sizing: border-box !important;
+  border: 1px solid color-mix(in srgb, var(--td-line) 55%, var(--td-gold) 45%) !important;
+  border-radius: 999px !important;
+  background: var(--td-surface) !important;
+  color: var(--td-ink) !important;
+  box-shadow: var(--td-shadow) !important;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn:hover {
+  border-color: var(--td-gold) !important;
+  background: color-mix(in srgb, var(--td-surface) 84%, var(--td-gold) 16%) !important;
+  color: var(--td-ink) !important;
+  box-shadow: var(--td-shadow) !important;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn.is-active {
+  border-color: var(--td-accent) !important;
+  background: var(--td-accent-soft) !important;
+  color: var(--td-accent-strong) !important;
+  box-shadow: var(--td-shadow) !important;
+}
+html[data-color-mode="light"] .topbar .utility-filters .utility-btn {
+  border-color: #DED2BF !important;
+  background: #FFFFFF !important;
+  color: #1F1D1A !important;
+  box-shadow: 0 2px 8px rgba(23, 32, 42, 0.08) !important;
+}
+html[data-color-mode="light"] .topbar .utility-filters .utility-btn:hover {
+  border-color: var(--td-gold) !important;
+  background: #FFF8EC !important;
+  color: #1F1D1A !important;
+}
+html[data-color-mode="light"] .topbar .utility-filters .utility-btn.is-active {
+  border-color: var(--td-accent) !important;
+  background: var(--td-accent-soft) !important;
+  color: #8A4A14 !important;
+}
+@media (max-width: 640px) {
+  html[data-color-mode] .topbar .utility-nav {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  html[data-color-mode] .topbar .utility-filters {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  html[data-color-mode] .topbar .utility-filters .utility-btn {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 5px 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-width: 1px !important;
+    border-radius: 999px !important;
+    background: var(--td-surface) !important;
+    color: var(--td-ink) !important;
+    box-shadow: none !important;
+  }
+  html[data-color-mode="light"] .topbar .utility-filters .utility-btn {
+    background: #FFFFFF !important;
+    border-color: #DED2BF !important;
+    color: #1F1D1A !important;
+  }
+  html[data-color-mode] .topbar .utility-filters .utility-btn.is-active {
+    background: var(--td-accent-soft) !important;
+    border-color: var(--td-accent) !important;
+    color: var(--td-accent-strong) !important;
+  }
+  html[data-color-mode="light"] .topbar .utility-filters .utility-btn.is-active {
+    color: #8A4A14 !important;
+  }
+}
