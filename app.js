@@ -5051,6 +5051,40 @@
     return text.split(" / ")[0].split(" · ")[0];
   }
 
+  // 예매 시작 값에서 연·월·일이 모두 확인되는 날짜만 'YYYY-MM-DD'로 읽습니다.
+  // 연도가 없는 값(예: '11월 20일')은 해석하지 않아 올해/내년을 임의로 추정하지 않습니다.
+  function bookingStartIsoDate(value) {
+    var text = String(value || "");
+    var match = text.match(/(?:19|20)\d{2}\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2}/);
+    if (!match) {
+      return "";
+    }
+    var parts = match[0].match(/(?:19|20)\d{2}|\d{1,2}/g);
+    if (!parts || parts.length < 3) {
+      return "";
+    }
+    var iso =
+      parts[0] + "-" + ("0" + parts[1]).slice(-2) + "-" + ("0" + parts[2]).slice(-2);
+    return isIsoDate(iso) ? iso : "";
+  }
+
+  // '예매 시작' 줄에는 실제 날짜·시각이 있는 값만 표시합니다.
+  // '예매 가능' 같은 상태 문구를 '예매 시작 예매 가능'처럼 앞에 붙여 어색하게 보이지 않게 합니다.
+  function hasBookingStartWhen(value) {
+    return /(?:\d{1,2}\s*[월.\-\/]\s*\d{1,2})|(?:\d{1,2}:\d{2})/.test(String(value || ""));
+  }
+
+  // 오늘(한국 날짜)보다 이미 지난 '예매 시작'은 카드 맨 위 강조 줄에서 숨깁니다.
+  // 지난 날짜가 카드 첫 줄을 차지하면 지금 예매할 수 있는지 읽기 어렵기 때문입니다.
+  // 날짜를 확인할 수 없는 값은 숨기지 않고 그대로 둡니다.
+  function isPastBookingStart(value) {
+    var iso = bookingStartIsoDate(value);
+    if (!iso) {
+      return false;
+    }
+    return iso < todayKstIso();
+  }
+
   // 상세 화면에 사용할 첫 번째 HTTPS 출처를 찾습니다.
   function firstSafeSource(event) {
     var sources = event && event.sources;
@@ -5141,8 +5175,11 @@
       });
     }
     // 예매 시작 일자가 확인된 카드만 '공연 · 콘서트' 줄 위에 표시합니다.
+    // 2026-12-17: 이미 지난 예매 시작일은 카드에서 숨기고(상세에는 유지), 앞으로의 일정만 강조합니다.
     var bookingValue = bookingStartValue(event);
-    if (bookingValue) {
+    var showBookingStart =
+      !!bookingValue && hasBookingStartWhen(bookingValue) && !isPastBookingStart(bookingValue);
+    if (showBookingStart) {
       var bookingText =
         currentLang() === "ko"
           ? formatBookingStartText(bookingValue, event)
@@ -13031,7 +13068,15 @@
 
   // sticky 헤더에 본문 시작이 가리지 않도록 대상 위에 헤더 높이만큼 여백을 둡니다.
   // 헤더 높이는 실제 렌더 값(getBoundingClientRect)을 쓰고, 못 읽으면 0으로 둡니다.
+  // 2026-12-17: 모바일에서는 헤더가 본문과 함께 스크롤되어 화면에 붙어 있지 않으므로
+  // (position: static) 이때는 여백을 두지 않습니다. 붙어 있는 헤더(sticky/fixed)만 높이를 셉니다.
   function headerOffset() {
+    if (topbar && typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+      var position = window.getComputedStyle(topbar).position;
+      if (position !== "sticky" && position !== "fixed") {
+        return 0;
+      }
+    }
     if (topbar && typeof topbar.getBoundingClientRect === "function") {
       var rect = topbar.getBoundingClientRect();
       if (rect && rect.height > 0) {

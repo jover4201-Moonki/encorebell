@@ -1,0 +1,736 @@
+/* ============================================================================
+   2026-12-17 모바일 편안함 개선 레이어 (마지막에 로드)
+   - 휴대폰에서 화면 위에 붙어 234px를 차지하던 헤더를 컴팩트하게 정리하고
+     본문과 함께 스크롤되도록 합니다(스크롤 중 본문 가림 없음).
+   - 업데이트·알림(유틸리티) 화면에 남아 있던 이전 분류 히어로/사이드바를 숨깁니다.
+   - 방송 안내 카드의 과도한 빈 여백(행 간격)을 없애고, 어두운 요약 목록의 글자 대비를 높입니다.
+   - 휴대폰에서 작은 글씨(9~11.5px)를 읽기 편한 크기로 올리고, 주요 버튼의 터치 영역을 넓힙니다.
+   - 첫 화면에서 목록이 더 빨리 보이도록 배너·필터 영역을 압축합니다.
+   자료(events/updates/ratings 등)와 확인 시각은 바꾸지 않습니다. */
+
+/* ---------------------------------------------------------------------------
+   A. 유틸리티 화면(업데이트 상태·알림 설정) — 이전 분류 히어로/사이드바 숨김
+   saved/collections 화면과 같은 방식으로 본문만 전체 폭으로 보여 줍니다.
+   --------------------------------------------------------------------------- */
+body:has(#updates-view:not([hidden])) #top-notice,
+body:has(#push-view:not([hidden])) #top-notice {
+  display: none !important;
+}
+body:has(#updates-view:not([hidden])) #browse-shell > .hero,
+body:has(#updates-view:not([hidden])) #browse-shell > .layout > .sidebar,
+body:has(#push-view:not([hidden])) #browse-shell > .hero,
+body:has(#push-view:not([hidden])) #browse-shell > .layout > .sidebar {
+  display: none !important;
+}
+@media (min-width: 760px) {
+  html[data-color-mode] #browse-shell:not([hidden]):has(#updates-view:not([hidden])),
+  html[data-color-mode] #browse-shell:not([hidden]):has(#push-view:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-color-mode] #browse-shell:not([hidden]):has(#updates-view:not([hidden])) > .layout > #main.content,
+  html[data-color-mode] #browse-shell:not([hidden]):has(#push-view:not([hidden])) > .layout > #main.content {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+html[data-color-mode] #updates-view,
+html[data-color-mode] #push-view {
+  margin-inline: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   B. 어두운 방송 요약 목록의 글자 대비 (화면 폭 공통)
+   요약 블록은 밝은/어두운 모드 모두 어두운 배경이므로 어두운 모드용 밝은 글자를 유지합니다.
+   --------------------------------------------------------------------------- */
+html[data-color-mode] .broadcast-summary {
+  color: #EDE7DC;
+}
+html[data-color-mode] .broadcast-summary .broadcast-summary-heading,
+html[data-color-mode] .broadcast-summary .summary-heading {
+  color: #D8D0C2 !important;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+html[data-color-mode] .broadcast-summary .summary-group-heading,
+html[data-color-mode="light"] .broadcast-summary .summary-group-heading {
+  color: #FFB27A !important;
+  font-size: 12px;
+}
+html[data-color-mode] .broadcast-summary .summary-title,
+html[data-color-mode] .broadcast-summary a.summary-title,
+html[data-color-mode] .broadcast-summary .summary-title-btn,
+html[data-color-mode="light"] .broadcast-summary .summary-title,
+html[data-color-mode="light"] .broadcast-summary a.summary-title,
+html[data-color-mode="light"] .broadcast-summary .summary-title-btn {
+  color: #F5E0B7 !important;
+}
+html[data-color-mode] .broadcast-summary .summary-title-btn:hover,
+html[data-color-mode] .broadcast-summary .summary-title-btn:focus-visible,
+html[data-color-mode] .broadcast-summary a.summary-title:hover,
+html[data-color-mode] .broadcast-summary a.summary-title:focus-visible {
+  color: #FFFFFF !important;
+}
+html[data-color-mode] .broadcast-summary .summary-meta,
+html[data-color-mode] .broadcast-summary .summary-status,
+html[data-color-mode="light"] .broadcast-summary .summary-meta,
+html[data-color-mode="light"] .broadcast-summary .summary-status {
+  color: #D2CCC0 !important;
+}
+/* 요약 행 안의 평점·리뷰 수도 어두운 배경에서 밝게 읽히도록 합니다. */
+html[data-color-mode] .broadcast-summary .event-rating,
+html[data-color-mode="light"] .broadcast-summary .event-rating {
+  color: #FFB37A !important;
+}
+html[data-color-mode] .broadcast-summary .event-reviews,
+html[data-color-mode] .broadcast-summary .event-views,
+html[data-color-mode="light"] .broadcast-summary .event-reviews,
+html[data-color-mode="light"] .broadcast-summary .event-views {
+  color: #D2CCC0 !important;
+}
+/* 밝은 모드에서 금색 제목이 흰 크림 배경에 옅게 보이던 '업데이트/알림 설정' 제목만 진하게 */
+html[data-color-mode="light"] #status-title,
+html[data-color-mode="light"] #status-title .section-text,
+html[data-color-mode="light"] #push-title,
+html[data-color-mode="light"] #push-title .section-text {
+  color: #8A5E1F !important;
+}
+
+/* ---------------------------------------------------------------------------
+   C. 휴대폰 폭(≤760px) 공통
+   --------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  /* --- 1) 헤더: 본문과 함께 스크롤 + 컴팩트 3줄 --- */
+  html[data-color-mode] .topbar {
+    position: static !important;
+    top: auto !important;
+    padding: 8px var(--page-pad) 8px !important;
+    margin-bottom: 8px !important;
+  }
+  html[data-color-mode] .topbar-inner {
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px 8px !important;
+  }
+  html[data-color-mode] .topbar .brand {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  html[data-color-mode] .topbar .brand .brand-logo {
+    width: clamp(100px, 28vw, 128px) !important;
+    max-width: 100%;
+    height: auto !important;
+  }
+  html[data-color-mode] .topbar .language-switch {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    margin-left: auto;
+  }
+  html[data-color-mode] .topbar .language-select {
+    height: 42px !important;
+    padding: 0 26px 0 10px !important;
+    font-size: 12.5px !important;
+    background-position: right 8px center;
+    background-size: 12px;
+  }
+  html[data-color-mode] .topbar .color-mode-switch {
+    order: 3 !important;
+    flex: 0 0 auto !important;
+    margin-left: 0 !important;
+  }
+  html[data-color-mode] .topbar .color-mode-btn {
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 11px !important;
+    font-size: 12.5px !important;
+    border-radius: 999px !important;
+  }
+  html[data-color-mode] .topbar .utility-nav {
+    order: 4 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+  html[data-color-mode] .topbar .utility-filters {
+    width: 100%;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  html[data-color-mode] .topbar .utility-filters::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-color-mode] .topbar .utility-filters .utility-btn {
+    flex: 0 0 auto !important;
+    min-height: 42px !important;
+    padding: 0 11px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    box-shadow: none !important;
+  }
+  html[data-color-mode] .topbar .utility-filters .utility-btn.is-active {
+    font-weight: 700 !important;
+  }
+  /* 유틸 버튼 안 라벨은 버튼 글씨 크기를 그대로 상속합니다(작은 11.12px 고정값 해제). */
+  html[data-color-mode] .topbar .utility-filters .utility-btn .filter-label {
+    font-size: inherit !important;
+    line-height: 1.2;
+  }
+  html[data-color-mode] .mobile-menu {
+    display: grid !important;
+    gap: 0 !important;
+    margin: 6px 0 0 !important;
+    position: relative;
+  }
+  /* 라벨은 화면에서만 숨기고 화면 낭독기에는 남깁니다(선택창 이름 유지). */
+  html[data-color-mode] .mobile-menu-label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  html[data-color-mode] .mobile-menu-select {
+    height: 44px !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    border-radius: 999px !important;
+  }
+
+  /* --- 2) 한 줄 공지 띠 --- */
+  html[data-color-mode] .top-notice {
+    margin: 8px 0 0 !important;
+    padding: 8px 11px !important;
+    min-height: 40px;
+  }
+  html[data-color-mode] .top-notice-tag {
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .top-notice-text {
+    font-size: 13px !important;
+  }
+
+  /* --- 3) 필터 카드: 상태 칩 가로 스크롤 1줄 + 기간/지역 + 정렬 (3줄, 높이 축소) --- */
+  html[data-color-mode] .filter-panel {
+    padding: 8px 10px !important;
+    margin-bottom: 10px !important;
+    border-radius: 16px;
+  }
+  html[data-color-mode] .filter-panel-row.filter-panel-top {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  html[data-color-mode] .filter-panel-top .home-status-filters,
+  html[data-color-mode] .filter-panel-top .browse-status-filters {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 6px !important;
+    min-width: 0 !important;
+    padding: 0 2px 2px 0 !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent);
+  }
+  html[data-color-mode] .filter-panel-top .home-status-filters[hidden],
+  html[data-color-mode] .filter-panel-top .browse-status-filters[hidden] {
+    display: none !important;
+  }
+  html[data-color-mode] .filter-panel-top .home-status-filters::-webkit-scrollbar,
+  html[data-color-mode] .filter-panel-top .browse-status-filters::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-color-mode] .filter-panel-top .home-status-chip {
+    flex: 0 0 auto !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 13px !important;
+    font-size: 13px !important;
+    white-space: nowrap;
+  }
+  html[data-color-mode] .filter-panel-top .view-toggle {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+    padding: 2px !important;
+    gap: 2px;
+  }
+  html[data-color-mode] .filter-panel-top .view-toggle-btn {
+    min-height: 38px !important;
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+  }
+  html[data-color-mode] .filter-panel-top .view-toggle-btn[data-view-mode="calendar"]::before {
+    width: 14px !important;
+    height: 14px !important;
+    margin-right: 4px !important;
+  }
+  html[data-color-mode] .filter-panel-top + .filter-panel-bottom {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+  }
+  html[data-color-mode] .filter-panel-bottom {
+    gap: 6px 8px !important;
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter-row {
+    flex: 1 1 100%;
+    gap: 6px;
+    margin: 0;
+  }
+  html[data-color-mode] .schedule-filter-label,
+  html[data-color-mode] .browse-sort-label {
+    font-size: 12.5px !important;
+  }
+  html[data-color-mode] .schedule-filter-select {
+    height: 42px !important;
+    font-size: 13px !important;
+    background-color: var(--td-soft) !important;
+  }
+  html[data-color-mode] .filter-panel-bottom .browse-sort-row {
+    flex: 1 1 auto;
+    margin: 0;
+    gap: 6px;
+  }
+  html[data-color-mode] .browse-sort-select {
+    min-height: 42px !important;
+    height: 42px !important;
+    padding: 6px 32px 6px 12px !important;
+    font-size: 13px !important;
+    background-color: var(--td-soft) !important;
+  }
+  html[data-color-mode] .filter-reset {
+    min-height: 42px;
+    height: 42px;
+    padding: 0 12px;
+    font-size: 13px !important;
+  }
+  html[data-color-mode] .collection-tabs .home-status-chip {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  /* --- 4) 카드·목록 글씨를 읽기 편하게 (최소 12px 이상) --- */
+  html[data-color-mode] .td-card-kicker {
+    font-size: 12px !important;
+    line-height: 1.45;
+  }
+  html[data-color-mode] .td-card-booking {
+    font-size: 12.5px !important;
+    line-height: 1.45;
+  }
+  html[data-color-mode] .td-card-title {
+    font-size: 17px !important;
+    line-height: 1.36 !important;
+  }
+  html[data-color-mode] .td-card-sub {
+    font-size: 13px !important;
+  }
+  html[data-color-mode] .td-status,
+  html[data-color-mode] .td-booking-status {
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+  }
+  html[data-color-mode] .td-card-metrics {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+  }
+  html[data-color-mode] .td-card-spec {
+    gap: 8px !important;
+    padding-top: 10px !important;
+  }
+  html[data-color-mode] .td-card-spec dt {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+  }
+  html[data-color-mode] .td-card-spec dd {
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+  }
+  html[data-color-mode] .card-favorite-btn {
+    min-height: 36px;
+    padding: 4px 12px !important;
+    font-size: 12.5px !important;
+    display: inline-flex;
+    align-items: center;
+  }
+  html[data-color-mode] .home-event-more {
+    min-height: 48px;
+    font-size: 13.5px !important;
+  }
+  html[data-color-mode] .result-count {
+    font-size: 13px;
+  }
+  html[data-color-mode] .suggestions-title {
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .suggestion-btn,
+  html[data-color-mode] .suggestion-list button {
+    min-height: 44px;
+    font-size: 14px !important;
+  }
+  html[data-color-mode] .summary-heading,
+  html[data-color-mode] .summary-group-heading,
+  html[data-color-mode] .summary-meta,
+  html[data-color-mode] .summary-status {
+    font-size: 12.5px !important;
+  }
+  html[data-color-mode] .summary-title,
+  html[data-color-mode] .summary-title-btn {
+    font-size: 14.5px !important;
+    line-height: 1.4 !important;
+  }
+  html[data-color-mode] .summary-title-btn {
+    padding: 9px 0 !important;
+    margin: -5px 0 !important;
+  }
+  html[data-color-mode] .summary-item {
+    padding: 9px 0 !important;
+  }
+  html[data-color-mode] .collection-kind {
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .collection-count {
+    font-size: 13px !important;
+  }
+  html[data-color-mode] .collection-group-title {
+    font-size: 14.5px !important;
+  }
+  html[data-color-mode] .venue-card-name {
+    font-size: 14.5px !important;
+  }
+  html[data-color-mode] .venue-card-meta {
+    font-size: 12px !important;
+    line-height: 1.45;
+  }
+  html[data-color-mode] .saved-note {
+    font-size: 13px !important;
+  }
+  html[data-color-mode] .saved-content {
+    gap: 16px;
+  }
+  /* 비어 있는 목록은 '0건' 제목만 남기고 안내 상자를 접어 개인 일정 입력칸이 빨리 보이게 합니다.
+     안내 문구는 화면 낭독기에는 그대로 남깁니다. */
+  html[data-color-mode] .saved-group:has(> .saved-empty) .saved-empty {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  html[data-color-mode] .saved-group:has(> .saved-empty) .saved-group-head {
+    margin-bottom: 0;
+  }
+  html[data-color-mode] .saved-group-title {
+    font-size: 15.5px !important;
+  }
+  html[data-color-mode] .saved-count {
+    font-size: 12.5px !important;
+  }
+  html[data-color-mode] .saved-empty {
+    font-size: 13px !important;
+  }
+
+  /* --- 5) 버튼·입력 터치 영역 확대 --- */
+  html[data-color-mode] .calendar-nav-btn {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  html[data-color-mode] .broadcast-guide-btn,
+  html[data-color-mode] .guide-favorite-btn,
+  html[data-color-mode] .broadcast-guide-jump-btn,
+  html[data-color-mode] .discovery-guide-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+  }
+  /* 방송 안내 카드: 모바일에서 행 간격(7px)이 이미지의 20행 span과 겹쳐
+     카드마다 약 130px의 빈 공간이 생기던 문제를 없앱니다. */
+  html[data-color-mode] .broadcast-guide-card {
+    gap: 0 12px !important;
+  }
+  html[data-color-mode] .broadcast-guide-card > .event-poster-guide {
+    grid-row: 1 / span 4;
+  }
+  html[data-color-mode] .broadcast-guide-card > :not(.event-poster-guide) {
+    margin-bottom: 7px;
+  }
+  html[data-color-mode] .broadcast-guide-card > :last-child {
+    margin-bottom: 0;
+  }
+  html[data-color-mode] .broadcast-guide-card-head .broadcast-guide-name {
+    font-size: 16px !important;
+  }
+  html[data-color-mode] .broadcast-guide-method {
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+  }
+  html[data-color-mode] .saved-schedule-label {
+    font-size: 12.5px !important;
+  }
+  html[data-color-mode] .saved-schedule-input {
+    height: 44px !important;
+    min-height: 44px !important;
+    font-size: 14px !important;
+  }
+  html[data-color-mode] .saved-schedule-add {
+    min-height: 44px !important;
+    padding: 0 16px !important;
+    font-size: 13.5px !important;
+  }
+  html[data-color-mode] .saved-remove-btn,
+  html[data-color-mode] .saved-clear-btn {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  html[data-color-mode] .push-btn {
+    min-height: 44px;
+  }
+  html[data-color-mode] .sms-input {
+    min-height: 44px;
+  }
+  html[data-color-mode] .detail-status {
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .detail-info-label {
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .detail .schedule-table :is(td, th) {
+    font-size: 13.5px;
+  }
+  html[data-color-mode] .detail-favorite-btn,
+  html[data-color-mode] .detail-calendar-btn,
+  html[data-color-mode] .detail-btn,
+  html[data-color-mode] .td-btn {
+    min-height: 44px !important;
+    height: auto !important;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 13.5px !important;
+  }
+  html[data-color-mode] .rating-source-link {
+    display: inline-block;
+    padding: 10px 4px;
+    margin: -10px -4px;
+  }
+  html[data-color-mode] .site-footer {
+    margin-top: 28px !important;
+  }
+  html[data-color-mode] .footer-nav {
+    gap: 0 4px !important;
+  }
+  html[data-color-mode] .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    min-width: 32px;
+    padding: 4px 5px;
+    font-size: 12.5px !important;
+    line-height: 1.4;
+  }
+
+  /* --- 6) 유틸리티 화면 제목 위 여백 정리 --- */
+  html[data-color-mode] .utility-view > .status-section > .section-title {
+    margin-top: 8px !important;
+  }
+}
+
+/* 좁은 휴대폰(≤420px): 기간/지역/정렬 라벨은 화면에서만 숨기고(접근성 이름은 유지)
+   선택창이 글자를 자르지 않도록 가용 폭을 넓힙니다. 선택창 문구 자체가 뜻을 전달합니다. */
+@media (max-width: 420px) {
+  html[data-color-mode] .filter-panel .schedule-filter-label,
+  html[data-color-mode] .filter-panel .browse-sort-label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 0;
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter-select {
+    width: 100%;
+    min-width: 0;
+  }
+  html[data-color-mode] .filter-panel-bottom .browse-sort-row {
+    gap: 0;
+  }
+  html[data-color-mode] .filter-panel-bottom .browse-sort-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   D. 좁은 휴대폰(≤640px): 배너(히어로)·달력 글씨·첫 화면 밀도
+   --------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  html[data-color-mode] .home-view .home-section {
+    margin-top: 16px !important;
+  }
+  html[data-color-mode] .home-section-head {
+    margin-bottom: 10px !important;
+  }
+  html[data-color-mode] .home-section-title {
+    font-size: 21px !important;
+  }
+
+  /* 배너: 높이를 낮추고 제목 1줄 + 검색창을 넓게 */
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) {
+    aspect-ratio: 3.35 / 1 !important;
+    min-height: 0 !important;
+    margin: 6px 0 10px !important;
+    border-radius: 16px !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) :is(.home-banner-copy, .hero-panel) {
+    width: 76% !important;
+    max-width: none !important;
+    gap: 6px !important;
+    padding: 0 0 0 4.5% !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel-label {
+    font-size: clamp(19px, 5.2vw, 26px) !important;
+    line-height: 1.12 !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] #home-banner .home-banner-title {
+    margin: 0 !important;
+    font-size: clamp(16.5px, 4.5vw, 23px) !important;
+    line-height: 1.2 !important;
+    white-space: nowrap;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell) .hero-search {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 3px 4px 3px 9px !important;
+    gap: 4px !important;
+    border-radius: 10px !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] .hero-search input {
+    height: 38px !important;
+    font-size: 13.5px !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] .hero-search-btn {
+    height: 38px !important;
+    min-width: 48px;
+    padding: 0 11px !important;
+    font-size: 13px !important;
+    border-radius: 8px !important;
+  }
+  html[data-hide-banner-images="false"] :is(#home-banner, #browse-shell) .hero-search svg {
+    width: 15px;
+    height: 15px;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) .hero-search svg {
+    flex: 0 0 auto;
+  }
+
+  /* 달력: 너무 작던 요일·날짜·+N건 글씨를 12px로 올리고 좁은 칸에서도 잘리지 않게 조정 */
+  html[data-color-mode] .schedule-calendar {
+    padding: 10px 8px !important;
+  }
+  html[data-color-mode] .schedule-calendar-weekday {
+    padding: 4px 0 6px !important;
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .schedule-calendar-day {
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .schedule-calendar-more {
+    padding: 4px 0 1px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  html[data-color-mode] .schedule-calendar-cell {
+    min-height: 56px !important;
+    padding: 3px !important;
+  }
+  html[data-color-mode] .schedule-calendar-grid {
+    gap: 2px !important;
+  }
+  html[data-color-mode] .schedule-calendar-title {
+    font-size: 18px !important;
+  }
+  html[data-color-mode] .schedule-calendar-day-title {
+    font-size: 15.5px !important;
+  }
+  html[data-color-mode] .schedule-calendar-day-link {
+    min-height: 48px;
+    padding: 10px 11px !important;
+  }
+  html[data-color-mode] .schedule-calendar-day-panel {
+    padding: 12px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  html[data-color-mode] .topbar .brand .brand-logo {
+    width: 96px !important;
+  }
+  html[data-color-mode] .topbar .language-select {
+    padding: 0 24px 0 9px !important;
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .topbar .color-mode-btn {
+    padding: 0 9px !important;
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .topbar .utility-filters .utility-btn {
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .filter-panel-top .home-status-chip {
+    padding: 0 11px !important;
+    font-size: 12.5px !important;
+  }
+  html[data-color-mode] .filter-panel-top .view-toggle-btn {
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) :is(.home-banner-copy, .hero-panel) {
+    width: 82% !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] #home-banner .home-banner-title {
+    font-size: 16px !important;
+  }
+  html[data-color-mode] .td-card-title {
+    font-size: 16.5px !important;
+  }
+  html[data-color-mode] .schedule-calendar-cell {
+    min-height: 54px !important;
+    padding: 2px !important;
+  }
+}
