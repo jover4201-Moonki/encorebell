@@ -1317,3 +1317,37 @@ html[data-color-mode] :is(.td-card, .detail, .detail-block, .detail-columns,
 html[data-color-mode] .detail .schedule-table :is(td, th) {
   border: 0 !important;
 }
+
+/* 2026-12-17: EncoreBell 05 라이트/다크 로고 (홈페이지·앱 상단 공통) */
+html[data-color-mode] .topbar .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  text-decoration: none;
+}
+html[data-color-mode] .topbar .brand .brand-logo {
+  display: block !important;
+  width: 200px;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+html[data-color-mode="light"] .topbar .brand .brand-logo-dark,
+html[data-color-mode="dark"] .topbar .brand .brand-logo-light {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  html[data-color-mode] .topbar .brand {
+    flex: 1 1 100%;
+  }
+  html[data-color-mode] .topbar .brand .brand-logo {
+    width: 150px;
+  }
+}
+@media (max-width: 380px) {
+  html[data-color-mode] .topbar .brand .brand-logo {
+    width: 140px;
+  }
+}
