@@ -1508,3 +1508,67 @@ html[data-color-mode="light"] .topbar .utility-filters .utility-btn.is-active {
     color: #8A4A14 !important;
   }
 }
+
+/* 2026-12-17 사용자 요청: 상단 유틸 메뉴 알약 버튼에서 아이콘을 빼고 글자만 표시 */
+html[data-color-mode] .topbar .utility-filters .utility-btn .utility-icon,
+html[data-color-mode] .topbar .utility-filters .utility-btn .tab-icon {
+  display: none !important;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn {
+  gap: 0;
+  padding: 7px 15px;
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  html[data-color-mode] .topbar .utility-filters .utility-btn {
+    padding: 5px 10px;
+  }
+}
+
+/* 2026-12-17 추가 요청: 유틸 메뉴 글씨를 굵게 하지 않고(400) 1.5pt(2px) 더 크게 */
+html[data-color-mode] .topbar .utility-filters .utility-btn,
+html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn {
+  font-size: 15.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.1px;
+  padding: 7px 15px !important;
+  gap: 0 !important;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn .filter-label,
+html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn .filter-label {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: 1.2;
+}
+html[data-color-mode] .topbar .utility-filters .utility-btn.is-active,
+html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn.is-active {
+  font-weight: 400 !important;
+}
+@media (max-width: 760px) {
+  html[data-color-mode] .topbar #utility-filters.utility-filters {
+    gap: 5px !important;
+  }
+  html[data-color-mode] .topbar .utility-filters .utility-btn,
+  html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn {
+    font-size: 14.5px !important;
+    font-weight: 400 !important;
+    padding: 0 8px !important;
+  }
+  html[data-color-mode] .topbar .utility-filters .utility-btn.is-active,
+  html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn.is-active {
+    font-weight: 400 !important;
+  }
+}
+
+/* 2026-12-17 추가 요청: 다크/화이트 버튼 옆에도 언어 선택과 같은 아래 화살표(v) 표시 */
+html[data-color-mode] .topbar .color-mode-btn::after {
+  content: "";
+  width: 13px;
+  height: 13px;
+  margin-left: 1px;
+  flex: 0 0 auto;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C887F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 13px 13px;
+}
