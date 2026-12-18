@@ -192,6 +192,38 @@
     return /\.github\.io$/i.test(loc.hostname || "") || /^\/(boreogallae|encorebell)\//i.test(loc.pathname || "");
   }
 
+  // 2026-12-18 A-5: 알림 API 가 없는 정적 파일 서버(예: python -m http.server)에서는
+  // 서버 상태 조회를 아예 하지 않아 404 오류가 콘솔에 남지 않게 합니다.
+  // 별도 API 파일 대신, 이미 있는 정적 파일(manifest)의 응답 헤더만 확인합니다(오류 없음).
+  // SSH 로컬 미리보기·파일로 열기에서도 안전합니다.
+  var staticServerProbe = null;
+  function probeStaticFileServer() {
+    if (staticServerProbe) {
+      return staticServerProbe;
+    }
+    staticServerProbe = fetch("manifest.webmanifest", {
+      method: "HEAD",
+      credentials: "same-origin",
+      cache: "no-store"
+    })
+      .then(function (res) {
+        var server = (res.headers.get("Server") || "") + "";
+        return /SimpleHTTP|Python\/|Simple\s*HTTP/i.test(server);
+      })
+      .catch(function () {
+        // 응답 헤더를 볼 수 없으면(파일로 열기 등) 정적 서버로 봅니다.
+        return true;
+      });
+    return staticServerProbe;
+  }
+
+  // 정적 파일 서버 판단을 서로 공유합니다(A-5). sms-client 도 이 값을 함께 씁니다.
+  window.GuideStaticHost = {
+    probe: function () {
+      return probeStaticFileServer();
+    }
+  };
+
   function staticPublicMessage() {
     return "이 공개 주소에서는 휴대폰 알림 등록을 지원하지 않습니다.";
   }
@@ -660,8 +692,16 @@
     setBusy(true);
     lastActionLocked = false;
     setText("push-status", "알림 상태를 다시 확인하는 중입니다.");
-    refreshStatus().then(function () {
-      setBusy(false);
+    probeStaticFileServer().then(function (isStatic) {
+      if (isStatic) {
+        state.serverAvailable = false;
+        reportStatus("serverUnreachable", "잠시 후 다시 확인해 주세요.");
+        setBusy(false);
+        return;
+      }
+      refreshStatus().then(function () {
+        setBusy(false);
+      });
     });
   }
 
@@ -753,7 +793,17 @@
       return;
     }
     // 보안 컨텍스트이면 서버에 상태를 물어봅니다(권한 요청/새 구독 생성 없음).
-    refreshStatus();
+    // 2026-12-18 A-5: 알림 API 가 없는 정적 파일 서버면 조회하지 않고 연결 안 됨으로 표시합니다.
+    probeStaticFileServer().then(function (isStatic) {
+      if (isStatic) {
+        state.serverAvailable = false;
+        if (!lastActionLocked) {
+          reportStatus("serverUnreachable", "잠시 후 다시 확인해 주세요.");
+        }
+        return;
+      }
+      refreshStatus();
+    });
   }
 
   function init() {

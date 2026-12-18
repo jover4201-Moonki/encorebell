@@ -7,32 +7,23 @@
   <meta name="application-name" content="EncoreBell" />
   <meta name="apple-mobile-web-app-title" content="EncoreBell" />
   <meta name="theme-color" content="#FBF9F4" />
+  <!-- 2026-12-18 C-1: 앱 공통 검색 노출 설명과 공유 미리보기 정보.
+       해시 주소(#/event/...)라 공연별 미리보기는 만들지 않고 앱 공통 1벌만 둡니다. -->
+  <meta name="description" content="공식 예매처·방송사·주최 공지에서 확인한 공연·팬미팅·방송·방청 일정과 준비 안내를 한 화면에서 봅니다." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EncoreBell" />
+  <meta property="og:title" content="EncoreBell — 공연·행사 일정과 방청 안내" />
+  <meta property="og:description" content="공식 예매처·방송사·주최 공지에서 확인한 공연·팬미팅·방송·방청 일정과 준비 안내를 한 화면에서 봅니다." />
+  <meta property="og:image" content="https://jover4201-moonki.github.io/encorebell/assets/img/brand/encorebell-light-800.png" />
+  <meta property="og:url" content="https://jover4201-moonki.github.io/encorebell/" />
   <!-- 글꼴: 2026-12-14 사용자 요청으로 나눔바른고딕 OTF를 assets/fonts에 직접 넣어 씁니다.
-       보통 글씨는 NanumBarunGothicLight.otf, 강조 글씨는 NanumBarunGothicBold.otf입니다.
-       외부 CDN을 쓰지 않으므로 네트워크가 막혀도 같은 글꼴로 표시됩니다. -->
-  <link rel="stylesheet" href="styles.css?v=20261216-logo1" />
-  <!-- 검정·골드 럭셔리 테마: 기존 styles.css 뒤에 덧입혀 색/표면/보더/레이아웃과
-       비교용 배너 이미지 숨김을 덮습니다. -->
-  <link rel="stylesheet" href="luxury-theme.css?v=20261214-integrated2" />
-  <!-- 보더리스 스킨: 럭셔리 테마 뒤에 한 장만 더 얹습니다.
-       되돌리려면 scripts/Set-BorderlessTheme.ps1 -Mode classic 을 실행합니다. -->
-  <link rel="stylesheet" href="borderless-theme.css?v=20261214-integrated2" />
-  <!-- 2026-12-11 디자인 레퍼런스 반영: 위 테마들 뒤에서 간격·카드·상세·요약만 다듬습니다. -->
-  <link rel="stylesheet" href="design-refresh.css?v=20261214-integrated2" />
-  <!-- 2026-12-13 예매처 디자인 참조안(예매 기능 제외) 최종 화면: 크림·잉크·주황,
-       분류 알약, 공지 띠, 정보 카드. 기존 테마 뒤에 마지막으로 얹습니다. -->
-  <link rel="stylesheet" href="ticket-theme.css?v=20261216-question4" />
-  <!-- 2026-12-13 이어가기: 13개 메뉴·언어·날짜/지역·목록/달력·공연장·Canvas 배너·무테두리 마무리. -->
-  <link rel="stylesheet" href="schedule-theme.css?v=20261217-center1" />
-  <link rel="stylesheet" href="stage-theme.css?v=20261216-favnotify1" />
-  <!-- 2026-12-17 휴대폰 사용성: 헤더·필터·배너 압축, 글씨·터치 영역 확대, 유틸리티 화면/안내 카드 보정. -->
-  <link rel="stylesheet" href="mobile-ux.css?v=20261217-mobile1" />
-  <!-- 2026-12-17 P0 개선: 상황별 바로가기·적용 조건·결과 내 재검색·플래너·읽기 설정·상세 고정 바. -->
-  <link rel="stylesheet" href="p0-features.css?v=20261217-p0a" />
-  <!-- 2026-12-17 P1 개선: 주제별 묶음·알림 받는 내용 안내. -->
-  <link rel="stylesheet" href="p1-features.css?v=20261217-p1a" />
-  <!-- 2026-12-17 앱 파일 자동 업데이트 안내 창. -->
-  <link rel="stylesheet" href="app-update.css?v=20261217-update1" />
+       보통 글씨는 NanumBarunGothicLight, 강조 글씨는 NanumBarunGothicBold입니다.
+       2026-12-18: 첫 화면에서 쓰는 압축 글꼴(woff2)을 미리 읽어 글씨가 바뀌는 깜빡임을 줄입니다. -->
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/NanumBarunGothicLight.subset.woff2?v=20261218-font1" crossorigin />
+  <!-- 2026-12-18 A-3: 화면 스타일 11개를 bundle.css 한 파일로 묶어 한 번만 읽습니다.
+       규칙 내용·순서는 그대로입니다. 원본은 event-guide-preview의 11개 CSS 파일입니다.
+       되돌리려면 tools/unbundle_css.py 를 참고하세요. -->
+  <link rel="stylesheet" href="bundle.css?v=20261218-e1" />
   <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
   <link rel="icon" href="push-icon.svg" type="image/svg+xml" />
@@ -340,7 +331,7 @@
           <img class="hero-mark" src="assets/img/mark.svg?v=20261214-icon1" alt="" width="34" height="34" decoding="async" />
           <span class="hero-brand-text">보러갈래</span>
         </p>
-        <h1 class="hero-title" id="hero-title-text">공연·방청 준비 안내</h1>
+        <h2 class="hero-title" id="hero-title-text">공연·방청 준비 안내</h2>
       </div>
       <div class="hero-art">
         <!-- 분류별 배너 그림: 이미지 파일 대신 Canvas로 그립니다(13개 메뉴 장면). -->
@@ -689,22 +680,32 @@
   <script src="updates.js?v=20261215-broadcast3"></script>
   <!-- 2026-12-15: 공식 예매처·공지에서 확인한 상세 보강 자료(행사 id별). -->
   <script src="event-details.js?v=20261215-detail2"></script>
-  <!-- 2026-12-15: 공식 공연 상세에서 확인한 공통 보강 자료(관람 연령·러닝타임·출연진·공연 시간·소개). -->
-  <script src="event-details-common.js?v=20261216-official6"></script>
-  <!-- 포스터 로컬 자산 sidecar. 원문 주소는 updates.js에 그대로 보존됩니다. -->
+  <!-- 2026-12-15: 공식 공연 상세 공통 보강 자료(관람 연령·러닝타임·출연진·공연 시간·소개).
+       2026-12-18 A-2: 상세 화면에서만 쓰므로 미리 읽지 않고, 첫 상세를 열 때 app.js가 불러옵니다. -->
   <script src="poster-local.js?v=20261215-broadcast3"></script>
   <!-- 팬미팅 직업 분야 보정 sidecar(공식 근거 확인분만). app.js보다 먼저 로드합니다. -->
   <script src="fan-classifications.js?v=20261117-fanclass1"></script>
   <!-- 평점·리뷰 수 sidecar(공식 예매처 확인분만). app.js보다 먼저 로드합니다. -->
   <script src="ratings.js?v=20261211-ratings-final1"></script>
-  <!-- 2026-12-16: 화면에 표시되는 행사·안내·장소·상태·UI 문구의 en/ja/zh 번역 사전. -->
-  <script src="i18n-data.js?v=20261216-i18n1"></script>
+  <!-- 2026-12-18 A-2: 화면 번역 사전(i18n-data.js, 1.74MB)은 한국어 사용자에게는
+       내려받지 않습니다. 저장된 언어가 en/ja/zh일 때만 첫 화면에서 바로 불러오고,
+       한국어 사용자가 언어를 바꾸는 순간 app.js가 그때 동적으로 불러옵니다. -->
+  <script>
+    (function () {
+      try {
+        var lang = window.localStorage.getItem("guide-language");
+        if (lang && lang !== "ko") {
+          document.write('<script src="i18n-data.js?v=20261216-i18n1"><\/script>');
+        }
+      } catch (e) { /* 저장값을 읽지 못하면 한국어 기본으로 둡니다. */ }
+    })();
+  </script>
   <!-- 2026-12-17 P0: 로딩이 길어질 때 안내·다시 시도·오류 배너를 앱 초기화와 별개로 처리합니다. -->
   <script src="boot-fallback.js?v=20261217-p0a"></script>
-  <script src="app.js?v=20261217-update1"></script>
+  <script src="app.js?v=20261218-e1"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
-  <script src="push-client.js?v=20261216-favnotify1"></script>
+  <script src="push-client.js?v=20261218-a1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->
-  <script src="sms-client.js?v=20261216-public1"></script>
+  <script src="sms-client.js?v=20261218-a1"></script>
 </body>
 </html>

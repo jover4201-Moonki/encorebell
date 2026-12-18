@@ -11,28 +11,34 @@
    2026-12-14 사용자 요청: 첨부한 나눔바른고딕 OTF를 앱에 직접 넣어 씁니다.
    - 보통 글씨: NanumBarunGothicLight.otf (300/400)
    - 강조 글씨: NanumBarunGothicBold.otf (700)
-   인터넷 CDN이 막혀도 같은 모양이 나오도록 로컬 파일을 먼저 씁니다. */
+   인터넷 CDN이 막혀도 같은 모양이 나오도록 로컬 파일을 먼저 씁니다.
+   2026-12-18: 첫 방문 내려받는 양을 줄이려고 화면에 쓰는 글자만 뽑은
+   woff2(압축) 부분 글꼴을 먼저 싣고, 예전 브라우저를 위해 OTF를 대체로 둡니다.
+   (원본 OTF는 지우지 않고 자료로 남겨 둡니다.) */
 
 @font-face {
   font-family: "NanumBarunGothicApp";
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
+  src: url("assets/fonts/NanumBarunGothicLight.subset.woff2?v=20261218-font1") format("woff2"),
+       url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
 }
 @font-face {
   font-family: "NanumBarunGothicApp";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
+  src: url("assets/fonts/NanumBarunGothicLight.subset.woff2?v=20261218-font1") format("woff2"),
+       url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
 }
 @font-face {
   font-family: "NanumBarunGothicApp";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("assets/fonts/NanumBarunGothicBold.otf") format("opentype");
+  src: url("assets/fonts/NanumBarunGothicBold.subset.woff2?v=20261218-font1") format("woff2"),
+       url("assets/fonts/NanumBarunGothicBold.otf") format("opentype");
 }
 /* 2026-12-16 사용자 요청: '보러갈래?' 로고 글꼴을 나눔손글씨 암스테르담으로 지정합니다.
    원본은 Regular(400) 한 가지 굵기이며, 로고에서는 font-weight 900 합성 굵기로 더 굵게 표시합니다. */

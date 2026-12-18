@@ -292,7 +292,19 @@
       return;
     }
     setTestEnabled(false);
-    refresh();
+    // 2026-12-18 A-5: 문자 API가 없는 정적 파일 서버면 조회하지 않아 404 오류가 남지 않습니다.
+    var staticProbe =
+      window.GuideStaticHost && typeof window.GuideStaticHost.probe === "function"
+        ? window.GuideStaticHost.probe()
+        : Promise.resolve(false);
+    staticProbe.then(function (isStatic) {
+      if (isStatic) {
+        setText("sms-status", "현재 문자 발송을 이용할 수 없습니다.");
+        setTestEnabled(false);
+        return;
+      }
+      refresh();
+    });
   }
 
   if (document.readyState === "loading") {

@@ -145,3 +145,331 @@ html[data-color-mode] .push-guide-list li {
 html[data-color-mode][data-reduce-motion="true"] .topic-card {
   transition: none !important;
 }
+
+/* ============================================================================
+   2026-12-18 E묶음(새 기능): 관심 설정·관심 공연 줄 + 다녀온 공연 기록
+   - 홈 목록(#home-event-list)은 그리드이므로 관심 공연 줄은 전체 폭을 씁니다.
+   - 카드 클릭은 상세로 이동하고, 찜 별은 목록 카드와 같은 방식으로 동작합니다.
+   ============================================================================ */
+html[data-color-mode] .home-interest {
+  grid-column: 1 / -1;
+  margin: 4px 0 2px;
+  min-width: 0;
+}
+html[data-color-mode] .home-interest-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin: 0 0 8px;
+}
+html[data-color-mode] .home-interest-title {
+  margin: 0;
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html[data-color-mode] .home-interest-reason {
+  color: var(--td-ink-faint);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+html[data-color-mode] .home-interest-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  margin: 0 -2px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+html[data-color-mode] .home-interest-item {
+  flex: 0 0 auto;
+  width: 168px;
+  scroll-snap-align: start;
+}
+html[data-color-mode] .interest-card-meta {
+  margin: 0;
+  color: var(--td-ink-faint);
+  font-size: 12px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-color-mode] .home-interest-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--td-soft, color-mix(in srgb, var(--td-ink) 5%, transparent));
+}
+html[data-color-mode] .home-interest-empty-text {
+  margin: 0;
+  color: var(--td-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+html[data-color-mode] .home-interest-edit-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--td-accent, #ff7629);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-color-mode] .home-interest-edit-btn:hover,
+html[data-color-mode] .home-interest-edit-btn:focus-visible {
+  filter: brightness(1.05);
+}
+
+/* 관심 설정 칸(내 목록) */
+html[data-color-mode] .saved-interest-group .interest-field {
+  margin-top: 10px;
+}
+html[data-color-mode] .saved-interest-note {
+  margin: 4px 0 0;
+  color: var(--td-ink-faint);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+html[data-color-mode] .interest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+html[data-color-mode] .interest-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--td-ink) 16%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--td-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+html[data-color-mode] .interest-chip.is-active {
+  border-color: transparent;
+  background: var(--td-accent, #ff7629);
+  color: #fff;
+  font-weight: 700;
+}
+html[data-color-mode] .interest-chip:hover,
+html[data-color-mode] .interest-chip:focus-visible {
+  border-color: var(--td-accent, #ff7629);
+}
+
+/* 다녀온 공연 기록(상세 본문) */
+html[data-color-mode] .detail-visited-row {
+  margin: 12px 0;
+}
+html[data-color-mode] .visited-toggle-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, var(--td-ink) 18%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--td-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-color-mode] .visited-toggle-btn[aria-expanded="true"] {
+  background: var(--td-accent, #ff7629);
+  border-color: transparent;
+  color: #fff;
+}
+html[data-color-mode] .visited-panel {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--td-soft, color-mix(in srgb, var(--td-ink) 5%, transparent));
+}
+html[data-color-mode] .visited-lead {
+  margin: 0 0 8px;
+  color: var(--td-ink-faint);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+html[data-color-mode] .visited-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-color-mode] .visited-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+html[data-color-mode] .visited-label {
+  color: var(--td-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+html[data-color-mode] .visited-date-input,
+html[data-color-mode] .visited-note-input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--td-ink) 18%, transparent);
+  border-radius: 10px;
+  background: var(--td-surface, #fff);
+  color: var(--td-ink);
+  font: inherit;
+  font-size: 14px;
+}
+html[data-color-mode] .visited-stars {
+  display: flex;
+  gap: 4px;
+}
+html[data-color-mode] .visited-star-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: color-mix(in srgb, var(--td-ink) 30%, transparent);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+html[data-color-mode] .visited-star-btn.is-on {
+  color: var(--td-accent-strong, #ff7629);
+}
+html[data-color-mode] .visited-form-actions {
+  display: flex;
+  gap: 8px;
+}
+html[data-color-mode] .visited-save-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--td-accent, #ff7629);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-color-mode] .visited-status {
+  margin: 2px 0 0;
+  color: var(--td-ink-faint);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+html[data-color-mode] .visited-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+html[data-color-mode] .visited-summary-when,
+html[data-color-mode] .visited-summary-note {
+  margin: 0;
+  color: var(--td-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+html[data-color-mode] .visited-summary-rating {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+html[data-color-mode] .visited-mine-label {
+  color: var(--td-ink-faint);
+}
+html[data-color-mode] .visited-mine-value {
+  color: var(--td-accent-strong, #ff7629);
+  font-weight: 700;
+}
+html[data-color-mode] .visited-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+html[data-color-mode] .visited-edit-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, var(--td-ink) 18%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--td-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-color-mode] .visited-delete-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, #d64545 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: #d64545;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 다녀온 공연 묶음(내 목록) */
+html[data-color-mode] .saved-visited-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+html[data-color-mode] .saved-visited-rating {
+  color: var(--td-accent-strong, #ff7629);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+html[data-color-mode] .saved-visited-note {
+  margin: 2px 0 0;
+  color: var(--td-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+html[data-color-mode] .saved-visited-edit-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--td-ink) 18%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--td-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-color-mode] .saved-visited-item .visited-form {
+  margin-top: 10px;
+  flex-basis: 100%;
+}
+/* 다녀온 공연 기록의 '지우기'는 목록 찜의 지우기와 달리 손가락으로 누르기 편하게 44px 높이를 보장합니다. */
+html[data-color-mode] .saved-visited-item .saved-remove-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  html[data-color-mode] .home-interest-item {
+    width: 148px;
+  }
+}

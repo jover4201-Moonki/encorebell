@@ -25,6 +25,7 @@
 //   src/app/13-router.js
 //   src/app/14-collections.js
 //   src/app/14-home.js
+//   src/app/14-interest-visited.js
 //   src/app/14-p0-tools.js
 //   src/app/14-p1-tools.js
 //   src/app/14-ratings.js
@@ -1956,7 +1957,18 @@
       );
     }
     // 일반 문자열: 기존 필드 + 표시 일시(dateText) + 저장 날짜(ISO) 부분검색.
-    var haystack = normalizeQuery(
+    // 2026-12-18 A-4: 입력마다 같은 문자열을 다시 합치지 않도록 소문자·공백 제거 검색용
+    // 문자열을 한 번만 만들어 재사용합니다(지연 캐시, 자료 값은 그대로).
+    var haystack = eventSearchHaystack(event);
+    return haystack.indexOf(q) !== -1;
+  }
+
+  // 행사 하나의 검색용 문자열(소문자·trim)을 처음 한 번만 만들어 붙여 둡니다.
+  function eventSearchHaystack(event) {
+    if (event.__guideSearchHaystack !== undefined) {
+      return event.__guideSearchHaystack;
+    }
+    var hay = normalizeQuery(
       [
         event.artist,
         event.title,
@@ -1971,7 +1983,16 @@
         })
         .join(" ")
     );
-    return haystack.indexOf(q) !== -1;
+    try {
+      Object.defineProperty(event, "__guideSearchHaystack", {
+        value: hay,
+        enumerable: false,
+        configurable: true
+      });
+    } catch (e) {
+      event.__guideSearchHaystack = hay;
+    }
+    return hay;
   }
 
   // 한국 시각 'YYYY-MM-DD HH:MM:SS' (원본 시분초 보존). 없으면 빈 문자열.
@@ -4218,9 +4239,37 @@
     renderVenueArea();
   }
 
+  // 2026-12-18 C-1: 상세(#/event/<id>)가 열려 있으면 탭 제목을 '공연명 — EncoreBell'로 둡니다.
+  // 네 언어 모두 같은 규칙이며, 목록으로 돌아오면 원래 분류 제목으로 되돌아갑니다.
+  function selectedDetailEventForTitle() {
+    if (state.view !== "browse" || !state.selectedId) {
+      return null;
+    }
+    var wanted = typeof resolveEventAlias === "function" ? resolveEventAlias(state.selectedId) : state.selectedId;
+    var found = null;
+    ALL_EVENTS.forEach(function (event) {
+      if (event.id === wanted) {
+        found = event;
+      }
+    });
+    return found;
+  }
+
   // 현재 뷰/분류에 맞는 탭 제목(document.title)을 정합니다. 홈/유틸/분류를 구분합니다.
   function applyDocumentTitle() {
     var base = "EncoreBell";
+    var detailEvent = state.view === "browse" ? selectedDetailEventForTitle() : null;
+    if (detailEvent) {
+      // 공연명은 고유명이라 원문 그대로 두고, 접미사만 언어별 값을 씁니다.
+      var detailTitle = displayDetailText(detailEvent.title) || detailEvent.title || "";
+      document.title = String(detailTitle).trim()
+        ? String(detailTitle).trim() + tr("titleSuffix")
+        : tr("titleBrowse", { value: genreLabel(state.major) }) + tr("titleSuffix");
+      if (typeof localizeContentDocumentTitle === "function") {
+        localizeContentDocumentTitle();
+      }
+      return;
+    }
     if (state.view === "browse") {
       if (state.searchCross) {
         document.title = tr("titleSearch") + tr("titleSuffix");
@@ -5147,6 +5196,10 @@
     img.setAttribute("aria-hidden", "true");
     img.loading = "lazy";
     img.decoding = "async";
+    // 2026-12-18 A-6: 화면 밖 포스터가 자리 크기를 미리 알게 해 레이아웃이 밀리지 않도록
+    // 기본 크기(가로×세로)를 넣습니다. 실제 표시 크기는 CSS가 정합니다.
+    img.width = 120;
+    img.height = 180;
     var index = 0;
     img.addEventListener("error", function () {
       index += 1;
@@ -5248,7 +5301,7 @@
     var side = document.createElement("div");
     side.className = "td-card-side";
     side.appendChild(badges);
-    var cardFavoriteBtn = buildFavoriteButton(event, "card-favorite-btn");
+    var cardFavoriteBtn = buildFavoriteButton(event, "card-favorite-btn", true);
     if (cardFavoriteBtn) {
       side.appendChild(cardFavoriteBtn);
     }
@@ -6048,6 +6101,7 @@
     }
     detail.classList.remove("has-fixed-bar");
     detail.innerHTML = "";
+    teardownDetailSectionNav();
     detail.appendChild(
       buildTextElement(
         "p",
@@ -6055,11 +6109,270 @@
         tr("selectEvent")
       )
     );
+    // 2026-12-18 C-1: 상세가 닫히면 탭 제목을 다시 분류/뷰 제목으로 되돌립니다.
+    if (typeof applyDocumentTitle === "function") {
+      applyDocumentTitle();
+    }
   }
 
-  function section(title) {
+  // 2026-12-18 C-3: 상세 구역 이동 탭. 실제로 그려진 구역만 탭으로 둡니다.
+  // 스크롤에 따라 현재 구역을 강조하고, 키보드 Tab/Enter로 이동한 뒤 그 구역 제목에 초점을 옮깁니다.
+  var DETAIL_SECTION_LABEL_KEYS = {
+    info: "detailSectionInfo",
+    schedule: "detailSectionSchedule",
+    prices: "detailSectionPrices",
+    admission: "detailSectionAdmission",
+    venue: "detailSectionVenue"
+  };
+  // 2026-12-18 C-3 수정: 탭은 화면에 실제로 나오는 구역 순서(DOM 순서)대로 만듭니다.
+  // 키 순서를 고정하지 않고, 그려진 .detail-block[data-detail-section]를 위에서 아래로 읽습니다.
+  var detailSectionObserver = null;
+  var detailSectionNav = null;
+  var detailSectionEntries = [];
+
+  // 상세를 닫거나 다시 그릴 때 스크롤 감시를 정리합니다(중복 리스너 방지).
+  function teardownDetailSectionNav() {
+    if (detailSectionObserver) {
+      window.removeEventListener("scroll", detailSectionObserver);
+      window.removeEventListener("resize", detailSectionObserver);
+      detailSectionObserver = null;
+    }
+    detailSectionNav = null;
+    detailSectionEntries = [];
+  }
+
+  // 탭 띠 바로 아래(화면 맨 위)에 있는 구역을 현재 구역으로 봅니다.
+  // 탭 띠 높이만큼 떨어진 지점보다 위에서 시작한 마지막 구역이 현재 구역입니다.
+  function updateActiveDetailSection() {
+    if (!detailSectionNav || !detailSectionEntries.length) {
+      return;
+    }
+    var stripBottom = detailSectionNav.getBoundingClientRect().bottom;
+    var probe = stripBottom + 1;
+    var activeKey = detailSectionEntries[0].key;
+    detailSectionEntries.forEach(function (item) {
+      if (item.node.getBoundingClientRect().top <= probe) {
+        activeKey = item.key;
+      }
+    });
+    // 화면 맨 아래까지 내려가 마지막 구역이 안 보이면 마지막 탭을 강조합니다.
+    var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (window.scrollY >= maxScroll - 2) {
+      activeKey = detailSectionEntries[detailSectionEntries.length - 1].key;
+    }
+    var buttons = detailSectionNav.querySelectorAll(".detail-section-tab");
+    Array.prototype.forEach.call(buttons, function (btn) {
+      var on = btn.getAttribute("data-detail-jump") === activeKey;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-current", on ? "true" : "false");
+      if (on && typeof btn.scrollIntoView === "function") {
+        try {
+          btn.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+        } catch (e) { /* 무시 */ }
+      }
+    });
+  }
+
+  function buildDetailSectionNav() {
+    if (!detail) {
+      return;
+    }
+    var existing = detail.querySelector(".detail-section-nav");
+    if (existing && existing.parentNode) {
+      existing.parentNode.removeChild(existing);
+    }
+    teardownDetailSectionNav();
+    var sections = Array.prototype.slice.call(detail.querySelectorAll(".detail-block[data-detail-section]"));
+    // 구역이 2개 미만이면 이동할 곳이 거의 없으므로 탭을 만들지 않습니다.
+    if (sections.length < 2) {
+      return;
+    }
+    var nav = document.createElement("nav");
+    nav.className = "detail-section-nav";
+    nav.setAttribute("aria-label", tr("detailSectionNavLabel"));
+    var scroller = document.createElement("div");
+    scroller.className = "detail-section-nav-scroll";
+    sections.forEach(function (target, index) {
+      var key = target.getAttribute("data-detail-section");
+      if (target && !target.id) {
+        target.id = "detail-sec-" + (key || index);
+      }
+      var labelKey = DETAIL_SECTION_LABEL_KEYS[key];
+      var label = labelKey ? tr(labelKey) : (target.querySelector(".detail-block-title") || {}).textContent || "";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "detail-section-tab";
+      btn.setAttribute("data-detail-jump", key);
+      btn.setAttribute("aria-controls", target ? target.id : "");
+      btn.textContent = label;
+      btn.addEventListener("click", function () {
+        jumpToDetailSection(key);
+      });
+      detailSectionEntries.push({ key: key, node: target, btn: btn });
+      scroller.appendChild(btn);
+    });
+    nav.appendChild(scroller);
+    var hero = detail.querySelector(".detail-hero");
+    if (hero && hero.parentNode) {
+      hero.parentNode.insertBefore(nav, hero.nextSibling);
+    } else {
+      detail.insertBefore(nav, detail.firstChild);
+    }
+    detailSectionNav = nav;
+    // 스크롤에 따라 지금 화면 맨 위에 있는 구역을 강조합니다.
+    detailSectionObserver = function () {
+      updateActiveDetailSection();
+    };
+    window.addEventListener("scroll", detailSectionObserver, { passive: true });
+    window.addEventListener("resize", detailSectionObserver);
+    updateActiveDetailSection();
+  }
+
+  // 2026-12-18 C-4: 공유 버튼 공통 동작. 기기 공유창(navigator.share)을 먼저 쓰고,
+  // 지원하지 않으면 링크를 클립보드에 복사하고 안내 문구를 띄웁니다. 로그인·연락처 접근은 하지 않습니다.
+  function shareEventLink(event, statusEl) {
+    var url = "";
+    if (location && location.href && location.hash.indexOf("#/event/") !== -1) {
+      url = location.href;
+    } else if (event && event.id) {
+      url = location.origin + location.pathname + "#/event/" + encodeURIComponent(event.id);
+    }
+    if (!url && event && event.id) {
+      url = location.href.split("#")[0] + "#/event/" + encodeURIComponent(event.id);
+    }
+    var titleText = displayDetailText(event && event.title) || "";
+    var shareData = { title: titleText ? titleText + tr("titleSuffix") : tr("titleHome") + tr("titleSuffix"), url: url };
+    function afterCopy(ok) {
+      showDetailToast(ok ? tr("shareLinkCopied") : tr("shareLinkCopyFailed"));
+      if (statusEl) {
+        statusEl.textContent = ok ? tr("shareLinkCopied") : tr("shareLinkCopyFailed");
+      }
+    }
+    function copyLink() {
+      copyTextToClipboard(url, afterCopy);
+    }
+    if (url && typeof navigator.share === "function") {
+      navigator.share(shareData).catch(function (err) {
+        // 사용자가 공유창을 닫은 경우는 조용히 넘어가고, 그 밖에는 링크 복사로 대체합니다.
+        if (err && err.name === "AbortError") {
+          return;
+        }
+        copyLink();
+      });
+      return;
+    }
+    copyLink();
+  }
+
+  // 2026-12-18 C-4/C-5: 클립보드 복사 공통. 최신 브라우저는 클립보드 API를, 아니면 예전 방식을 씁니다.
+  function copyTextToClipboard(text, done) {
+    if (!text) {
+      done(false);
+      return;
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        navigator.clipboard.writeText(text).then(function () {
+          done(true);
+        }).catch(function () {
+          fallbackCopy(text, done);
+        });
+        return;
+      } catch (e) {
+        // 아래 예전 방식으로 진행합니다.
+      }
+    }
+    fallbackCopy(text, done);
+  }
+
+  function fallbackCopy(url, done) {
+    var ok = false;
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "absolute";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand && document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {
+      ok = false;
+    }
+    done(!!ok);
+  }
+
+  // 2026-12-18 C-4: 화면 아래 잠깐 뜨는 안내(링크 복사 결과). 같은 요소를 재사용합니다.
+  function showDetailToast(message) {
+    if (!message) {
+      return;
+    }
+    var box = document.getElementById("detail-toast");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "detail-toast";
+      box.className = "detail-toast";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      document.body.appendChild(box);
+    }
+    box.textContent = message;
+    box.classList.add("is-visible");
+    if (showDetailToast._timer) {
+      clearTimeout(showDetailToast._timer);
+    }
+    showDetailToast._timer = setTimeout(function () {
+      box.classList.remove("is-visible");
+    }, 2600);
+  }
+
+  // 2026-12-18 C-4: 본문 공유 줄. 하단 고정 바에도 같은 동작 버튼을 둡니다(appendDetailFixedBar).
+  function appendDetailShareRow(event) {
+    if (!detail || !event) {
+      return;
+    }
+    var row = document.createElement("div");
+    row.className = "detail-share-row";
+    var status = buildTextElement("p", "detail-share-status", "");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "detail-share-btn";
+    btn.setAttribute("data-detail-share", event.id);
+    btn.textContent = tr("shareAction");
+    btn.addEventListener("click", function () {
+      shareEventLink(event, status);
+    });
+    row.appendChild(btn);
+    row.appendChild(status);
+    detail.appendChild(row);
+  }
+
+  function jumpToDetailSection(key) {
+    if (!detail || !key) {
+      return;
+    }
+    var target = detail.querySelector('.detail-block[data-detail-section="' + key + '"]');
+    if (!target) {
+      return;
+    }
+    var heading = target.querySelector(".detail-block-title") || target;
+    heading.setAttribute("tabindex", "-1");
+    if (typeof focusBelowHeader === "function") {
+      focusBelowHeader(heading);
+    } else {
+      heading.focus();
+    }
+  }
+
+  function section(title, key) {
     var sec = document.createElement("section");
     sec.className = "detail-block";
+    if (key) {
+      sec.setAttribute("data-detail-section", key);
+    }
     sec.appendChild(buildTextElement("h3", "detail-block-title", title));
     return sec;
   }
@@ -6144,6 +6457,113 @@
     return "";
   }
 
+  // 2026-12-18 C-2: 상세 요약표에 넣을 '가격' 한 줄을 만듭니다.
+  // 자료에 확인된 가격만 쓰고, 최저~최고로 묶어 보여 줍니다. 숫자를 만들어 내지 않습니다.
+  function detailPriceSummary(extra) {
+    if (!extra || !extra.prices || !Array.isArray(extra.prices.items)) {
+      return null;
+    }
+    var items = extra.prices.items.filter(function (item) {
+      return item && String(item.price || "").trim() !== "";
+    });
+    if (!items.length) {
+      return null;
+    }
+    function priceNumber(text) {
+      var digits = String(text || "").replace(/[^0-9]/g, "");
+      return digits ? parseInt(digits, 10) : null;
+    }
+    var values = [];
+    items.forEach(function (item) {
+      var n = priceNumber(item.price);
+      if (n !== null) {
+        values.push(n);
+      }
+    });
+    var min = values.length ? Math.min.apply(null, values) : null;
+    var max = values.length ? Math.max.apply(null, values) : null;
+    function formatNumber(n) {
+      return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    var currency = "";
+    var m = String(items[0].price || "").match(/[^0-9,\s]+/);
+    if (m) {
+      currency = m[0];
+    }
+    var rangeText;
+    if (min !== null && max !== null && min !== max) {
+      rangeText = formatNumber(min) + currency + " ~ " + formatNumber(max) + currency;
+    } else if (min !== null) {
+      rangeText = formatNumber(min) + currency;
+    } else {
+      rangeText = String(items[0].price || "").trim();
+    }
+    return { items: items, rangeText: rangeText, gradeCount: items.length };
+  }
+
+  // 2026-12-18 C-2: 요약표의 '가격' 줄. 가격·좌석 구역이 있으면 그 구역으로 이동하는 버튼을 함께 둡니다.
+  // 2026-12-18 C-5: 공연장 위치를 외부 지도에서 검색해 새 탭으로 엽니다.
+  // 위치 권한을 요청하지 않고, 장소명이 없으면 링크를 만들지 않습니다.
+  function mapSearchUrl(provider, place) {
+    var q = encodeURIComponent(place);
+    if (provider === "naver") {
+      return "https://map.naver.com/p/search/" + q;
+    }
+    if (provider === "kakao") {
+      return "https://map.kakao.com/?q=" + q;
+    }
+    return "";
+  }
+
+  // 장소명(placeText에서 뽑은 공연장 이름)으로 지도 링크 묶음을 만듭니다(없으면 null).
+  function buildDetailMapRow(place) {
+    var name = String(place || "").trim();
+    if (!name || name.indexOf("미확인") !== -1) {
+      return null;
+    }
+    var row = document.createElement("div");
+    row.className = "detail-map-row";
+    var naver = buildSafeExternalLink(tr("mapNaver"), mapSearchUrl("naver", name), "detail-map-link");
+    var kakao = buildSafeExternalLink(tr("mapKakao"), mapSearchUrl("kakao", name), "detail-map-link");
+    if (naver) {
+      row.appendChild(naver);
+    }
+    if (kakao) {
+      row.appendChild(kakao);
+    }
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "detail-map-copy";
+    copyBtn.textContent = tr("copyAddress");
+    copyBtn.addEventListener("click", function () {
+      // 2026-12-18 C-5: 클립보드 API를 먼저 쓰고, 없으면 예전 방식으로 복사합니다.
+      copyTextToClipboard(name, function (ok) {
+        showDetailToast(ok ? tr("addressCopied") : tr("addressCopyFailed"));
+      });
+    });
+    row.appendChild(copyBtn);
+    return row;
+  }
+
+  function buildDetailPriceFact(summary) {
+    var li = document.createElement("li");
+    li.className = "detail-price-fact";
+    li.appendChild(document.createTextNode(tr("priceLabel") + ": " + summary.rangeText));
+    if (summary.gradeCount > 1) {
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "detail-price-jump";
+      more.setAttribute("data-detail-jump", "prices");
+      more.textContent = tr("priceSeeAll");
+      more.addEventListener("click", function () {
+        jumpToDetailSection("prices");
+      });
+      li.appendChild(document.createTextNode(" "));
+      li.appendChild(more);
+    }
+    return li;
+  }
+
   function conciseCondition(value) {
     var text = String(value || "").trim();
     if (!text) return "";
@@ -6208,6 +6628,30 @@
 
   // 2026-12-15: 상세 보강 자료(event-details.js → event-details-common.js)를 행사 id로 찾습니다.
   // KATSEYE 전용 보강 자료가 있으면 우선하고, 없으면 공식 공연 상세 공통 보강 자료를 사용합니다.
+  // 2026-12-18 A-2: 공통 보강 자료(535KB, event-details-common.js)는 상세 화면에서만 쓰므로
+  // 첫 상세를 열 때 한 번만 내려받습니다. 목록·검색은 이 자료를 쓰지 않습니다.
+  var officialDetailsLoading = null;
+  function ensureOfficialDetails(onReady) {
+    if (window.GUIDE_EVENT_OFFICIAL_DETAILS && typeof window.GUIDE_EVENT_OFFICIAL_DETAILS === "object") {
+      return true;
+    }
+    if (!officialDetailsLoading) {
+      officialDetailsLoading = new Promise(function (resolve) {
+        var script = document.createElement("script");
+        script.src = "event-details-common.js?v=20261216-official6";
+        script.async = false;
+        script.onload = resolve;
+        script.onerror = resolve; // 못 불러와도 상세는 보강 없이 그립니다.
+        document.head.appendChild(script);
+      }).then(function () {
+        if (typeof onReady === "function") {
+          onReady();
+        }
+      });
+    }
+    return false;
+  }
+
   function eventDetailExtra(event) {
     if (!event || typeof window === "undefined") {
       return null;
@@ -6283,7 +6727,7 @@
   }
 
   function buildVenueInfoBlock(venue) {
-    var sec = section(tr("detailVenue"));
+    var sec = section(tr("detailVenue"), "venue");
     var name = venue.name || venue.address || "";
     if (name) {
       sec.appendChild(buildTextElement("p", "detail-venue-name", displayDetailText(name)));
@@ -6322,6 +6766,8 @@
     if (dl.childElementCount) {
       sec.appendChild(dl);
     }
+    // 2026-12-18 C-5 수정: 지도 링크·주소 복사는 위쪽 '장소' 줄 한 곳에만 둡니다.
+    // 여기(공연장 구역)에는 중복으로 넣지 않습니다.
     if (Array.isArray(venue.traffic) && venue.traffic.length) {
       sec.appendChild(buildTextElement("h4", "detail-subtitle", tr("detailTraffic")));
       sec.appendChild(buildDetailBulletList(venue.traffic));
@@ -6329,6 +6775,11 @@
     if (venue.parking) {
       sec.appendChild(buildTextElement("h4", "detail-subtitle", tr("detailParking")));
       sec.appendChild(buildTextElement("p", "detail-note", displayDetailText(venue.parking)));
+    }
+    // 2026-12-18 C-5 수정: 지도 줄을 옮긴 뒤 이름·주소·전화·홈페이지·교통·주차가 모두 없으면
+    // 내용 없는 '공연장' 구역(과 탭)을 만들지 않습니다.
+    if (sec.childElementCount <= 1) {
+      return null;
     }
     return sec;
   }
@@ -6342,7 +6793,7 @@
       ? extra.overview
       : (extra.overview ? [extra.overview] : []);
     if (overviewTexts.length || (Array.isArray(extra.basics) && extra.basics.length)) {
-      var overview = section(tr("detailOverview"));
+      var overview = section(tr("detailOverview"), "info");
       overviewTexts.forEach(function (text) {
         if (text) {
           overview.appendChild(buildTextElement("p", "detail-overview-text", displayDetailText(text)));
@@ -6430,7 +6881,7 @@
       }
     }
     if (extra.prices && Array.isArray(extra.prices.items) && extra.prices.items.length) {
-      var priceSec = section(tr("detailPrices"));
+      var priceSec = section(tr("detailPrices"), "prices");
       var priceList = document.createElement("ul");
       priceList.className = "detail-price-list";
       extra.prices.items.forEach(function (item) {
@@ -6495,7 +6946,10 @@
     var rowThree = document.createElement("div");
     rowThree.className = "detail-columns detail-columns-extra";
     if (extra.venue) {
-      rowThree.appendChild(buildVenueInfoBlock(extra.venue));
+      var venueBlock = buildVenueInfoBlock(extra.venue);
+      if (venueBlock) {
+        rowThree.appendChild(venueBlock);
+      }
     }
     if (Array.isArray(extra.notices) && extra.notices.length) {
       var noticeSec = section(tr("detailNotices"));
@@ -6524,8 +6978,19 @@
       return;
     }
 
+    // 2026-12-18 C-1: 상세를 그릴 때 탭 제목을 '공연명 — EncoreBell'로 맞춥니다.
+    if (typeof applyDocumentTitle === "function") {
+      applyDocumentTitle();
+    }
+
     detail.classList.remove("has-fixed-bar");
     detail.innerHTML = "";
+    // A-2: 공통 보강 자료는 처음 상세를 열 때 내려받습니다. 다 불러오면 한 번 다시 그립니다.
+    ensureOfficialDetails(function () {
+      if (state.selectedId) {
+        renderDetail(state.selectedId, false);
+      }
+    });
     var detailExtra = eventDetailExtra(event);
 
     // 2026-12-11 디자인 레퍼런스 반영: 제목·상태·핵심 정보는 왼쪽,
@@ -6653,6 +7118,11 @@
     facts.appendChild(
       buildTextElement("li", null, tr("venue") + ": " + (localizePlaceText(event.placeText) || tr("unknownPlace")))
     );
+    // 2026-12-18 C-5: 장소 옆에 외부 지도 검색 링크와 주소 복사를 둡니다(장소명 없으면 만들지 않음).
+    var venueMapRow = buildDetailMapRow(eventVenueName(event) || event.placeText);
+    if (venueMapRow) {
+      facts.appendChild(venueMapRow);
+    }
     if (!isBroadcastAudienceEvent(event) && event.endDate && event.endDate !== event.startDate && currentLang() === "ko" &&
         !formatLocalizedDateRange(event).includes(formatLocalizedDate(event.endDate))) {
       facts.appendChild(buildTextElement("li", null, tr("endDate") + formatLocalizedDate(event.endDate)));
@@ -6663,6 +7133,12 @@
     }
     if (detailExtra && detailExtra.runtime) {
       facts.appendChild(buildTextElement("li", null, tr("runtimeLabel") + detailExtra.runtime));
+    }
+    // 2026-12-18 C-2: 자료에 가격이 있는 공연만 요약표에 '가격' 한 줄을 둡니다.
+    // 가격 숫자를 만들어 내지 않고 공식 예매처·공식 안내에서 확인된 값만 씁니다.
+    var priceSummary = detailPriceSummary(detailExtra);
+    if (priceSummary) {
+      facts.appendChild(buildDetailPriceFact(priceSummary));
     }
     // 2026-12-11: 공식 예매처에서 확인한 관람 평점·리뷰 수와 이 기기의 조회수를 표시합니다.
     var ratingInfo = eventRatingInfo(event.id);
@@ -6743,7 +7219,7 @@
     detail.appendChild(head);
 
     // 기본 일시 외에 예매·발표 일정이나 상연 시간이 있을 때만 표를 만듭니다.
-    var schedule = section(tr("timetable"));
+    var schedule = section(tr("timetable"), "schedule");
     var table = document.createElement("table");
     table.className = "schedule-table";
     var tbody = document.createElement("tbody");
@@ -6794,7 +7270,7 @@
       if (stepsSection.childElementCount > 1) detail.appendChild(stepsSection);
     }
 
-    var conditions = section(tr("conditions"));
+    var conditions = section(tr("conditions"), "admission");
     var condList = document.createElement("ul");
     condList.className = "condition-list";
     (event.conditions || []).forEach(function (text) {
@@ -6836,6 +7312,15 @@
       );
       detail.appendChild(resultSection);
     }
+
+    // 2026-12-18 C-3: 지금까지 그린 구역을 모아 상단 이동 탭을 만듭니다(제목 아래).
+    buildDetailSectionNav();
+
+    // 2026-12-18 C-4: 본문에 '공유' 버튼을 둡니다(기기 공유창 우선, 안 되면 링크 복사).
+    appendDetailShareRow(event);
+
+    // 2026-12-18 E-2: 본문에 '다녀왔어요' 기록 줄을 둡니다(이 기기 저장).
+    appendDetailVisitedRow(event);
 
     // 2026-12-17 P0: 본문 마지막에도 같은 공식 링크를 다시 제공하고,
     // 모바일에서는 공식 링크 열기 + 찜하기를 화면 아래 고정 바에 둡니다.
@@ -6935,7 +7420,7 @@
         nextSchedule: "다음 일정", ongoingTag: "진행 중",
         moreRemaining: "더 보기 ({value}건 남음)",
         emptyExpired: "진행 중이거나 예정된 행사가 없습니다.",
-        emptyCategory: "이 분류에는 등록된 행사가 없습니다.",
+        emptyCategory: "이 분류에는 아직 등록된 행사가 없습니다. 아래에서 다른 일정을 찾아보세요.",
         emptyGuideOnly: "해당하는 방청 회차가 없습니다.",
         resultCount: "{value}건",
         schedule: "일정", venue: "장소", application: "신청", admission: "관람",
@@ -6979,6 +7464,7 @@
         savedEmptyRecentSearches: "최근 검색어가 없습니다.",
         favoriteAdd: "☆ 찜하기", favoriteAdded: "★ 찜함",
         favoriteAddLabel: "찜하기: {value}", favoriteRemoveLabel: "찜 해제: {value}",
+        favoriteIconAdd: "찜하기", favoriteIconRemove: "찜 해제",
         savedRemove: "삭제", savedRemoveLabel: "삭제: {value}",
         savedClearAll: "전체 삭제", savedClearLabel: "전체 삭제: {value}",
         savedSearchRunLabel: "다시 검색: {value}",
@@ -7085,6 +7571,17 @@
         openOfficialBooking: "공식 예매처 열기",
         openOfficialGuide: "공식 안내 열기",
         detailEndLinks: "공식 예매·안내",
+        // 2026-12-18 C묶음(상세 화면): 가격 요약·구역 이동 탭·공유·지도.
+        priceLabel: "가격", priceSeeAll: "가격·좌석 보기",
+        detailSectionNavLabel: "상세 구역 이동",
+        detailSectionInfo: "공연 정보", detailSectionSchedule: "일정", detailSectionPrices: "가격·좌석",
+        detailSectionAdmission: "관람 안내", detailSectionVenue: "공연장",
+        shareAction: "공유",
+        shareActionLabel: "공유하기",
+        shareLinkCopied: "공연 주소를 복사했습니다.",
+        shareLinkCopyFailed: "주소를 복사하지 못했습니다. 주소를 길게 눌러 복사하세요.",
+        mapNaver: "네이버 지도에서 보기", mapKakao: "카카오맵에서 보기",
+        copyAddress: "주소 복사", addressCopied: "주소를 복사했습니다.", addressCopyFailed: "주소를 복사하지 못했습니다.",
         settingsTitle: "화면 설정",
         fontSizeLabel: "글씨 크기",
         fontSizeNormal: "보통",
@@ -7112,6 +7609,39 @@
         topicClassical: "클래식·무용",
         topicClassicalDesc: "공식 분류가 클래식·발레·무용인 공연",
         topicChipPrefix: "주제",
+        homeTopRatedTitle: "관람객 평점 높은 공연",
+        homeTopRatedNote: "공식 예매처와 네이버 공연에서 관람객 평점과 리뷰가 확인된 공연을 평점 순서로 보여줍니다.",
+        // 2026-12-18 E묶음: 관심 설정·관심 공연 줄·다녀온 공연 기록.
+        interestRowTitle: "관심 공연",
+        interestReasonRegion: "관심 지역",
+        interestEmpty: "관심 조건에 맞는 공연이 아직 없습니다.",
+        interestEdit: "관심 설정 바꾸기",
+        interestSettingsTitle: "관심 설정",
+        interestSettingsNote: "고른 관심 분류·지역은 이 기기에만 저장되며, 홈에서 관심 공연을 골라 보여 드립니다.",
+        interestCategoryLabel: "관심 분류",
+        interestRegionLabel: "관심 지역",
+        interestClearAll: "모두 지우기",
+        visitedAdd: "다녀왔어요",
+        visitedViewEdit: "다녀온 기록 보기/고치기",
+        visitedLead: "관람한 날짜와 별점, 한 줄 메모를 이 기기에만 남깁니다.",
+        visitedFormLabel: "다녀온 공연 기록",
+        visitedDateLabel: "관람한 날",
+        visitedRatingLabel: "내 별점",
+        visitedRatingStar: "{value}점",
+        visitedNoteLabel: "한 줄 메모",
+        visitedNotePlaceholder: "짧은 감상을 남겨 보세요",
+        visitedSave: "기록 저장",
+        visitedSaved: "이 기기에 기록했습니다.",
+        visitedDateMissing: "관람한 날을 선택해 주세요.",
+        visitedMyRating: "내 별점",
+        visitedMyRatingShort: "내 별점",
+        visitedRecordedOn: "{value} 기록",
+        visitedEdit: "고치기",
+        visitedEditLabel: "다녀온 기록 고치기: {value}",
+        visitedDelete: "지우기",
+        visitedDeleteConfirm: "이 다녀온 공연 기록을 지울까요?",
+        savedVisited: "다녀온 공연",
+        savedEmptyVisited: "다녀온 공연 기록이 없습니다.",
         pushNoticeTitle: "알림 받는 내용",
         pushNotice1: "내 목록에 찜한 공연과 방청 안내의 실제 내용이 바뀐 경우에만 알림을 보냅니다.",
         pushNotice2: "확인 시각이나 포스터만 바뀐 경우는 알림을 보내지 않습니다.",
@@ -7182,7 +7712,7 @@
         nextSchedule: "Next up", ongoingTag: "Ongoing",
         moreRemaining: "Show more ({value} left)",
         emptyExpired: "No current or upcoming events.",
-        emptyCategory: "No events are registered in this category.",
+        emptyCategory: "No events are registered in this category yet. Try another schedule below.",
         emptyGuideOnly: "No matching audience sessions.",
         resultCount: "{value} events",
         schedule: "Dates", venue: "Venue", application: "Application", admission: "Admission",
@@ -7226,6 +7756,7 @@
         savedEmptyRecentSearches: "No recent searches.",
         favoriteAdd: "☆ Save", favoriteAdded: "★ Saved",
         favoriteAddLabel: "Save: {value}", favoriteRemoveLabel: "Remove from saved: {value}",
+        favoriteIconAdd: "Save", favoriteIconRemove: "Remove from saved",
         savedRemove: "Remove", savedRemoveLabel: "Remove: {value}",
         savedClearAll: "Clear all", savedClearLabel: "Clear all: {value}",
         savedSearchRunLabel: "Search again: {value}",
@@ -7332,6 +7863,16 @@
         openOfficialBooking: "Open official booking",
         openOfficialGuide: "Open official guide",
         detailEndLinks: "Official booking & info",
+        priceLabel: "Price", priceSeeAll: "View prices & seats",
+        detailSectionNavLabel: "Jump to detail section",
+        detailSectionInfo: "About", detailSectionSchedule: "Schedule", detailSectionPrices: "Prices & seats",
+        detailSectionAdmission: "Before you go", detailSectionVenue: "Venue",
+        shareAction: "Share",
+        shareActionLabel: "Share this event",
+        shareLinkCopied: "Event link copied.",
+        shareLinkCopyFailed: "Couldn't copy the link. Long-press the address to copy it.",
+        mapNaver: "View on Naver Map", mapKakao: "View on KakaoMap",
+        copyAddress: "Copy address", addressCopied: "Address copied.", addressCopyFailed: "Couldn't copy the address.",
         settingsTitle: "Display settings",
         fontSizeLabel: "Text size",
         fontSizeNormal: "Normal",
@@ -7359,6 +7900,38 @@
         topicClassical: "Classical & dance",
         topicClassicalDesc: "Events officially classified as classical, ballet or dance",
         topicChipPrefix: "Topic",
+        homeTopRatedTitle: "Top-rated by audiences",
+        homeTopRatedNote: "Shows with audience ratings and reviews confirmed on official booking sites and Naver, listed by rating.",
+        interestRowTitle: "Shows you follow",
+        interestReasonRegion: "Regions you follow",
+        interestEmpty: "No shows match your interests yet.",
+        interestEdit: "Change interests",
+        interestSettingsTitle: "Interests",
+        interestSettingsNote: "Your chosen categories and regions are saved on this device only, and used to pick the shows you follow on the home screen.",
+        interestCategoryLabel: "Categories",
+        interestRegionLabel: "Regions",
+        interestClearAll: "Clear all",
+        visitedAdd: "I went",
+        visitedViewEdit: "View / edit visit record",
+        visitedLead: "Save the date you attended, your rating and a one-line note on this device only.",
+        visitedFormLabel: "Visit record",
+        visitedDateLabel: "Date attended",
+        visitedRatingLabel: "My rating",
+        visitedRatingStar: "{value} stars",
+        visitedNoteLabel: "One-line note",
+        visitedNotePlaceholder: "Jot down a short impression",
+        visitedSave: "Save record",
+        visitedSaved: "Saved on this device.",
+        visitedDateMissing: "Please choose the date you attended.",
+        visitedMyRating: "My rating",
+        visitedMyRatingShort: "My rating",
+        visitedRecordedOn: "Recorded {value}",
+        visitedEdit: "Edit",
+        visitedEditLabel: "Edit visit record: {value}",
+        visitedDelete: "Delete",
+        visitedDeleteConfirm: "Delete this visit record?",
+        savedVisited: "Shows I've seen",
+        savedEmptyVisited: "No visit records yet.",
         pushNoticeTitle: "What you'll be notified about",
         pushNotice1: "Alerts are sent only when the content of a saved event or broadcast guide actually changes.",
         pushNotice2: "Changes to the checked time or poster alone do not send an alert.",
@@ -7428,7 +8001,7 @@
         nextSchedule: "次の予定", ongoingTag: "開催中",
         moreRemaining: "もっと見る（残り{value}件）",
         emptyExpired: "開催中・開催予定のイベントはありません。",
-        emptyCategory: "この分類には登録されたイベントがありません。",
+        emptyCategory: "この分類にはまだ登録されたイベントがありません。下から別の日程を探してみてください。",
         emptyGuideOnly: "該当する観覧回はありません。",
         resultCount: "{value}件",
         schedule: "日程", venue: "会場", application: "申込", admission: "観覧",
@@ -7472,6 +8045,7 @@
         savedEmptyRecentSearches: "最近の検索はありません。",
         favoriteAdd: "☆ お気に入り", favoriteAdded: "★ お気に入り済み",
         favoriteAddLabel: "お気に入りに追加：{value}", favoriteRemoveLabel: "お気に入りから削除：{value}",
+        favoriteIconAdd: "お気に入りに追加", favoriteIconRemove: "お気に入りから削除",
         savedRemove: "削除", savedRemoveLabel: "削除：{value}",
         savedClearAll: "すべて削除", savedClearLabel: "すべて削除：{value}",
         savedSearchRunLabel: "再検索：{value}",
@@ -7578,6 +8152,16 @@
         openOfficialBooking: "公式予約サイトを開く",
         openOfficialGuide: "公式案内を開く",
         detailEndLinks: "公式予約・案内",
+        priceLabel: "料金", priceSeeAll: "料金・座席を見る",
+        detailSectionNavLabel: "詳細セクションへ移動",
+        detailSectionInfo: "公演情報", detailSectionSchedule: "日程", detailSectionPrices: "料金・座席",
+        detailSectionAdmission: "観覧案内", detailSectionVenue: "会場",
+        shareAction: "共有",
+        shareActionLabel: "この公演を共有",
+        shareLinkCopied: "公演のリンクをコピーしました。",
+        shareLinkCopyFailed: "リンクをコピーできませんでした。アドレスを長押ししてコピーしてください。",
+        mapNaver: "Naver地図で見る", mapKakao: "Kakaoマップで見る",
+        copyAddress: "住所をコピー", addressCopied: "住所をコピーしました。", addressCopyFailed: "住所をコピーできませんでした。",
         settingsTitle: "画面設定",
         fontSizeLabel: "文字サイズ",
         fontSizeNormal: "標準",
@@ -7605,6 +8189,38 @@
         topicClassical: "クラシック・舞踊",
         topicClassicalDesc: "公式分類がクラシック・バレエ・舞踊の公演",
         topicChipPrefix: "テーマ",
+        homeTopRatedTitle: "観覧者の評価が高い公演",
+        homeTopRatedNote: "公式チケットサイトとNAVER公演で観覧者の評価とレビューが確認された公演を評価順に表示します。",
+        interestRowTitle: "気になる公演",
+        interestReasonRegion: "関心のある地域",
+        interestEmpty: "関心条件に合う公演はまだありません。",
+        interestEdit: "関心設定を変更",
+        interestSettingsTitle: "関心設定",
+        interestSettingsNote: "選んだ関心カテゴリ・地域はこの端末にのみ保存され、ホームで気になる公演を選んで表示します。",
+        interestCategoryLabel: "関心カテゴリ",
+        interestRegionLabel: "関心のある地域",
+        interestClearAll: "すべて消去",
+        visitedAdd: "行ってきました",
+        visitedViewEdit: "観覧記録を見る・編集",
+        visitedLead: "観覧した日付・評価・一行メモをこの端末にのみ残します。",
+        visitedFormLabel: "観覧記録",
+        visitedDateLabel: "観覧した日",
+        visitedRatingLabel: "自分の評価",
+        visitedRatingStar: "{value}点",
+        visitedNoteLabel: "一行メモ",
+        visitedNotePlaceholder: "短い感想を残しましょう",
+        visitedSave: "記録を保存",
+        visitedSaved: "この端末に記録しました。",
+        visitedDateMissing: "観覧した日を選んでください。",
+        visitedMyRating: "自分の評価",
+        visitedMyRatingShort: "自分の評価",
+        visitedRecordedOn: "{value} 記録",
+        visitedEdit: "編集",
+        visitedEditLabel: "観覧記録を編集: {value}",
+        visitedDelete: "削除",
+        visitedDeleteConfirm: "この観覧記録を削除しますか?",
+        savedVisited: "観覧した公演",
+        savedEmptyVisited: "観覧記録がありません。",
         pushNoticeTitle: "通知の内容",
         pushNotice1: "マイリストのお気に入り公演・観覧案内の内容が実際に変わった場合だけ通知します。",
         pushNotice2: "確認時刻やポスターだけが変わった場合は通知しません。",
@@ -7674,7 +8290,7 @@
         nextSchedule: "下一日程", ongoingTag: "进行中",
         moreRemaining: "查看更多（剩余{value}个）",
         emptyExpired: "暂无进行中或即将开始的活动。",
-        emptyCategory: "此分类没有登记的活动。",
+        emptyCategory: "此分类暂无登记的活动。请在下方查找其他日程。",
         emptyGuideOnly: "暂无符合条件的场次。",
         resultCount: "{value}个活动",
         schedule: "日程", venue: "场馆", application: "申请", admission: "观看",
@@ -7718,6 +8334,7 @@
         savedEmptyRecentSearches: "没有最近搜索。",
         favoriteAdd: "☆ 收藏", favoriteAdded: "★ 已收藏",
         favoriteAddLabel: "收藏：{value}", favoriteRemoveLabel: "取消收藏：{value}",
+        favoriteIconAdd: "收藏", favoriteIconRemove: "取消收藏",
         savedRemove: "删除", savedRemoveLabel: "删除：{value}",
         savedClearAll: "全部删除", savedClearLabel: "全部删除：{value}",
         savedSearchRunLabel: "再次搜索：{value}",
@@ -7824,6 +8441,16 @@
         openOfficialBooking: "打开官方购票",
         openOfficialGuide: "打开官方指南",
         detailEndLinks: "官方购票·指南",
+        priceLabel: "票价", priceSeeAll: "查看票价与座位",
+        detailSectionNavLabel: "跳转到详情区块",
+        detailSectionInfo: "演出信息", detailSectionSchedule: "日程", detailSectionPrices: "票价与座位",
+        detailSectionAdmission: "观演须知", detailSectionVenue: "场馆",
+        shareAction: "分享",
+        shareActionLabel: "分享这个演出",
+        shareLinkCopied: "已复制演出链接。",
+        shareLinkCopyFailed: "无法复制链接。请长按地址进行复制。",
+        mapNaver: "在 Naver 地图查看", mapKakao: "在 KakaoMap 查看",
+        copyAddress: "复制地址", addressCopied: "已复制地址。", addressCopyFailed: "无法复制地址。",
         settingsTitle: "显示设置",
         fontSizeLabel: "文字大小",
         fontSizeNormal: "标准",
@@ -7851,6 +8478,38 @@
         topicClassical: "古典音乐与舞蹈",
         topicClassicalDesc: "官方分类为古典音乐、芭蕾或舞蹈的演出",
         topicChipPrefix: "主题",
+        homeTopRatedTitle: "观众评分高的演出",
+        homeTopRatedNote: "在官方票务网站和Naver演出上已确认观众评分与评价的演出，按评分顺序显示。",
+        interestRowTitle: "我关注的演出",
+        interestReasonRegion: "关注的地区",
+        interestEmpty: "暂无符合关注条件的演出。",
+        interestEdit: "修改关注设置",
+        interestSettingsTitle: "关注设置",
+        interestSettingsNote: "所选的关注分类·地区仅保存在本设备，用于在首页挑选并显示您关注的演出。",
+        interestCategoryLabel: "关注分类",
+        interestRegionLabel: "关注的地区",
+        interestClearAll: "全部清除",
+        visitedAdd: "我去过",
+        visitedViewEdit: "查看/修改观演记录",
+        visitedLead: "观演日期、评分与一行备注只保存在本设备。",
+        visitedFormLabel: "观演记录",
+        visitedDateLabel: "观演日期",
+        visitedRatingLabel: "我的评分",
+        visitedRatingStar: "{value}分",
+        visitedNoteLabel: "一行备注",
+        visitedNotePlaceholder: "写下简短的感想",
+        visitedSave: "保存记录",
+        visitedSaved: "已保存在本设备。",
+        visitedDateMissing: "请选择观演日期。",
+        visitedMyRating: "我的评分",
+        visitedMyRatingShort: "我的评分",
+        visitedRecordedOn: "{value} 记录",
+        visitedEdit: "修改",
+        visitedEditLabel: "修改观演记录: {value}",
+        visitedDelete: "删除",
+        visitedDeleteConfirm: "要删除这条观演记录吗？",
+        savedVisited: "看过的演出",
+        savedEmptyVisited: "暂无观演记录。",
         pushNoticeTitle: "通知内容",
         pushNotice1: "仅当我的列表中收藏的演出或观演指南内容实际发生变化时才发送通知。",
         pushNotice2: "仅确认时间或海报变化时不发送通知。",
@@ -7925,6 +8584,45 @@
     } catch (e) {
       return null;
     }
+  }
+
+  // 2026-12-18 A-2: 화면 번역 사전(i18n-data.js)은 한국어 사용자에게는 내려받지 않습니다.
+  // en/ja/zh로 바꾸는 순간 한 번만 동적으로 불러옵니다. 이미 있으면 그대로 씁니다.
+  var i18nDataLoading = null;
+  function i18nDataReady() {
+    return !!(window.GUIDE_I18N_STRINGS && typeof window.GUIDE_I18N_STRINGS === "object");
+  }
+  function loadI18nData() {
+    if (i18nDataReady()) {
+      return Promise.resolve();
+    }
+    if (i18nDataLoading) {
+      return i18nDataLoading;
+    }
+    i18nDataLoading = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = "i18n-data.js?v=20261216-i18n1";
+      script.async = false;
+      script.onload = function () {
+        resolve();
+      };
+      script.onerror = function () {
+        i18nDataLoading = null;
+        reject(new Error("i18n-data load failed"));
+      };
+      document.head.appendChild(script);
+    });
+    return i18nDataLoading;
+  }
+
+  // 언어를 바꾸기 전에 번역 사전을 준비합니다(ko는 사전이 필요 없음).
+  function ensureLanguageData(lang) {
+    if (lang === "ko" || i18nDataReady()) {
+      return Promise.resolve();
+    }
+    return loadI18nData().catch(function () {
+      // 사전을 못 불러와도 언어 전환 자체는 진행합니다(번역 없이 원문 유지).
+    });
   }
 
   function storeLanguage(lang) {
@@ -8442,6 +9140,16 @@
     }
     if (typeof localizeContentDom === "function") {
       localizeContentDom();
+    }
+    // A-2: 내용 번역 사전(i18n-data.js)은 한국어가 아닐 때만 씁니다. 아직 없다면 그때
+    // 불러와, 도착하면 내용 번역만 다시 한 번 적용합니다(화면 문구는 위에서 이미 바뀜).
+    if (next !== "ko" && typeof ensureLanguageData === "function") {
+      var wanted = next;
+      ensureLanguageData(next).then(function () {
+        if (state.lang === wanted && typeof localizeContentDom === "function") {
+          localizeContentDom();
+        }
+      });
     }
     syncPrimaryNav();
     syncUtilityButtons();
@@ -9302,6 +10010,14 @@
         )
       );
       venueArea.appendChild(groupHead);
+      // 2026-12-18 C-5: 공연장 화면에서도 같은 지도 검색 링크·주소 복사를 둡니다.
+      if (typeof buildDetailMapRow === "function") {
+        var venueMapRow = buildDetailMapRow(state.venueName);
+        if (venueMapRow) {
+          venueMapRow.classList.add("venue-map-row");
+          venueArea.appendChild(venueMapRow);
+        }
+      }
       var list = document.createElement("ul");
       list.className = "venue-event-list";
       if (groupEvents.length === 0) {
@@ -10112,6 +10828,8 @@
     state.browseStatus = "all"; // 2026-11-21: 탭 이동/재클릭 시 상태 필터도 초기화.
     state.sort = "schedule"; // 2026-12-11: 탭 이동/재클릭 시 정렬도 기본 일정순으로.
     state.refineQuery = "";
+    // B-2: 분류 이동·재클릭은 목록 조건을 바꾸므로 저장한 복원값을 지웁니다.
+    clearListStateForRestore();
     if (isVenueMajorKey(majorKey)) {
       state.quickFilter = "";
       state.topicFilter = "";
@@ -10190,6 +10908,8 @@
       }
     );
     closePrimaryMenu();
+    // B-6 (2026-12-18): 좁은 화면 가로 탭 줄의 화살표 키 이동을 붙입니다.
+    initPrimaryNavArrowKeys();
   }
 
   // 드롭다운 패널이 남아 있어도 화면에서 숨긴 상태로 유지합니다(더 이상 열지 않음).
@@ -10205,6 +10925,7 @@
       return;
     }
     var links = primaryNav.querySelectorAll(".primary-link[data-nav]");
+    var activeLink = null;
     Array.prototype.forEach.call(links, function (link) {
       var navKey = link.getAttribute("data-nav");
       var isActive;
@@ -10216,10 +10937,175 @@
       link.classList.toggle("is-active", isActive);
       if (isActive) {
         link.setAttribute("aria-current", "page");
+        activeLink = link;
       } else {
         link.removeAttribute("aria-current");
       }
     });
+    // B-6 (2026-12-18): 좁은 화면 가로 탭 줄에서 지금 보고 있는 분류가 항상 보이도록
+    // 왼쪽으로 매끄럽게 스크롤합니다(세로 스크롤에는 영향 없음).
+    if (activeLink && typeof primaryNav.scrollTo === "function" && primaryNav.scrollWidth > primaryNav.clientWidth + 1) {
+      var tabLeft = activeLink.offsetLeft;
+      var tabRight = tabLeft + activeLink.offsetWidth;
+      var viewLeft = primaryNav.scrollLeft;
+      var viewRight = viewLeft + primaryNav.clientWidth;
+      if (tabLeft < viewLeft + 8 || tabRight > viewRight - 8) {
+        var target = Math.max(0, tabLeft - Math.round((primaryNav.clientWidth - activeLink.offsetWidth) / 2));
+        try {
+          primaryNav.scrollTo({ left: target, behavior: "smooth" });
+        } catch (e) {
+          primaryNav.scrollLeft = target;
+        }
+      }
+    }
+  }
+
+  // B-6 (2026-12-18): 좁은 화면 가로 탭 줄에서 왼쪽/오른쪽 화살표 키로 탭을 옮깁니다.
+  //  - 화살표: 이웃 탭으로 초점을 옮기고 그 탭을 바로 엽니다.
+  //  - Home/End: 처음/마지막 탭으로 이동합니다.
+  //  - Enter/Space는 <button> 기본 동작(click)이 그대로 분류를 엽니다.
+  function initPrimaryNavArrowKeys() {
+    if (!primaryNav) {
+      return;
+    }
+    primaryNav.addEventListener("keydown", function (ev) {
+      var key = ev.key;
+      if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "Home" && key !== "End") {
+        return;
+      }
+      var tabs = Array.prototype.slice.call(primaryTabs());
+      if (!tabs.length) {
+        return;
+      }
+      var current = ev.target && ev.target.closest ? ev.target.closest(".primary-link[data-nav]") : null;
+      var index = current ? tabs.indexOf(current) : -1;
+      var nextIndex = index;
+      if (key === "ArrowLeft") {
+        nextIndex = index <= 0 ? 0 : index - 1;
+      } else if (key === "ArrowRight") {
+        nextIndex = index < 0 ? 0 : Math.min(tabs.length - 1, index + 1);
+      } else if (key === "Home") {
+        nextIndex = 0;
+      } else if (key === "End") {
+        nextIndex = tabs.length - 1;
+      }
+      if (nextIndex < 0 || nextIndex >= tabs.length) {
+        return;
+      }
+      ev.preventDefault();
+      var nextTab = tabs[nextIndex];
+      nextTab.focus();
+      if (typeof nextTab.scrollIntoView === "function") {
+        try {
+          nextTab.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+        } catch (e) {
+          nextTab.scrollIntoView(false);
+        }
+      }
+      if (key === "ArrowLeft" || key === "ArrowRight") {
+        applyPrimaryTab(nextTab.getAttribute("data-nav"));
+      }
+    });
+  }
+
+  // ---- B-2 (2026-12-18): 목록 → 상세 → 뒤로 가기 시 목록 상태(펼친 개수·스크롤) 복원 ----
+  //  상세로 갈 때 그 직전 목록 화면의 상태를 sessionStorage에 저장하고,
+  //  뒤로 가기로 같은 목록 주소에 돌아오면 그 값을 되돌립니다.
+  //  - 저장 대상: 홈/분류 목록의 '더 보기'로 펼친 개수(homeLimit)와 스크롤 위치, 필터 상태.
+  //  - 분류 이동·필터 변경·초기화로 목록이 바뀌면 복원값을 지웁니다(엉뚱한 복원 방지).
+  var LIST_STATE_KEY = "guide-list-restore-v1";
+
+  function listRouteKey() {
+    if (state.view === "home") {
+      return "#/home";
+    }
+    if (state.view === "browse" && !state.selectedId && !state.routeDetailId) {
+      // 상세가 아니라 순수 목록 화면일 때만 목록 키로 봅니다.
+      return currentHashPath();
+    }
+    return "";
+  }
+
+  function saveListStateForRestore() {
+    var key = listRouteKey();
+    if (!key) {
+      return;
+    }
+    var payload = {
+      route: key,
+      homeLimit: state.homeLimit,
+      homeCategory: state.homeCategory,
+      homeStatus: state.homeStatus,
+      homeSort: state.homeSort,
+      scheduleDate: state.scheduleDate,
+      scheduleRegion: state.scheduleRegion,
+      major: state.major,
+      scrollY: typeof window.scrollY === "number" ? window.scrollY : 0
+    };
+    try {
+      window.sessionStorage.setItem(LIST_STATE_KEY, JSON.stringify(payload));
+    } catch (err) {
+      // 저장이 막힌 환경에서도 화면 동작에는 영향이 없습니다.
+    }
+  }
+
+  function readListStateForRestore(routeKey) {
+    if (!routeKey) {
+      return null;
+    }
+    try {
+      var raw = window.sessionStorage.getItem(LIST_STATE_KEY);
+      if (!raw) {
+        return null;
+      }
+      var payload = JSON.parse(raw);
+      if (payload && payload.route === routeKey) {
+        return payload;
+      }
+    } catch (err) {
+      return null;
+    }
+    return null;
+  }
+
+  function clearListStateForRestore() {
+    try {
+      window.sessionStorage.removeItem(LIST_STATE_KEY);
+    } catch (err) {
+      // 무시
+    }
+  }
+
+  // 저장된 목록 상태를 현재 state에 적용하고 스크롤을 되돌립니다.
+  function restoreListState(payload) {
+    if (!payload) {
+      return;
+    }
+    if (typeof payload.homeLimit === "number" && payload.homeLimit > 0) {
+      state.homeLimit = payload.homeLimit;
+    }
+    if (payload.homeCategory) {
+      state.homeCategory = payload.homeCategory;
+    }
+    if (payload.homeStatus) {
+      state.homeStatus = payload.homeStatus;
+    }
+    if (payload.homeSort) {
+      state.homeSort = payload.homeSort;
+    }
+    // 스크롤은 렌더가 끝난 뒤에 옮깁니다(레이아웃이 잡힌 다음).
+    var targetY = typeof payload.scrollY === "number" ? payload.scrollY : 0;
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          if (typeof window.scrollTo === "function") {
+            window.scrollTo(0, targetY);
+          }
+        });
+      });
+    } else if (typeof window.scrollTo === "function") {
+      window.scrollTo(0, targetY);
+    }
   }
 
   // ---- 해시 라우터로 화면 전환 ----
@@ -10244,6 +11130,12 @@
     var routeChanged = prevHash !== window.location.hash;
     var prevMajor = state.major;
     var prevView = state.view;
+    // B-2: 상세(#/event/...)로 이동하기 직전이면, 지금(직전) 목록 화면 상태를 저장합니다.
+    // prevHash가 아니라 지금 state가 직전(=아직 새 해시를 해석하기 전) 화면입니다.
+    var goingToDetail = /^#\/event\//.test(window.location.hash || "");
+    if (!isFirstRoute && goingToDetail) {
+      saveListStateForRestore();
+    }
     var recognized = applyHashToState(window.location.hash);
     // 미인식 해시는 홈으로 정규화합니다(주소는 유지하되 화면은 홈).
     if (!recognized) {
@@ -10261,6 +11153,11 @@
         state.selectedId = null;
         clearedDetail = true;
       }
+      // B-2: 주소로 다른 분류에 들어온 경우도 '분류 이동'이므로 저장한 복원값을 지웁니다.
+      //  단, 상세(#/event/...)로 들어가는 경우는 목록 복원값을 지우지 않습니다(뒤로 가기 복원용).
+      if (!goingToDetail) {
+        clearListStateForRestore();
+      }
     }
     buildMajorButtons();
     if (majorSelect) {
@@ -10274,6 +11171,22 @@
       renderAllResults();
     }
     renderHome();
+    // B-2: 뒤로 가기로 같은 목록 화면에 돌아오면 펼친 개수와 스크롤 위치를 되돌립니다.
+    //  (분류 이동·필터 변경·초기화로 달라진 목록은 저장값을 지워 복원하지 않습니다.)
+    var restoredListState = false;
+    if (!goingToDetail && state.view !== "push" && state.view !== "updates" && state.view !== "collections" && state.view !== "saved") {
+      var listKey = listRouteKey();
+      var savedListState = readListStateForRestore(listKey);
+      if (savedListState) {
+        restoreListState(savedListState);
+        restoredListState = true;
+        if (state.view === "home") {
+          renderHome();
+        } else if (state.view === "browse") {
+          renderList();
+        }
+      }
+    }
     // 해시 상세 라우트로 들어온 경우, 목록 렌더 뒤에 해당 행사 상세를 실제로 그립니다.
     var openedDetail = false;
     if (state.view === "browse" && state.routeDetailId) {
@@ -10289,7 +11202,8 @@
     // 최초 로드가 아니라 실제 화면 전환일 때만 맨 위로(헤더 밑) 되돌립니다.
     // 상세 해시로 들어온 경우에는 renderDetail이 제목 위치로 초점·스크롤을 옮겼으므로
     // 다시 맨 위로 되돌리지 않습니다(상세가 목록 아래에 있어 화면 밖으로 밀리던 문제).
-    if (!isFirstRoute && routeChanged && !openedDetail && typeof window.scrollTo === "function") {
+    // B-2: 뒤로 가기로 목록 상태를 복원한 경우에도 맨 위로 되돌리지 않습니다(저장한 스크롤 유지).
+    if (!isFirstRoute && routeChanged && !openedDetail && !restoredListState && typeof window.scrollTo === "function") {
       window.scrollTo(0, 0);
     }
     void prevView;
@@ -10575,6 +11489,13 @@
     return ALL_EVENTS.filter(isEventVisible);
   }
 
+  // 2026-12-18 B-3: '더 보기'를 누를 때 한 번에 붙일 개수.
+  //  - 휴대폰(760px 이하) 12건, 넓은 화면 24건. (305건을 38번 눌러야 하던 문제 완화)
+  function moreEventsStep() {
+    var width = typeof window !== "undefined" && window.innerWidth ? window.innerWidth : 1440;
+    return width <= 760 ? 12 : 24;
+  }
+
   // 홈 행사 목록을 상태·분류 필터로 거릅니다. 날짜 오름차순(가까운 일정 우선).
   // 종료된 행사(종료 다음날부터)는 isEventVisible로 이미 제외됩니다(미확인은 기존 정책대로 제외 안 함).
   function homeFilteredEvents() {
@@ -10608,9 +11529,52 @@
       }
       return da < db ? -1 : 1;
     });
-    // 2026-11-21: 기본은 '진행중 맨 앞 + 시작일 오름차순(같은 날짜는 시간순)'입니다.
+    // 2026-12-18 B-1: 홈 기본(일정순)은 '곧 시작하는 행사'를 먼저 보여 줍니다.
+    //  - 제목이 '다가오는 행사'인데도 2015·2016 오픈런이 맨 앞에 오던 문제를 고칩니다.
+    //  - 시작일이 오늘 이후인 행사를 시작일 가까운 순으로 먼저, 이미 진행 중인 장기·오픈런은 그 뒤로.
+    //  - 분류 화면의 '일정순'(진행중 맨 앞) 정의는 바꾸지 않습니다(홈에만 적용).
     // 2026-12-11: 홈 정렬 필터가 있으면 그 기준(최신·평점·리뷰·조회수)을 적용합니다.
+    if ((state.homeSort || "schedule") === "schedule") {
+      return sortEventsForHomeSchedule(list);
+    }
     return sortEventsForDisplay(list, state.homeSort);
+  }
+
+  // 홈 '다가오는 행사' 전용 일정순 정렬(원본 배열은 바꾸지 않음).
+  //  - 그룹 순서: ① 오늘 이후 시작(예정/오늘 시작) ② 진행 중(이미 시작된 장기·오픈런) ③ 시작일 미확인
+  //  - 같은 그룹에서는 시작일 가까운(오름차순) 순, 같은 날짜는 확인된 공연 시각 순, 그다음 자료 순서.
+  function sortEventsForHomeSchedule(events) {
+    var today = todayKstIso();
+    var decorated = (events || []).map(function (event, index) {
+      var startIso = kstDate(event && event.startDate);
+      var isUpcoming = isIsoDate(startIso) && startIso >= today;
+      var isOngoing = isIsoDate(startIso) && startIso < today;
+      var groupOrder = isUpcoming ? 0 : isOngoing ? 1 : 2;
+      return {
+        event: event,
+        groupOrder: groupOrder,
+        startKey: startIso || "9999-99-99",
+        time: eventTimeText(event),
+        index: index
+      };
+    });
+    decorated.sort(function (a, b) {
+      if (a.groupOrder !== b.groupOrder) {
+        return a.groupOrder - b.groupOrder;
+      }
+      if (a.startKey !== b.startKey) {
+        return a.startKey < b.startKey ? -1 : 1;
+      }
+      var at = a.time || "99:99";
+      var bt = b.time || "99:99";
+      if (at !== bt) {
+        return at < bt ? -1 : 1;
+      }
+      return a.index - b.index;
+    });
+    return decorated.map(function (item) {
+      return item.event;
+    });
   }
 
   // 홈 행사 3종류+기타 건수(표시 규칙 통과분 기준).
@@ -10906,9 +11870,33 @@
         // 정렬된 카드가 페이지 폭을 빈틈없이 채우도록 이어서 그립니다.
         //  - 표시 한도(더 보기)는 정렬된 순서 기준으로 잘라 적용합니다.
         //  - 날짜는 각 카드의 '일정' 줄에 그대로 표시됩니다.
-        shown.forEach(function (event) {
+        // 2026-12-18 D-4: '관람객 평점 높은 공연' 줄은 목록 위가 아니라 첫 8장 뒤에 넣어
+        //   휴대폰 첫 화면의 행사 카드를 밀지 않게 합니다(평점 자료가 있을 때만).
+        // 2026-12-18 E-1: '관심 공연' 줄(설정이 있을 때만)은 '다가오는 행사' 8장 뒤,
+        //   평점 높은 공연 줄 바로 앞에 넣습니다. 설정이 없으면 줄도 빈 자리도 없습니다.
+        var topRatedRow = buildHomeTopRatedRow();
+        var interestRow = typeof buildInterestRow === "function" ? buildInterestRow() : null;
+        var topRatedAfter = 8;
+        shown.forEach(function (event, index) {
           homeEventList.appendChild(buildHomeEventCard(event));
+          if (index + 1 === topRatedAfter) {
+            if (interestRow) {
+              homeEventList.appendChild(interestRow);
+            }
+            if (topRatedRow) {
+              homeEventList.appendChild(topRatedRow);
+            }
+          }
         });
+        // 보여 준 카드가 8장 미만이면 마지막에 붙입니다(관심 공연 줄 → 평점 줄 순서).
+        if (shown.length < topRatedAfter) {
+          if (interestRow) {
+            homeEventList.appendChild(interestRow);
+          }
+          if (topRatedRow) {
+            homeEventList.appendChild(topRatedRow);
+          }
+        }
         // 음악방송 분류에서 행사 카드가 있어도 방송별 공식 신청 안내는 함께 보여줍니다.
         if (state.homeCategory === "음악방송") {
           homeEventList.appendChild(buildBroadcastHomeBlock());
@@ -10923,7 +11911,7 @@
             value: events.length - shown.length
           });
           homeEventMore.onclick = function () {
-            state.homeLimit += 8;
+            state.homeLimit += moreEventsStep();
             renderHome();
           };
         } else {
@@ -10952,6 +11940,112 @@
 
     card.appendChild(buildTicketCardBody(event));
     return card;
+  }
+
+  // ---- 2026-12-18 D-4: 관람객 평점 높은 공연(홈 가로 넘김 줄) ----
+  //  - 자료(ratings.js)에 평점이 있는 행사 중 '진행 중·예정'(종료되지 않은) 공연만 대상.
+  //  - 순서는 목록 정렬의 '평점순'과 같은 보정 점수(리뷰 수 가중 평균)를 그대로 씁니다.
+  //  - '판매 순위'·'인기 순위'로 부르지 않습니다(그런 자료가 없음). 확인된 평점·리뷰만 근거로 합니다.
+  var HOME_TOP_RATED_LIMIT = 8;
+
+  function homeTopRatedEvents() {
+    var candidates = [];
+    (ALL_EVENTS || []).forEach(function (event) {
+      if (!event || !event.id) {
+        return;
+      }
+      if (isIsoDate(event.endDate) && !isEventVisible(event)) {
+        return;
+      }
+      var status = eventStatus(event);
+      if (status !== "ongoing" && status !== "upcoming") {
+        return;
+      }
+      var info = eventRatingInfo(event.id);
+      if (!info || info.rating == null) {
+        return;
+      }
+      // 리뷰 수가 확인된 공연만 씁니다. 리뷰 수 없는 5.0(기본 보정만 받은 값)이
+      // 오래전 오픈런 행사를 앞세우는 것을 막습니다(실제 관람객 후기 근거가 있는 값만).
+      if (info.reviewCount == null || !(Number(info.reviewCount) >= 1)) {
+        return;
+      }
+      candidates.push(event);
+    });
+    // 순서는 목록 정렬의 '평점순'과 완전히 같은 함수를 씁니다(보정 점수 → 평점 → 리뷰 → 시작일).
+    var sorted = sortEventsForDisplay(candidates, "rating");
+    return sorted.slice(0, HOME_TOP_RATED_LIMIT);
+  }
+
+  // 평점 높은 공연 카드 한 장(포스터 + 제목 + 평점·리뷰). 카드 전체가 상세로 이동하고,
+  // 찜 별은 목록 카드와 같은 방식(아이콘 전용)으로 동작합니다.
+  function buildHomeTopRatedCard(event) {
+    var card = document.createElement("article");
+    card.className = "card top-rated-card td-card";
+    if (event.id) {
+      card.setAttribute("data-event-id", event.id);
+    }
+    card.setAttribute("data-category", cardCategoryKey(event));
+
+    var posterLink = eventDetailLink(event, "top-rated-poster-link");
+    posterLink.setAttribute("aria-label", displayTextWithKoreanDates(event.title));
+    var poster = buildCardPoster(event);
+    if (poster) {
+      posterLink.appendChild(poster);
+    } else {
+      posterLink.classList.add("is-empty");
+    }
+    card.appendChild(posterLink);
+
+    var body = document.createElement("div");
+    body.className = "top-rated-body";
+    var title = buildTextElement("h3", "top-rated-title", "");
+    var titleLink = eventDetailLink(event, "event-title-link");
+    titleLink.textContent = displayTextWithKoreanDates(event.title) || "(제목 없음)";
+    title.appendChild(titleLink);
+    body.appendChild(title);
+    appendEventMetrics(body, event, "top-rated-metrics", false);
+
+    var side = document.createElement("div");
+    side.className = "top-rated-side";
+    var favBtn = buildFavoriteButton(event, "card-favorite-btn", true);
+    if (favBtn) {
+      side.appendChild(favBtn);
+    }
+    body.appendChild(side);
+    card.appendChild(body);
+    return card;
+  }
+
+  // 홈 '다가오는 행사' 첫 묶음 뒤에 넣는 평점 높은 공연 줄. 자료가 없으면 null.
+  //  - 목록 맨 위(첫 화면)를 밀지 않도록, 첫 묶음 카드 뒤에 전체 폭으로 들어갑니다.
+  function buildHomeTopRatedRow() {
+    var events = homeTopRatedEvents();
+    if (!events.length) {
+      return null;
+    }
+    var wrap = document.createElement("section");
+    wrap.className = "home-top-rated";
+    wrap.setAttribute("aria-labelledby", "home-top-rated-title");
+    var head = document.createElement("div");
+    head.className = "home-top-rated-head";
+    var title = buildTextElement("h3", "home-top-rated-title", tr("homeTopRatedTitle"));
+    title.id = "home-top-rated-title";
+    head.appendChild(title);
+    wrap.appendChild(head);
+    var scroller = document.createElement("div");
+    scroller.className = "home-top-rated-row";
+    scroller.setAttribute("role", "list");
+    events.forEach(function (event) {
+      var item = document.createElement("div");
+      item.className = "home-top-rated-item";
+      item.setAttribute("role", "listitem");
+      item.appendChild(buildHomeTopRatedCard(event));
+      scroller.appendChild(item);
+    });
+    wrap.appendChild(scroller);
+    wrap.appendChild(buildTextElement("p", "home-top-rated-note", tr("homeTopRatedNote")));
+    return wrap;
   }
 
   // 홈 음악방송 필터 전용 블록: (A) 회차별 모집(0건=미확인) + (B) 방송별 신청 안내 카드.
@@ -11027,6 +12121,860 @@
     if (typeof target.scrollIntoView === "function") {
       target.scrollIntoView({ block: "start" });
     }
+  }
+
+  // ---- 2026-12-18 E-1/E-2: 관심 설정·다녀온 공연(기기 저장) ----
+
+  // ---------- E-1: 로그인 없는 관심 설정 ----------
+  var INTEREST_SETTINGS_KEY = "guide-interest-settings-v1";
+  var INTEREST_HOME_LIMIT = 8;
+  var VISITED_RECORDS_KEY = "guide-visited-records-v1";
+  var VISITED_NOTE_LIMIT = 100;
+  var interestMemory = { categories: [], regions: [] };
+
+  // 관심 분류 후보는 앱에 이미 있는 대분류 12개(공연 5탭 + 팬미팅 + 음악방송 + 페스티벌·클래식 등)에서
+  // 실제 자료가 있는 것만 씁니다. '공연장'은 행사가 아니라 장소 화면이라 제외합니다.
+  function interestCategoryKeys() {
+    var order = ["콘서트", "연극", "뮤지컬", "팬미팅", "음악방송", "페스티벌", "클래식",
+      "아동·가족", "전시", "축제·레저", "기타 행사·방송"];
+    return order.filter(function (key) {
+      return NAV_HASH_BY_MAJOR[key] && key !== "공연장";
+    });
+  }
+
+  // 관심 지역 후보는 일정 필터가 쓰는 지역 목록을 그대로 씁니다(자료에 있는 지역만).
+  function interestRegionKeys() {
+    return regionFilterKeys().filter(function (key) {
+      return key !== "unknown";
+    });
+  }
+
+  function readInterestSettings() {
+    var out = { categories: [], regions: [] };
+    try {
+      var raw = window.localStorage.getItem(INTEREST_SETTINGS_KEY);
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === "object") {
+        var cats = Array.isArray(parsed.categories) ? parsed.categories : [];
+        var regs = Array.isArray(parsed.regions) ? parsed.regions : [];
+        var validCats = interestCategoryKeys();
+        var validRegs = interestRegionKeys();
+        out.categories = cats.filter(function (key) {
+          return validCats.indexOf(String(key)) !== -1;
+        }).map(String);
+        out.regions = regs.filter(function (key) {
+          return validRegs.indexOf(String(key)) !== -1;
+        }).map(String);
+      }
+    } catch (err) {
+      out = { categories: (interestMemory.categories || []).slice(), regions: (interestMemory.regions || []).slice() };
+    }
+    interestMemory = { categories: out.categories.slice(), regions: out.regions.slice() };
+    return out;
+  }
+
+  function writeInterestSettings(settings) {
+    var validCats = interestCategoryKeys();
+    var validRegs = interestRegionKeys();
+    var clean = {
+      categories: (settings && settings.categories ? settings.categories : []).filter(function (key) {
+        return validCats.indexOf(String(key)) !== -1;
+      }).map(String),
+      regions: (settings && settings.regions ? settings.regions : []).filter(function (key) {
+        return validRegs.indexOf(String(key)) !== -1;
+      }).map(String)
+    };
+    interestMemory = { categories: clean.categories.slice(), regions: clean.regions.slice() };
+    try {
+      window.localStorage.setItem(INTEREST_SETTINGS_KEY, JSON.stringify(clean));
+    } catch (err) {
+      // 저장이 막힌 환경에서도 현재 화면에는 메모리 값으로 반영합니다.
+    }
+    return clean;
+  }
+
+  function hasInterestSettings() {
+    var s = readInterestSettings();
+    return s.categories.length > 0 || s.regions.length > 0;
+  }
+
+  function clearInterestSettings() {
+    writeInterestSettings({ categories: [], regions: [] });
+  }
+
+  function toggleInterestSetting(kind, key) {
+    var settings = readInterestSettings();
+    var list = kind === "region" ? settings.regions : settings.categories;
+    var index = list.indexOf(key);
+    if (index === -1) {
+      list.push(key);
+    } else {
+      list.splice(index, 1);
+    }
+    return writeInterestSettings(settings);
+  }
+
+  // 관심 조건(분류·지역)에 맞는 '진행 중·곧 시작' 공연을 시작일 가까운 순으로 돌려줍니다.
+  // 이 앱의 분류·지역 표기를 그대로 쓰고, 추정으로 조건을 만들지 않습니다.
+  function interestMatchingEvents() {
+    var settings = readInterestSettings();
+    if (settings.categories.length === 0 && settings.regions.length === 0) {
+      return [];
+    }
+    var catSet = {};
+    settings.categories.forEach(function (key) { catSet[key] = true; });
+    var regSet = {};
+    settings.regions.forEach(function (key) { regSet[key] = true; });
+    var out = ALL_EVENTS.filter(function (event) {
+      if (!event || !event.id) {
+        return false;
+      }
+      if (isIsoDate(event.endDate) && !isEventVisible(event)) {
+        return false;
+      }
+      var status = eventStatus(event);
+      if (status !== "ongoing" && status !== "upcoming") {
+        return false;
+      }
+      if (settings.categories.length > 0) {
+        var eventCategory = typeof tabKeyForEvent === "function" ? tabKeyForEvent(event) : event.category;
+        var fallbackCategory = event.category === FANSIGN_GENRE_KEY ? "팬미팅" : event.category;
+        if (!catSet[eventCategory] && !catSet[fallbackCategory]) {
+          return false;
+        }
+      }
+      if (settings.regions.length > 0) {
+        var info = eventRegionInfo(event);
+        if (!info || !regSet[info.key]) {
+          return false;
+        }
+      }
+      return true;
+    });
+    return sortEventsForHomeSchedule(out);
+  }
+
+  // 줄 위에 붙는 이유 한 줄(예: "관심 지역 서울 · 뮤지컬"). 확인된 선택만 나열합니다.
+  function interestReasonText() {
+    var settings = readInterestSettings();
+    var parts = [];
+    if (settings.regions.length > 0) {
+      parts.push(
+        tr("interestReasonRegion") + " " +
+        settings.regions.map(function (key) { return regionLabel(key); }).join(" · ")
+      );
+    }
+    if (settings.categories.length > 0) {
+      parts.push(
+        settings.categories.map(function (key) { return localizeTerm(key); }).join(" · ")
+      );
+    }
+    return parts.join(" · ");
+  }
+
+  // 관심 공연 카드 한 장: 목록 카드와 같은 방식(찜 별 아이콘 + 제목 → 상세).
+  function buildInterestEventCard(event) {
+    var card = document.createElement("article");
+    card.className = "card top-rated-card interest-card td-card";
+    if (event.id) {
+      card.setAttribute("data-event-id", event.id);
+    }
+    card.setAttribute("data-category", cardCategoryKey(event));
+
+    var posterLink = eventDetailLink(event, "top-rated-poster-link");
+    posterLink.setAttribute("aria-label", displayTextWithKoreanDates(event.title));
+    var poster = buildCardPoster(event);
+    if (poster) {
+      posterLink.appendChild(poster);
+    } else {
+      posterLink.classList.add("is-empty");
+    }
+    card.appendChild(posterLink);
+
+    var body = document.createElement("div");
+    body.className = "top-rated-body";
+    var title = buildTextElement("h3", "top-rated-title", "");
+    var titleLink = eventDetailLink(event, "event-title-link");
+    titleLink.textContent = displayTextWithKoreanDates(event.title) || "(제목 없음)";
+    title.appendChild(titleLink);
+    body.appendChild(title);
+    var meta = formatLocalizedDateRange(event);
+    if (meta && meta !== tr("unknownDate")) {
+      body.appendChild(buildTextElement("p", "interest-card-meta", meta));
+    }
+    var side = document.createElement("div");
+    side.className = "top-rated-side";
+    var favBtn = buildFavoriteButton(event, "card-favorite-btn", true);
+    if (favBtn) {
+      side.appendChild(favBtn);
+    }
+    body.appendChild(side);
+    card.appendChild(body);
+    return card;
+  }
+
+  // 홈에 넣는 '관심 공연' 가로 줄. 설정이 없으면 null(빈 자리도 만들지 않음).
+  // 조건에 맞는 공연이 0개면 줄 대신 짧은 안내 1줄 + '관심 설정 바꾸기' 버튼을 둡니다.
+  function buildInterestRow() {
+    if (!hasInterestSettings()) {
+      return null;
+    }
+    var events = interestMatchingEvents();
+    var wrap = document.createElement("section");
+    wrap.className = "home-interest";
+    wrap.setAttribute("aria-labelledby", "home-interest-title");
+    var head = document.createElement("div");
+    head.className = "home-interest-head";
+    var title = buildTextElement("h3", "home-interest-title", tr("interestRowTitle"));
+    title.id = "home-interest-title";
+    head.appendChild(title);
+    var reason = interestReasonText();
+    if (reason) {
+      head.appendChild(buildTextElement("span", "home-interest-reason", reason));
+    }
+    wrap.appendChild(head);
+
+    if (events.length === 0) {
+      var emptyBox = document.createElement("div");
+      emptyBox.className = "home-interest-empty";
+      emptyBox.appendChild(buildTextElement("p", "home-interest-empty-text", tr("interestEmpty")));
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "home-interest-edit-btn";
+      editBtn.textContent = tr("interestEdit");
+      editBtn.addEventListener("click", function () {
+        openInterestSettings();
+      });
+      emptyBox.appendChild(editBtn);
+      wrap.appendChild(emptyBox);
+      return wrap;
+    }
+
+    var scroller = document.createElement("div");
+    scroller.className = "home-interest-row";
+    scroller.setAttribute("role", "list");
+    events.slice(0, INTEREST_HOME_LIMIT).forEach(function (event) {
+      var item = document.createElement("div");
+      item.className = "home-interest-item";
+      item.setAttribute("role", "listitem");
+      item.appendChild(buildInterestEventCard(event));
+      scroller.appendChild(item);
+    });
+    wrap.appendChild(scroller);
+    return wrap;
+  }
+
+  // '관심 설정 바꾸기' 버튼이 부르는 동작: 내 목록으로 이동해 관심 설정 칸으로 초점을 옮깁니다.
+  function openInterestSettings() {
+    state.view = "saved";
+    state.selectedId = null;
+    if (typeof syncHashFromState === "function") {
+      syncHashFromState(false);
+    }
+    if (typeof applyView === "function") {
+      applyView();
+    }
+    if (typeof renderSavedView === "function") {
+      renderSavedView();
+    }
+    window.setTimeout(function () {
+      var group = savedContent
+        ? savedContent.querySelector('[data-saved-group="interest"]')
+        : null;
+      if (!group) {
+        return;
+      }
+      var heading = group.querySelector(".saved-group-title");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        if (typeof heading.focus === "function") {
+          heading.focus();
+        }
+      }
+      if (typeof group.scrollIntoView === "function") {
+        group.scrollIntoView({ block: "start" });
+      }
+    }, 0);
+  }
+
+  // 내 목록의 '관심 설정' 칸: 관심 분류·지역을 여러 개 고르고 '모두 지우기'로 비웁니다.
+  function buildInterestSettingsSection() {
+    var section = document.createElement("section");
+    section.className = "saved-group saved-interest-group";
+    section.setAttribute("data-saved-group", "interest");
+    section.setAttribute("aria-labelledby", "saved-interest-heading");
+
+    var settings = readInterestSettings();
+    var hasAny = settings.categories.length > 0 || settings.regions.length > 0;
+
+    var head = document.createElement("div");
+    head.className = "saved-group-head";
+    var heading = document.createElement("h3");
+    heading.className = "saved-group-title";
+    heading.id = "saved-interest-heading";
+    heading.tabIndex = -1;
+    heading.textContent = tr("interestSettingsTitle");
+    head.appendChild(heading);
+    if (hasAny) {
+      var clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "saved-clear-btn";
+      clearBtn.setAttribute("data-interest-action", "clear");
+      clearBtn.textContent = tr("interestClearAll");
+      clearBtn.addEventListener("click", function () {
+        clearInterestSettings();
+        renderSavedView({ group: "interest", heading: true });
+        if (typeof renderHome === "function") {
+          renderHome();
+        }
+      });
+      head.appendChild(clearBtn);
+    }
+    section.appendChild(head);
+    section.appendChild(buildTextElement("p", "saved-interest-note", tr("interestSettingsNote")));
+
+    section.appendChild(
+      buildInterestChipField("category", tr("interestCategoryLabel"), interestCategoryKeys(), settings.categories,
+        function (key) { return localizeTerm(key); })
+    );
+    section.appendChild(
+      buildInterestChipField("region", tr("interestRegionLabel"), interestRegionKeys(), settings.regions,
+        function (key) { return regionLabel(key); })
+    );
+    return section;
+  }
+
+  // 관심 분류·지역을 여러 개 고르는 칩 묶음(토글). 선택 즉시 이 기기에 저장하고 홈 줄을 갱신합니다.
+  function buildInterestChipField(kind, labelText, keys, selected, labelFn) {
+    var field = document.createElement("div");
+    field.className = "settings-field interest-field";
+    field.appendChild(buildTextElement("p", "settings-field-label", labelText));
+    var group = document.createElement("div");
+    group.className = "interest-chips";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", labelText);
+    keys.forEach(function (key) {
+      var active = selected.indexOf(key) !== -1;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "interest-chip" + (active ? " is-active" : "");
+      btn.setAttribute("data-interest-kind", kind);
+      btn.setAttribute("data-interest-key", key);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.textContent = labelFn(key);
+      btn.addEventListener("click", function () {
+        var next = toggleInterestSetting(kind, key);
+        var nowActive = (kind === "region" ? next.regions : next.categories).indexOf(key) !== -1;
+        btn.classList.toggle("is-active", nowActive);
+        btn.setAttribute("aria-pressed", nowActive ? "true" : "false");
+        renderSavedView({ group: "interest", heading: true });
+        if (typeof renderHome === "function") {
+          renderHome();
+        }
+      });
+      group.appendChild(btn);
+    });
+    field.appendChild(group);
+    return field;
+  }
+
+  // ---------- E-2: 다녀온 공연 기록(기기 저장) ----------
+
+  function readVisitedRecords() {
+    var out = [];
+    try {
+      var raw = window.localStorage.getItem(VISITED_RECORDS_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        parsed.forEach(function (item) {
+          if (!item || typeof item !== "object") {
+            return;
+          }
+          var id = String(item.id || "");
+          var date = String(item.date || "");
+          if (!id || !isIsoDate(date)) {
+            return;
+          }
+          var rating = Number(item.rating);
+          out.push({
+            id: id,
+            date: date,
+            rating: rating >= 1 && rating <= 5 ? Math.round(rating) : 0,
+            note: String(item.note || "").trim().slice(0, VISITED_NOTE_LIMIT)
+          });
+        });
+      }
+    } catch (err) {
+      out = [];
+    }
+    return out;
+  }
+
+  function writeVisitedRecords(list) {
+    var clean = [];
+    (list || []).forEach(function (item) {
+      if (!item || !isIsoDate(item.date)) {
+        return;
+      }
+      var id = String(item.id || "");
+      if (!id) {
+        return;
+      }
+      var rating = Number(item.rating);
+      clean.push({
+        id: id,
+        date: item.date,
+        rating: rating >= 1 && rating <= 5 ? Math.round(rating) : 0,
+        note: String(item.note || "").trim().slice(0, VISITED_NOTE_LIMIT)
+      });
+    });
+    try {
+      window.localStorage.setItem(VISITED_RECORDS_KEY, JSON.stringify(clean));
+    } catch (err) {
+      // 저장 실패는 무시합니다.
+    }
+    return clean;
+  }
+
+  function visitedRecordFor(id) {
+    var canon = canonicalSavedEventId(id);
+    if (!canon) {
+      return null;
+    }
+    var records = readVisitedRecords();
+    for (var i = 0; i < records.length; i += 1) {
+      if (canonicalSavedEventId(records[i].id) === canon) {
+        return records[i];
+      }
+    }
+    return null;
+  }
+
+  // 같은 공연은 한 건만 유지합니다(고치기는 덮어쓰기).
+  function saveVisitedRecord(id, date, rating, note) {
+    var canon = canonicalSavedEventId(id);
+    if (!canon || !isIsoDate(date)) {
+      return null;
+    }
+    var r = Number(rating);
+    var record = {
+      id: canon,
+      date: date,
+      rating: r >= 1 && r <= 5 ? Math.round(r) : 0,
+      note: String(note || "").trim().slice(0, VISITED_NOTE_LIMIT)
+    };
+    var list = readVisitedRecords().filter(function (item) {
+      return canonicalSavedEventId(item.id) !== canon;
+    });
+    list.push(record);
+    writeVisitedRecords(list);
+    return record;
+  }
+
+  function removeVisitedRecord(id) {
+    var canon = canonicalSavedEventId(id);
+    var list = readVisitedRecords().filter(function (item) {
+      return canonicalSavedEventId(item.id) !== canon;
+    });
+    writeVisitedRecords(list);
+  }
+
+  // 최근 날짜 순(같은 날짜는 자료 순서 유지 안정 정렬).
+  function sortedVisitedRecords() {
+    return readVisitedRecords().slice().sort(function (a, b) {
+      if (a.date !== b.date) {
+        return a.date < b.date ? 1 : -1;
+      }
+      return 0;
+    });
+  }
+
+  // '다녀왔어요' 입력 폼: 날짜(기본 오늘 또는 공연 기간 안 날짜)·내 별점(선택)·한 줄 메모(선택, 100자).
+  function visitedDefaultDate(event) {
+    var today = todayKstIso();
+    var start = kstDate(event && event.startDate);
+    var end = kstDate(event && event.endDate);
+    if (isIsoDate(start) && isIsoDate(end)) {
+      if (today < start) {
+        return start;
+      }
+      if (today > end) {
+        return end;
+      }
+      return today;
+    }
+    if (isIsoDate(start) && today < start) {
+      return start;
+    }
+    if (isIsoDate(end) && today > end) {
+      return end;
+    }
+    return today;
+  }
+
+  function buildVisitedForm(event, existing, onDone) {
+    var form = document.createElement("form");
+    form.className = "visited-form";
+    form.noValidate = true;
+    form.setAttribute("aria-label", tr("visitedFormLabel"));
+
+    var dateLabel = document.createElement("label");
+    dateLabel.className = "visited-field visited-field-date";
+    dateLabel.appendChild(buildTextElement("span", "visited-label", tr("visitedDateLabel")));
+    var dateInput = document.createElement("input");
+    dateInput.type = "date";
+    dateInput.className = "visited-date-input";
+    dateInput.value = existing && isIsoDate(existing.date) ? existing.date : visitedDefaultDate(event);
+    dateLabel.appendChild(dateInput);
+    form.appendChild(dateLabel);
+
+    var ratingLabel = document.createElement("div");
+    ratingLabel.className = "visited-field visited-field-rating";
+    ratingLabel.appendChild(buildTextElement("span", "visited-label", tr("visitedRatingLabel")));
+    var stars = document.createElement("div");
+    stars.className = "visited-stars";
+    stars.setAttribute("role", "group");
+    stars.setAttribute("aria-label", tr("visitedRatingLabel"));
+    var ratingValue = existing && existing.rating ? existing.rating : 0;
+    var starButtons = [];
+    for (var i = 1; i <= 5; i += 1) {
+      (function (value) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "visited-star-btn" + (value <= ratingValue ? " is-on" : "");
+        btn.setAttribute("data-star", String(value));
+        btn.setAttribute("aria-pressed", value <= ratingValue ? "true" : "false");
+        btn.setAttribute("aria-label", tr("visitedRatingStar", { value: value }));
+        btn.textContent = "★";
+        btn.addEventListener("click", function () {
+          // 같은 별을 다시 누르면 0(선택 안 함)으로 지웁니다.
+          ratingValue = ratingValue === value ? 0 : value;
+          starButtons.forEach(function (sb) {
+            var on = Number(sb.getAttribute("data-star")) <= ratingValue;
+            sb.classList.toggle("is-on", on);
+            sb.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+        });
+        starButtons.push(btn);
+        stars.appendChild(btn);
+      })(i);
+    }
+    ratingLabel.appendChild(stars);
+    form.appendChild(ratingLabel);
+
+    var noteLabel = document.createElement("label");
+    noteLabel.className = "visited-field visited-field-note";
+    noteLabel.appendChild(buildTextElement("span", "visited-label", tr("visitedNoteLabel")));
+    var noteInput = document.createElement("input");
+    noteInput.type = "text";
+    noteInput.className = "visited-note-input";
+    noteInput.maxLength = VISITED_NOTE_LIMIT;
+    noteInput.autocomplete = "off";
+    noteInput.placeholder = tr("visitedNotePlaceholder");
+    noteInput.value = existing && existing.note ? existing.note : "";
+    noteLabel.appendChild(noteInput);
+    form.appendChild(noteLabel);
+
+    var actions = document.createElement("div");
+    actions.className = "visited-form-actions";
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "submit";
+    saveBtn.className = "visited-save-btn";
+    saveBtn.textContent = tr("visitedSave");
+    actions.appendChild(saveBtn);
+
+    var status = buildTextElement("p", "visited-status", "");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.tabIndex = -1;
+
+    form.appendChild(actions);
+    form.appendChild(status);
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var dateValue = String(dateInput.value || "").trim();
+      if (!isIsoDate(dateValue)) {
+        status.textContent = tr("visitedDateMissing");
+        dateInput.focus();
+        return;
+      }
+      saveVisitedRecord(event.id, dateValue, ratingValue, noteInput.value);
+      status.textContent = tr("visitedSaved");
+      if (typeof onDone === "function") {
+        onDone();
+      }
+    });
+    return form;
+  }
+
+  // 상세 화면의 '다녀왔어요' 줄.
+  //  - 기록이 없으면: '다녀왔어요' 버튼 → 누르면 날짜·내 별점·메모 입력 폼.
+  //  - 기록이 있으면: 버튼이 '다녀온 기록 보기/고치기'로 바뀌고 → 누르면 요약 + 고치기/지우기.
+  // 휴대폰 하단 고정 바(3개)에는 넣지 않고 본문 찜·공유 근처에 둡니다.
+  function appendDetailVisitedRow(event) {
+    if (!detail || !event) {
+      return;
+    }
+    var row = document.createElement("div");
+    row.className = "detail-visited-row";
+    row.setAttribute("data-detail-visited", event.id);
+
+    function renderCollapsed() {
+      var fresh = visitedRecordFor(event.id);
+      row.innerHTML = "";
+      var toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "visited-toggle-btn";
+      toggle.setAttribute("data-visited-toggle", event.id);
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.textContent = fresh ? tr("visitedViewEdit") : tr("visitedAdd");
+      var panel = document.createElement("div");
+      panel.className = "visited-panel";
+      panel.hidden = true;
+      row.appendChild(toggle);
+      row.appendChild(panel);
+      toggle.addEventListener("click", function () {
+        var expanded = toggle.getAttribute("aria-expanded") === "true";
+        if (expanded) {
+          panel.hidden = true;
+          toggle.setAttribute("aria-expanded", "false");
+          renderPanel(panel, event, renderCollapsed);
+          return;
+        }
+        panel.hidden = false;
+        toggle.setAttribute("aria-expanded", "true");
+        renderPanel(panel, event, renderCollapsed);
+      });
+    }
+
+    renderCollapsed();
+    detail.appendChild(row);
+  }
+
+  // '다녀왔어요' 패널 내용: 기록이 있으면 요약 + 고치기/지우기, 없으면 입력 폼.
+  function renderPanel(panel, event, onRefresh) {
+    panel.innerHTML = "";
+    var fresh = visitedRecordFor(event.id);
+    if (!fresh) {
+      panel.appendChild(buildTextElement("p", "visited-lead", tr("visitedLead")));
+      panel.appendChild(buildVisitedForm(event, null, onRefresh));
+      var dateInput = panel.querySelector(".visited-date-input");
+      if (dateInput && typeof dateInput.focus === "function") {
+        dateInput.focus();
+      }
+      return;
+    }
+    var summary = document.createElement("div");
+    summary.className = "visited-summary";
+    summary.appendChild(
+      buildTextElement("p", "visited-summary-when",
+        tr("visitedRecordedOn", { value: formatLocalizedDate(fresh.date) }))
+    );
+    if (fresh.rating) {
+      // 내 기록일 뿐입니다. 공연 평점(관람객 평점)과 섞이지 않게 '내 별점'으로 표시합니다.
+      var mine = document.createElement("p");
+      mine.className = "visited-summary-rating";
+      mine.appendChild(buildTextElement("span", "visited-mine-label", tr("visitedMyRating") + " "));
+      mine.appendChild(buildTextElement("span", "visited-mine-value", "★ " + fresh.rating + " / 5"));
+      summary.appendChild(mine);
+    }
+    if (fresh.note) {
+      summary.appendChild(buildTextElement("p", "visited-summary-note", fresh.note));
+    }
+    panel.appendChild(summary);
+
+    var actions = document.createElement("div");
+    actions.className = "visited-summary-actions";
+    var editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "visited-edit-btn";
+    editBtn.textContent = tr("visitedEdit");
+    editBtn.addEventListener("click", function () {
+      panel.innerHTML = "";
+      panel.appendChild(buildVisitedForm(event, visitedRecordFor(event.id), onRefresh));
+    });
+    actions.appendChild(editBtn);
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "visited-delete-btn";
+    delBtn.textContent = tr("visitedDelete");
+    delBtn.addEventListener("click", function () {
+      // 지우기 전에 한 번 확인합니다.
+      if (!window.confirm(tr("visitedDeleteConfirm"))) {
+        return;
+      }
+      removeVisitedRecord(event.id);
+      if (onRefresh) {
+        onRefresh();
+      }
+      if (state.view === "saved") {
+        renderSavedView();
+      }
+    });
+    actions.appendChild(delBtn);
+    panel.appendChild(actions);
+  }
+
+  // 내 목록의 '다녀온 공연' 묶음(최근 날짜 순). 각 기록에 고치기·지우기.
+  function buildVisitedGroup() {
+    var groupKey = "visited";
+    var records = sortedVisitedRecords();
+    var section = document.createElement("section");
+    section.className = "saved-group";
+    section.setAttribute("data-saved-group", groupKey);
+    section.setAttribute("aria-labelledby", "saved-" + groupKey + "-heading");
+    section.appendChild(buildSavedGroupHead(groupKey, "savedVisited", records.length, records.length > 0));
+    if (records.length === 0) {
+      section.appendChild(buildTextElement("p", "saved-empty", tr("savedEmptyVisited")));
+      return section;
+    }
+    var ul = document.createElement("ul");
+    ul.className = "saved-items";
+    records.forEach(function (record) {
+      var event = findSavedEventRecord(record.id);
+      var titleText = event
+        ? displayTextWithKoreanDates(event.title) || "(제목 없음)"
+        : record.id;
+      var li = document.createElement("li");
+      li.className = "saved-item saved-visited-item";
+      li.setAttribute("data-visited-id", record.id);
+
+      var main = document.createElement("div");
+      main.className = "saved-item-main";
+      var headRow = document.createElement("div");
+      headRow.className = "saved-visited-head";
+      headRow.appendChild(buildTextElement("span", "saved-item-title saved-visited-title", titleText));
+      if (record.rating) {
+        headRow.appendChild(buildTextElement("span", "saved-visited-rating", tr("visitedMyRatingShort") + " ★ " + record.rating));
+      }
+      main.appendChild(headRow);
+      main.appendChild(
+        buildTextElement("p", "saved-item-meta", tr("visitedRecordedOn", { value: formatLocalizedDate(record.date) }))
+      );
+      if (record.note) {
+        main.appendChild(buildTextElement("p", "saved-visited-note", record.note));
+      }
+      li.appendChild(main);
+
+      var actions = document.createElement("div");
+      actions.className = "saved-item-actions";
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "saved-visited-edit-btn";
+      editBtn.setAttribute("data-saved-action", "edit-visited");
+      editBtn.setAttribute("data-saved-id", record.id);
+      editBtn.textContent = tr("visitedEdit");
+      editBtn.setAttribute("aria-label", tr("visitedEditLabel", { value: titleText }));
+      editBtn.addEventListener("click", function () {
+        openVisitedEditor(li, record, event);
+      });
+      actions.appendChild(editBtn);
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "saved-remove-btn";
+      delBtn.setAttribute("data-saved-action", "remove-visited");
+      delBtn.setAttribute("data-saved-id", record.id);
+      delBtn.textContent = tr("savedRemove");
+      delBtn.setAttribute("aria-label", tr("savedRemoveLabel", { value: titleText }));
+      delBtn.addEventListener("click", function () {
+        var sameButtons = section.querySelectorAll(".saved-remove-btn");
+        var currentIndex = Array.prototype.indexOf.call(sameButtons, delBtn);
+        if (!window.confirm(tr("visitedDeleteConfirm"))) {
+          return;
+        }
+        removeVisitedRecord(record.id);
+        renderSavedView({ group: groupKey, index: currentIndex });
+      });
+      actions.appendChild(delBtn);
+      li.appendChild(actions);
+      ul.appendChild(li);
+    });
+    section.appendChild(ul);
+    return section;
+  }
+
+  // 내 목록에서 기록을 고칠 때 그 자리에 폼을 끼워 넣습니다.
+  function openVisitedEditor(li, record, event) {
+    var existing = li.querySelector(".visited-form");
+    if (existing) {
+      existing.parentNode.removeChild(existing);
+      return;
+    }
+    var form = buildVisitedForm({ id: record.id, startDate: event ? event.startDate : "", endDate: event ? event.endDate : "" },
+      record, function () {
+        renderSavedView({ group: "visited", heading: true });
+      });
+    li.appendChild(form);
+    var firstInput = form.querySelector(".visited-date-input");
+    if (firstInput && typeof firstInput.focus === "function") {
+      firstInput.focus();
+    }
+  }
+
+  // E-1/E-2 초기화: 다른 탭에서 저장값이 바뀌면 이 화면도 맞춥니다.
+  function initInterestAndVisited() {
+    if (typeof window.addEventListener !== "function") {
+      return;
+    }
+    window.addEventListener("storage", function (ev) {
+      var key = ev && ev.key ? ev.key : "";
+      if (key === INTEREST_SETTINGS_KEY) {
+        if (state.view === "saved") {
+          renderSavedView();
+        }
+        renderHome();
+      } else if (key === VISITED_RECORDS_KEY) {
+        if (state.view === "saved") {
+          renderSavedView();
+        }
+        if (state.view === "browse" && state.selectedId) {
+          renderDetail(state.selectedId, false);
+        }
+      }
+    });
+  }
+
+  // 검증기용 읽기 전용 도우미입니다(화면에 아무것도 그리지 않음). 기존 window.guide* 공개 방식과 같습니다.
+  // 관심 조건과 카드 분류·지역을 검증 스크립트가 앱과 같은 함수로 대조하기 위해 최소 정보만 돌려줍니다.
+  if (typeof window !== "undefined") {
+    window.guideInterestEventInfo = function (id) {
+      var found = null;
+      ALL_EVENTS.forEach(function (item) {
+        if (item.id === id) {
+          found = item;
+        }
+      });
+      if (!found) {
+        return null;
+      }
+      var info = eventRegionInfo(found);
+      return {
+        id: found.id,
+        category: found.category,
+        tabKey: tabKeyForEvent(found),
+        region: info ? info.key : "",
+        status: eventStatus(found)
+      };
+    };
+    window.guideInterestMatchingIds = function () {
+      return interestMatchingEvents().map(function (e) { return e.id; });
+    };
+    // 진행중·예정 공연의 (분류키|지역) 조합별 개수. 검증기가 실제 자료에 맞는 관심 조합을 고르게 돕습니다.
+    window.guideInterestCombos = function () {
+      var out = {};
+      ALL_EVENTS.forEach(function (e) {
+        var status = eventStatus(e);
+        if (status !== "ongoing" && status !== "upcoming") {
+          return;
+        }
+        var info = eventRegionInfo(e);
+        var cat = tabKeyForEvent(e);
+        var key = cat + "|" + (info ? info.key : "");
+        out[key] = (out[key] || 0) + 1;
+      });
+      return out;
+    };
   }
 
   // ---- 2026-12-17 P0 공통 도구 ----
@@ -11107,6 +13055,9 @@
     state.homeLimit = 8;
     state.calendarMonth = "";
     resetCalendarDaySelections();
+    if (typeof clearListStateForRestore === "function") {
+      clearListStateForRestore();
+    }
     renderHome();
     renderList();
     if (typeof renderSidebarCount === "function") {
@@ -11439,12 +13390,33 @@
   }
 
   // ---- 빈 결과 다음 행동 ----
+  //  #empty-actions 요소는 원래 숨은 #empty-message 안에 있습니다.
+  //  0건 분류 안내는 보이는 #upcoming-message(p)에 나오므로, 그 모드에서는
+  //  #empty-actions 를 #upcoming-message 바로 뒤(보이는 자리)로 옮겨 버튼이 보이게 합니다.
+  function restoreEmptyActionsHome() {
+    if (emptyActions && emptyMessage && emptyActions.parentElement !== emptyMessage) {
+      emptyMessage.appendChild(emptyActions);
+    }
+  }
+
   function clearEmptyActions() {
     if (!emptyActions) {
       return;
     }
     emptyActions.innerHTML = "";
     emptyActions.hidden = true;
+    restoreEmptyActionsHome();
+  }
+
+  // 0건 분류 안내 바로 아래로 바로가기 버튼 자리를 옮깁니다(안내 문구는 한 번만 보입니다).
+  function placeEmptyActionsForCategory() {
+    if (!emptyActions || !upcomingMessage || !upcomingMessage.parentElement) {
+      return;
+    }
+    if (emptyActions.parentElement !== upcomingMessage.parentElement ||
+        emptyActions.previousElementSibling !== upcomingMessage) {
+      upcomingMessage.parentElement.insertBefore(emptyActions, upcomingMessage.nextSibling);
+    }
   }
 
   function exampleTerms() {
@@ -11525,6 +13497,12 @@
     }
     emptyActions.innerHTML = "";
     emptyActions.hidden = false;
+    if (mode === "category") {
+      // 자료 0건 분류는 보이는 안내(upcoming-message) 아래에 버튼을 둡니다.
+      placeEmptyActionsForCategory();
+    } else {
+      restoreEmptyActionsHome();
+    }
     if (mode === "search") {
       var examples = exampleTerms();
       if (examples.length) {
@@ -11547,6 +13525,24 @@
     }
     var actions = document.createElement("div");
     actions.className = "empty-action-buttons";
+    if (mode === "category") {
+      // 2026-12-18 D-3: 자료가 아직 없는 분류에는 관련 주제·전체 일정 바로가기를 함께 둡니다.
+      //  - 공식 자료가 확인되지 않은 분류를 메뉴에서 숨기지 않고, 대신 찾아볼 곳을 안내합니다.
+      //  - 근거 없는 행사를 만들어 넣지 않고, 이미 있는 공식 주제 묶음·전체 일정으로만 이어 줍니다.
+      categoryEmptyShortcutTopicDefs().forEach(function (def) {
+        var topicBtn = document.createElement("button");
+        topicBtn.type = "button";
+        topicBtn.className = "empty-action-btn";
+        topicBtn.setAttribute("data-empty-topic", def.key);
+        topicBtn.textContent = tr(def.titleKey);
+        topicBtn.addEventListener("click", function () {
+          if (typeof applyTopic === "function") {
+            applyTopic(def);
+          }
+        });
+        actions.appendChild(topicBtn);
+      });
+    }
     if (mode === "filters" || mode === "search") {
       var resetBtn = document.createElement("button");
       resetBtn.type = "button";
@@ -11570,6 +13566,32 @@
     });
     actions.appendChild(allBtn);
     emptyActions.appendChild(actions);
+  }
+
+  // 자료가 없는 분류에서 함께 보여 줄 관련 주제 묶음(공식 근거가 있는 주제만).
+  //  - 아동·가족 → '아이와 함께'(공식 관람 연령 근거)
+  //  - 그 밖 → '이번 달 서울' 등 넓은 공식 일정 묶음
+  //  - 항상 마지막에 '전체 일정' 버튼이 따로 붙습니다(setupEmptyActions).
+  var CATEGORY_EMPTY_TOPIC_KEYS = {
+    "아동·가족": ["kids"],
+    "전시": ["month-seoul", "classical"],
+    "축제·레저": ["weekend-seoul", "month-seoul"]
+  };
+
+  function categoryEmptyShortcutTopicDefs() {
+    var keys = CATEGORY_EMPTY_TOPIC_KEYS[state.major] || [];
+    if (typeof TOPIC_DEFS === "undefined" || !TOPIC_DEFS) {
+      return [];
+    }
+    var out = [];
+    keys.forEach(function (key) {
+      TOPIC_DEFS.forEach(function (def) {
+        if (def.key === key) {
+          out.push(def);
+        }
+      });
+    });
+    return out;
   }
 
   function runExampleSearch(term) {
@@ -12111,6 +14133,24 @@
     var fav = buildFavoriteButton(event, "detail-bar-favorite");
     if (fav) {
       bar.appendChild(fav);
+    }
+    // 2026-12-18 C-4: 하단 고정 바에도 공유 버튼을 둡니다(본문 공유와 같은 동작).
+    // 2026-12-18 C-4 수정: 좁은 화면에서 첫 버튼 글자가 두 줄로 꺾이지 않도록
+    // 아이콘 버튼(44×44)으로 두고 이름은 접근성 라벨로 줍니다.
+    if (event) {
+      var shareBtn = document.createElement("button");
+      shareBtn.type = "button";
+      shareBtn.className = "detail-bar-share";
+      shareBtn.setAttribute("data-detail-share", event.id);
+      shareBtn.setAttribute("aria-label", tr("shareActionLabel"));
+      shareBtn.setAttribute("title", tr("shareAction"));
+      shareBtn.textContent = "↗";
+      shareBtn.addEventListener("click", function () {
+        if (typeof shareEventLink === "function") {
+          shareEventLink(event, null);
+        }
+      });
+      bar.appendChild(shareBtn);
     }
     if (bar.childElementCount > 0) {
       detail.appendChild(bar);
@@ -13001,6 +15041,13 @@
     return isFav ? tr("favoriteAdded") : tr("favoriteAdd");
   }
 
+  // 2026-12-18 B-4: 카드의 찜은 오른쪽 위 작은 별 아이콘 버튼으로 둡니다.
+  //  - 별 글리프(★/☆)만 보이고, 읽어 주는 이름은 aria-label(4개 언어)로 유지합니다.
+  //  - 누르면 상세로 가지 않고 찜만 바뀌는 동작은 그대로입니다(별도 리스너).
+  function favoriteIconText(isFav) {
+    return isFav ? "★" : "☆";
+  }
+
   function applyFavoriteButtonState(btn, id, isFavOverride) {
     if (!btn) {
       return;
@@ -13011,18 +15058,32 @@
     var title = event ? displayTextWithKoreanDates(event.title) || "(제목 없음)" : "";
     btn.setAttribute("aria-pressed", fav ? "true" : "false");
     btn.classList.toggle("is-favorite", fav);
-    btn.textContent = favoriteButtonLabel(fav);
-    btn.setAttribute("aria-label", tr(fav ? "favoriteRemoveLabel" : "favoriteAddLabel", { value: title || canon }));
+    if (btn.getAttribute("data-favorite-icon") === "true") {
+      // 아이콘 전용: 별만 표시하고 이름은 aria-label 로 읽습니다.
+      btn.textContent = favoriteIconText(fav);
+      btn.setAttribute(
+        "aria-label",
+        tr(fav ? "favoriteIconRemove" : "favoriteIconAdd") + (title ? ": " + title : "")
+      );
+      btn.setAttribute("title", tr(fav ? "favoriteIconRemove" : "favoriteIconAdd"));
+    } else {
+      btn.textContent = favoriteButtonLabel(fav);
+      btn.setAttribute("aria-label", tr(fav ? "favoriteRemoveLabel" : "favoriteAddLabel", { value: title || canon }));
+    }
   }
 
-  function buildFavoriteButton(event, extraClass) {
+  function buildFavoriteButton(event, extraClass, iconOnly) {
     if (!event || !event.id) {
       return null;
     }
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "favorite-btn" + (extraClass ? " " + extraClass : "");
+    btn.className = "favorite-btn" + (iconOnly ? " favorite-btn-icon" : "") + (extraClass ? " " + extraClass : "");
     btn.setAttribute("data-favorite-id", event.id);
+    if (iconOnly) {
+      btn.setAttribute("data-favorite-icon", "true");
+      btn.setAttribute("title", tr("favoriteIconAdd"));
+    }
     applyFavoriteButtonState(btn, event.id);
     btn.addEventListener("click", function (ev) {
       if (ev && typeof ev.preventDefault === "function") {
@@ -14224,10 +16285,14 @@
       savedContent.appendChild(planner);
     }
     savedContent.appendChild(buildSavedSettingsSection());
+    // 2026-12-18 E-1: 관심 설정(관심 분류·지역, 이 기기 저장).
+    savedContent.appendChild(buildInterestSettingsSection());
     savedContent.appendChild(
       buildSavedEventGroup("favorites", "savedFavorites", "savedEmptyFavorites", favoriteEvents, "remove-favorite")
     );
     savedContent.appendChild(buildSavedGuideGroup(favoriteGuides));
+    // 2026-12-18 E-2: 다녀온 공연 기록(최근 날짜 순).
+    savedContent.appendChild(buildVisitedGroup());
     savedContent.appendChild(
       buildSavedEventGroup("recent-events", "savedRecentEvents", "savedEmptyRecentEvents", recentEvents, "remove-recent")
     );
@@ -14332,6 +16397,7 @@
   }
 
   // 배너 사진: 꾸밈용 picture.stage-photo. 화면 낭독기에서는 감춥니다(alt="").
+  // 2026-12-18 A-6: 첫 화면 큰 그림은 먼저 읽도록 fetchpriority="high"를 줍니다.
   function buildStagePhoto(id) {
     var picture = document.createElement("picture");
     picture.className = "stage-photo";
@@ -14350,6 +16416,7 @@
     img.setAttribute("width", "2380");
     img.setAttribute("height", "520");
     img.setAttribute("decoding", "async");
+    img.setAttribute("fetchpriority", "high");
     img.setAttribute("draggable", "false");
     return picture;
   }
@@ -14788,6 +16855,44 @@
   }
 
   // ---- 이벤트 연결 ----
+  // 2026-12-18 A-4: 빠른 연속 입력(타이핑)에서 무거운 목록·추천 그리기를 한 번으로 묶습니다.
+  // 첫 입력은 곧바로 한 번 그리고, 곧바로 이어지는 추가 입력만 약 120ms 뒤로 미룹니다.
+  // 이렇게 하면 한 글자만 넣고 바로 결과를 보는 경우에도 화면이 즉시 갱신됩니다.
+  var searchDebounceTimer = 0;
+  var SEARCH_DEBOUNCE_MS = 120;
+  var searchRenderCooldown = false;
+  function runSearchRender() {
+    refreshSidebarArtistListIfNeeded();
+    renderAllResults();
+  }
+  function flushSearchRender() {
+    if (searchDebounceTimer) {
+      window.clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = 0;
+    }
+    searchRenderCooldown = false;
+    runSearchRender();
+  }
+  function scheduleSearchRender() {
+    if (searchRenderCooldown && searchDebounceTimer) {
+      // 이미 미뤄 둔 그리기가 있으면 그때 한 번만 다시 그립니다(묶기).
+      return;
+    }
+    if (!searchRenderCooldown) {
+      // 버스트의 첫 입력은 즉시 그립니다.
+      searchRenderCooldown = true;
+      runSearchRender();
+      window.setTimeout(function () {
+        searchRenderCooldown = false;
+      }, SEARCH_DEBOUNCE_MS);
+      return;
+    }
+    searchDebounceTimer = window.setTimeout(function () {
+      searchDebounceTimer = 0;
+      runSearchRender();
+    }, SEARCH_DEBOUNCE_MS);
+  }
+
   // 검색 입력 연결
   if (searchInput) {
     searchInput.addEventListener("input", function () {
@@ -14819,8 +16924,15 @@
       // 2026-11-21 회귀 수정: 공연/팬미팅에서 장르가 선택되어 사이드바 '가수·작품/인물' 목록이
       // 떠 있는 상태라면, 검색어가 바뀔 때 그 출연자 목록도 같은 검색 조건으로 다시 만들어야 합니다.
       // (그러지 않으면 결과는 0건이어도 옛 출연자 이름 버튼이 그대로 남습니다.)
-      refreshSidebarArtistListIfNeeded();
-      renderAllResults();
+      scheduleSearchRender();
+    });
+    // 입력창을 벗어나거나 곧바로 찾기를 누르면 기다리지 않고 한 번에 그립니다.
+    searchInput.addEventListener("blur", flushSearchRender);
+    searchInput.addEventListener("search", flushSearchRender);
+    searchInput.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        flushSearchRender();
+      }
     });
   }
 
@@ -14942,6 +17054,10 @@
   function scheduleFilterChanged() {
     state.calendarMonth = "";
     resetCalendarDaySelections();
+    // B-2: 기간·지역 필터 변경은 목록 조건을 바꾸므로 저장한 복원값을 지웁니다.
+    if (typeof clearListStateForRestore === "function") {
+      clearListStateForRestore();
+    }
     renderHome();
     renderList();
     renderVenueArea();
@@ -14978,6 +17094,10 @@
     state.refineQuery = "";
     state.calendarMonth = "";
     resetCalendarDaySelections();
+    // B-2: 필터를 바꾸면 목록 조건이 달라지므로 저장한 복원값을 지웁니다.
+    if (typeof clearListStateForRestore === "function") {
+      clearListStateForRestore();
+    }
     if (refineSearchInput) {
       refineSearchInput.value = "";
     }
@@ -15017,7 +17137,10 @@
   );
   if (languageSelect) {
     languageSelect.addEventListener("change", function () {
-      applyLanguage(languageSelect.value, { focus: false });
+      var value = languageSelect.value;
+      // A-2: 화면 문구(메뉴·필터·라벨)는 app.js 안의 사전으로 곧바로 바꿉니다.
+      // 내용 번역(i18n-data.js)은 한국어가 아닌 언어일 때 그때 불러와 적용합니다.
+      applyLanguage(value, { focus: false });
       scrollScreenToTop();
     });
   }
@@ -15126,6 +17249,7 @@
   buildUtilityButtons();
   initColorMode(); // 색 모드(다크/화이트) 저장값 복원 + 버튼 연결(분류 테마와 무관).
   initP0Features(); // 2026-12-17 P0: 글씨 크기·모션 설정 복원, 결과 내 재검색 입력 연결.
+  initInterestAndVisited(); // 2026-12-18 E: 관심 설정·다녀온 공연 기록의 다른 탭 변경 반영.
   initPrimaryMenus();
   initStageMenu();
   // 최초 해시(직접 접속/새로고침)를 해석해 시작 화면을 정합니다. 해시가 없으면 홈입니다.

@@ -629,7 +629,7 @@ html[data-color-mode] .td-booking-status {
   padding: 4px 10px;
   border-radius: 999px;
   font-family: var(--font-gothic);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.45;
   letter-spacing: -0.005em;
@@ -684,7 +684,7 @@ html[data-color-mode] .detail-classification {
 @media (max-width: 380px) {
   html[data-color-mode] .td-booking-status {
     padding: 3px 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 /* ============================================================================
@@ -768,7 +768,7 @@ html[data-color-mode] .collection-kind {
   padding: 3px 9px;
   border-radius: 999px;
   font-family: var(--font-gothic);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.45;
   letter-spacing: -0.005em;
@@ -882,7 +882,7 @@ html[data-color-mode] .detail-info-label {
   margin: 0;
   color: var(--td-ink-faint);
   font-family: var(--font-gothic);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.4;
 }
@@ -1299,7 +1299,7 @@ html[data-color-mode] .favorite-btn {
   border-radius: 999px;
   color: var(--td-ink-soft);
   font-family: var(--font-gothic);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.45;
   letter-spacing: -0.005em;
@@ -1361,7 +1361,7 @@ html[data-color-mode] .calendar-btn {
   border-radius: 999px;
   color: var(--td-ink-soft);
   font-family: var(--font-gothic);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.45;
   letter-spacing: -0.005em;
@@ -1424,7 +1424,7 @@ html[data-color-mode] .saved-schedule-field-text {
 html[data-color-mode] .saved-schedule-label {
   color: var(--td-ink-soft);
   font-family: var(--font-gothic);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.4;
 }
@@ -1534,12 +1534,12 @@ html[data-color-mode] .saved-item-actions .calendar-btn {
   html[data-color-mode] .favorite-btn,
   html[data-color-mode] .calendar-btn {
     padding: 3px 9px;
-    font-size: 11px;
+    font-size: 12px;
   }
   html[data-color-mode] .saved-schedule-item .saved-item-actions .calendar-btn,
   html[data-color-mode] .saved-schedule-item .saved-item-actions .saved-remove-btn {
     padding: 4px 10px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   html[data-color-mode] .saved-schedule-form {
     padding: 11px 12px;

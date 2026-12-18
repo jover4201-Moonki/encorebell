@@ -602,6 +602,20 @@ html[data-color-mode] .detail-fixed-bar {
     border-color: var(--td-ink);
     color: var(--td-surface);
   }
+  /* 2026-12-18 C-4 수정: 공유는 아이콘 버튼(44×44)으로 두고, 첫 버튼이 넓게 쓰도록 합니다.
+     좁은 화면(320·360·375px)과 4개 언어에서 세 버튼 글자가 한 줄로 유지됩니다. */
+  html[data-color-mode] .detail-fixed-bar .detail-bar-share {
+    flex: 0 0 auto;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+  }
+  html[data-color-mode] .detail-fixed-bar .detail-bar-link {
+    flex: 1 1 auto;
+  }
   html[data-color-mode] .detail-fixed-bar :focus-visible {
     outline: 2px solid var(--td-focus);
     outline-offset: 2px;
@@ -825,5 +839,326 @@ html[data-color-mode][data-reduce-motion="true"] .event-poster.is-loading {
   }
   html[data-color-mode] .empty-message .empty-illust {
     width: 132px;
+  }
+}
+
+/* ===================================================================
+   2026-12-18 C묶음(상세 화면): 가격 요약(C-2)·구역 이동 탭(C-3)·공유(C-4)·지도(C-5)
+   =================================================================== */
+
+/* ---- C-2 요약표의 가격 줄 ---- */
+html[data-color-mode] .detail-price-fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+html[data-color-mode] .detail-price-jump {
+  padding: 2px 10px;
+  min-height: 30px;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  background: var(--td-soft);
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-color-mode] .detail-price-jump:hover {
+  background: var(--td-accent-soft, rgba(255, 118, 41, 0.14));
+}
+html[data-color-mode] .detail-price-jump:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+
+/* ---- C-3 상세 구역 이동 탭 ---- */
+html[data-color-mode] .detail-section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 0 14px;
+  background: var(--td-bg, var(--td-surface));
+  border-bottom: 1px solid var(--td-line);
+}
+html[data-color-mode] .detail-section-nav-scroll {
+  display: flex;
+  gap: 6px;
+  padding: 8px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-color-mode] .detail-section-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+html[data-color-mode] .detail-section-tab {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  min-height: 40px;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  background: var(--td-surface);
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-color-mode] .detail-section-tab.is-active,
+html[data-color-mode] .detail-section-tab[aria-current="true"] {
+  background: var(--td-ink);
+  border-color: var(--td-ink);
+  color: var(--td-surface);
+}
+html[data-color-mode] .detail-section-tab:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode] .detail-block-title:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---- C-4 공유 줄·토스트 ---- */
+html[data-color-mode] .detail-share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+html[data-color-mode] .detail-share-btn {
+  padding: 10px 18px;
+  min-height: 42px;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  background: var(--td-soft);
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-color-mode] .detail-share-btn:hover {
+  background: var(--td-accent-soft, rgba(255, 118, 41, 0.14));
+}
+html[data-color-mode] .detail-share-btn:focus-visible,
+html[data-color-mode] .detail-bar-share:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode] .detail-share-status {
+  margin: 0;
+  color: var(--td-ink-soft, #6b6a66);
+  font-size: 12px;
+}
+html[data-color-mode] .detail-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  z-index: 90;
+  max-width: min(92vw, 360px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(11, 11, 13, 0.92);
+  color: #fbf9f4;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+html[data-color-mode] .detail-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---- C-5 지도 링크·주소 복사 ---- */
+html[data-color-mode] .detail-map-row,
+html[data-color-mode] .venue-map-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+html[data-color-mode] .venue-map-row {
+  margin: 12px 0 4px;
+}
+html[data-color-mode] .detail-map-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  min-height: 38px;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  background: var(--td-surface);
+  color: var(--td-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+html[data-color-mode] .detail-map-link::after {
+  content: " ↗";
+  font-size: 12px;
+  opacity: 0.7;
+}
+html[data-color-mode] .detail-map-copy {
+  padding: 8px 14px;
+  min-height: 38px;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  background: var(--td-soft);
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+html[data-color-mode] .detail-map-link:focus-visible,
+html[data-color-mode] .detail-map-copy:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  html[data-color-mode] .detail-section-nav {
+    /* 상단 헤더와 겹치지 않도록 상세 본문 안에서만 붙습니다. */
+    position: sticky;
+    top: 0;
+  }
+  html[data-color-mode] .detail-map-link,
+  html[data-color-mode] .detail-map-copy,
+  html[data-color-mode] .detail-section-tab {
+    min-height: 42px;
+  }
+}
+
+
+
+/* ============================================================================
+   2026-12-18 D-4: 홈 '관람객 평점 높은 공연' 가로 넘김 줄
+   - 홈 목록(#home-event-list)은 그리드이므로 이 블록은 전체 폭을 차지합니다.
+   - 카드 클릭은 상세로 이동하고, 찜 별은 목록 카드와 같은 방식으로 동작합니다.
+   ============================================================================ */
+html[data-color-mode] .home-top-rated {
+  grid-column: 1 / -1;
+  margin: 4px 0 2px;
+  min-width: 0;
+}
+html[data-color-mode] .home-top-rated-head {
+  margin: 0 0 8px;
+}
+html[data-color-mode] .home-top-rated-title {
+  margin: 0;
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html[data-color-mode] .home-top-rated-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  margin: 0 -2px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+html[data-color-mode] .home-top-rated-item {
+  flex: 0 0 auto;
+  width: 168px;
+  scroll-snap-align: start;
+}
+html[data-color-mode] .top-rated-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+html[data-color-mode] .top-rated-poster-link {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--td-soft, color-mix(in srgb, var(--td-ink) 6%, transparent));
+}
+html[data-color-mode] .top-rated-poster-link.is-empty {
+  display: none;
+}
+html[data-color-mode] .top-rated-poster-link .td-card-poster,
+html[data-color-mode] .top-rated-poster-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+html[data-color-mode] .top-rated-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 40px 9px 11px;
+  min-width: 0;
+}
+html[data-color-mode] .top-rated-title {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+html[data-color-mode] .top-rated-title a {
+  color: var(--td-ink);
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-color-mode] .top-rated-title a:hover,
+html[data-color-mode] .top-rated-title a:focus-visible {
+  color: var(--td-accent-strong);
+}
+html[data-color-mode] .top-rated-metrics {
+  margin: 0;
+  color: var(--td-ink-faint);
+  font-size: 12px;
+  line-height: 1.4;
+}
+html[data-color-mode] .top-rated-metrics .event-rating {
+  color: var(--td-accent-strong);
+  font-weight: 700;
+}
+html[data-color-mode] .top-rated-side {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+html[data-color-mode] .top-rated-side .card-favorite-btn {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+}
+html[data-color-mode] .home-top-rated-note {
+  margin: 6px 0 0;
+  color: var(--td-ink-faint);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  html[data-color-mode] .home-top-rated-item {
+    width: 148px;
   }
 }
