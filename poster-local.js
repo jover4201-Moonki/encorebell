@@ -3043,5 +3043,21 @@ window.GUIDE_POSTER_LOCALS = {
   "nol-26017743-takjaehoon-20261218": {
     "local": "assets/posters/16ed41bdc74abe10.gif",
     "source": "https://ticketimage.interpark.com/Play/image/large/26/26017743_p.gif"
+  },
+  "yes24-60604-jangyunjeong-20261218": {
+    "local": "assets/posters/yes24-60604-jangyunjeong-20261218.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261012/20261012-60604.jpg"
+  },
+  "yes24-61355-kimyongbin-20261218": {
+    "local": "assets/posters/yes24-61355-kimyongbin-20261218.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261126/20261126-61355.jpg"
+  },
+  "ticketlink-66320-parkseojin-busan-20261218": {
+    "local": "assets/posters/ticketlink-66320-parkseojin-busan-20261218.jpg",
+    "source": "https://image.toast.com/aaaaab/ticketlink/TKL_2/psj_open_1026.jpg"
+  },
+  "ticketlink-66320-parkseojin-incheon-20261218": {
+    "local": "assets/posters/ticketlink-66320-parkseojin-incheon-20261218.jpg",
+    "source": "https://image.toast.com/aaaaab/ticketlink/TKL_2/psj_open_1026.jpg"
   }
 };

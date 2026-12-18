@@ -29860,14 +29860,14 @@ window.GUIDE_UPDATES = {
       "categoryLabel": "기타 행사·방송 · KBS 공개방청",
       "artist": "KBS 개그콘서트",
       "title": "개그콘서트-지정석&자유석 공개방청 (2026-12-23 회차)",
-      "statusLabel": "?? ?? ? 12-16 23:59 ??",
+      "statusLabel": "공식 목록 신청가능 표시 · 마감 12-16 23:59",
       "checkDate": "2026-12-15",
       "startDate": "2026-12-23",
       "endDate": "2026-12-23",
       "dateText": "2026-12-23 19:00 · 한국 시각 · 공식 목록의 방청일시",
       "placeText": "KBS 신관 공개홀 - 개그콘서트 · 서울",
       "ageText": "15세 이상",
-      "summary": "KBS ?? ?? ???? 2026-12-23 19:00 ????? ??? ?? ??? 2026-12-03 12:00~2026-12-16 23:59? ??????, ?? ?? ???? ???? ???? ????. ??? ?? ??? ?? ? ?? ???? ?? ?????.",
+      "summary": "KBS 공식 방청 목록에서 2026-12-23 19:00 개그콘서트 회차의 신청가능 표시를 직접 확인했습니다. 신청 기간은 2026-12-03 12:00~2026-12-16 23:59로 확인되었습니다. 로그인 상세 조건은 신청 전 공식 화면에서 다시 확인하세요.",
       "steps": [
         "공식 회차 목록에서 날짜와 신청 상태를 다시 확인합니다.",
         "KBS 회원 로그인 후 해당 회차의 신청 기간·자격·동반자 조건을 확인하고 공식 화면에서 신청합니다.",
@@ -30556,9 +30556,9 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "2026년 12월 15일 KBS 공식 공개 방청 목록과 KBS 방청신청 목록에서 방청일시·장소·발표일·등급·신청 기간을 확인했습니다. 정원·로그인 상세 조건은 미확인입니다.",
-      "verifiedAt": "2026-12-15T22:29:57+09:00",
+      "verifiedAt": "2026-12-18T19:00:52+09:00",
       "scopeNote": "KBS 공식 공개방청 목록에서 확인한 회차입니다.",
-      "categoryCheckedAt": "2026-12-15T22:29:57+09:00",
+      "categoryCheckedAt": "2026-12-18T19:00:52+09:00",
       "broadcastProgram": "기타 음악 프로그램·특집",
       "broadcaster": "KBS",
       "program": "열린음악회",
@@ -30575,14 +30575,14 @@ window.GUIDE_UPDATES = {
       "categoryLabel": "음악방송 · KBS · 더 시즌즈",
       "artist": "더 시즌즈",
       "title": "더 시즌즈-크리스마스 특집 - 지정석 공개방청 (2026-12-22 회차)",
-      "statusLabel": "?? ?? ? 12-15 23:59 ??",
+      "statusLabel": "공식 목록 신청가능 표시 · 마감 12-15 23:59",
       "checkDate": "2026-12-15",
       "startDate": "2026-12-22",
       "endDate": "2026-12-22",
       "dateText": "2026-12-22 19:00 · 한국 시각 · 공식 목록의 방청일시",
       "placeText": "KBS 신관공개홀 - 더시즌즈 지정석 · 서울",
       "ageText": "19세 이상",
-      "summary": "KBS ?? ?? ???? 2026-12-22 19:00 ? ??? ??? ?? ??? 2026-12-09 18:00~2026-12-15 23:59? ??????, ?? ?? ???? ???? ???? ????. ??? ?? ??? ?? ? ?? ???? ?? ?????.",
+      "summary": "KBS 공식 방청 목록에서 2026-12-22 19:00 더 시즌즈 회차의 신청가능 표시를 확인했습니다. 신청 기간은 2026-12-09 18:00~2026-12-15 23:59로 확인되었습니다. 로그인 상세 조건은 신청 전 공식 화면에서 다시 확인하세요.",
       "steps": [
         "공식 회차 목록에서 날짜와 신청 상태를 다시 확인합니다.",
         "KBS 회원 로그인 후 해당 회차의 신청 기간·자격·동반자 조건을 확인하고 공식 화면에서 신청합니다.",
@@ -30655,14 +30655,14 @@ window.GUIDE_UPDATES = {
       "categoryLabel": "음악방송 · KBS · 더 시즌즈",
       "artist": "더 시즌즈",
       "title": "더 시즌즈-크리스마스 특집 - 자유석 공개방청 (2026-12-22 회차)",
-      "statusLabel": "?? ?? ? 12-15 23:59 ??",
+      "statusLabel": "공식 목록 신청가능 표시 · 마감 12-15 23:59",
       "checkDate": "2026-12-15",
       "startDate": "2026-12-22",
       "endDate": "2026-12-22",
       "dateText": "2026-12-22 19:00 · 한국 시각 · 공식 목록의 방청일시",
       "placeText": "KBS 신관공개홀 · 서울",
       "ageText": "19세 이상",
-      "summary": "KBS ?? ?? ???? 2026-12-22 19:00 ? ??? ??? ?? ??? 2026-12-09 18:00~2026-12-15 23:59? ??????, ?? ?? ???? ???? ???? ????. ??? ?? ??? ?? ? ?? ???? ?? ?????.",
+      "summary": "KBS 공식 방청 목록에서 2026-12-22 19:00 더 시즌즈 회차의 신청가능 표시를 확인했습니다. 신청 기간은 2026-12-09 18:00~2026-12-15 23:59로 확인되었습니다. 로그인 상세 조건은 신청 전 공식 화면에서 다시 확인하세요.",
       "steps": [
         "공식 회차 목록에서 날짜와 신청 상태를 다시 확인합니다.",
         "KBS 회원 로그인 후 해당 회차의 신청 기간·자격·동반자 조건을 확인하고 공식 화면에서 신청합니다.",
@@ -31541,15 +31541,15 @@ window.GUIDE_UPDATES = {
       "category": "기타 행사·방송",
       "categoryLabel": "기타 행사·방송 · KBS 공개방청",
       "artist": "KBS 개그콘서트",
-      "title": "?????-???&??? ???? (2027-01-06 ??)",
-      "statusLabel": "?? ?? ???? ?? ? ?? 12-30 23:59",
+      "title": "개그콘서트-지정석&자유석 공개방청 (2027-01-06 회차)",
+      "statusLabel": "공식 목록 신청가능 표시 · 마감 12-30 23:59",
       "checkDate": "2026-12-17",
       "startDate": "2027-01-06",
       "endDate": "2027-01-06",
-      "dateText": "2027-01-06 19:00 ? ?? ?? ? ?? ??? ????",
-      "placeText": "KBS ?? ??? - ????? ? ??",
-      "ageText": "15? ??",
-      "summary": "KBS ?? ?? ???? 2027-01-06 19:00 ????? ??? ???? ??? ?? ??????. ?? ??? 2026-12-17 12:00~2026-12-30 23:59? ???????. ??? ?? ??? ?? ? ?? ???? ?? ?????.",
+      "dateText": "2027-01-06 19:00 · 한국 시각 · 공식 목록의 방청일시",
+      "placeText": "KBS 신관 공개홀 - 개그콘서트 · 서울",
+      "ageText": "15세 이상",
+      "summary": "KBS 공식 방청 목록에서 2027-01-06 19:00 개그콘서트 회차의 신청가능 표시를 확인했습니다. 신청 기간은 2026-12-17 12:00~2026-12-30 23:59로 확인되었습니다. 로그인 상세 조건은 신청 전 공식 화면에서 다시 확인하세요.",
       "steps": [
         "공식 회차 목록에서 날짜와 신청 상태를 다시 확인합니다.",
         "KBS 회원 로그인 후 해당 회차의 신청 기간·자격·동반자 조건을 확인하고 공식 화면에서 신청합니다.",
@@ -31558,16 +31558,16 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "한국 시각입니다. 공개 목록에 표시된 방청일시·당첨 발표일·신청 기간이며, 현장 출석시각은 미확인입니다.",
       "schedule": [
         {
-          "label": "????",
-          "value": "2027-01-06 19:00 ? ?? ??"
+          "label": "방청일시",
+          "value": "2027-01-06 19:00 · 한국 시각"
         },
         {
-          "label": "?? ???",
-          "value": "2026-12-31 ? ?? ?? ???"
+          "label": "당첨 발표일",
+          "value": "2026-12-31 · 발표 시각 미확인"
         },
         {
-          "label": "?? ??",
-          "value": "2026-12-17 12:00 ~ 2026-12-30 23:59 ? ?? ??"
+          "label": "신청 기간",
+          "value": "2026-12-17 12:00 ~ 2026-12-30 23:59 · 한국 시각"
         }
       ],
       "conditionsTitle": "회차 조건과 공통 방청 준비",
@@ -31601,7 +31601,7 @@ window.GUIDE_UPDATES = {
           "url": "https://fun.kbs.co.kr/"
         }
       ],
-      "sourceNote": "2026? 12? 17? KBS ?? ?? ?? ??? KBS ???? ???API?? ????????????????? ??? ??????. ?????? ?? ??? ??????.",
+      "sourceNote": "2026년 12월 17일 KBS 공식 공개 방청 목록과 KBS 방청신청 목록에서 방청일시·장소·발표일·등급·신청 기간을 확인했습니다. 정원·로그인 상세 조건은 미확인입니다.",
       "verifiedAt": "2026-12-17T19:01:04+09:00",
       "scopeNote": "KBS 공식 공개방청 목록에서 확인한 회차입니다.",
       "categoryCheckedAt": "2026-12-17T19:01:04+09:00",
@@ -31614,7 +31614,7 @@ window.GUIDE_UPDATES = {
       "posterSourceUrl": "https://event.kbs.co.kr/",
       "posterMediaKind": "program-art",
       "otherTypes": [
-        "????????"
+        "공개녹화·라디오"
       ]
     },
     {
@@ -31660,11 +31660,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:46+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:46+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261012/20261012-60589.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/60589"
     },
@@ -31711,11 +31711,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:46+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:46+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26011605_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26011605"
     },
@@ -31762,11 +31762,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:35:13+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:35:13+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26013136_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26013136"
     },
@@ -31813,11 +31813,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:47+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015949_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015949"
     },
@@ -31864,11 +31864,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:47+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015950_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015950"
     },
@@ -31915,11 +31915,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:35:20+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:35:20+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015880_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015880"
     },
@@ -31966,11 +31966,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:48+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:48+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017346_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017346"
     },
@@ -32017,11 +32017,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:48+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:48+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26014308_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26014308"
     },
@@ -32068,11 +32068,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:49+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:49+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016461_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26016461"
     },
@@ -32119,11 +32119,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:49+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:49+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016685_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26016685"
     },
@@ -32170,11 +32170,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:50+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:50+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017409_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017409"
     },
@@ -32221,11 +32221,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:35:05+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:35:05+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017508_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017508"
     },
@@ -32272,11 +32272,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:35:06+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:35:06+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017757_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017757"
     },
@@ -32323,11 +32323,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:50+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:50+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016999_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26016999"
     },
@@ -32374,11 +32374,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:51+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:51+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017278_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017278"
     },
@@ -32425,11 +32425,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:51+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:51+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017442_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017442"
     },
@@ -32476,11 +32476,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:41:02+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:41:02+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261204/20261204-61368.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61368"
     },
@@ -32527,11 +32527,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:39:44+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:39:44+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261202/20261202-61454.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61454"
     },
@@ -32578,11 +32578,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:41:01+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:41:01+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261211/20261211-61560.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61560"
     },
@@ -32596,7 +32596,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-12-19",
       "endDate": "2026-12-20",
-      "dateText": "2026년 12월 19일(토) / 20일(일)",
+      "dateText": "2026년 12월 19일(토) 15:00 / 20일(일) 15:00",
       "placeText": "인천 남동체육관 · 인천",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -32607,8 +32607,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 12월 19일(토) / 20일(일)"
+          "label": "공연일시",
+          "value": "2026년 12월 19일(토) 15:00 / 20일(일) 15:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -32629,11 +32629,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:34:40+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:34:40+09:00",
       "posterUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/10/20261006194142b512aee4-7900-46a2-b03d-484a806fb8af.jpg",
       "posterSourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214039"
     },
@@ -32647,7 +32647,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2027-01-16",
       "endDate": "2027-01-17",
-      "dateText": "2027년 1월 16일(토) / 17일(일)",
+      "dateText": "2027년 1월 16일(토) 15:00 / 17일(일) 15:00",
       "placeText": "부산 벡스코 제1전시장 3홀 · 부산",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -32658,8 +32658,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2027년 1월 16일(토) / 17일(일)"
+          "label": "공연일시",
+          "value": "2027년 1월 16일(토) 15:00 / 17일(일) 15:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -32680,11 +32680,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/20261102151019d8792af5-53c9-4f92-9bab-e9a6231306f2.jpg",
       "posterSourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214232"
     },
@@ -32731,11 +32731,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:52+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:52+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261104/20261104-60989.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/60989"
     },
@@ -32782,11 +32782,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:52+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:52+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261118/20261118-61235.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61235"
     },
@@ -32833,11 +32833,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:52+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:52+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261123/20261123-61267.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61267"
     },
@@ -32851,7 +32851,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2027-01-09",
       "endDate": "2027-01-10",
-      "dateText": "2027년 1월 9일(토) / 10일(일)",
+      "dateText": "2027년 1월 9일(토) 17:00 / 10일(일) 16:00",
       "placeText": "경북대학교 글로벌플라자 대강당 · 대구",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -32862,8 +32862,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2027년 1월 9일(토) / 10일(일)"
+          "label": "공연일시",
+          "value": "2027년 1월 9일(토) 17:00 / 10일(일) 16:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -32884,11 +32884,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:45+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:45+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261130/20261130-61380.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61380"
     },
@@ -32902,7 +32902,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2027-01-30",
       "endDate": "2027-01-31",
-      "dateText": "2027년 1월 30일(토) / 31일(일)",
+      "dateText": "2027년 1월 30일(토) 17:00 / 31일(일) 16:00",
       "placeText": "KBS부산홀 · 부산",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -32913,8 +32913,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2027년 1월 30일(토) / 31일(일)"
+          "label": "공연일시",
+          "value": "2027년 1월 30일(토) 17:00 / 31일(일) 16:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -32935,11 +32935,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:45+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:45+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261204/20261204-61487.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61487"
     },
@@ -32953,7 +32953,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-12-25",
       "endDate": "2026-12-26",
-      "dateText": "2026년 12월 25일(금) / 26일(토)",
+      "dateText": "2026년 12월 25일(금) 17:00 / 26일(토) 15:00",
       "placeText": "대구 엑스코 5층 컨벤션홀 · 대구",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -32964,8 +32964,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 12월 25일(금) / 26일(토)"
+          "label": "공연일시",
+          "value": "2026년 12월 25일(금) 17:00 / 26일(토) 15:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -32986,11 +32986,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:44+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:44+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261124/20261124-61224.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61224"
     },
@@ -33004,7 +33004,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2027-01-30",
       "endDate": "2027-01-31",
-      "dateText": "2027년 1월 30일(토) / 31일(일)",
+      "dateText": "2027년 1월 30일(토) 17:00 / 31일(일) 15:00",
       "placeText": "충남대학교 정심화국제문화회관 정심화홀 · 대전",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -33015,8 +33015,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2027년 1월 30일(토) / 31일(일)"
+          "label": "공연일시",
+          "value": "2027년 1월 30일(토) 17:00 / 31일(일) 15:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -33037,11 +33037,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:45+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:45+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261202/20261202-61396.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61396"
     },
@@ -33055,7 +33055,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2027-02-13",
       "endDate": "2027-02-14",
-      "dateText": "2027년 2월 13일(토) / 14일(일)",
+      "dateText": "2027년 2월 13일(토) 17:00 / 14일(일) 15:00",
       "placeText": "한국소리문화의전당 모악당 · 전북",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -33066,8 +33066,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2027년 2월 13일(토) / 14일(일)"
+          "label": "공연일시",
+          "value": "2027년 2월 13일(토) 17:00 / 14일(일) 15:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -33088,11 +33088,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261208/20261208-61493.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61493"
     },
@@ -33106,7 +33106,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2027-02-27",
       "endDate": "2027-02-28",
-      "dateText": "2027년 2월 27일(토) / 28일(일)",
+      "dateText": "2027년 2월 27일(토) 17:00 / 28일(일) 15:00",
       "placeText": "벡스코 오디토리움 · 부산",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -33117,8 +33117,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2027년 2월 27일(토) / 28일(일)"
+          "label": "공연일시",
+          "value": "2027년 2월 27일(토) 17:00 / 28일(일) 15:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -33139,11 +33139,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261214/20261214-61579.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61579"
     },
@@ -33190,11 +33190,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:39:43+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:39:43+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261130/20261130-61402.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61402"
     },
@@ -33241,11 +33241,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:39:43+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:39:43+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261130/20261130-61406.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61406"
     },
@@ -33292,11 +33292,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:53+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:53+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261125/20261125-60672.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/60672"
     },
@@ -33310,7 +33310,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-12-26",
       "endDate": "2026-12-26",
-      "dateText": "2026년 12월 26일(토)",
+      "dateText": "2026년 12월 26일(토) 17:00",
       "placeText": "안산문화예술의전당 달맞이극장 · 경기",
       "ageText": "초등학생 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -33321,8 +33321,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 12월 26일(토)"
+          "label": "공연일시",
+          "value": "2026년 12월 26일(토) 17:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -33343,11 +33343,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261030/20261030-60926.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/60926"
     },
@@ -33361,7 +33361,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2027-01-31",
       "endDate": "2027-01-31",
-      "dateText": "2027년 1월 31일(일)",
+      "dateText": "2027년 1월 31일(일) 18:00",
       "placeText": "평택아트센터 대공연장 · 경기",
       "ageText": "초등학생 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -33372,8 +33372,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2027년 1월 31일(일)"
+          "label": "공연일시",
+          "value": "2027년 1월 31일(일) 18:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -33394,11 +33394,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261214/20261214-61570.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61570"
     },
@@ -33412,7 +33412,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-12-20",
       "endDate": "2026-12-20",
-      "dateText": "2026년 12월 20일(일)",
+      "dateText": "2026년 12월 20일(일) 19:00",
       "placeText": "영천시민회관 스타홀 · 경북",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -33423,8 +33423,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 12월 20일(일)"
+          "label": "공연일시",
+          "value": "2026년 12월 20일(일) 19:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -33445,11 +33445,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261029/20261029-60905.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/60905"
     },
@@ -33463,7 +33463,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-12-23",
       "endDate": "2026-12-23",
-      "dateText": "2026년 12월 23일(수)",
+      "dateText": "2026년 12월 23일(수) 20:00",
       "placeText": "부산 영화의전당 하늘연극장 · 부산",
       "ageText": "8세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
@@ -33474,8 +33474,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 12월 23일(수)"
+          "label": "공연일시",
+          "value": "2026년 12월 23일(수) 20:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -33496,11 +33496,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261030/20261030-60922.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/60922"
     },
@@ -33547,11 +33547,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:53+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:53+09:00",
       "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_6/PSJ_OPEN_1026.jpg",
       "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66325"
     },
@@ -33598,11 +33598,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:54+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:54+09:00",
       "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_10/2026-27_psj_open_1110.jpg",
       "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66476"
     },
@@ -33649,11 +33649,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:55+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:55+09:00",
       "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_4/sj_open1123.jpg",
       "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66609"
     },
@@ -33700,11 +33700,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:55+09:00",
       "concertTypes": [
         "트로트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:55+09:00",
       "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_9/dj_open_1214.jpg",
       "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66786"
     },
@@ -33729,8 +33729,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 11월 28일(토) ~ 2027년 1월 3일(일)"
+          "label": "공연일시",
+          "value": "수·목·금 19:30 / 토 15:00 · 19:00 / 일 14:00 · 공연 시간은 날짜마다 다를 수 있습니다 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -33751,11 +33751,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26007874_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26007874"
     },
@@ -33802,11 +33802,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:56+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:56+09:00",
       "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_7/pst_0928.jpg",
       "posterSourceUrl": "https://www.ticketlink.co.kr/product/65943"
     },
@@ -33853,11 +33853,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:56+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:56+09:00",
       "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_1/ooo_open1006.jpg",
       "posterSourceUrl": "https://www.ticketlink.co.kr/product/66099"
     },
@@ -33904,11 +33904,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:56+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:56+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015968_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015968"
     },
@@ -33922,7 +33922,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2027-01-09",
       "endDate": "2027-01-10",
-      "dateText": "2027년 1월 9일(토) ~ 10일(일)",
+      "dateText": "2027년 1월 9일(토)~10일(일) 11:00 / 13:30 / 15:30",
       "placeText": "울산문화예술회관 소공연장 · 울산",
       "ageText": "24개월 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
@@ -33933,8 +33933,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2027년 1월 9일(토) ~ 10일(일)"
+          "label": "공연일시",
+          "value": "2027년 1월 9일(토)~10일(일) 11:00 · 13:30 · 15:30 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -33955,11 +33955,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261105/20261105-61026.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61026"
     },
@@ -33973,7 +33973,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2027-01-24",
       "endDate": "2027-01-24",
-      "dateText": "2027년 1월 24일(일)",
+      "dateText": "2027년 1월 24일(일) 13:00 / 15:00 / 17:00",
       "placeText": "장안구민회관 한누리아트홀 · 경기",
       "ageText": "24개월 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
@@ -33984,8 +33984,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2027년 1월 24일(일)"
+          "label": "공연일시",
+          "value": "2027년 1월 24일(일) 13:00 · 15:00 · 17:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -34006,11 +34006,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261116/20261116-61143.jpg",
       "posterSourceUrl": "https://ticket.yes24.com/Perf/61143"
     },
@@ -34024,7 +34024,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2020-10-03",
       "endDate": "2026-12-31",
-      "dateText": "2020년 10월 3일(토) ~ 2026년 12월 31일(목)",
+      "dateText": "2026년 12월 19일(토) · 20일(일) · 25일(금) · 26일(토) · 27일(일) 13:00 / 15:00",
       "placeText": "맛있는극장 · 서울",
       "ageText": "24개월 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
@@ -34035,8 +34035,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2020년 10월 3일(토) ~ 2026년 12월 31일(목)"
+          "label": "공연일시",
+          "value": "공연일: 2026년 12월 19일(토) · 20일(일) · 25일(금) · 26일(토) · 27일(일) · 13:00 · 15:00 (하루 2회) · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -34057,11 +34057,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/20/20007770_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/20007770"
     },
@@ -34086,8 +34086,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2025년 7월 2일(수) ~ 2027년 3월 31일(수)"
+          "label": "공연일시",
+          "value": "토·일 11:00 · 14:00 · 16:00 · 1/05~3/02 화·수·목 14:00 · 16:00 · 공휴일: 12/25 11:00 · 14:00 · 16:00 · 18:00 · 2/8 11:00 · 14:00 · 16:00 · 3/1 11:00 · 14:00 · 16:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -34108,11 +34108,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/25/25009325_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/25009325"
     },
@@ -34137,8 +34137,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2025년 7월 5일(토) ~ 2027년 3월 31일(수)"
+          "label": "공연일시",
+          "value": "토·일 11:00 · 14:00 · 16:00 · 12/24(목) 16:00 · 12/25(금) 11:00 · 14:00 · 16:00 · 18:00 · 1/05~3/04 화·수·목 11:00 · 14:00 · 2/8(월)~2/9(화) 11:00 · 14:00 · 16:00 · 3/1(월) 11:00 · 14:00 · 16:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -34159,11 +34159,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/25/25009365_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/25009365"
     },
@@ -34177,7 +34177,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-03-27",
       "endDate": "2026-12-25",
-      "dateText": "2026년 3월 27일(금) ~ 12월 25일(금)",
+      "dateText": "2026년 12월 24일(목) 20:00 / 25일(금) 20:00",
       "placeText": "송도 카페와안 · 인천",
       "ageText": "만 19세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
@@ -34188,8 +34188,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 3월 27일(금) ~ 12월 25일(금)"
+          "label": "공연일시",
+          "value": "평일 20:00 / 주말 16:00 · 남은 공연일: 2026년 12월 24일(목) 20:00 · 2026년 12월 25일(금) 20:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -34210,11 +34210,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26002168_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26002168"
     },
@@ -34228,7 +34228,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-06-27",
       "endDate": "2026-12-26",
-      "dateText": "2026년 6월 27일(토) ~ 12월 26일(토)",
+      "dateText": "2026년 12월 26일(토) 11:00",
       "placeText": "가온아트홀 · 부산",
       "ageText": "전체 관람가",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
@@ -34239,8 +34239,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 6월 27일(토) ~ 12월 26일(토)"
+          "label": "공연일시",
+          "value": "2026년 12월 26일(토) 11:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -34261,11 +34261,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26008321_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26008321"
     },
@@ -34279,7 +34279,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-07-26",
       "endDate": "2026-12-27",
-      "dateText": "2026년 7월 26일(일) ~ 12월 27일(일)",
+      "dateText": "2026년 12월 27일(일) 11:00 / 13:00",
       "placeText": "아르디ys아트홀 · 경남",
       "ageText": "전체 관람가",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
@@ -34290,8 +34290,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 7월 26일(일) ~ 12월 27일(일)"
+          "label": "공연일시",
+          "value": "일요일 11:00 · 13:00 · 공연일: 2026년 7월 26일(일) · 2026년 9월 20일(일) · 2026년 11월 29일(일) · 2026년 12월 27일(일) · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -34312,11 +34312,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26008318_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26008318"
     },
@@ -34330,7 +34330,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-10-12",
       "endDate": "2027-06-30",
-      "dateText": "2026년 10월 12일(월)부터 상시 공연",
+      "dateText": "2026년 10월 12일(월) ~",
       "placeText": "매직라이브펍 · 서울",
       "ageText": "만 19세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
@@ -34341,8 +34341,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 10월 12일(월)부터 상시 공연"
+          "label": "공연일시",
+          "value": "수 19:30 / 토 16:00 / 일 14:00 · 18:00 · 오픈런 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -34363,11 +34363,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "마술"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26014367_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26014367"
     },
@@ -34414,11 +34414,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:03:57+09:00",
       "concertTypes": [
         "토크 콘서트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:03:57+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26013469_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26013469"
     },
@@ -34432,7 +34432,7 @@ window.GUIDE_UPDATES = {
       "checkDate": "2026-12-18",
       "startDate": "2026-12-19",
       "endDate": "2026-12-19",
-      "dateText": "2026년 12월 19일(토)",
+      "dateText": "2026년 12월 19일(토) 19:00",
       "placeText": "KBS창원홀 · 경남",
       "ageText": "만 15세 이상 관람가능",
       "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 토크 콘서트입니다.",
@@ -34443,8 +34443,8 @@ window.GUIDE_UPDATES = {
       "scheduleNote": "모두 한국 시각입니다.",
       "schedule": [
         {
-          "label": "공연",
-          "value": "2026년 12월 19일(토)"
+          "label": "공연일시",
+          "value": "2026년 12월 19일(토) 19:00 · 한국 시각"
         }
       ],
       "conditionsTitle": "확인된 안내와 미확인 준비물",
@@ -34465,11 +34465,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
       "concertTypes": [
         "토크 콘서트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015183_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015183"
     },
@@ -34516,11 +34516,11 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:35:12+09:00",
       "concertTypes": [
         "토크 콘서트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:35:12+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016703_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26016703"
     },
@@ -34567,16 +34567,220 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
-      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "verifiedAt": "2026-12-18T15:35:02+09:00",
       "concertTypes": [
         "토크 콘서트"
       ],
-      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "categoryCheckedAt": "2026-12-18T15:35:02+09:00",
       "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017743_p.gif",
       "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017743"
+    },
+    {
+      "id": "yes24-60604-jangyunjeong-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "장윤정",
+      "title": "[대구] 2026 장윤정 라이브 콘서트 [THE MASTER]",
+      "statusLabel": "예정 공연 · 대구",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-27",
+      "endDate": "2026-12-27",
+      "dateText": "2026년 12월 27일(일) 14:00 / 18:00",
+      "placeText": "대구 인터불고 호텔 컨벤션홀 · 대구",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연일시",
+          "value": "2026년 12월 27일(일) 14:00 · 18:00 · 한국 시각"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/60604"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T20:01:41+09:00",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T20:01:41+09:00",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261012/20261012-60604.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/60604"
+    },
+    {
+      "id": "yes24-61355-kimyongbin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "김용빈",
+      "title": "김용빈 전국투어 콘서트 ‘동행’ in 성남",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-10",
+      "dateText": "2027년 1월 9일(토) 17:00 / 10일(일) 15:00",
+      "placeText": "성남아트센터 오페라하우스 · 경기",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연일시",
+          "value": "2027년 1월 9일(토) 17:00 / 10일(일) 15:00 · 한국 시각"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61355"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T20:01:44+09:00",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T20:01:44+09:00",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261126/20261126-61355.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61355"
+    },
+    {
+      "id": "ticketlink-66320-parkseojin-busan-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "박서진",
+      "title": "2026-27 박서진 전국투어 콘서트 <MY NAME IS SEOJIN:갓> - 부산",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-03-06",
+      "endDate": "2027-03-07",
+      "dateText": "2027년 3월 6일(토) ~ 7일(일) · 시각 미확인",
+      "placeText": "장소 미확인 (티켓링크 공식 공지에서 추후 안내) · 부산",
+      "ageText": "8세 이상 관람가능 (미취학 아동 입장 불가)",
+      "summary": "공식 예매처 개별 원문에서 날짜가 확인된 트로트 콘서트입니다. 장소와 시각은 아직 확인되지 않았습니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연일시",
+          "value": "2027년 3월 6일(토) ~ 7일(일) · 시각 미확인"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능 (미취학 아동 입장 불가)으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "티켓링크 공식 공지",
+          "url": "https://www.ticketlink.co.kr/help/notice/66320"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 공지 원문에서 날짜를 확인했습니다. 장소와 시각은 원문에 추후 공지로 표시되어 있어 확인하지 못했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
+      "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_2/psj_open_1026.jpg",
+      "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66320"
+    },
+    {
+      "id": "ticketlink-66320-parkseojin-incheon-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "박서진",
+      "title": "2026-27 박서진 전국투어 콘서트 <MY NAME IS SEOJIN:갓> - 인천",
+      "statusLabel": "예정 공연 · 인천",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-03-27",
+      "endDate": "2027-03-28",
+      "dateText": "2027년 3월 27일(토) ~ 28일(일) · 시각 미확인",
+      "placeText": "장소 미확인 (티켓링크 공식 공지에서 추후 안내) · 인천",
+      "ageText": "8세 이상 관람가능 (미취학 아동 입장 불가)",
+      "summary": "공식 예매처 개별 원문에서 날짜가 확인된 트로트 콘서트입니다. 장소와 시각은 아직 확인되지 않았습니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연일시",
+          "value": "2027년 3월 27일(토) ~ 28일(일) · 시각 미확인"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능 (미취학 아동 입장 불가)으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "티켓링크 공식 공지",
+          "url": "https://www.ticketlink.co.kr/help/notice/66320"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 공지 원문에서 날짜를 확인했습니다. 장소와 시각은 원문에 추후 공지로 표시되어 있어 확인하지 못했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T20:01:47+09:00",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T20:01:47+09:00",
+      "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_2/psj_open_1026.jpg",
+      "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66320"
     }
   ],
-  "eventsUpdatedAt": "2026-12-17T19:01:04+09:00",
+  "eventsUpdatedAt": "2026-12-18T19:00:52+09:00",
   "broadcastGuides": [
     {
       "id": "broadcast-guide-sbs-inkigayo",
@@ -34776,7 +34980,7 @@ window.GUIDE_UPDATES = {
   "broadcastGuideUnverified": [],
   "coverage": {
     "eventStatus": "partial",
-    "eventCheckedAt": "2026-12-17T19:01:04+09:00",
+    "eventCheckedAt": "2026-12-18T19:00:52+09:00",
     "eventScope": "2026-11-21 네이버 연극 진행중(ingplan, u8=000002) 목록 u7=0..52 실제 조회(53페이지 모두 성공, 521행·491 unique). 오픈런 62건(정확 시작일 + 기준일, 종료일 임의생성 없음)과 신규 일반 연극 44건을 반영. 단독 콘서트를 뮤지컬 작품처럼 분류하지 않도록 서경수·차지연 장르 정정(출연자 분야는 별도 설명). 이 목록은 인기순 정렬로 호출마다 일부 순환되어 '전수'가 아니며, 미보유 항목 일부는 추가 확인이 필요합니다.",
     "eventUnverified": [
       "YES24 목록과 Weverse에서 이번에 개별 공지 본문을 확보하지 못했습니다.",
@@ -35255,8 +35459,8 @@ window.GUIDE_UPDATES = {
       "kbsApplicationPeriodsApplied": 17,
       "report": "docs/progress/2026-12-15-broadcast-full/report.md"
     },
-    "eventDailyLastCheckAt": "2026-12-17T19:01:04+09:00",
-    "eventDailyCheckNote": "2026-12-17 19:00 KST 1? ??: KBS fun.kbs.co.kr ?? ???? ???API ? kbsticket ????? ?? ??. ?? ??? ?? ?? ???? ????? ??."
+    "eventDailyLastCheckAt": "2026-12-18T19:00:52+09:00",
+    "eventDailyCheckNote": "2026-12-18 19:00 한국 시각에 KBS 공식 방청신청 목록과 API를 1회 확인했습니다. TV조선·MBC·SBS·tvN STORY·EBS·JTBC와 예매처의 같은 날 신규 공고는 확인하지 못했습니다. 19:00 이전 다른 작업으로 추가된 행사는 확인 시각을 바꾸지 않고 그대로 두었습니다."
   },
   "discoveryCheckedAt": "2026-12-15T22:29:57+09:00",
   "discoveryCoverage": {
