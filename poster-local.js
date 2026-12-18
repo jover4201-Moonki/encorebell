@@ -52,10 +52,6 @@ window.GUIDE_POSTER_LOCALS = {
     "local": "assets/posters/14102ed25b6832cc.jpg",
     "source": "https://img.tvchosun.com/upload_img/broad_image/2026042217382040525344113808967.jpg"
   },
-  "discovery-tvchosun-misstrot4you-board": {
-    "local": "assets/posters/2c9223b72f992ec1.jpg",
-    "source": "https://img.tvchosun.com/upload_img/broad_image/2026051117475542167519554239764.jpg"
-  },
   "discovery-tvchosun-trotkitchen": {
     "local": "assets/posters/4753b860f1c2d788.jpg",
     "source": "https://img.tvchosun.com/upload_img/broad_image/2026092210221711484637262686176.jpg"

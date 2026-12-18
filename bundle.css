@@ -15367,17 +15367,17 @@ html[data-color-mode] .home-top-rated-note {
   }
 }
 /* ==== p1-features.css ==== */
-/* ============================================================================
-   2026-12-17 P1 기능 레이어 (p0-features.css 뒤에 로드)
-   - 주제별 묶음: 홈 빠른 칩 줄의 주제 칩 + 주요 일정 화면 상단 주제 카드
-   - 알림 설정: 실제로 바뀐 내용만 안내하고 누르면 해당 공연으로 이동 안내
+﻿/* ============================================================================
+   2026-12-17 P1 湲곕뒫 ?덉씠??(p0-features.css ?ㅼ뿉 濡쒕뱶)
+   - 二쇱젣蹂?臾띠쓬: ??鍮좊Ⅸ 移?以꾩쓽 二쇱젣 移?+ 二쇱슂 ?쇱젙 ?붾㈃ ?곷떒 二쇱젣 移대뱶
+   - ?뚮┝ ?ㅼ젙: ?ㅼ젣濡?諛붾??댁슜留??덈궡?섍퀬 ?꾨Ⅴ硫??대떦 怨듭뿰?쇰줈 ?대룞 ?덈궡
    ============================================================================ */
 
 html[data-color-mode] [hidden] {
   display: none !important;
 }
 
-/* ---- 홈 빠른 칩 줄: 주제별 묶음 칩 ---- */
+/* ---- ??鍮좊Ⅸ 移?以? 二쇱젣蹂?臾띠쓬 移?---- */
 html[data-color-mode] .quick-filter-divider {
   flex: none;
   width: 1px;
@@ -15394,7 +15394,7 @@ html[data-color-mode] .quick-filter-chip.topic-chip.is-active {
   color: var(--td-on-accent);
 }
 
-/* ---- 주요 일정 화면: 주제별 묶음 카드 ---- */
+/* ---- 二쇱슂 ?쇱젙 ?붾㈃: 二쇱젣蹂?臾띠쓬 移대뱶 ---- */
 html[data-color-mode] .topic-collections {
   margin: 0 0 18px;
   padding: 14px;
@@ -15464,7 +15464,7 @@ html[data-color-mode] .topic-card-count {
   color: var(--td-accent-strong);
 }
 
-/* ---- 알림 설정: 알림 받는 내용 안내 ---- */
+/* ---- ?뚮┝ ?ㅼ젙: ?뚮┝ 諛쏅뒗 ?댁슜 ?덈궡 ---- */
 html[data-color-mode] .push-guide {
   margin: 10px 0 12px;
   padding: 11px 13px;
@@ -15516,9 +15516,9 @@ html[data-color-mode][data-reduce-motion="true"] .topic-card {
 }
 
 /* ============================================================================
-   2026-12-18 E묶음(새 기능): 관심 설정·관심 공연 줄 + 다녀온 공연 기록
-   - 홈 목록(#home-event-list)은 그리드이므로 관심 공연 줄은 전체 폭을 씁니다.
-   - 카드 클릭은 상세로 이동하고, 찜 별은 목록 카드와 같은 방식으로 동작합니다.
+   2026-12-18 E臾띠쓬(??湲곕뒫): 愿???ㅼ젙쨌愿??怨듭뿰 以?+ ?ㅻ???怨듭뿰 湲곕줉
+   - ??紐⑸줉(#home-event-list)? 洹몃━?쒖씠誘濡?愿??怨듭뿰 以꾩? ?꾩껜 ??쓣 ?곷땲??
+   - 移대뱶 ?대┃? ?곸꽭濡??대룞?섍퀬, 李?蹂꾩? 紐⑸줉 移대뱶? 媛숈? 諛⑹떇?쇰줈 ?숈옉?⑸땲??
    ============================================================================ */
 html[data-color-mode] .home-interest {
   grid-column: 1 / -1;
@@ -15604,7 +15604,7 @@ html[data-color-mode] .home-interest-edit-btn:focus-visible {
   filter: brightness(1.05);
 }
 
-/* 관심 설정 칸(내 목록) */
+/* 愿???ㅼ젙 移???紐⑸줉) */
 html[data-color-mode] .saved-interest-group .interest-field {
   margin-top: 10px;
 }
@@ -15642,7 +15642,7 @@ html[data-color-mode] .interest-chip:focus-visible {
   border-color: var(--td-accent, #ff7629);
 }
 
-/* 다녀온 공연 기록(상세 본문) */
+/* ?ㅻ???怨듭뿰 湲곕줉(?곸꽭 蹂몃Ц) */
 html[data-color-mode] .detail-visited-row {
   margin: 12px 0;
 }
@@ -15796,7 +15796,7 @@ html[data-color-mode] .visited-delete-btn {
   cursor: pointer;
 }
 
-/* 다녀온 공연 묶음(내 목록) */
+/* ?ㅻ???怨듭뿰 臾띠쓬(??紐⑸줉) */
 html[data-color-mode] .saved-visited-head {
   display: flex;
   flex-wrap: wrap;
@@ -15830,7 +15830,7 @@ html[data-color-mode] .saved-visited-item .visited-form {
   margin-top: 10px;
   flex-basis: 100%;
 }
-/* 다녀온 공연 기록의 '지우기'는 목록 찜의 지우기와 달리 손가락으로 누르기 편하게 44px 높이를 보장합니다. */
+/* ?ㅻ???怨듭뿰 湲곕줉??'吏?곌린'??紐⑸줉 李쒖쓽 吏?곌린? ?щ━ ?먭??쎌쑝濡??꾨Ⅴ湲??명븯寃?44px ?믪씠瑜?蹂댁옣?⑸땲?? */
 html[data-color-mode] .saved-visited-item .saved-remove-btn {
   min-height: 44px;
   min-width: 44px;
@@ -15841,6 +15841,117 @@ html[data-color-mode] .saved-visited-item .saved-remove-btn {
   html[data-color-mode] .home-interest-item {
     width: 148px;
   }
+}
+
+/* ---------- 2026-12-18 A: 가는 날·알림 구역 ---------- */
+html[data-color-mode] .detail-visit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+html[data-color-mode] .detail-visit-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+html[data-color-mode] .detail-visit-note {
+  font-size: 13px;
+  opacity: 0.85;
+}
+html[data-color-mode] .detail-visit-select,
+html[data-color-mode] .detail-visit-time-select,
+html[data-color-mode] .saved-visit-select {
+  min-height: 38px;
+  font-size: 13px;
+  padding: 0 8px;
+  border-radius: 10px;
+}
+html[data-color-mode] .detail-visit-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+html[data-color-mode] .saved-visit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+html[data-color-mode] .saved-visit-text {
+  font-size: 12.5px;
+  opacity: 0.85;
+}
+html[data-color-mode] .reminder-section .reminder-section-note {
+  font-size: 13px;
+  opacity: 0.85;
+  margin: 4px 0 10px;
+}
+html[data-color-mode] .reminder-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px 16px;
+  margin: 8px 0;
+}
+html[data-color-mode] .reminder-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 13px;
+}
+html[data-color-mode] .reminder-toggle-master {
+  font-weight: 700;
+}
+html[data-color-mode] .reminder-check {
+  width: 20px;
+  height: 20px;
+}
+html[data-color-mode] .reminder-status {
+  min-height: 18px;
+  font-size: 12.5px;
+  margin: 4px 0;
+}
+html[data-color-mode] .reminder-exact-prompt {
+  margin: 6px 0 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(201, 162, 94, 0.14);
+}
+html[data-color-mode] .reminder-exact-text {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+html[data-color-mode] .reminder-exact-open {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background: #C9A25E;
+  color: #0B0B0D;
+}
+html[data-color-mode="light"] .reminder-exact-open {
+  color: #FFFFFF;
+  background: #B8893F;
+}
+html[data-color-mode] .reminder-list-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 8px 0 4px;
+}
+html[data-color-mode] .reminder-item .reminder-item-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+html[data-color-mode] .reminder-item .reminder-item-when {
+  font-size: 12.5px;
+  opacity: 0.8;
+  margin: 2px 0 0;
 }
 /* ==== app-update.css ==== */
 /* 2026-12-17 앱 파일 자동 업데이트 안내 창 (안드로이드 앱 전용) */

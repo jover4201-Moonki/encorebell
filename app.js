@@ -29,6 +29,7 @@
 //   src/app/14-p0-tools.js
 //   src/app/14-p1-tools.js
 //   src/app/14-ratings.js
+//   src/app/14-reminders.js
 //   src/app/14-saved.js
 //   src/app/14-stage.js
 //   src/app/15-init.js
@@ -85,6 +86,30 @@
       map[part.type] = part.value;
     });
     return map.year + "-" + map.month + "-" + map.day;
+  }
+
+  // ISO/ms 시각(UTC 등)을 한국 시각 'YYYY-MM-DD'로 바꿉니다. 해석 불가면 "".
+  function kstIsoFromInstant(value) {
+    var d = value instanceof Date ? value : new Date(value);
+    if (isNaN(d.getTime())) {
+      return "";
+    }
+    return kstIsoFromDate(d);
+  }
+
+  // ISO/ms 시각을 한국 시각 'HH:MM'으로 바꿉니다. 해석 불가면 "".
+  function kstClockFromInstant(value) {
+    var d = value instanceof Date ? value : new Date(value);
+    if (isNaN(d.getTime())) {
+      return "";
+    }
+    var parts = KST_DATETIME_FORMATTER.formatToParts(d);
+    var map = {};
+    parts.forEach(function (part) {
+      map[part.type] = part.value;
+    });
+    var hour = map.hour === "24" ? "00" : map.hour;
+    return hour + ":" + map.minute;
   }
 
   // 한국 시각 기준 시:분:초를 채운 시각 포맷터(확인 시각 원본 시분초 표시용).
@@ -291,7 +316,7 @@
   // 날짜 토큰 하나를 읽습니다. 연도가 없는 '11월 20일'은 defaultYear가 있을 때만 해석합니다.
   function bookingParseDateToken(text, defaultYear) {
     var value = String(text || "");
-    var m = value.match(/^(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\([^)]*\))?(?:\s*(?:(?:오전|오후)\s*)?\d{1,2}\s*(?::\s*\d{2}|시(?:\s*\d{1,2}\s*분)?))?/);
+    var m = value.match(/^(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*(?:\([^)]*\))?(?:\s*(?:(?:오전|오후)\s*)?\d{1,2}\s*(?::\s*\d{2}|시(?:\s*\d{1,2}\s*분)?))?/);
     var year;
     var month;
     var day;
@@ -311,7 +336,7 @@
           minutes = bookingMinutes(Number(m[4]), Number(m[5]));
         }
       } else if (defaultYear) {
-        m = value.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\([^)]*\))?(?:\s*(?:(?:오전|오후)\s*)?\d{1,2}\s*(?::\s*\d{2}|시(?:\s*\d{1,2}\s*분)?))?/);
+        m = value.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*(?:\([^)]*\))?(?:\s*(?:(?:오전|오후)\s*)?\d{1,2}\s*(?::\s*\d{2}|시(?:\s*\d{1,2}\s*분)?))?/);
         if (!m) {
           return null;
         }
@@ -812,6 +837,9 @@
   // entries: [{ uid, date, endDate?, time?, durationMinutes?, summary, description?, location?, url?, alarmMinutes?, alarm? }]
   // 날짜만 있으면 종일 일정(VALUE=DATE), 시간이 있으면 한국 시각을 UTC로 바꿔 저장합니다.
   // 알림은 기본적으로 종일 일정은 15시간 전(전날 오전 9시 무렵), 시간 일정은 1시간 전입니다.
+  // 2026-12-18: 알림 시각은 시작 기준 앞(minutesBefore)과 뒤(minutesAfter) 분을 모두 지원합니다.
+  // alarmMinutes(alarmBefore)는 시작 전, alarmAfterMinutes 는 시작 뒤 분입니다(둘 다 없으면 위 기본값).
+  // 뒤쪽(예: 종일 일정을 당일 오전 9시에 알리기)은 alarmAfterOnly=true 로 TRIGGER:PT9H 를 씁니다.
   function buildCalendarIcs(entries, stampInput) {
     if (!Array.isArray(entries) || entries.length === 0) {
       return "";
@@ -861,14 +889,30 @@
         lines.push("URL:" + String(entry.url).trim().replace(/[\r\n]/g, ""));
       }
       if (entry.alarm !== false) {
-        var alarmMinutes = Number(entry.alarmMinutes);
-        if (!isFinite(alarmMinutes) || alarmMinutes < 0) {
-          alarmMinutes = time ? 60 : 15 * 60;
+        var trigger = "";
+        if (entry.alarmAfterOnly === true) {
+          // 종일 일정을 시작 시각(그날 00:00) 이후 특정 시각에 알리기 위해 TRIGGER:PT9H 처럼 씁니다.
+          var afterOnly = Number(entry.alarmAfterMinutes);
+          if (!isFinite(afterOnly) || afterOnly < 0) {
+            afterOnly = 9 * 60;
+          }
+          trigger = "+" + icsDuration(afterOnly);
+        } else {
+          var alarmAfter = Number(entry.alarmAfterMinutes);
+          if (isFinite(alarmAfter) && alarmAfter > 0) {
+            trigger = "+" + icsDuration(alarmAfter);
+          } else {
+            var alarmMinutes = Number(entry.alarmMinutes);
+            if (!isFinite(alarmMinutes) || alarmMinutes < 0) {
+              alarmMinutes = time ? 60 : 15 * 60;
+            }
+            trigger = "-" + icsDuration(alarmMinutes);
+          }
         }
         lines.push("BEGIN:VALARM");
         lines.push("ACTION:DISPLAY");
         lines.push("DESCRIPTION:" + icsEscapeText(entry.summary || ""));
-        lines.push("TRIGGER:-" + icsDuration(alarmMinutes));
+        lines.push("TRIGGER:" + trigger);
         lines.push("END:VALARM");
       }
       lines.push("END:VEVENT");
@@ -881,6 +925,1020 @@
     return lines.map(icsFoldLine).join("\r\n") + "\r\n";
   }
 
+  // ---- 2026-12-18: 공연 시각·입장 시각 읽기(자료의 공식 원문 글만 사용, 추정 금지) ----
+  // schedule 행에서 '공연/방청일시'처럼 공연 시각을 적은 행만 봅니다.
+  var SHOW_TIME_LABEL = /공연\s*(?:일시|시간|기간)|공연$|방청\s*(?:일시|시간)|행사\s*일정|팬미팅|팬콘|팬콘서트|정규\s*상연\s*시간|상연\s*시간/;
+  // 입장 시각은 공식 원문에 '입장 시작/객석 입장/티켓 배부 후 입장/입장 개시'로 분명히 적힌 것만 읽습니다.
+  var DOORS_TIME_LABEL = /입장\s*시작|객석\s*입장|티켓\s*배부\s*후\s*입장|입장\s*개시|입장\s*시각/;
+
+  // "14:00", "오후 2시 30분", "19:00", "7:30PM", "6PM", "6 p.m." 같은 문자열에서
+  // 시각 후보를 뽑습니다(위치 정보 포함). 시각이 아닌 숫자("2시간", "24시간")와
+  // 시간 범위의 끝 시각("14:00~15:30"의 15:30)은 넣지 않습니다.
+  // 반환: [{ clock: "19:30", index: 12, end: 17 }] — index 는 원문에서의 위치입니다.
+  var CLOCK_MERIDIEM = "(오전|오후|밤|저녁|AM|PM|am|pm|A\\.M\\.|P\\.M\\.|a\\.m\\.|p\\.m\\.)";
+  function readClockMatches(text) {
+    var value = String(text || "");
+    var out = [];
+    // 1) 한글식: "오후 2시 30분", "19:00", "14시"
+    var reKorean = new RegExp(
+      "(오전|오후|밤|저녁)?\\s*(\\d{1,2})\\s*(?::\\s*(\\d{2})|시(?:\\s*(\\d{1,2})\\s*분)?)",
+      "g"
+    );
+    var m;
+    while ((m = reKorean.exec(value)) !== null) {
+      var hour = Number(m[2]);
+      var minute = m[3] ? Number(m[3]) : (m[4] ? Number(m[4]) : 0);
+      var meridiem = m[1] || "";
+      var end = m.index + m[0].length;
+      // 바로 뒤에 영문 오전·오후 표기(7:30PM)가 있으면 영문식이 잡도록 넘깁니다.
+      if (!m[1] && /^\s*[AaPp]\.?[Mm]\.?/.test(value.slice(end))) {
+        reKorean.lastIndex = m.index + 1;
+        continue;
+      }
+      var push = buildClockMatch(value, hour, minute, meridiem, m.index, end);
+      if (push) {
+        out.push(push);
+      }
+    }
+    // 2) 영문식: "7:30PM", "6PM", "6 p.m." — 콜론이 없거나 영문 표기가 붙은 것만(중복 방지).
+    var reEnglish = new RegExp(
+      "(\\d{1,2})\\s*(?::\\s*(\\d{2}))?\\s*" + CLOCK_MERIDIEM,
+      "g"
+    );
+    while ((m = reEnglish.exec(value)) !== null) {
+      var h2 = Number(m[1]);
+      var min2 = m[2] ? Number(m[2]) : 0;
+      var mer2 = m[3] || "";
+      var end2 = m.index + m[0].length;
+      var push2 = buildClockMatch(value, h2, min2, mer2, m.index, end2);
+      if (!push2) {
+        continue;
+      }
+      // 같은 자리를 한글식이 이미 잡았으면 넣지 않습니다.
+      var dup = false;
+      for (var i = 0; i < out.length; i += 1) {
+        if (out[i].index === push2.index || (out[i].start === push2.start && out[i].end === push2.end)) {
+          dup = true;
+          break;
+        }
+      }
+      if (!dup) {
+        out.push(push2);
+      }
+    }
+    out.sort(function (a, b) {
+      return a.index - b.index;
+    });
+    return out;
+  }
+
+  function buildClockMatch(value, hour, minute, meridiem, index, end) {
+    var mer = String(meridiem || "").replace(/\./g, "").toLowerCase();
+    var pm = mer === "오후" || mer === "밤" || mer === "저녁" || mer === "pm";
+    var am = mer === "오전" || mer === "am";
+    if (pm && hour < 12) {
+      hour += 12;
+    }
+    if (am && hour === 12) {
+      hour = 0;
+    }
+    if (hour > 23 || minute > 59) {
+      return null;
+    }
+    // "2시간", "24시간"처럼 '시간'이 붙은 숫자는 시각이 아닙니다.
+    var tail = value.slice(end, end + 2);
+    var head = value.slice(Math.max(0, index - 1), index);
+    var hasColon = /:/.test(value.slice(index, end));
+    if (!hasColon) {
+      if (/시간|일|개월|주/.test(tail)) {
+        return null;
+      }
+      if (/[\d:]/.test(head)) {
+        return null;
+      }
+      // "12월 25일"의 숫자를 시각으로 잘못 읽지 않도록, 시각 표시(시/오전/오후/AM/PM)가 있어야 합니다.
+      if (!/시\s*$|시\s*\d|오전|오후|밤|저녁|[AaPp]\.?[Mm]/.test(value.slice(index, end))) {
+        return null;
+      }
+    }
+    // 시간 범위의 끝 시각은 시작 시각이 아니므로 넣지 않습니다("14:00~15:30").
+    if (/[~∼–—-]\s*$/.test(value.slice(Math.max(0, index - 3), index))) {
+      return null;
+    }
+    var clock = (hour < 10 ? "0" : "") + hour + ":" + (minute < 10 ? "0" : "") + minute;
+    return { clock: clock, index: index, start: index, end: end };
+  }
+
+  // "14:00", "오후 2시 30분", "19:00", "7:30PM" 같은 문자열에서 HH:MM 만 뽑습니다.
+  function readClockTimes(text) {
+    var out = [];
+    readClockMatches(text).forEach(function (item) {
+      if (out.indexOf(item.clock) === -1) {
+        out.push(item.clock);
+      }
+    });
+    return out;
+  }
+
+  // 날짜 토막("12월 27일 (일)", "12/25(금)", "19일(토)", "2027-01-01(금)")을 위치와 함께 뽑습니다.
+  // 월·해가 생략된 날짜는 앞서 나온 연·월을 이어받습니다(12/31 → 1/1도 맞음).
+  // 반환: [{ iso, index, end, hasTime }] — index 순서대로.
+  function readDateTokenMatches(text, defaultYear, eventStartIso, eventEndIso) {
+    var value = String(text || "");
+    var out = [];
+    // 앞뒤가 숫자·콜론이면 날짜로 보지 않습니다("18:00 / 26"에서 "00 / 26"을 막음).
+    var re =
+      /(?<![\d:])(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*일?|(?<![\d:])(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\s*(?:\(([일월화수목금토])\))?|(?<![\d:])(\d{1,2})\s*일(?!\s*[:;\d])/g;
+    var m;
+    var ctxYear = Number(defaultYear) || 0;
+    var ctxMonth = 0;
+    var ctxDay = 0;
+    while ((m = re.exec(value)) !== null) {
+      var year;
+      var month;
+      var day;
+      var kind;
+      var statedWeekday = -1;
+      if (m[1]) {
+        year = Number(m[1]);
+        month = Number(m[2]);
+        day = Number(m[3]);
+        kind = "full";
+      } else if (m[4]) {
+        month = Number(m[4]);
+        day = Number(m[5]);
+        kind = "short";
+        if (m[6]) {
+          statedWeekday = weekdayIndexOfToken(m[6]);
+        }
+      } else if (m[7]) {
+        month = ctxMonth;
+        day = Number(m[7]);
+        kind = "dayonly";
+      } else {
+        continue;
+      }
+      // 짧은 날짜는 월·일 순서가 바뀌었을 수 있으니(12/25 vs 25/12) 보정합니다.
+      if ((kind === "short" || kind === "dayonly") && month > 12 && day <= 12) {
+        var swap = month;
+        month = day;
+        day = swap;
+      }
+      if (kind === "dayonly" && ctxMonth) {
+        // "20일"처럼 앞 날짜의 연·월을 그대로 이어받습니다.
+        year = ctxYear;
+        // 앞 날짜보다 날짜 숫자가 작으면 해가 바뀐 것으로 봅니다(12/31 → 1/1 은 월도 바뀜).
+        if (ctxDay && day < ctxDay && ctxMonth === 12) {
+          year = ctxYear + 1;
+        }
+      } else if (kind !== "full") {
+        year = resolveShortDateYear(month, day, ctxYear || defaultYear, eventStartIso, eventEndIso, statedWeekday);
+      }
+      if (!year || !month || !day || month > 12 || day > 31) {
+        continue;
+      }
+      var iso = year + "-" + bookingTwo(month) + "-" + bookingTwo(day);
+      if (!isIsoDate(iso)) {
+        continue;
+      }
+      if (kind === "full" || kind === "short") {
+        ctxYear = year;
+        ctxMonth = month;
+        ctxDay = day;
+      }
+      out.push({
+        iso: iso,
+        index: m.index,
+        end: m.index + m[0].length,
+        year: year,
+        month: month,
+        day: day,
+        kind: kind
+      });
+    }
+    // 같은 위치에 겹친 것은 앞의 것만 남깁니다.
+    var dedup = [];
+    out.forEach(function (item) {
+      var last = dedup[dedup.length - 1];
+      if (last && item.index < last.end) {
+        return;
+      }
+      dedup.push(item);
+    });
+    return dedup;
+  }
+
+  // 요일 이름 → 0(일) ~ 6(토). "일요일"·"일"·"(일)" 모두.
+  function weekdayIndexOfToken(text) {
+    var v = String(text || "");
+    var map = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 };
+    var m = v.match(/([일월화수목금토])\s*요?\s*일?/);
+    if (!m) {
+      return -1;
+    }
+    return map[m[1]];
+  }
+
+  // ISO 날짜의 요일(0=일).
+  function isoWeekday(iso) {
+    var parts = String(iso).split("-");
+    return new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))).getUTCDay();
+  }
+
+  // 한 줄 안의 날짜·시각·요일 규칙을 "날짜별"로 나눕니다.
+  // 반환: { byDate: { "YYYY-MM-DD": {times:[], weekdayTimes:{}, period:{from,to,weekdayTimes:{}}} }, anyDate: bool }
+  //  - 각 시각은 바로 앞 날짜(또는 바로 앞 요일)에 묶입니다.
+  // "공연일: …" 표시 뒤에 실제 공연 날짜가 날짜로 나열되어 있으면 그 날짜들만 돌려줍니다.
+  // 이렇게 하면 "일요일 11:00 · 13:00"처럼 요일 규칙이 있어도 명시된 날짜에만 시각을 붙입니다.
+  function readListedShowDates(text, dateTokens) {
+    var value = String(text || "");
+    var marker = value.search(/공연일|공연\s*날짜|공연\s*일자/);
+    if (marker === -1) {
+      return [];
+    }
+    var out = [];
+    (dateTokens || []).forEach(function (tok) {
+      if (tok.index > marker && out.indexOf(tok.iso) === -1) {
+        out.push(tok.iso);
+      }
+    });
+    return out;
+  }
+
+  function readDateScopedTimes(text, defaultYear, fallbackIso, eventStartIso, eventEndIso) {
+    var value = String(text || "");
+    var result = {
+      byDate: {},
+      hasDateMarker: false,
+      byWeekday: {},
+      period: null
+    };
+    var matches = readClockMatches(value);
+    if (!matches.length) {
+      return result;
+    }
+    // 요일별 규칙("수·목·금 19:30 / 토 15:00·19:00")과 기간별 규칙을 함께 봅니다.
+    var weekdayRules = readWeekdayRules(value);
+    var periodRules = readPeriodWeekdayRules(value);
+    var dateTokens = readDateTokenMatches(value, defaultYear, eventStartIso, eventEndIso);
+    result.hasDateMarker = dateTokens.length > 0 || weekdayRules.length > 0 || !!periodRules;
+
+    // "공연일: 7월 26일 · 9월 20일 · …"처럼 실제 공연 날짜가 날짜로 적혀 있으면
+    // 그 날짜들만 공연일로 봅니다(요일 규칙으로 다른 날에 채우지 않음).
+    var listedShowDates = readListedShowDates(value, dateTokens);
+    result.listedShowDates = listedShowDates;
+    if (listedShowDates.length) {
+      result.hasDateMarker = true;
+    }
+    if (listedShowDates.length) {
+      matches.forEach(function (item) {
+        // 이 시각 바로 앞에 "· 날짜 · 날짜"로 이어진 공연일 목록을 모읍니다.
+        // 이미 자기 시각을 가진 날짜 앞에서 목록이 끊깁니다.
+        var chain = findListedDatesBefore(dateTokens, item.index, value, 1);
+        var targets = chain && chain.length ? chain : [];
+        if (!targets.length) {
+          // 앞에 날짜가 전혀 없으면(예: "일요일 11:00 · 13:00 · 공연일: …") 명시된 공연일 모두에 붙입니다.
+          var hadDate = false;
+          dateTokens.forEach(function (t) {
+            if (t.index < item.index) {
+              hadDate = true;
+            }
+          });
+          if (!hadDate) {
+            targets = listedShowDates.slice();
+          } else {
+            // 날짜 목록이 시각 바로 앞에 없으면(예: 목록 뒤에 시각만 나열) 명시된 공연일 모두에 붙입니다.
+            var lastDate = null;
+            dateTokens.forEach(function (t) {
+              if (t.index < item.index && (!lastDate || t.index > lastDate.index)) {
+                lastDate = t;
+              }
+            });
+            var tail = String(value).slice(lastDate ? lastDate.end : 0, item.index);
+            if (/^[\s·,、]*$/.test(tail)) {
+              targets = listedShowDates.slice();
+            }
+          }
+        }
+        targets.forEach(function (iso) {
+          if (listedShowDates.indexOf(iso) === -1) {
+            return;
+          }
+          if (!result.byDate[iso]) {
+            result.byDate[iso] = { times: [], scoped: true };
+          }
+          if (result.byDate[iso].times.indexOf(item.clock) === -1) {
+            result.byDate[iso].times.push(item.clock);
+          }
+        });
+      });
+      result.weekdayRules = [];
+      return result;
+    }
+
+    matches.forEach(function (item) {
+      // 이 시각 바로 앞(같은 줄에서 가장 가까운) 날짜를 찾습니다.
+      var owner = null;
+      for (var i = dateTokens.length - 1; i >= 0; i -= 1) {
+        if (dateTokens[i].index < item.index) {
+          owner = dateTokens[i];
+          break;
+        }
+      }
+      var slashOwner = findSlashDateBefore(value, item.index, defaultYear, dateTokens, eventStartIso, eventEndIso);
+      if (slashOwner && (!owner || slashOwner.index > owner.index)) {
+        owner = slashOwner;
+      }
+      // "12월 25일(금) ~ 26일(토) 17:00"처럼 기간 뒤에 온 시각은 그 기간의 모든 날에 적용합니다.
+      var range = findDateRangeBefore(dateTokens, item.index, value);
+      if (range && range.length > 1) {
+        // "1/05~3/02 화·수·목 14:00"처럼 기간 바로 뒤에 요일 목록이 오면
+        // 그 기간 안에서 그 요일들에만 시각을 붙입니다(기간의 모든 날이 아님).
+        var rangeDays = findRangeWeekdayDays(dateTokens, item.index, value);
+        var rangeIsos =
+          rangeDays && eventStartIso && eventEndIso
+            ? expandRangeAllYears(dateTokens, item.index, value, rangeDays, eventStartIso, eventEndIso, range)
+            : range;
+        rangeIsos.forEach(function (iso) {
+          if (rangeDays && rangeDays.indexOf(isoWeekday(iso)) === -1) {
+            return;
+          }
+          if (!result.byDate[iso]) {
+            result.byDate[iso] = { times: [], scoped: true };
+          }
+          if (result.byDate[iso].times.indexOf(item.clock) === -1) {
+            result.byDate[iso].times.push(item.clock);
+          }
+        });
+        return;
+      }
+      // "12월 19일 · 20일 · 25일 · 26일 · 13:00"처럼 날짜를 · 로 나열하고 뒤에 시각을 둔 경우,
+      // 앞에 나열된 모든 날짜에 그 시각을 적용합니다.
+      var listed = findListedDatesBefore(dateTokens, item.index, value);
+      if (listed && listed.length > 1) {
+        listed.forEach(function (iso) {
+          if (!result.byDate[iso]) {
+            result.byDate[iso] = { times: [], scoped: true };
+          }
+          if (result.byDate[iso].times.indexOf(item.clock) === -1) {
+            result.byDate[iso].times.push(item.clock);
+          }
+        });
+        return;
+      }
+      if (owner) {
+        if (!result.byDate[owner.iso]) {
+          result.byDate[owner.iso] = { times: [], scoped: true };
+        }
+        if (result.byDate[owner.iso].times.indexOf(item.clock) === -1) {
+          result.byDate[owner.iso].times.push(item.clock);
+        }
+        return;
+      }
+      // 날짜가 없으면 바로 앞 요일 규칙에 묶습니다.
+      var wRule = findWeekdayRuleBefore(weekdayRules, item.index);
+      if (wRule) {
+        wRule.times.push(item.clock);
+        return;
+      }
+      // 기간 규칙 안에서 앞에 요일 목록이 있으면 그 요일들에 붙입니다.
+      var pRule = findPeriodRuleBefore(periodRules, item.index);
+      if (pRule) {
+        pRule.times.push(item.clock);
+        return;
+      }
+      if (!fallbackIso) {
+        return;
+      }
+      if (!result.byDate[fallbackIso]) {
+        result.byDate[fallbackIso] = { times: [], scoped: false };
+      }
+      if (result.byDate[fallbackIso].times.indexOf(item.clock) === -1) {
+        result.byDate[fallbackIso].times.push(item.clock);
+      }
+    });
+    periodRules.forEach(function (rule) {
+      result.periodRules = result.periodRules || [];
+      result.periodRules.push(rule);
+    });
+    result.weekdayRules = weekdayRules;
+    return result;
+  }
+
+  // 시각 앞에서 "날짜 ~ 날짜" 형태를 찾아 그 사이 모든 날짜를 돌려줍니다.
+  //  - "12월 25일(금) ~ 26일(토)", "12/25~12/26"
+  //  - 붙어 있는 시각이 기간 전체에 적용되어야 하는지 판단할 때 씁니다.
+  function findDateRangeBefore(dateTokens, index, text) {
+    if (!dateTokens || dateTokens.length < 2) {
+      return null;
+    }
+    var before = dateTokens.filter(function (tok) {
+      return tok.index < index;
+    });
+    if (before.length < 2) {
+      return null;
+    }
+    var last = before[before.length - 1];
+    var prev = before[before.length - 2];
+    // 두 날짜 사이에 "~ / ‑ ∼" 같은 기간 표시가 있어야 기간으로 봅니다.
+    var between = String(text || "").slice(prev.end, last.index);
+    if (!/[~∼–—-]|부터|에서/.test(between)) {
+      return null;
+    }
+    return expandDateRange(prev, last, index);
+  }
+
+  // 두 날짜 토막 사이가 "~ / ‑ ∼" 로 이어졌는지 정확히 보려면 원문이 필요합니다.
+  // readDateScopedTimes 에서 원문을 넘겨받아 판단합니다.
+  function expandDateRange(prev, last, index) {
+    var a = dayNumberFromIso(prev.iso);
+    var b = dayNumberFromIso(last.iso);
+    if (!(b >= a) || b - a > 62) {
+      return null;
+    }
+    var out = [];
+    for (var d = a; d <= b; d += 1) {
+      out.push(isoFromDayNumber(d));
+    }
+    return out;
+  }
+
+  // 시각 앞에 "날짜 · 날짜 · 날짜" 처럼 나열된 날짜가 있으면 그 모두를 돌려줍니다.
+  // 나열이 끊기지 않고 시각까지 이어져야 합니다(사이에 다른 문장이 없어야 함).
+  function findListedDatesBefore(dateTokens, index, text, minCount) {
+    var need = minCount || 2;
+    if (!dateTokens || dateTokens.length < 1) {
+      return null;
+    }
+    var before = dateTokens.filter(function (tok) {
+      return tok.index < index;
+    });
+    if (before.length < 1) {
+      return null;
+    }
+    // 시각 바로 앞에서부터 거꾸로 이어지는 날짜 목록을 모읍니다.
+    // 시각이 여러 개 나열된 경우("13:00 · 15:00")도 같은 날짜 목록에 묶습니다.
+    // 단, "/" 는 다른 날짜를 잇는 구분자일 수 있으므로 시각 목록에서는 쓰지 않습니다.
+    var chain = [before[before.length - 1]];
+    for (var i = before.length - 2; i >= 0; i -= 1) {
+      var prev = before[i];
+      var next = chain[0];
+      var between = String(text || "").slice(prev.end, next.index);
+      var normalized = between.replace(/\d{1,2}\s*[:시]\s*\d{0,2}\s*분?/g, "T");
+      // "· 13:00 ·" 처럼 · 로만 이어진 경우에만 같은 목록으로 봅니다.
+      if (!/^\s*(?:\([일월화수목금토]\))?\s*(?:[·,、]\s*(?:T\s*)?){1,2}$/.test(normalized)) {
+        break;
+      }
+      chain.unshift(prev);
+    }
+    if (chain.length < need) {
+      return null;
+    }
+    // 목록과 시각 사이에는 구분 기호와 앞서 나온 다른 시각만 있어야 합니다.
+    var tail = String(text || "").slice(chain[chain.length - 1].end, index);
+    if (!/^(?:\s*\([일월화수목금토]\))?(?:\s*[·,、\s]|\d{1,2}\s*[:시]\s*\d{0,2}\s*분?)*$/.test(tail)) {
+      return null;
+    }
+    return chain.map(function (tok) {
+      return tok.iso;
+    });
+  }
+
+  // 행사 기간을 고려해 짧은 날짜("12/24")의 연도를 정합니다.
+  // 기간 안에 들어가는 연도를 먼저 쓰고, 없으면 기간 시작 연도를 씁니다.
+  // statedWeekday(0~6)가 있으면 그 요일과 맞는 연도를 우선합니다.
+  function resolveShortDateYear(month, day, fallbackYear, eventStartIso, eventEndIso, statedWeekday) {
+    var startYear = isIsoDate(eventStartIso) ? Number(String(eventStartIso).slice(0, 4)) : 0;
+    var endYear = isIsoDate(eventEndIso) ? Number(String(eventEndIso).slice(0, 4)) : startYear;
+    var years = [];
+    if (startYear) {
+      for (var y = startYear; y <= Math.max(endYear, startYear) + 1; y += 1) {
+        years.push(y);
+      }
+    }
+    if (!years.length) {
+      years.push(Number(fallbackYear) || new Date().getUTCFullYear());
+    }
+    var monthStr = bookingTwo(month);
+    var dayStr = bookingTwo(day);
+    var inRange = [];
+    var weekdayMatch = [];
+    for (var i = 0; i < years.length; i += 1) {
+      var iso = years[i] + "-" + monthStr + "-" + dayStr;
+      if (!isIsoDate(iso)) {
+        continue;
+      }
+      if (isIsoDate(eventStartIso) && isIsoDate(eventEndIso) && iso >= eventStartIso && iso <= eventEndIso) {
+        inRange.push(years[i]);
+        if (statedWeekday !== undefined && statedWeekday !== null && statedWeekday >= 0 && isoWeekday(iso) === statedWeekday) {
+          weekdayMatch.push(years[i]);
+        }
+      }
+    }
+    // 요일 표시가 맞는 연도를 가장 먼저 씁니다.
+    if (weekdayMatch.length) {
+      return weekdayMatch[0];
+    }
+    if (inRange.length) {
+      return inRange[0];
+    }
+    if (startYear) {
+      return startYear;
+    }
+    return Number(fallbackYear) || new Date().getUTCFullYear();
+  }
+
+  function dayNumberFromIso(iso) {
+    var parts = String(iso).split("-");
+    return Math.floor(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])) / 86400000);
+  }
+
+  function isoFromDayNumber(dayNum) {
+    var d = new Date(dayNum * 86400000);
+    var m = d.getUTCMonth() + 1;
+    var day = d.getUTCDate();
+    return d.getUTCFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+
+  // "12/25(금)"처럼 슬래시·점으로 쓴 짧은 날짜를 시각 앞에서 찾습니다.
+  function findSlashDateBefore(text, index, defaultYear, known, eventStartIso, eventEndIso) {
+    var hay = String(text).slice(0, index);
+    var re = /(\d{1,2})\s*[./]\s*(\d{1,2})\s*일?\s*(?:\(([일월화수목금토])\))?/g;
+    var m;
+    var found = null;
+    while ((m = re.exec(hay)) !== null) {
+      var month = Number(m[1]);
+      var day = Number(m[2]);
+      if (month > 12 && day <= 12) {
+        var sw = month;
+        month = day;
+        day = sw;
+      }
+      var stated = m[3] ? weekdayIndexOfToken(m[3]) : -1;
+      var year = resolveShortDateYear(month, day, defaultYear, eventStartIso, eventEndIso, stated);
+      var iso = year + "-" + bookingTwo(month) + "-" + bookingTwo(day);
+      if (!isIsoDate(iso)) {
+        continue;
+      }
+      found = { iso: iso, index: m.index, end: m.index + m[0].length };
+    }
+    // 긴 형태("2026년 12월 25일")와 겹치면 긴 쪽을 우선합니다.
+    known.forEach(function (tok) {
+      if (tok.index < index && (!found || tok.index > found.index)) {
+        found = { iso: tok.iso, index: tok.index, end: tok.end };
+      }
+    });
+    return found;
+  }
+
+  // "수·목·금 19:30"처럼 요일 목록 뒤에 온 시각의 요일 목록을 찾습니다.
+  //  - 시작 위치는 첫 요일 글자입니다(시각은 그 뒤).
+  //  - "(토)"처럼 괄호 안 요일은 날짜 토막의 일부이므로 요일 규칙에서 뺍니다.
+  //  - "수·목·금"처럼 · , / 로만 이어지는 요일을 한 묶음으로 봅니다.
+  function readWeekdayRules(text) {
+    var value = String(text || "");
+    var rules = [];
+    // "평일"(월~금), "주말"(토·일)은 요일 묶음으로 봅니다.
+    var wordRe = /(평일|주말)/g;
+    var wm;
+    while ((wm = wordRe.exec(value)) !== null) {
+      var wDays = wm[1] === "평일" ? [1, 2, 3, 4, 5] : [6, 0];
+      rules.push({ days: wDays, at: wm.index, end: wm.index + wm[1].length, times: [] });
+    }
+    var re = /([일월화수목금토])(?:요일?)?/g;
+    var m;
+    var lastEnd = -1;
+    while ((m = re.exec(value)) !== null) {
+      if (m.index < lastEnd) {
+        continue;
+      }
+      // "평일"/"주말"의 "일"은 이미 처리했으므로 건너뜁니다.
+      var before2 = value.slice(Math.max(0, m.index - 1), m.index);
+      if (before2 === "평" || before2 === "말") {
+        continue;
+      }
+      // 괄호 안("(토)")이면 날짜 토막의 일부라 요일 규칙이 아닙니다.
+      var prevChar = m.index > 0 ? value.charAt(m.index - 1) : "";
+      if (prevChar === "(" || prevChar === "[" || prevChar === "（") {
+        continue;
+      }
+      // 바로 앞 글자가 숫자면 날짜("12월")의 일부입니다.
+      if (/\d/.test(prevChar)) {
+        continue;
+      }
+      var days = [];
+      var at = m.index;
+      var cursor = m.index;
+      // 요일 목록을 · , / 로 이어 붙입니다.
+      while (true) {
+        var seg = /^([일월화수목금토])(?:요일?)?/.exec(value.slice(cursor));
+        if (!seg) {
+          break;
+        }
+        var p = cursor > 0 ? value.charAt(cursor - 1) : "";
+        if (cursor !== m.index && (p === "(" || /\d/.test(p))) {
+          break;
+        }
+        var idx = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 }[seg[1]];
+        if (days.indexOf(idx) === -1) {
+          days.push(idx);
+        }
+        cursor += seg[0].length;
+        var sep = /^\s*[·,、\/]\s*/.exec(value.slice(cursor));
+        if (sep) {
+          var after = value.slice(cursor + sep[0].length);
+          if (/^[일월화수목금토](?:요일?)?/.test(after)) {
+            cursor += sep[0].length;
+            continue;
+          }
+        }
+        break;
+      }
+      if (!days.length) {
+        continue;
+      }
+      lastEnd = cursor;
+      rules.push({ days: days, at: at, end: cursor, times: [] });
+    }
+    rules.sort(function (a, b) {
+      return a.at - b.at;
+    });
+    return rules;
+  }
+
+  function findWeekdayRuleBefore(rules, index) {
+    var best = null;
+    (rules || []).forEach(function (rule) {
+      // 시각이 이 요일 목록 뒤에 있어야 하고, 그 사이에 다른 요일 목록이 없어야 합니다.
+      if (rule.end <= index && (!best || rule.end > best.end)) {
+        best = rule;
+      }
+    });
+    return best;
+  }
+
+  // "1/05~3/02 화·수·목 14:00"처럼 기간이 붙은 규칙을 찾습니다.
+  function readPeriodWeekdayRules(text) {
+    var value = String(text || "");
+    var rules = [];
+    var re = /(\d{1,2})\s*\/\s*(\d{1,2})\s*[~∼–—-]\s*(\d{1,2})\s*\/\s*(\d{1,2})/g;
+    var m;
+    while ((m = re.exec(value)) !== null) {
+      rules.push({ at: m.index + m[0].length, from: [Number(m[1]), Number(m[2])], to: [Number(m[3]), Number(m[4])], times: [] });
+    }
+    return rules;
+  }
+
+  function findPeriodRuleBefore(rules, index) {
+    var best = null;
+    (rules || []).forEach(function (rule) {
+      if (rule.at <= index && (!best || rule.at > best.at)) {
+        best = rule;
+      }
+    });
+    return best;
+  }
+
+  // 공식 원문(자료 칸)에서 그 행사·그 날짜의 공연 시각과 입장 시각을 읽습니다.
+  // 반환: { date, times: [...], doors, timeUnknown, checkOfficial, sawAnyDate }
+  //  - 날짜별 시각은 "시각 바로 앞 날짜"에 묶습니다(한 줄에 여러 날짜가 있어도 섞이지 않음).
+  //  - "19:00 한국 / 현지 18:00"은 한국 시각만 쓰고, 현지 시각만 있으면 시각 없음입니다.
+  //  - 요일별 규칙("토 15:00·19:00")은 고른 날의 요일로 맞춥니다.
+  //  - 특정 날짜가 적힌 규칙이 있으면 요일 규칙보다 먼저 씁니다.
+  function eventShowTimeInfo(event, dateIso) {
+    var out = { date: dateIso || "", times: [], doors: "", timeUnknown: true, checkOfficial: false };
+    if (!event) {
+      return out;
+    }
+    var schedule = Array.isArray(event.schedule) ? event.schedule : [];
+    var target = isIsoDate(dateIso) ? dateIso : "";
+    var fallbackYear =
+      (isIsoDate(event.startDate) && Number(event.startDate.slice(0, 4))) || new Date().getUTCFullYear();
+    var multiDay = isIsoDate(event.startDate) && isIsoDate(event.endDate) && event.endDate !== event.startDate;
+    var times = [];
+    var doors = "";
+    var sawAnyDate = false;
+    var checkOfficial = false;
+    var exact = [];        // 특정 날짜에 묶인 시각(요일 규칙보다 먼저)
+    var byWeekday = [];    // 요일 규칙에서 나온 시각
+    if (typeof event.doorsOpen === "string") {
+      var doorTimes = readClockTimes(event.doorsOpen);
+      if (doorTimes.length) {
+        doors = doorTimes[0];
+      }
+    }
+    schedule.forEach(function (row) {
+      if (!row) {
+        return;
+      }
+      var label = String(row.label || "").trim();
+      var value = String(row.value || "").trim();
+      if (!label || !value || /예매|신청|접수|모집|당첨|취소표|휠체어/.test(label)) {
+        return;
+      }
+      var isShowRow = SHOW_TIME_LABEL.test(label);
+      var isDoorsRow = DOORS_TIME_LABEL.test(label);
+      if (!isShowRow && !isDoorsRow) {
+        return;
+      }
+      // 원문에 "날짜마다 다를 수 있음"이 있으면 공식 페이지에서 확인하라는 안내를 둡니다.
+      if (/날짜마다\s*다를\s*수\s*있|변동\s*가능|확인\s*필요/.test(value)) {
+        checkOfficial = true;
+      }
+      // 현지 시각(한국 시각 아님)은 빼고 한국 시각만 씁니다.
+      var valueNoLocal = stripLocalTimes(value);
+      if (isDoorsRow) {
+        var doorClock = readClockMatches(valueNoLocal);
+        if (doorClock.length && !doors) {
+          doors = doorClock[0].clock;
+        }
+        return;
+      }
+      var scoped = readDateScopedTimes(valueNoLocal, fallbackYear, target, event.startDate, event.endDate);
+      if (scoped.hasDateMarker) {
+        sawAnyDate = true;
+      }
+      var picked = pickScopedTimes(scoped, target, fallbackYear, valueNoLocal, multiDay);
+      if (picked.exact.length) {
+        picked.exact.forEach(function (t) {
+          if (exact.indexOf(t) === -1) {
+            exact.push(t);
+          }
+        });
+      }
+      picked.weekday.forEach(function (t) {
+        if (byWeekday.indexOf(t) === -1) {
+          byWeekday.push(t);
+        }
+      });
+      if (picked.period) {
+        picked.period.forEach(function (t) {
+          if (byWeekday.indexOf(t) === -1) {
+            byWeekday.push(t);
+          }
+        });
+      }
+      if (picked.unscoped.length) {
+        picked.unscoped.forEach(function (t) {
+          if (byWeekday.indexOf(t) === -1) {
+            byWeekday.push(t);
+          }
+        });
+      }
+    });
+    if (exact.length) {
+      times = exact;
+    } else if (byWeekday.length) {
+      times = byWeekday;
+    }
+    times = times.filter(function (t, i) {
+      return times.indexOf(t) === i;
+    });
+    times.sort();
+    out.times = times;
+    out.doors = doors;
+    out.timeUnknown = times.length === 0;
+    out.checkOfficial = checkOfficial;
+    out.sawAnyDate = sawAnyDate;
+    return out;
+  }
+
+  // "19:00 한국 / 현지(마닐라) 18:00"에서 현지 시각 부분을 지웁니다.
+  // 한국 시각 표시가 있으면 한국 쪽만 남기고, 현지 시각만 있으면 모두 지웁니다.
+  function stripLocalTimes(text) {
+    var value = String(text || "");
+    if (!/한국/.test(value) && !/현지/.test(value)) {
+      return value;
+    }
+    var koreanIdx = value.indexOf("한국");
+    if (koreanIdx !== -1) {
+      // "한국" 앞의 시각은 한국 시각, "한국" 뒤의 시각은 현지 시각입니다.
+      return value.slice(0, koreanIdx + 2);
+    }
+    // 현지 시각만 있으면 시각으로 쓰지 않습니다.
+    return value.replace(/현지\s*\d{1,2}\s*[:시]\s*\d{0,2}\s*분?/g, "현지 ");
+  }
+
+  // 기간("1/05~3/02")의 두 날짜 토막을 행사 기간 안 모든 해로 펼칩니다.
+  // 짧은 날짜는 해가 여러 개일 수 있으므로(예: 2026-01-05 vs 2027-01-05),
+  // 기간 시작 날짜의 요일이 뒤에 온 요일 목록과 맞는 해를 우선합니다.
+  function expandRangeAllYears(dateTokens, index, text, days, eventStartIso, eventEndIso, fallbackRange) {
+    var before = (dateTokens || []).filter(function (tok) {
+      return tok.index < index;
+    });
+    if (before.length < 2) {
+      return fallbackRange || [];
+    }
+    var last = before[before.length - 1];
+    var prev = before[before.length - 2];
+    var startYear = isIsoDate(eventStartIso) ? Number(String(eventStartIso).slice(0, 4)) : 0;
+    var endYear = isIsoDate(eventEndIso) ? Number(String(eventEndIso).slice(0, 4)) : startYear;
+    var out = [];
+    for (var y = startYear; y <= Math.max(endYear, startYear) + 1; y += 1) {
+      var aIso = y + "-" + bookingTwo(prev.month) + "-" + bookingTwo(prev.day);
+      var bIso = y + "-" + bookingTwo(last.month) + "-" + bookingTwo(last.day);
+      if (!isIsoDate(aIso) || !isIsoDate(bIso)) {
+        continue;
+      }
+      // 해가 넘어가는 기간("12/20~1/05")도 이어서 봅니다.
+      var aNum = dayNumberFromIso(aIso);
+      var bNum = dayNumberFromIso(bIso);
+      if (bNum < aNum) {
+        bIso = y + 1 + "-" + bookingTwo(last.month) + "-" + bookingTwo(last.day);
+        bNum = dayNumberFromIso(bIso);
+      }
+      // 기간의 어느 날이라도 요일 목록에 맞아야 그 해를 씁니다.
+      var matched = false;
+      for (var d = aNum; d <= bNum; d += 1) {
+        var iso = isoFromDayNumber(d);
+        if (iso >= eventStartIso && iso <= eventEndIso && days.indexOf(isoWeekday(iso)) !== -1) {
+          matched = true;
+          out.push(iso);
+        }
+      }
+      if (matched) {
+        // 다른 해도 이어서 봅니다(장기 공연에서 여러 해에 걸친 기간).
+        continue;
+      }
+    }
+    return out.length ? out : fallbackRange || [];
+  }
+
+  // 기간 바로 뒤에 "화·수·목"처럼 요일 목록이 오면 그 요일들(0=일)을 돌려줍니다.
+  // 없으면 null(기간의 모든 날에 적용).
+  function findRangeWeekdayDays(dateTokens, index, text) {    var range = findDateRangeBefore(dateTokens, index, text);
+    if (!range || range.length < 2) {
+      return null;
+    }
+    var last = null;
+    (dateTokens || []).forEach(function (tok) {
+      if (tok.index < index && (!last || tok.index > last.index)) {
+        // 기간의 마지막 날짜 토막을 찾습니다.
+        last = tok;
+      }
+    });
+    if (!last) {
+      return null;
+    }
+    var tail = String(text || "").slice(last.end, index);
+    // 기간과 시각 사이에는 요일 목록과 구분 기호, 앞서 나온 시각만 있어야 합니다.
+    // (마지막 시각 뒤에 구분 기호 "·" 하나가 남을 수 있으므로 끝은 느슨하게 봅니다.)
+    var m = tail.match(/^\s*([일월화수목금토](?:\s*[·,、/]\s*[일월화수목금토]){0,6})(?:\s*[·,、]?\s*\d{1,2}\s*[:시]\s*\d{0,2}\s*분?\s*[·,、]?)*\s*$/);
+    if (!m) {
+      return null;
+    }
+    var days = [];
+    m[1].split(/[·,、/]/).forEach(function (ch) {
+      var d = weekdayIndexOfToken(ch);
+      if (d >= 0 && days.indexOf(d) === -1) {
+        days.push(d);
+      }
+    });
+    return days.length ? days : null;
+  }
+
+  // 기간 규칙 안에서 고른 날에 맞는 시각만 고릅니다.
+  function pickScopedTimes(scoped, target, fallbackYear, valueNoLocal, multiDay) {
+    var res = { exact: [], weekday: [], period: [], unscoped: [] };
+    var byDate = scoped.byDate || {};
+    if (target && byDate[target]) {
+      res.exact = byDate[target].times.slice();
+    }
+    // 짧은 날짜("1/05")는 해가 여러 개일 수 있으므로, 정확한 ISO가 없으면 월·일로 맞춥니다.
+    if (target && !res.exact.length) {
+      var md = target.slice(5);
+      Object.keys(byDate).forEach(function (iso) {
+        if (iso.slice(5) === md) {
+          byDate[iso].times.forEach(function (t) {
+            if (res.exact.indexOf(t) === -1) {
+              res.exact.push(t);
+            }
+          });
+        }
+      });
+    }
+    (scoped.weekdayRules || []).forEach(function (rule) {
+      if (!rule.times.length) {
+        return;
+      }
+      if (target && rule.days.indexOf(isoWeekday(target)) !== -1) {
+        rule.times.forEach(function (t) {
+          if (res.weekday.indexOf(t) === -1) {
+            res.weekday.push(t);
+          }
+        });
+      } else if (!target) {
+        rule.times.forEach(function (t) {
+          if (res.weekday.indexOf(t) === -1) {
+            res.weekday.push(t);
+          }
+        });
+      }
+    });
+    (scoped.periodRules || []).forEach(function (rule) {
+      if (!rule.times.length || !target) {
+        return;
+      }
+      if (!isoInMonthDayRange(target, rule.from, rule.to, fallbackYear)) {
+        return;
+      }
+      rule.times.forEach(function (t) {
+        if (res.period.indexOf(t) === -1) {
+          res.period.push(t);
+        }
+      });
+    });
+    // 어느 날짜·요일에도 묶이지 않은 시각(날짜 표시가 없는 한 줄짜리 공연).
+    if (!scoped.hasDateMarker) {
+      readClockMatches(valueNoLocal).forEach(function (item) {
+        if (res.unscoped.indexOf(item.clock) === -1) {
+          res.unscoped.push(item.clock);
+        }
+      });
+    }
+    return res;
+  }
+
+  function isoInMonthDayRange(iso, from, to, year) {
+    var parts = String(iso).split("-");
+    var month = Number(parts[1]);
+    var day = Number(parts[2]);
+    var value = month * 100 + day;
+    var a = from[0] * 100 + from[1];
+    var b = to[0] * 100 + to[1];
+    return value >= a && value <= b;
+  }
+
+  // 가는 날 고르기에 쓸 수 있는 그 공연의 날짜 목록(공연 기간 안, 오늘 이후).
+  // 공식 일정 칸에 "공연일:" 로 실제 공연 날짜가 날짜로 적혀 있으면 그 날짜들만 돌려줍니다.
+  // 없으면 빈 배열(기간 전체를 날짜로 봅니다).
+  function readEventListedShowDates(event) {
+    if (!event) {
+      return [];
+    }
+    var schedule = Array.isArray(event.schedule) ? event.schedule : [];
+    var fallbackYear =
+      (isIsoDate(event.startDate) && Number(event.startDate.slice(0, 4))) || new Date().getUTCFullYear();
+    var out = [];
+    schedule.forEach(function (row) {
+      if (!row) {
+        return;
+      }
+      var value = String(row.value || "");
+      if (!/공연일|공연\s*날짜|공연\s*일자/.test(value)) {
+        return;
+      }
+      var tokens = readDateTokenMatches(value, fallbackYear, event.startDate, event.endDate);
+      var marker = value.search(/공연일|공연\s*날짜|공연\s*일자/);
+      tokens.forEach(function (tok) {
+        if (tok.index > marker && out.indexOf(tok.iso) === -1) {
+          out.push(tok.iso);
+        }
+      });
+    });
+    out.sort();
+    return out;
+  }
+
+  function eventVisitDateOptions(event, todayIso) {
+    if (!event || !isIsoDate(event.startDate)) {
+      return [];
+    }
+    var start = event.startDate;
+    var end = isIsoDate(event.endDate) && event.endDate >= start ? event.endDate : start;
+    var floor = isIsoDate(todayIso) ? todayIso : todayKstIsoFromNow();
+    var first = start > floor ? start : floor;
+    if (first > end) {
+      return [];
+    }
+    // "공연일:" 로 날짜가 적혀 있으면 그 날짜만 고를 수 있게 합니다.
+    var listed = readEventListedShowDates(event);
+    if (listed.length) {
+      return listed.filter(function (iso) {
+        return iso >= first && iso <= end;
+      });
+    }
+    var out = [];
+    var day = isoToUtcDayNumber(first);
+    var last = isoToUtcDayNumber(end);
+    // 아주 긴 공연이라도 목록이 너무 길어지지 않게 하루 단위로 모두 넣되 400일까지만 둡니다.
+    for (var i = 0; day <= last && i < 400; i += 1, day += 1) {
+      out.push(kstIsoFromUtcDayNumber(day));
+    }
+    return out;
+  }
+
+  function kstIsoFromUtcDayNumber(dayNum) {
+    var d = new Date(dayNum * 86400000);
+    return (
+      d.getUTCFullYear() +
+      "-" +
+      bookingTwo(d.getUTCMonth() + 1) +
+      "-" +
+      bookingTwo(d.getUTCDate())
+    );
+  }
+
   window.isEventVisibleOnDate = isEventVisibleOnDate;
   window.guideEventStatusKind = eventStatusKind;
   window.guideBookingStatusInfo = bookingStatusInfo;
@@ -891,10 +1949,16 @@
   window.guideIsConfirmedOpenRun = isConfirmedOpenRun;
   window.guideTodayKstIso = todayKstIsoFromNow;
   window.guideKstIsoFromDate = kstIsoFromDate;
+  window.guideKstIsoFromInstant = kstIsoFromInstant;
+  window.guideKstClockFromInstant = kstClockFromInstant;
   window.guideNormalizeToKstDate = normalizeToKstDate;
   window.guideIsIsoDate = isIsoDate;
   window.guideKstDateTime = kstDateTime;
   window.guideBuildCalendarIcs = buildCalendarIcs;
+  window.guideEventShowTimeInfo = eventShowTimeInfo;
+  window.guideEventVisitDateOptions = eventVisitDateOptions;
+  window.guideReadClockTimes = readClockTimes;
+  window.guideReadDateScopedTimes = readDateScopedTimes;
 })();
 
 (function () {
@@ -1177,7 +2241,8 @@
     "더쇼",
     "Simply K-Pop 등",
     // 2026-11-17: 공식 방청게시판 경로가 확인된 음악 프로그램(안내 카드와 연결).
-    "미스트롯 포유",
+    // 2026-12-18: '미스트롯 포유' 삭제(사용자 지시)에 따라 그 자리에 '미스&미스터 불타는 금요일'을 둡니다.
+    "미스&미스터 불타는 금요일",
     "금타는 금요일",
     // 2026-11-20: 기존에 없던 KBS 가요무대 / KBS 열린음악회를 개별 프로그램 pill 로 추가합니다.
     // 내부 값은 안내(broadcastGuides)의 broadcastProgram("기타 음악 프로그램·특집")과 다르고,
@@ -1193,7 +2258,6 @@
     "이현우의 체크인 콘서트",
     "성탄 특집 K-입소리 콘서트",
     "미스터트롯4",
-    "미스&미스터 불타는 금요일",
     "2026 SBS 가요대전 30th",
     // 트로트 방송 묶음 선택: genres 에 트로트가 있는 안내와 매칭됩니다.
     "트로트 방송",
@@ -1209,7 +2273,6 @@
     "쇼챔피언": "MBC M",
     "더쇼": "SBS M",
     "Simply K-Pop 등": "아리랑국제방송",
-    "미스트롯 포유": "TV조선",
     "금타는 금요일": "TV조선",
     "KBS 가요무대": "KBS",
     "KBS 열린음악회": "KBS",
@@ -2295,7 +3358,8 @@
     "Simply K-Pop 등": "🌐",
     "기타 음악 프로그램·특집": "❔",
     // 2026-11-17 신규 음악 프로그램/트로트 방송
-    "미스트롯 포유": "🎙",
+    // 2026-12-18: '미스트롯 포유' 삭제에 따라 그 자리에 '미스&미스터 불타는 금요일' 아이콘을 둡니다.
+    "미스&미스터 불타는 금요일": "🎙",
     "금타는 금요일": "🎸",
     "트로트 방송": "🎶",
     // 기타 행사·방송 하위분류
@@ -7050,6 +8114,7 @@
       detailFavoriteRow.appendChild(detailFavoriteBtn);
     }
     // 2026-12-15: 확인된 공식 일정·예매 일정을 기기 달력 파일(.ics)로 내려받습니다.
+    // 2026-12-18 A: 공연 당일 하루만 넣고, 가는 날이 없는 여러 날 공연은 먼저 고르게 합니다.
     var detailCalendarStatus = buildTextElement("p", "calendar-status detail-calendar-status", "");
     detailCalendarStatus.setAttribute("role", "status");
     detailCalendarStatus.setAttribute("aria-live", "polite");
@@ -7057,13 +8122,39 @@
       tr("calendarSave"),
       tr("calendarSaveLabel", { value: titleText }),
       function () {
-        downloadEventCalendar(event, detailCalendarStatus);
+        var eventMultiDay =
+          isIsoDate(event.startDate) && isIsoDate(event.endDate) && event.endDate > event.startDate;
+        var plan = typeof visitPlanFor === "function" ? visitPlanFor(event) : null;
+        // 가는 날이 필요한 경우(여러 날)는 날짜를, 시각이 둘 이상인 날은 시각을 고르게 합니다.
+        var needDay = eventMultiDay && !(plan && plan.date);
+        var checkDate = plan && plan.date ? plan.date : (isIsoDate(event.startDate) ? event.startDate : "");
+        var times = [];
+        if (checkDate && typeof visitTimeOptions === "function") {
+          times = visitTimeOptions(event, checkDate).times || [];
+        }
+        var needTime = times.length > 1 && !(plan && plan.time);
+        if (needDay || needTime) {
+          if (typeof beginCalendarPending === "function") {
+            beginCalendarPending(event, detailCalendarStatus);
+          }          detailCalendarStatus.textContent = needDay ? tr("calendarPickVisitDay") : tr("calendarPickVisitTime");
+          var sel = detail.querySelector(needDay ? ".detail-visit-select" : ".detail-visit-time-select");
+          if (sel && typeof sel.focus === "function") {
+            sel.focus();
+          }
+          return;
+        }
+        if (typeof saveEventToCalendar === "function") {
+          saveEventToCalendar(event, plan, detailCalendarStatus);
+        } else {
+          downloadEventCalendar(event, detailCalendarStatus);
+        }
       },
       "detail-calendar-btn"
     );
     detailFavoriteRow.appendChild(detailCalendarBtn);
     detailFavoriteRow.appendChild(detailCalendarStatus);
     heroBody.appendChild(detailFavoriteRow);
+    heroBody.appendChild(buildVisitDayRow(event));
     var facts = document.createElement("ul");
     facts.className = "fact-list";
     // 팬미팅(명시적 팬사인회 포함)은 배우·가수 등 직업이 섞이므로 '출연자'로 표기합니다.
@@ -7485,6 +8576,54 @@
         calendarDownloaded: "달력 파일을 내려받았습니다. 기기 달력 앱에서 열어 저장하세요.",
         calendarNoDates: "달력에 저장할 확인된 날짜가 없습니다.",
         calendarFileDesc: "보러갈래에서 저장한 개인 일정입니다. 공식 예매·신청은 공식 출처에서 확인하세요.",
+        calendarDoorsDesc: "입장 시각 {value}을(를) 기준으로 입장 3시간 전에 알립니다.",
+        calendarShowTimeDesc: "입장 시각이 확인되지 않아 공연 시작 4시간 전에 알립니다.",
+        calendarShowTimeListDesc: "공연 시각이 {value}입니다. 고른 시각이 없어 가장 이른 시각을 기준으로 공연 시작 4시간 전에 알립니다.",
+        calendarManualTimeDesc: "직접 입력한 시각 {value}을(를) 기준으로 공연 시작 4시간 전에 알립니다.",
+        calendarTimeUnknownDesc: "시각 미확인. 당일 오전 9시에 알립니다.",
+        calendarPickVisitDay: "여러 날 하는 공연입니다. 위에서 가는 날을 먼저 골라 주세요.",
+        calendarPickVisitTime: "시각이 여러 개인 공연입니다. 위에서 시각을 골라 주세요.",
+        calendarSkipped: "가는 날이 정해지지 않아 {value}건은 넣지 않았습니다.",
+        calendarSkippedDayTime: "가는 날이나 시각을 고르지 않아 {value}건은 넣지 않았습니다.",
+        calendarAddedApp: "기기 달력에 저장했습니다.",
+        calendarOpenedApp: "기기 달력 앱에서 저장을 마쳐 주세요.",
+        calendarFailedApp: "달력 저장을 마치지 못했습니다. 다시 시도해 주세요.",
+        calendarNoReminder: "일정은 넣었지만 알림은 달력에서 직접 정해 주세요.",
+        calendarPermissionDenied: "달력 권한이 없어 저장하지 못했습니다. 설정에서 달력 접근을 허용해 주세요.",
+        visitDayLabel: "가는 날",
+        visitDayPlaceholder: "가는 날 고르기",
+        visitDayNoDate: "날짜 미확인",
+        visitTimeLabel: "가는 날 시각",
+        visitTimePlaceholder: "시각 미확인",
+        visitManualTimeLabel: "시각 직접 입력",
+        visitManualTimeNote: "직접 입력한 시각",
+        reminderSectionTitle: "알림",
+        reminderSectionNote: "찜한 공연과 찜한 방청 안내만 알려 드립니다. 설정은 이 기기에만 저장됩니다.",
+        reminderMaster: "알림 받기",
+        reminderKindNewInfo: "새 소식",
+        reminderKindOpenEve: "예매 전날",
+        reminderKindOpenSoon: "예매 2시간·10분 전",
+        reminderKindShowEve: "공연 전날",
+        reminderKindShowDay: "공연 당일",
+        reminderUpcoming: "앞으로 올 알림",
+        reminderAllOff: "알림이 꺼져 있습니다.",
+        reminderEmpty: "다가오는 알림이 없습니다.",
+        reminderPermissionDenied: "휴대폰 알림이 허락되지 않았습니다. 휴대폰 설정에서 알림을 허용해 주세요.",
+        reminderExactAlarmNote: "정해진 시각에 정확히 알리려면 휴대폰 설정에서 '알람 및 리마인더'를 허용해 주세요.",
+        reminderExactAlarmOpen: "알람 및 리마인더 설정 열기",
+        remindNewInfoTitle: "새 소식",
+        remindNewInfo: "새 소식",
+        remindChanged: "변경된 내용",
+        remindKindEvent: "공연",
+        remindKindGuide: "방청 안내",
+        remindOpenEveTitle: "내일 {value} 시작",
+        remindOpen2hTitle: "{value} 2시간 전",
+        remindOpen10mTitle: "{value} 10분 전",
+        remindShowEveTitle: "내일 공연",
+        remindShowDayTitle: "오늘 공연",
+        remindApply: "신청",
+        remindBooking: "예매",
+        remindPresale: "선예매",
         savedSchedule: "개인 일정",
         savedEmptySchedule: "등록한 개인 일정이 없습니다.",
         scheduleDateLabel: "날짜", scheduleTimeLabel: "시간 (선택)", scheduleTitleLabel: "일정 이름",
@@ -7777,6 +8916,54 @@
         calendarDownloaded: "Calendar file downloaded. Open it in your calendar app to add it.",
         calendarNoDates: "No confirmed date is available to save to the calendar.",
         calendarFileDesc: "Personal schedule saved from EncoreBell. Check official sources for booking or applications.",
+        calendarDoorsDesc: "Reminder 3 hours before doors open ({value}).",
+        calendarShowTimeDesc: "Doors time is not confirmed, so this reminds you 4 hours before the show starts.",
+        calendarShowTimeListDesc: "Show times are {value}. No time was chosen, so this uses the earliest time and reminds you 4 hours before the show starts.",
+        calendarManualTimeDesc: "Reminder 4 hours before the show starts, based on the time you entered ({value}).",
+        calendarTimeUnknownDesc: "Show time not confirmed. Reminder at 9:00 AM on the day.",
+        calendarPickVisitDay: "This is a multi-day event. Choose your visit day above first.",
+        calendarPickVisitTime: "This show has several times. Choose a time above.",
+        calendarSkipped: "{value} event(s) were not added because no visit day was set.",
+        calendarSkippedDayTime: "{value} event(s) were not added because no visit day or time was set.",
+        calendarAddedApp: "Saved to your device calendar.",
+        calendarOpenedApp: "Please finish saving in your calendar app.",
+        calendarFailedApp: "Could not finish saving to the calendar. Please try again.",
+        calendarNoReminder: "The event was added, but please set the reminder in your calendar.",
+        calendarPermissionDenied: "Calendar access is not allowed, so nothing was saved. Please allow calendar access in settings.",
+        visitDayLabel: "Visit day",
+        visitDayPlaceholder: "Choose a visit day",
+        visitDayNoDate: "Date not confirmed",
+        visitTimeLabel: "Visit time",
+        visitTimePlaceholder: "Time not confirmed",
+        visitManualTimeLabel: "Enter time manually",
+        visitManualTimeNote: "Time you entered",
+        reminderSectionTitle: "Reminders",
+        reminderSectionNote: "Only saved events and saved audience guides are announced. Settings are stored on this device only.",
+        reminderMaster: "Allow reminders",
+        reminderKindNewInfo: "New updates",
+        reminderKindOpenEve: "Day before booking opens",
+        reminderKindOpenSoon: "2 hours / 10 minutes before booking",
+        reminderKindShowEve: "Day before the show",
+        reminderKindShowDay: "Show day",
+        reminderUpcoming: "Upcoming reminders",
+        reminderAllOff: "Reminders are off.",
+        reminderEmpty: "No upcoming reminders.",
+        reminderPermissionDenied: "Phone notifications were not allowed. Please allow them in your phone settings.",
+        reminderExactAlarmNote: "To be notified at the exact time, please allow \"Alarms & reminders\" in your phone settings.",
+        reminderExactAlarmOpen: "Open Alarms & reminders settings",
+        remindNewInfoTitle: "New update",
+        remindNewInfo: "New update",
+        remindChanged: "Changed content",
+        remindKindEvent: "event",
+        remindKindGuide: "audience guide",
+        remindOpenEveTitle: "{value} opens tomorrow",
+        remindOpen2hTitle: "{value} in 2 hours",
+        remindOpen10mTitle: "{value} in 10 minutes",
+        remindShowEveTitle: "Show tomorrow",
+        remindShowDayTitle: "Show today",
+        remindApply: "Application",
+        remindBooking: "Booking",
+        remindPresale: "Presale",
         savedSchedule: "Personal schedule",
         savedEmptySchedule: "No personal schedule items.",
         scheduleDateLabel: "Date", scheduleTimeLabel: "Time (optional)", scheduleTitleLabel: "Title",
@@ -8066,6 +9253,54 @@
         calendarDownloaded: "カレンダーファイルをダウンロードしました。カレンダーアプリで開いて保存してください。",
         calendarNoDates: "カレンダーに保存できる確認済みの日付がありません。",
         calendarFileDesc: "EncoreBellから保存した個人予定です。公式の予約・申込は公式ソースで確認してください。",
+        calendarDoorsDesc: "入場時刻{value}を基準に、入場3時間前にお知らせします。",
+        calendarShowTimeDesc: "入場時刻が確認できないため、公演開始4時間前にお知らせします。",
+        calendarShowTimeListDesc: "公演時刻は {value} です。時刻を選んでいないため、最も早い時刻を基準に公演開始4時間前にお知らせします。",
+        calendarManualTimeDesc: "手入力した時刻 {value} を基準に、公演開始4時間前にお知らせします。",
+        calendarTimeUnknownDesc: "時刻未確認。当日午前9時にお知らせします。",
+        calendarPickVisitDay: "複数日公演です。上で行く日を先に選んでください。",
+        calendarPickVisitTime: "時刻が複数ある公演です。上で時刻を選んでください。",
+        calendarSkipped: "行く日が決まっていないため{value}件は追加しませんでした。",
+        calendarSkippedDayTime: "行く日や時刻を選んでいないため{value}件は追加しませんでした。",
+        calendarAddedApp: "端末のカレンダーに保存しました。",
+        calendarOpenedApp: "カレンダーアプリで保存を完了してください。",
+        calendarFailedApp: "カレンダーへの保存を完了できませんでした。もう一度お試しください。",
+        calendarNoReminder: "予定は追加しましたが、通知はカレンダーで直接設定してください。",
+        calendarPermissionDenied: "カレンダーの権限がないため保存できませんでした。設定でカレンダーへのアクセスを許可してください。",
+        visitDayLabel: "行く日",
+        visitDayPlaceholder: "行く日を選ぶ",
+        visitDayNoDate: "日付未確認",
+        visitTimeLabel: "行く日の時刻",
+        visitTimePlaceholder: "時刻未確認",
+        visitManualTimeLabel: "時刻を手入力",
+        visitManualTimeNote: "手入力した時刻",
+        reminderSectionTitle: "通知",
+        reminderSectionNote: "お気に入りの公演と観覧案内のみお知らせします。設定はこの端末にのみ保存されます。",
+        reminderMaster: "通知を受け取る",
+        reminderKindNewInfo: "新着情報",
+        reminderKindOpenEve: "予約開始前日",
+        reminderKindOpenSoon: "予約2時間・10分前",
+        reminderKindShowEve: "公演前日",
+        reminderKindShowDay: "公演当日",
+        reminderUpcoming: "今後の通知",
+        reminderAllOff: "通知はオフです。",
+        reminderEmpty: "今後の通知はありません。",
+        reminderPermissionDenied: "スマートフォンの通知が許可されていません。端末の設定で通知を許可してください。",
+        reminderExactAlarmNote: "指定した時刻に正確にお知らせするには、端末の設定で「アラームとリマインダー」を許可してください。",
+        reminderExactAlarmOpen: "「アラームとリマインダー」設定を開く",
+        remindNewInfoTitle: "新着情報",
+        remindNewInfo: "新着情報",
+        remindChanged: "変更内容",
+        remindKindEvent: "公演",
+        remindKindGuide: "観覧案内",
+        remindOpenEveTitle: "明日{value}開始",
+        remindOpen2hTitle: "{value} 2時間前",
+        remindOpen10mTitle: "{value} 10分前",
+        remindShowEveTitle: "明日の公演",
+        remindShowDayTitle: "今日の公演",
+        remindApply: "申込",
+        remindBooking: "予約",
+        remindPresale: "先行予約",
         savedSchedule: "個人予定",
         savedEmptySchedule: "登録した個人予定はありません。",
         scheduleDateLabel: "日付", scheduleTimeLabel: "時刻（任意）", scheduleTitleLabel: "予定名",
@@ -8355,6 +9590,54 @@
         calendarDownloaded: "已下载日历文件。请在日历应用中打开并保存。",
         calendarNoDates: "没有可保存到日历的已确认日期。",
         calendarFileDesc: "从 EncoreBell 保存的个人日程。购票或申请请查看官方来源。",
+        calendarDoorsDesc: "以入场时间 {value} 为基准，在入场 3 小时前提醒。",
+        calendarShowTimeDesc: "入场时间未确认，因此在演出开始 4 小时前提醒。",
+        calendarShowTimeListDesc: "演出时间为 {value}。由于未选择时间，将以最早的时间为准，在演出开始 4 小时前提醒。",
+        calendarManualTimeDesc: "以您手动输入的时间 {value} 为准，在演出开始 4 小时前提醒。",
+        calendarTimeUnknownDesc: "时间未确认。当天上午 9 点提醒。",
+        calendarPickVisitDay: "这是多日演出。请先在上方选择前往的日期。",
+        calendarPickVisitTime: "该演出有多个时间。请在上方选择时间。",
+        calendarSkipped: "因未设置前往的日期，{value} 条未添加。",
+        calendarSkippedDayTime: "因未选择前往的日期或时间，{value} 条未添加。",
+        calendarAddedApp: "已保存到设备日历。",
+        calendarOpenedApp: "请在日历应用中完成保存。",
+        calendarFailedApp: "未能完成日历保存。请重试。",
+        calendarNoReminder: "已添加日程，但请在日历中直接设置提醒。",
+        calendarPermissionDenied: "没有日历权限，未能保存。请在设置中允许日历访问。",
+        visitDayLabel: "前往的日期",
+        visitDayPlaceholder: "选择前往的日期",
+        visitDayNoDate: "日期未确认",
+        visitTimeLabel: "前往的时间",
+        visitTimePlaceholder: "时间未确认",
+        visitManualTimeLabel: "手动输入时间",
+        visitManualTimeNote: "手动输入的时间",
+        reminderSectionTitle: "提醒",
+        reminderSectionNote: "仅会通知收藏的演出和收藏的观演指南。设置仅保存在本设备。",
+        reminderMaster: "接收提醒",
+        reminderKindNewInfo: "新消息",
+        reminderKindOpenEve: "购票前一天",
+        reminderKindOpenSoon: "购票 2 小时·10 分钟前",
+        reminderKindShowEve: "演出前一天",
+        reminderKindShowDay: "演出当天",
+        reminderUpcoming: "即将到来的提醒",
+        reminderAllOff: "提醒已关闭。",
+        reminderEmpty: "没有即将到来的提醒。",
+        reminderPermissionDenied: "未允许手机通知。请在手机设置中允许通知。",
+        reminderExactAlarmNote: "要在指定时间准确通知，请在手机设置中允许“闹钟和提醒”。",
+        reminderExactAlarmOpen: "打开“闹钟和提醒”设置",
+        remindNewInfoTitle: "新消息",
+        remindNewInfo: "新消息",
+        remindChanged: "变更内容",
+        remindKindEvent: "演出",
+        remindKindGuide: "观演指南",
+        remindOpenEveTitle: "明天{value}开始",
+        remindOpen2hTitle: "{value} 2 小时前",
+        remindOpen10mTitle: "{value} 10 分钟前",
+        remindShowEveTitle: "明天的演出",
+        remindShowDayTitle: "今天的演出",
+        remindApply: "申请",
+        remindBooking: "购票",
+        remindPresale: "预售",
         savedSchedule: "个人日程",
         savedEmptySchedule: "没有登记的个人日程。",
         scheduleDateLabel: "日期", scheduleTimeLabel: "时间（可选）", scheduleTitleLabel: "日程名称",
@@ -14052,22 +15335,66 @@
     return section;
   }
 
-  // ---- 찜한 공연 일괄 캘린더 저장(.ics 하나로 묶기) ----
+  // ---- 찜한 공연 일괄 캘린더 저장(공연 당일 하루만, 가는 날 없는 여러 날 공연은 제외) ----
   function downloadFavoriteCalendar(events, statusEl) {
-    var entries = [];
-    var seen = {};
-    (events || []).forEach(function (event) {
-      if (!event) {
-        return;
-      }
-      eventCalendarEntries(event).forEach(function (entry) {
-        if (!entry || seen[entry.uid]) {
+    var result =
+      typeof favoriteCalendarEntries === "function"
+        ? favoriteCalendarEntries(events)
+        : { entries: [], skipped: 0 };
+    var entries = result.entries;
+    var skipped = result.skipped;
+    // 앱 연결(addCalendarEvent)이 있으면 한 건씩 앱 달력에 넣습니다.
+    var bridge = typeof remindersBridge === "function" ? remindersBridge() : null;
+    if (bridge && typeof bridge.addCalendarEvent === "function" && entries.length > 0) {
+      // 2026-12-18 B-2(3): 일괄 저장은 달력 권한을 한 번만 요청합니다.
+      // 거부하면 달력 앱을 여러 번 열지 않고 안내만 합니다(앱이 addCalendarEvent 에서
+      // 권한이 없으면 달력 앱을 열므로, 거부 뒤에는 아예 부르지 않습니다).
+      requestCalendarPermission(function (state) {
+        if (state !== "granted") {
+          if (statusEl) {
+            statusEl.textContent = tr("calendarPermissionDenied");
+          }
           return;
         }
-        seen[entry.uid] = true;
-        entries.push(entry);
+        var savedCount = 0;
+        var noReminderCount = 0;
+        var chain = Promise.resolve();
+        entries.forEach(function (entry) {
+          chain = chain.then(function () {
+            var payload =
+              typeof calendarEntryPayload === "function"
+                ? calendarEntryPayload(entry)
+                : null;
+            if (!payload) {
+              return null;
+            }
+            return Promise.resolve(bridge.addCalendarEvent(payload)).then(function (r) {
+              if (r === "saved") {
+                savedCount += 1;
+              } else if (r === "no-reminder") {
+                noReminderCount += 1;
+              }
+            }, function () {});
+          });
+        });
+        chain.then(function () {
+          if (!statusEl) {
+            return;
+          }
+          if (savedCount > 0) {
+            statusEl.textContent =
+              tr("calendarSaveAllDone", { value: savedCount }) +
+              (skipped ? " " + tr("calendarSkippedDayTime", { value: skipped }) : "") +
+              (noReminderCount ? " " + tr("calendarNoReminder") : "");
+          } else if (noReminderCount > 0) {
+            statusEl.textContent = tr("calendarNoReminder");
+          } else {
+            statusEl.textContent = tr("calendarNoDates");
+          }
+        });
       });
-    });
+      return true;
+    }
     var ics =
       entries.length > 0 && typeof window.guideBuildCalendarIcs === "function"
         ? window.guideBuildCalendarIcs(entries, new Date())
@@ -14078,17 +15405,11 @@
       }
       return false;
     }
-    var eventCount = {};
-    entries.forEach(function (entry) {
-      if (entry && typeof entry.uid === "string" && entry.uid.indexOf("event-") === 0) {
-        eventCount[entry.uid] = true;
-      }
-    });
-    var count = Object.keys(eventCount).length || (events ? events.length : 0);
+    var count = entries.length;
     var ok = downloadIcsText(ics, safeCalendarFilename("favorites-" + todayKstIso()));
     if (statusEl) {
       statusEl.textContent = ok
-        ? tr("calendarSaveAllDone", { value: count })
+        ? tr("calendarSaveAllDone", { value: count }) + (skipped ? " " + tr("calendarSkippedDayTime", { value: skipped }) : "")
         : tr("calendarNoDates");
     }
     return ok;
@@ -14858,6 +16179,1895 @@
     });
   }
 
+  // ---- 2026-12-18: 알림 시점·달력 저장·가는 날 ----
+
+  // ---------- 1) 가는 날(이 기기에만 저장) ----------
+  var VISIT_PLANS_KEY = "guide-visit-plans-v1";
+  var REMINDER_SETTINGS_KEY = "guide-reminder-settings-v1";
+  var visitPlansMemory = null;
+
+  function readVisitPlans() {
+    if (visitPlansMemory) {
+      return visitPlansMemory;
+    }
+    var map = {};
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(VISIT_PLANS_KEY) : null;
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          Object.keys(parsed).forEach(function (id) {
+            var entry = parsed[id];
+            if (entry && typeof entry === "object" && isIsoDate(entry.date)) {
+              map[id] = {
+                date: entry.date,
+                time: /^\d{2}:\d{2}$/.test(String(entry.time || "")) ? String(entry.time) : "",
+                manual: entry.manual === true
+              };
+            }
+          });
+        }
+      }
+    } catch (err) {
+      map = {};
+    }
+    visitPlansMemory = map;
+    return map;
+  }
+
+  function writeVisitPlans(map) {
+    visitPlansMemory = map && typeof map === "object" ? map : {};
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(VISIT_PLANS_KEY, JSON.stringify(visitPlansMemory));
+      }
+    } catch (err) {
+      // 저장에 실패해도 화면은 그대로 동작합니다(이 기기 저장 실패만 알림 없이 무시).
+    }
+    refreshReminderPlan();
+  }
+
+  // 그 행사에서 실제로 가는 날(날짜·시각). 날짜는 공연 기간 안, 오늘 이후여야 합니다.
+  function visitPlanFor(event) {
+    if (!event || !isIsoDate(event.startDate)) {
+      return null;
+    }
+    var plans = readVisitPlans();
+    var entry = plans[event.id];
+    var start = event.startDate;
+    var end = isIsoDate(event.endDate) && event.endDate >= start ? event.endDate : start;
+    var today = typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : "";
+    if (!entry || !isIsoDate(entry.date)) {
+      // 하루짜리 공연은 묻지 않고 그날로 봅니다.
+      if (start === end && (!today || start >= today)) {
+        return { date: start, time: entry && entry.time ? entry.time : "", manual: !!(entry && entry.manual) };
+      }
+      return null;
+    }
+    if (entry.date < start || entry.date > end) {
+      return null;
+    }
+    if (today && entry.date < today) {
+      return null;
+    }
+    return { date: entry.date, time: entry.time || "", manual: entry.manual === true };
+  }
+
+  function setVisitPlan(eventId, date, time, manual) {
+    if (!eventId) {
+      return;
+    }
+    var plans = readVisitPlans();
+    if (!isIsoDate(date)) {
+      delete plans[eventId];
+    } else {
+      var clock = /^\d{2}:\d{2}$/.test(String(time || "")) ? String(time) : "";
+      plans[eventId] = {
+        date: date,
+        time: clock,
+        manual: !!manual && !!clock
+      };
+    }
+    writeVisitPlans(plans);
+  }
+
+  // 시각을 자료에서 못 찾은 공연은 직접 입력한 시각을 씁니다(이 기기에만 저장).
+  function setManualVisitTime(eventId, date, clock) {
+    setVisitPlan(eventId, date, clock, true);
+  }
+
+  // 달력 저장 버튼 때문에 "가는 날(과 시각)을 고르는 중"인 행사를 기억합니다.
+  // 이 상태일 때만 날짜·시각을 고르면 곧바로 달력에 저장합니다.
+  var calendarPendingEventId = "";
+  var calendarPendingStatusEl = null;
+
+  // 달력 저장에 가는 날·시각이 더 필요할 때 "고르는 중" 상태로 둡니다.
+  function beginCalendarPending(event, statusEl) {
+    calendarPendingEventId = event && event.id ? event.id : "";
+    calendarPendingStatusEl = statusEl || null;
+  }
+
+  // 가는 날(과 시각)을 고른 뒤 호출합니다. 고르는 중이던 행사면 결과 문구로 바꾸고 저장합니다.
+  function tryCompletePendingCalendar(event) {
+    if (!event || !event.id || calendarPendingEventId !== event.id) {
+      return false;
+    }
+    var plan = typeof visitPlanFor === "function" ? visitPlanFor(event) : null;
+    var info = plan && plan.date ? visitTimeOptions(event, plan.date) : { times: [] };
+    // 시각이 둘 이상이면 시각을 고른 뒤에 저장합니다.
+    if (info.times.length > 1 && !(plan && plan.time)) {
+      return false;
+    }
+    var planToUse = plan;
+    if (!planToUse || !planToUse.date) {
+      return false;
+    }
+    if (!planToUse.time && info.times.length === 1) {
+      planToUse = { date: planToUse.date, time: info.times[0], manual: false };
+    }
+    var statusEl = calendarPendingStatusEl;
+    var eventForSave = event;
+    calendarPendingEventId = "";
+    calendarPendingStatusEl = null;
+    if (typeof saveEventToCalendar === "function") {
+      saveEventToCalendar(eventForSave, planToUse, statusEl || null, function (state) {
+        applyCalendarResult(statusEl, state);
+      });
+    }
+    return true;
+  }
+
+  // 공연 시각 후보(자료에서 확인된 것만). 여러 날 공연이면 가는 날의 시각만 씁니다.
+  function visitTimeOptions(event, dateIso) {
+    if (!event || typeof window.guideEventShowTimeInfo !== "function") {
+      return { times: [], doors: "", timeUnknown: true };
+    }
+    return window.guideEventShowTimeInfo(event, dateIso);
+  }
+
+  // 행사 제목(화면 문구 보정이 있으면 적용). 순수 함수에서도 쓸 수 있게 안전하게 처리합니다.
+  function reminderEventTitle(event) {
+    if (!event) {
+      return "";
+    }
+    if (typeof displayTextWithKoreanDates === "function") {
+      return displayTextWithKoreanDates(event.title) || event.id || "";
+    }
+    return event.title || event.id || "";
+  }
+
+  // ---------- 2) 공연 당일 하루만 넣는 달력 일정 ----------
+  // 규칙(일정 하나에 알림 하나):
+  //  a) 입장 시작 시각이 있으면 입장 3시간 전. DTSTART=공연 시작, 설명에 입장 시각.
+  //  b) 입장 시각은 없고 공연 시작 시각만 있으면 공연 시작 4시간 전.
+  //  c) 둘 다 없으면 그날 종일 일정, 당일 오전 9시(TRIGGER:PT9H).
+  function buildEventDayCalendarEntry(event, plan) {
+    if (!event) {
+      return null;
+    }
+    var title = reminderEventTitle(event) || "(제목 없음)";
+    var note = tr("calendarFileDesc");
+    var sourceUrl = "";
+    try {
+      sourceUrl = detailDestination(event) || "";
+    } catch (err) {
+      sourceUrl = "";
+    }
+    var dateIso = plan && isIsoDate(plan.date) ? plan.date : "";
+    if (!dateIso && isIsoDate(event.startDate)) {
+      dateIso = event.startDate;
+    }
+    if (!dateIso) {
+      return null;
+    }
+    var chosenTime = plan && /^\d{2}:\d{2}$/.test(String(plan.time || "")) ? plan.time : "";
+    var info = visitTimeOptions(event, dateIso);
+    var showTime = chosenTime;
+    if (!showTime && info.times.length === 1) {
+      showTime = info.times[0];
+    }
+    // 시각을 고르지 않았고 여러 시각이 있으면 가장 이른 시각을 쓰고, 둘 다 안내합니다.
+    var earliestOnly = false;
+    if (!showTime && info.times.length > 1) {
+      showTime = info.times[0];
+      earliestOnly = true;
+    }
+    var doors = info.doors || "";
+    var description = note + (sourceUrl ? "\n" + sourceUrl : "");
+    var entry = {
+      uid: "event-day-" + event.id + "-" + dateIso,
+      date: dateIso,
+      summary: title,
+      location: event.placeText || "",
+      url: sourceUrl
+    };
+    if (showTime) {
+      entry.time = showTime;
+      entry.durationMinutes = 120;
+      if (!chosenTime && doors) {
+        // 입장 시각 기준 3시간 전 = 공연 시작 − (공연 시작 − 입장) − 180분.
+        var startMin = clockToMinutes(showTime);
+        var doorMin = clockToMinutes(doors);
+        var beforeStart = startMin - doorMin;
+        if (beforeStart < 0) {
+          beforeStart += 24 * 60;
+        }
+        var alarm = beforeStart + 180;
+        entry.alarmMinutes = alarm;
+        entry.description = tr("calendarDoorsDesc", { value: doors }) + "\n" + description;
+      } else if (chosenTime && plan && plan.manual) {
+        // 직접 입력한 시각입니다.
+        entry.alarmMinutes = 240;
+        entry.description = tr("calendarManualTimeDesc", { value: showTime }) + "\n" + description;
+      } else if (earliestOnly) {
+        // 여러 시각 중 고르지 않아 가장 이른 시각을 기준으로 넣습니다.
+        entry.timesText = info.times.join(" / ");
+        entry.alarmMinutes = 240;
+        entry.description = tr("calendarShowTimeListDesc", { value: info.times.join(" / ") }) + "\n" + description;
+      } else {
+        entry.alarmMinutes = 240;
+        entry.description = tr("calendarShowTimeDesc") + "\n" + description;
+      }
+    } else {
+      entry.time = "";
+      entry.alarmAfterOnly = true;
+      entry.alarmAfterMinutes = 9 * 60;
+      entry.description = tr("calendarTimeUnknownDesc") + "\n" + description;
+    }
+    return entry;
+  }
+
+  function clockToMinutes(clock) {
+    if (!/^\d{2}:\d{2}$/.test(String(clock || ""))) {
+      return 0;
+    }
+    return Number(String(clock).slice(0, 2)) * 60 + Number(String(clock).slice(3, 5));
+  }
+
+  function eventCalendarEntries(event) {
+    if (!event) {
+      return [];
+    }
+    var multiDay =
+      isIsoDate(event.startDate) && isIsoDate(event.endDate) && event.endDate > event.startDate;
+    var plan = visitPlanFor(event);
+    // 여러 날 공연은 가는 날을 정한 뒤에만 저장합니다(기간 전체를 넣지 않음).
+    if (multiDay && !plan) {
+      return [];
+    }
+    var entry = buildEventDayCalendarEntry(event, plan);
+    return entry ? [entry] : [];
+  }
+
+  // 찜한 공연 일괄 달력 저장: 가는 날·시각이 정해지지 않은 공연은 빼고, 몇 건을 뺐는지 셉니다.
+  function favoriteCalendarEntries(events) {
+    var entries = [];
+    var skipped = 0;
+    (Array.isArray(events) ? events : []).forEach(function (event) {
+      if (!event) {
+        return;
+      }
+      var plan = visitPlanFor(event);
+      var multiDay =
+        isIsoDate(event.startDate) &&
+        isIsoDate(event.endDate) &&
+        event.endDate > event.startDate;
+      if (multiDay && !plan) {
+        skipped += 1;
+        return;
+      }
+      // 시각이 여러 개인 날은 시각을 고른 뒤에만 넣습니다(시각 미확인으로 저장하지 않음).
+      var dateIso = plan && plan.date ? plan.date : (isIsoDate(event.startDate) ? event.startDate : "");
+      if (dateIso && !(plan && plan.time)) {
+        var times = (visitTimeOptions(event, dateIso).times || []);
+        if (times.length > 1) {
+          skipped += 1;
+          return;
+        }
+      }
+      eventCalendarEntries(event).forEach(function (item) {
+        entries.push(item);
+      });
+    });
+    return { entries: entries, skipped: skipped };
+  }
+
+  // ---------- 3) 알림 시점 계산(순수 함수, 화면·저장소 접근 없음) ----------
+  // 입력:
+  //   {
+  //     now: Date 또는 ISO(한국 시각 기준 계산),
+  //     events: [{ id, title, startDate, endDate, schedule?, doorsOpen?, artist?, ... }],
+  //     guides: [{ id, name, broadcaster?, ... }],
+  //     favoriteEventIds: [], favoriteGuideIds: [],
+  //     visitPlans: { [eventId]: { date, time } },
+  //     newChanges: [{ kind: "event"|"guide", id, title, isNew }],  // 서버 규칙과 같은 비교 결과
+  //     t: (key, vars) => string   // 문구 번역기(없으면 key 그대로)
+  //   }
+  // 반환: [{ id, eventId, kind, at: "UTC ISO", atIso, title, body, route }] (시각 순, 최대 100)
+  function guideBuildReminderPlan(input, nowInput) {
+    var src = input && typeof input === "object" ? input : {};
+    var now = nowInput instanceof Date ? nowInput : (nowInput ? new Date(nowInput) : new Date());
+    if (isNaN(now.getTime())) {
+      return [];
+    }
+    var nowMs = now.getTime();
+    var today = kstIsoFromDateLocal(now);
+    var events = Array.isArray(src.events) ? src.events : [];
+    var guides = Array.isArray(src.guides) ? src.guides : [];
+    var favoriteEventIds = Array.isArray(src.favoriteEventIds) ? src.favoriteEventIds : [];
+    var favoriteGuideIds = Array.isArray(src.favoriteGuideIds) ? src.favoriteGuideIds : [];
+    var visitPlans = src.visitPlans && typeof src.visitPlans === "object" ? src.visitPlans : {};
+    // 순수 함수: 언어 사전을 직접 쓰지 않고, 넘겨받은 번역기(input.t)로만 문구를 만듭니다.
+    var t = typeof src.t === "function" ? src.t : function (key) { return key; };
+    var out = [];
+    var seenIds = {};
+
+    function push(item) {
+      if (!item || !item.id || seenIds[item.id]) {
+        return;
+      }
+      if (!(item.at > nowMs - 60000)) {
+        // 이미 지난 시각이면 만들지 않습니다(1분 여유).
+        return;
+      }
+      seenIds[item.id] = true;
+      item.atIso = new Date(item.at).toISOString();
+      // 늦은 알림 방지용 시각도 ISO 로 함께 넘깁니다(앱이 숫자/ISO 어느 쪽이든 읽습니다).
+      if (item.dropAfter) {
+        item.dropAfterIso = new Date(item.dropAfter).toISOString();
+      }
+      out.push(item);
+    }
+
+    // (1) new-info: 새 자료를 확인한 즉시. 지금 시각에 바로 보냅니다.
+    (Array.isArray(src.newChanges) ? src.newChanges : []).forEach(function (change) {
+      if (!change || !change.id) {
+        return;
+      }
+      var isEvent = change.kind !== "guide";
+      var kindWord = isEvent ? "remindKindEvent" : "remindKindGuide";
+      var head = change.isNew ? "remindNewInfo" : "remindChanged";
+      push({
+        id: "new-info:" + (isEvent ? "e" : "g") + ":" + change.id,
+        eventId: isEvent ? change.id : "",
+        kind: "new-info",
+        at: nowMs,
+        title: t("remindNewInfoTitle"),
+        body: t(head) + " " + t(kindWord) + ": " + (change.title || ""),
+        route: isEvent ? "#/event/" + encodeURIComponent(change.id) : "#/saved"
+      });
+    });
+
+    // (2) 예매·신청 시작 관련(open-eve / open-2h / open-10m) — 찜한 행사만.
+    events.forEach(function (event) {
+      if (!event || favoriteEventIds.indexOf(event.id) === -1) {
+        return;
+      }
+      var status = String(event.statusLabel || "");
+      if (/취소|종료/.test(status) && !/예정|진행|오픈|모집|접수|신청/.test(status)) {
+        return;
+      }
+      if (typeof window.guideScheduleCollectionItems !== "function") {
+        return;
+      }
+      var opens = window.guideScheduleCollectionItems(event).filter(function (row) {
+        return row && row.kind === "open" && isIsoDate(row.iso);
+      });
+      opens.forEach(function (row) {
+        var isPresale = /선예매|팬클럽/.test(String(row.label || ""));
+        var typeWord = row.type === "application" ? "remindApply" : "remindBooking";
+        var kindWord = isPresale ? "remindPresale" : typeWord;
+        var title = reminderEventTitle(event);
+        var timeText = "";
+        var hasClock = row.minutes !== null && row.minutes !== undefined && isFinite(Number(row.minutes));
+        if (hasClock) {
+          var m = Math.round(Number(row.minutes));
+          if (m >= 0 && m < 24 * 60) {
+            timeText = minutesToClock(m);
+          }
+        }
+        // 전날 19:00 (시작 날짜가 확인됨)
+        push({
+          id: "open-eve:" + event.id + ":" + row.iso + ":" + (hasClock ? row.minutes : "d"),
+          eventId: event.id,
+          kind: "open-eve",
+          at: kstLocalMs(dayNumber(row.iso) - 1, 19 * 60, 0),
+          title: t("remindOpenEveTitle", { value: t(kindWord) }),
+          body: title + (timeText ? " · " + formatReminderWhen(row.iso, Number(row.minutes)) : " · " + formatReminderDay(row.iso)),
+          route: "#/event/" + encodeURIComponent(event.id)
+        });
+        // 시작 시각까지 확인된 경우에만 2시간 전·10분 전
+        if (timeText) {
+          var startMs = kstLocalMs(dayNumber(row.iso), Number(row.minutes), 0);
+          push({
+            id: "open-2h:" + event.id + ":" + row.iso + ":" + row.minutes,
+            eventId: event.id,
+            kind: "open-2h",
+            at: startMs - 2 * 3600000,
+            // 늦게 울리면 버립니다: 예매·신청 시작이 지난 뒤에는 알릴 값이 없습니다.
+            dropAfter: startMs,
+            title: t("remindOpen2hTitle", { value: t(kindWord) }),
+            body: title + " · " + formatReminderWhen(row.iso, Number(row.minutes)),
+            route: "#/event/" + encodeURIComponent(event.id)
+          });
+          push({
+            id: "open-10m:" + event.id + ":" + row.iso + ":" + row.minutes,
+            eventId: event.id,
+            kind: "open-10m",
+            at: startMs - 10 * 60000,
+            dropAfter: startMs,
+            title: t("remindOpen10mTitle", { value: t(kindWord) }),
+            body: title + " · " + formatReminderWhen(row.iso, Number(row.minutes)),
+            route: "#/event/" + encodeURIComponent(event.id)
+          });
+        }
+      });
+    });
+
+    // 찜한 방청 안내: 안내에 확인된 신청 시작 날짜가 있으면 같은 규칙을 씁니다.
+    guides.forEach(function (guide) {
+      if (!guide || favoriteGuideIds.indexOf(guide.id) === -1) {
+        return;
+      }
+      var text = [guide.roundStatusNote, guide.status, guide.applyPeriod, guide.periodNote]
+        .filter(function (v) {
+          return typeof v === "string" && v.trim();
+        })
+        .join(" ");
+      if (!text) {
+        return;
+      }
+      var start = readGuideOpenDate(text, today);
+      if (!start) {
+        return;
+      }
+      var name = guide.broadcastName || guide.broadcastProgram || guide.id;
+      var station = guide.broadcaster || guide.broadcasterLabel || "";
+      var label = station && String(name).indexOf(station) === -1 ? station + " " + name : name;
+      var hasClock = start.minutes !== null && start.minutes !== undefined && isFinite(Number(start.minutes));
+      push({
+        id: "open-eve:g:" + guide.id + ":" + start.iso,
+        eventId: "",
+        kind: "open-eve",
+        at: kstLocalMs(dayNumber(start.iso) - 1, 19 * 60, 0),
+        title: t("remindOpenEveTitle", { value: t("remindApply") }),
+        body: label + (hasClock
+          ? " · " + formatReminderWhen(start.iso, Number(start.minutes))
+          : " · " + formatReminderDay(start.iso)),
+        route: "#/saved"
+      });
+      // 시각이 적혀 있을 때만 2시간 전·10분 전을 더 만듭니다.
+      if (hasClock) {
+        var gStartMs = kstLocalMs(dayNumber(start.iso), Number(start.minutes), 0);
+        push({
+          id: "open-2h:g:" + guide.id + ":" + start.iso + ":" + start.minutes,
+          eventId: "",
+          kind: "open-2h",
+          at: gStartMs - 2 * 3600000,
+          dropAfter: gStartMs,
+          title: t("remindOpen2hTitle", { value: t("remindApply") }),
+          body: label + " · " + formatReminderWhen(start.iso, Number(start.minutes)),
+          route: "#/saved"
+        });
+        push({
+          id: "open-10m:g:" + guide.id + ":" + start.iso + ":" + start.minutes,
+          eventId: "",
+          kind: "open-10m",
+          at: gStartMs - 10 * 60000,
+          dropAfter: gStartMs,
+          title: t("remindOpen10mTitle", { value: t("remindApply") }),
+          body: label + " · " + formatReminderWhen(start.iso, Number(start.minutes)),
+          route: "#/saved"
+        });
+      }
+    });
+
+    // (3) 공연·방청 전날/당일 — 가는 날(또는 하루짜리 공연)이 있는 찜한 행사만.
+    events.forEach(function (event) {
+      if (!event || favoriteEventIds.indexOf(event.id) === -1) {
+        return;
+      }
+      var status = String(event.statusLabel || "");
+      if (/(취소|종료)\s*(?:된|확인)/.test(status) && !/예정|진행/.test(status)) {
+        return;
+      }
+      var plan = visitPlanForFromMap(event, visitPlans, today);
+      if (!plan) {
+        return;
+      }
+      var showTime = plan.time || "";
+      var info = visitTimeOptions(event, plan.date);
+      if (!showTime && info.times.length === 1) {
+        showTime = info.times[0];
+      }
+      // 시각을 고르지 않았고 여러 시각이 있으면 둘 다 적고, 당일 알림은 가장 이른 시각 기준으로 합니다.
+      var timeOptions = info.times || [];
+      var timesText = timeOptions.length ? timeOptions.join(" / ") : "";
+      var title = reminderEventTitle(event);
+      var whenText = "";
+      if (showTime) {
+        whenText = formatReminderWhen(plan.date, clockToMinutes(showTime));
+      } else if (timeOptions.length > 1) {
+        whenText = formatReminderDay(plan.date) + " " + timesText;
+      } else {
+        whenText = formatReminderDay(plan.date);
+      }
+      push({
+        id: "show-eve:" + event.id + ":" + plan.date,
+        eventId: event.id,
+        kind: "show-eve",
+        at: kstLocalMs(dayNumber(plan.date) - 1, 19 * 60, 0),
+        // 늦게 울리면 버립니다: 공연 당일이 지난 뒤에는 알릴 값이 없습니다.
+        dropAfter: kstLocalMs(dayNumber(plan.date) + 1, 0, 0),
+        title: t("remindShowEveTitle"),
+        body: title + " · " + whenText,
+        route: "#/event/" + encodeURIComponent(event.id)
+      });
+      var showDayMin = 9 * 60;
+      // 당일 알림은 가장 이른 시각을 기준으로 합니다(고른 시각이 없으면 첫 시각).
+      var earliest = showTime || (timeOptions.length ? timeOptions[0] : "");
+      if (earliest && clockToMinutes(earliest) < 11 * 60) {
+        showDayMin = 7 * 60;
+      }
+      push({
+        id: "show-day:" + event.id + ":" + plan.date,
+        eventId: event.id,
+        kind: "show-day",
+        at: kstLocalMs(dayNumber(plan.date), showDayMin, 0),
+        // 늦게 울리면 버립니다: 공연 당일이 지난 뒤에는 알릴 값이 없습니다.
+        dropAfter: kstLocalMs(dayNumber(plan.date) + 1, 0, 0),
+        title: t("remindShowDayTitle"),
+        body: title + " · " + whenText,
+        route: "#/event/" + encodeURIComponent(event.id)
+      });
+    });
+
+    out.sort(function (a, b) {
+      if (a.at !== b.at) {
+        return a.at - b.at;
+      }
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    return out.slice(0, 100);
+  }
+
+  // 순수 함수용: 저장소를 읽지 않고 넘겨받은 visitPlans 만 씁니다.
+  function visitPlanForFromMap(event, visitPlans, todayIso) {
+    if (!event || !isIsoDate(event.startDate)) {
+      return null;
+    }
+    var start = event.startDate;
+    var end = isIsoDate(event.endDate) && event.endDate >= start ? event.endDate : start;
+    var entry = visitPlans ? visitPlans[event.id] : null;
+    if (!entry || !isIsoDate(entry.date)) {
+      if (start === end && (!todayIso || start >= todayIso)) {
+        return { date: start, time: entry && entry.time ? String(entry.time) : "", manual: !!(entry && entry.manual) };
+      }
+      return null;
+    }
+    if (entry.date < start || entry.date > end) {
+      return null;
+    }
+    if (todayIso && entry.date < todayIso) {
+      return null;
+    }
+    return {
+      date: entry.date,
+      time: /^\d{2}:\d{2}$/.test(String(entry.time || "")) ? String(entry.time) : "",
+      manual: entry.manual === true
+    };
+  }
+
+  // 안내 글에서 "신청 시작" 날짜를 읽습니다.
+  //  - 신청·접수·모집·응모 글자 가까이에 있는 날짜만 씁니다(조회일·녹화일을 신청 시작으로 쓰지 않음).
+  //  - 시각이 함께 적혀 있으면 그 시각까지 돌려줍니다(없으면 시각 없음).
+  function readGuideOpenDate(text, todayIso) {
+    var value = String(text || "");
+    if (!/신청|접수|모집|응모/.test(value)) {
+      return null;
+    }
+    var year = todayIso ? Number(todayIso.slice(0, 4)) : new Date().getUTCFullYear();
+    var keyRe = /신청|접수|모집|응모/g;
+    var best = null;
+    var km;
+    while ((km = keyRe.exec(value)) !== null) {
+      // 신청 글자 바로 뒤 24자 안에서 가장 가까운 날짜를 찾습니다.
+      var windowText = value.slice(km.index, km.index + 24);
+      var tokens = readGuideDateTokens(windowText, year, true);
+      if (!tokens.length) {
+        continue;
+      }
+      var token = tokens[0];
+      if (!best || token.index < best.index) {
+        best = {
+          iso: token.iso,
+          index: km.index,
+          minutes: readGuideClockAfter(value, km.index)
+        };
+      }
+    }
+    return best ? { iso: best.iso, minutes: best.minutes } : null;
+  }
+
+  // "신청 12.15 09:00"처럼 신청 글자 뒤 가까운 시각(분)을 읽습니다. 없으면 null.
+  function readGuideClockAfter(text, fromIndex) {
+    var windowText = String(text).slice(fromIndex, fromIndex + 30);
+    var m = /(\d{1,2})\s*[:시]\s*(\d{2})?\s*분?/.exec(windowText);
+    if (!m) {
+      return null;
+    }
+    var hour = Number(m[1]);
+    var minute = m[2] ? Number(m[2]) : 0;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+      return null;
+    }
+    return hour * 60 + minute;
+  }
+
+  function readGuideDateTokens(text, defaultYear, withIndex) {
+    var out = [];
+    var re = /(\d{4})[.\-년]\s*(\d{1,2})[.\-월]\s*(\d{1,2})|(\d{1,2})\s*[./]\s*(\d{1,2})/g;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      var year;
+      var month;
+      var day;
+      if (m[1]) {
+        year = Number(m[1]);
+        month = Number(m[2]);
+        day = Number(m[3]);
+      } else {
+        year = defaultYear || 0;
+        month = Number(m[4]);
+        day = Number(m[5]);
+      }
+      if (!year) {
+        continue;
+      }
+      var iso = year + "-" + twoDigit(month) + "-" + twoDigit(day);
+      if (isIsoDate(iso) && out.indexOf(iso) === -1) {
+        if (withIndex) {
+          out.push({ iso: iso, index: m.index });
+        } else {
+          out.push(iso);
+        }
+      }
+    }
+    return out;
+  }
+
+  function minutesToClock(m) {
+    var mm = Math.max(0, Math.min(23 * 60 + 59, Math.round(m)));
+    return twoDigit(Math.floor(mm / 60)) + ":" + twoDigit(mm % 60);
+  }
+
+  // 두 자리 숫자(0 채우기). 10-i18n.js 의 pad2 와 같은 일을 하지만,
+  // 이 조각만 따로 시험할 수 있게 이름을 달리해 둡니다.
+  function twoDigit(value) {
+    return value < 10 ? "0" + value : String(value);
+  }
+
+  // KST 날짜(일 번호) + 분 → UTC 밀리초.
+  function kstLocalMs(dayNum, minutes, seconds) {
+    var d = new Date(dayNum * 86400000);
+    return Date.UTC(
+      d.getUTCFullYear(),
+      d.getUTCMonth(),
+      d.getUTCDate(),
+      Math.floor(minutes / 60) - 9,
+      minutes % 60,
+      seconds || 0
+    );
+  }
+
+  function dayNumber(iso) {
+    var parts = String(iso).split("-");
+    return Math.floor(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])) / 86400000);
+  }
+
+  // 한국 날짜(YYYY-MM-DD). 공개된 순수 함수를 씁니다.
+  function kstIsoFromDateLocal(date) {
+    if (typeof window.guideKstIsoFromDate === "function") {
+      return window.guideKstIsoFromDate(date);
+    }
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Seoul",
+      year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(date);
+    var map = {};
+    parts.forEach(function (p) { map[p.type] = p.value; });
+    return map.year + "-" + map.month + "-" + map.day;
+  }
+
+  // 화면에 쓰는 날짜 문구. 한국어는 "12월 20일(일)", 다른 언어는 그 언어 표기를 씁니다.
+  function formatReminderDay(iso) {
+    if (!isIsoDate(iso)) {
+      return String(iso || "");
+    }
+    var parts = iso.split("-");
+    var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    if (typeof currentLang === "function" && currentLang() === "ko") {
+      var weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+      return Number(parts[1]) + "월 " + Number(parts[2]) + "일(" + weekdays[date.getUTCDay()] + ")";
+    }
+    try {
+      return new Intl.DateTimeFormat(languageTag(), {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        weekday: "short",
+        timeZone: "UTC"
+      }).format(date);
+    } catch (err) {
+      return iso;
+    }
+  }
+
+  function formatReminderWhen(iso, minutes) {
+    return formatReminderDay(iso) + " " + minutesToClock(minutes || 0);
+  }
+
+  // ---------- 4) 알림 설정(이 기기에만 저장) ----------
+  var REMINDER_KINDS = ["newInfo", "openEve", "openSoon", "showEve", "showDay"];
+  function defaultReminderSettings() {
+    var out = { enabled: false };
+    REMINDER_KINDS.forEach(function (k) {
+      out[k] = false;
+    });
+    return out;
+  }
+
+  function readReminderSettings() {
+    var base = defaultReminderSettings();
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(REMINDER_SETTINGS_KEY) : null;
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          base.enabled = parsed.enabled === true;
+          REMINDER_KINDS.forEach(function (k) {
+            base[k] = parsed[k] === true;
+          });
+        }
+      }
+    } catch (err) {
+      // 기본값(전부 꺼짐)을 그대로 씁니다.
+    }
+    return base;
+  }
+
+  function writeReminderSettings(settings) {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(REMINDER_SETTINGS_KEY, JSON.stringify(settings));
+      }
+    } catch (err) {
+      // 저장에 실패해도 화면은 그대로 동작합니다.
+    }
+  }
+
+  function remindersBridge() {
+    return typeof window.EncoreBellReminders === "object" && window.EncoreBellReminders
+      ? window.EncoreBellReminders
+      : null;
+  }
+
+  // 지금 화면 언어 코드(ko/en/ja/zh). 앱이 알림 문구를 이 언어로 만들게 하려고 씁니다.
+  function currentLanguageCode() {
+    try {
+      if (typeof currentLang === "function") {
+        var lang = currentLang();
+        if (lang === "en" || lang === "ja" || lang === "zh") {
+          return lang;
+        }
+      }
+      var stored = window.localStorage ? window.localStorage.getItem("guide-language") : "";
+      if (stored === "en" || stored === "ja" || stored === "zh") {
+        return stored;
+      }
+    } catch (err) {
+      // 읽기 실패는 한국어로 둡니다.
+    }
+    return "ko";
+  }
+
+  function remindersAvailable() {
+    return !!remindersBridge();
+  }
+
+  var reminderPlanCache = [];
+  // 잠깐 보여 줄 안내 문구(예: 휴대폰 알림 허락 거부). 다시 그려도 남습니다.
+  var reminderNotice = "";
+
+  function allowedKindsForSettings(settings) {
+    var map = {};
+    if (settings.openEve) {
+      map["open-eve"] = true;
+    }
+    if (settings.openSoon) {
+      map["open-2h"] = true;
+      map["open-10m"] = true;
+    }
+    if (settings.showEve) {
+      map["show-eve"] = true;
+    }
+    if (settings.showDay) {
+      map["show-day"] = true;
+    }
+    if (settings.newInfo) {
+      map["new-info"] = true;
+    }
+    return map;
+  }
+
+  // ---------- 알림 비교(서버와 같은 기준) ----------
+  // 서버(Worker)와 같은 기준으로 "실제로 내용이 바뀐" 찜 대상만 골라냅니다.
+  //  - 확인 시각·포스터·조사 메모처럼 사용자에게 안 보이는 값은 비교에서 뺍니다.
+  //  - 비교 기준(해시)은 이 기기에만 짧게 저장합니다.
+  var NOTIFY_BASELINE_KEY = "guide-reminder-baseline-v1";
+  var EVENT_NOTIFY_SKIP = [
+    "id", "aliases", "verifiedAt", "checkDate", "categoryCheckedAt", "openRunCheckedAt",
+    "sourceNote", "scopeNote", "conditionsNote", "unknownNote", "genreSource",
+    "posterUrl", "posterSourceUrl", "posterMediaKind"
+  ];
+  var GUIDE_NOTIFY_SKIP = [
+    "id", "verifiedAt", "categoryCheckedAt", "posterUrl", "posterSourceUrl", "posterMediaKind"
+  ];
+  var STATION_PREFIXES = [
+    "kbs", "mbc", "sbs", "tvn", "tvnstory", "jtbc", "ebs", "mbn", "tvchosun",
+    "channela", "arirang", "ariranginternational", "sbsm", "mbcm", "kbsn", "skylife"
+  ];
+
+  // 값 하나를 순서에 상관없이 같은 글자로 만듭니다(서버 stableStringify와 같은 규칙).
+  function notifyStableStringify(value) {
+    if (value === null || typeof value !== "object") {
+      return JSON.stringify(value === undefined ? null : value);
+    }
+    if (Array.isArray(value)) {
+      return "[" + value.map(function (v) {
+        return v === undefined ? "null" : notifyStableStringify(v);
+      }).join(",") + "]";
+    }
+    var keys = Object.keys(value).sort();
+    var parts = [];
+    keys.forEach(function (key) {
+      if (value[key] === undefined) {
+        return;
+      }
+      parts.push(JSON.stringify(key) + ":" + notifyStableStringify(value[key]));
+    });
+    return "{" + parts.join(",") + "}";
+  }
+
+  // 이름 비교용 정규화(서버 normalizeMatchName과 같은 규칙).
+  function normalizeMatchName(value) {
+    return String(value || "")
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[\s\u00b7\-_,.!?'"()\[\]{}<>\/\\:;&]+/g, "");
+  }
+
+  function addNameVariants(target, value, broadcaster) {
+    var raw = normalizeMatchName(value);
+    if (!raw) {
+      return;
+    }
+    target[raw] = true;
+    var prefixes = [];
+    var nb = normalizeMatchName(broadcaster);
+    if (nb) {
+      prefixes.push(nb);
+    }
+    STATION_PREFIXES.forEach(function (known) {
+      if (prefixes.indexOf(known) === -1) {
+        prefixes.push(known);
+      }
+    });
+    prefixes.forEach(function (prefix) {
+      if (!prefix) {
+        return;
+      }
+      if (raw.indexOf(prefix) === 0) {
+        var rest = raw.slice(prefix.length);
+        if (rest.length >= 2) {
+          target[rest] = true;
+        }
+      }
+      if (raw.length > prefix.length && raw.slice(raw.length - prefix.length) === prefix) {
+        var head = raw.slice(0, raw.length - prefix.length);
+        if (head.length >= 2) {
+          target[head] = true;
+        }
+      }
+    });
+    return target;
+  }
+
+  // 짧은 지문(32자). 서버와 달리 암호화 없이 빠르게 만듭니다(같은지 다른지만 보면 됨).
+  function notifyDigest(item, skipKeys) {
+    var source = {};
+    Object.keys(item).sort().forEach(function (key) {
+      if (skipKeys.indexOf(key) !== -1 || item[key] === undefined) {
+        return;
+      }
+      source[key] = item[key];
+    });
+    var text = notifyStableStringify(source);
+    var h1 = 0x811c9dc5;
+    var h2 = 0x1000193;
+    for (var i = 0; i < text.length; i += 1) {
+      var c = text.charCodeAt(i);
+      h1 = (h1 ^ c) >>> 0;
+      h1 = (h1 * 16777619) >>> 0;
+      h2 = (h2 + c) >>> 0;
+      h2 = (h2 * 2654435761) >>> 0;
+    }
+    return ("00000000" + h1.toString(16)).slice(-8) + ("00000000" + h2.toString(16)).slice(-8);
+  }
+
+  // 찜한 대상과 자료가 같은지(서버 favoriteMatchesEvent·favoriteMatchesGuide와 같은 규칙).
+  function favoriteMatchesEventLocal(fav, event) {
+    if (!fav || !event) {
+      return false;
+    }
+    if (fav.eventIds.indexOf(event.id) !== -1) {
+      return true;
+    }
+    var eventNames = {};
+    addNameVariants(eventNames, event.artist, event.broadcaster || "");
+    addNameVariants(eventNames, event.program, event.broadcaster || "");
+    var name;
+    if (fav.artistVariants && Object.keys(fav.artistVariants).length) {
+      for (name in eventNames) {
+        if (fav.artistVariants[name]) {
+          return true;
+        }
+      }
+    }
+    if (fav.guideVariants && Object.keys(fav.guideVariants).length) {
+      for (name in eventNames) {
+        if (fav.guideVariants[name]) {
+          return true;
+        }
+      }
+      var titleNorm = normalizeMatchName(event.title);
+      if (titleNorm) {
+        Object.keys(fav.guideVariants).forEach(function (variant) {
+          if (variant.length >= 2 && titleNorm.indexOf(variant) !== -1) {
+            fav.__eventTitleHit = true;
+          }
+        });
+        if (fav.__eventTitleHit) {
+          fav.__eventTitleHit = false;
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function favoriteMatchesGuideLocal(fav, guide) {
+    if (!fav || !guide) {
+      return false;
+    }
+    if (fav.guideIds.indexOf(guide.id) !== -1) {
+      return true;
+    }
+    if (fav.guideVariants && Object.keys(fav.guideVariants).length) {
+      var guideNames = {};
+      addNameVariants(guideNames, guide.broadcastName || "", guide.broadcaster || "");
+      for (var name in guideNames) {
+        if (fav.guideVariants[name]) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // 찜 목록에서 비교용 정보(찜한 id·출연자 이름 묶음·안내 이름 묶음)를 만듭니다.
+  function buildFavoriteMatchInfo() {
+    var eventIds = favoriteIds();
+    var artistVariants = {};
+    var meta = readFavoriteEventMeta();
+    eventIds.forEach(function (id) {
+      var ev = findSavedEventRecord(id);
+      var artist = ev && typeof ev.artist === "string" ? ev.artist.trim() : "";
+      if (!artist && meta[id]) {
+        artist = meta[id];
+      }
+      if (artist) {
+        addNameVariants(artistVariants, artist, "");
+      }
+    });
+    var guideIds = favoriteGuideIds();
+    var guideVariants = {};
+    var guidePayloads = [];
+    guideIds.forEach(function (id) {
+      var guide = findGuideRecord(id);
+      var name = guide ? guideFavoriteName(guide) : "";
+      var broadcaster = guide ? String(guide.broadcasterLabel || guide.broadcaster || "") : "";
+      if (name) {
+        addNameVariants(guideVariants, name, broadcaster);
+      }
+      guidePayloads.push({ id: id, name: name, broadcaster: broadcaster });
+    });
+    return {
+      eventIds: eventIds,
+      artistVariants: artistVariants,
+      guideIds: guideIds,
+      guideVariants: guideVariants,
+      guidePayloads: guidePayloads
+    };
+  }
+
+  function readReminderBaseline() {
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(NOTIFY_BASELINE_KEY) : null;
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          return {
+            events: parsed.events && typeof parsed.events === "object" ? parsed.events : {},
+            guides: parsed.guides && typeof parsed.guides === "object" ? parsed.guides : {}
+          };
+        }
+      }
+    } catch (err) {
+      // 저장된 기준이 없으면 처음 보는 것으로 봅니다.
+    }
+    return null;
+  }
+
+  function writeReminderBaseline(baseline) {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(
+          NOTIFY_BASELINE_KEY,
+          JSON.stringify({ version: 1, events: baseline.events || {}, guides: baseline.guides || {} })
+        );
+      }
+    } catch (err) {
+      // 저장에 실패해도 나머지 화면은 그대로 동작합니다.
+    }
+  }
+
+  // 순수 함수: 이전 기준(해시)과 지금 자료를 비교해 "실제로 내용이 바뀐 찜 대상"만 돌려줍니다.
+  //  - 처음 보는 자료(기준 없음)는 알리지 않고 기준만 만듭니다.
+  //  - 새로 찜한 대상도 처음 볼 때는 알리지 않습니다.
+  //  - 확인 시각·포스터만 바뀐 경우는 알리지 않습니다.
+  function guideCompareForReminders(prevBaseline, data, favorites) {
+    var events = data && Array.isArray(data.events) ? data.events : [];
+    var guides = data && Array.isArray(data.guides) ? data.guides : [];
+    var fav = favorites && typeof favorites === "object" ? favorites : {
+      eventIds: [], artistVariants: {}, guideIds: [], guideVariants: {}, guidePayloads: []
+    };
+    var prevEvents = prevBaseline && prevBaseline.events ? prevBaseline.events : {};
+    var prevGuides = prevBaseline && prevBaseline.guides ? prevBaseline.guides : {};
+    var isFirstRun = !prevBaseline;
+    var nextEvents = {};
+    var nextGuides = {};
+    var changes = [];
+    var seen = {};
+    events.forEach(function (item) {
+      if (!item || typeof item.id !== "string" || !item.id || seen["e:" + item.id]) {
+        return;
+      }
+      seen["e:" + item.id] = true;
+      var hash = notifyDigest(item, EVENT_NOTIFY_SKIP);
+      nextEvents[item.id] = hash;
+      if (isFirstRun) {
+        return;
+      }
+      if (prevEvents[item.id] === hash) {
+        return;
+      }
+      // 기준에 없던 자료(새로 생긴 것)도, 새로 찜한 대상도 처음엔 알리지 않습니다.
+      // 다만, 기준이 이미 있고(첫 실행이 아님) 찜한 출연자·프로그램과 같은 새 자료면 새 공연으로 알립니다.
+      var isNewEvent = !Object.prototype.hasOwnProperty.call(prevEvents, item.id);
+      if (!favoriteMatchesEventLocal(fav, item)) {
+        return;
+      }
+      changes.push({
+        kind: "event",
+        id: item.id,
+        title: reminderEventTitle(item),
+        isNew: isNewEvent
+      });
+    });
+    guides.forEach(function (item) {
+      if (!item || typeof item.id !== "string" || !item.id || seen["g:" + item.id]) {
+        return;
+      }
+      seen["g:" + item.id] = true;
+      var hash = notifyDigest(item, GUIDE_NOTIFY_SKIP);
+      nextGuides[item.id] = hash;
+      if (isFirstRun) {
+        return;
+      }
+      if (prevGuides[item.id] === hash) {
+        return;
+      }
+      if (!Object.prototype.hasOwnProperty.call(prevGuides, item.id)) {
+        return;
+      }
+      if (!favoriteMatchesGuideLocal(fav, item)) {
+        return;
+      }
+      var name = item.broadcastName || item.broadcastProgram || item.id;
+      var broadcaster = item.broadcaster || item.broadcasterLabel || "";
+      changes.push({
+        kind: "guide",
+        id: item.id,
+        title: broadcaster && String(name).indexOf(broadcaster) === -1 ? broadcaster + " " + name : name,
+        isNew: !Object.prototype.hasOwnProperty.call(prevGuides, item.id)
+      });
+    });
+    return { changes: changes, nextBaseline: { events: nextEvents, guides: nextGuides }, firstRun: isFirstRun };
+  }
+
+  // 지금 앱 자료로 비교해 "바뀐 것이 있으면" 알림을 만듭니다.
+  //  - 보낸 뒤에만 기준을 올려, 같은 변경을 두 번 보내지 않습니다.
+  //  - refreshReminderPlan 과 따로, 앱을 열거나 다시 볼 때 실행합니다.
+  //  - 휴대폰 앱이 직접 비교·발송하는 경우(handlesNewInfo)에는 화면은 하지 않습니다(두 번 알림 방지).
+  function checkReminderNewInfo() {
+    if (!remindersAvailable()) {
+      return { changes: [], sent: false };
+    }
+    var bridge = remindersBridge();
+    if (bridge && typeof bridge.handlesNewInfo === "function") {
+      try {
+        if (bridge.handlesNewInfo()) {
+          return { changes: [], sent: false };
+        }
+      } catch (err) {
+        // 확인에 실패하면 화면 쪽 비교를 그대로 진행합니다.
+      }
+    }
+    var settings = readReminderSettings();
+    var events = Array.isArray(window.GUIDE_UPDATES && window.GUIDE_UPDATES.events)
+      ? window.GUIDE_UPDATES.events
+      : [];
+    var guides = [];
+    try {
+      if (typeof broadcastGuides === "function") {
+        broadcastGuides().forEach(function (g) {
+          guides.push(g && g.body ? g.body : g);
+        });
+      }
+      if (typeof discoveryGuides === "function") {
+        discoveryGuides().forEach(function (g) {
+          guides.push(g && g.body ? g.body : g);
+        });
+      }
+    } catch (err) {
+      guides = [];
+    }
+    var result = guideCompareForReminders(readReminderBaseline(), { events: events, guides: guides }, buildFavoriteMatchInfo());
+    var changes = result.changes || [];
+    if (result.firstRun) {
+      // 첫 실행은 기준만 저장하고 아무 것도 보내지 않습니다.
+      writeReminderBaseline(result.nextBaseline);
+      return { changes: [], sent: false };
+    }
+    if (!settings.enabled || !settings.newInfo || !changes.length) {
+      // 새 소식 알림을 꺼 두었어도 기준은 올려 둡니다(나중에 켜도 옛 변경이 몰리지 않게).
+      writeReminderBaseline(result.nextBaseline);
+      return { changes: changes, sent: false };
+    }
+    var plan = guideBuildReminderPlan(
+      {
+        events: [],
+        guides: [],
+        favoriteEventIds: favoriteIds(),
+        favoriteGuideIds: favoriteGuideIds(),
+        visitPlans: readVisitPlans(),
+        newChanges: changes,
+        t: tr
+      },
+      new Date()
+    ).filter(function (item) {
+      return item.kind === "new-info";
+    });
+    var bridge = remindersBridge();
+    if (bridge && typeof bridge.showNow === "function" && plan.length) {
+      try {
+        bridge.showNow(plan);
+      } catch (err) {
+        // 앱 연결 실패는 기준을 올리지 않습니다(다음에 다시 시도).
+        return { changes: changes, sent: false };
+      }
+    } else if (plan.length) {
+      // 앱 연결이 없으면 보내지 않고 기준도 올리지 않습니다.
+      return { changes: changes, sent: false };
+    }
+    writeReminderBaseline(result.nextBaseline);
+    return { changes: changes, sent: plan.length > 0 };
+  }
+
+  // 화면에서 쓰는 알림 목록을 계산해 앱 연결에 넘깁니다.
+  function refreshReminderPlan() {
+    if (!remindersAvailable()) {
+      return;
+    }
+    var settings = readReminderSettings();
+    var plan = [];
+    if (settings.enabled) {
+      var events = [];
+      favoriteIds().forEach(function (id) {
+        var ev = findSavedEventRecord(id);
+        if (ev) {
+          events.push(ev);
+        }
+      });
+      var guideBodies = [];
+      favoriteGuideIds().forEach(function (id) {
+        var g = findGuideRecord(id);
+        if (g) {
+          guideBodies.push(g.body || g);
+        }
+      });
+      plan = guideBuildReminderPlan(
+        {
+          events: events,
+          guides: guideBodies,
+          favoriteEventIds: favoriteIds(),
+          favoriteGuideIds: favoriteGuideIds(),
+          visitPlans: readVisitPlans(),
+          newChanges: [],
+          t: tr
+        },
+        new Date()
+      );
+      var allowed = allowedKindsForSettings(settings);
+      plan = plan.filter(function (item) {
+        return allowed[item.kind];
+      });
+    }
+    reminderPlanCache = plan;
+    // 앱에 목록을 넘깁니다(앱이 아니면 bridge 가 없어 아무 일도 하지 않습니다).
+    var bridge = remindersBridge();
+    if (bridge && typeof bridge.replaceAll === "function") {
+      try {
+        bridge.replaceAll(plan);
+      } catch (err) {
+        // 앱 연결 실패는 화면 표시에만 영향을 줍니다.
+      }
+    }
+    // 앱이 직접 새 소식을 비교하려면 찜 정보(찜한 id·출연자 이름 묶음)와 알림 설정이 필요합니다.
+    if (bridge && typeof bridge.setFavorites === "function") {
+      try {
+        var favInfo = buildFavoriteMatchInfo();
+        var curSettings = readReminderSettings();
+        bridge.setFavorites(JSON.stringify({
+          eventIds: favInfo.eventIds || [],
+          artistVariants: favInfo.artistVariants || {},
+          guideIds: favInfo.guideIds || [],
+          guideVariants: favInfo.guideVariants || {},
+          settings: {
+            enabled: curSettings.enabled === true,
+            newInfo: curSettings.newInfo === true,
+            openEve: curSettings.openEve === true,
+            openSoon: curSettings.openSoon === true,
+            showEve: curSettings.showEve === true,
+            showDay: curSettings.showDay === true,
+            // 앱 알림 문구(제목·내용·채널 이름)를 앱 언어에 맞추기 위해 지금 언어를 함께 넘깁니다.
+            language: currentLanguageCode()
+          }
+        }));
+      } catch (err) {
+        // 찜 정보 전달 실패는 화면 동작에 영향을 주지 않습니다.
+      }
+    }
+    if (state.view === "saved" && typeof renderSavedView === "function") {
+      renderSavedView();
+    }
+  }
+
+  // ---------- 5) 상세 화면의 '가는 날' 줄 ----------
+  // 시각을 못 찾은 공연은 직접 입력할 수 있게 합니다(이 기기에만 저장, 설명에 "직접 입력한 시각").
+  function buildManualTimeInput(event, dateIso, currentTime, onSaved) {
+    var wrap = document.createElement("span");
+    wrap.className = "detail-visit-manual";
+    var input = document.createElement("input");
+    input.type = "time";
+    input.className = "detail-visit-time-input";
+    input.setAttribute("aria-label", tr("visitManualTimeLabel"));
+    if (/^\d{2}:\d{2}$/.test(String(currentTime || ""))) {
+      input.value = currentTime;
+    }
+    input.addEventListener("change", function () {
+      var value = /^\d{2}:\d{2}$/.test(input.value) ? input.value : "";
+      setManualVisitTime(event.id, dateIso, value);
+      tryCompletePendingCalendar(event);
+      if (onSaved) {
+        onSaved();
+      }
+    });
+    wrap.appendChild(input);
+    wrap.appendChild(buildTextElement("span", "detail-visit-note", tr("visitManualTimeNote")));
+    return wrap;
+  }
+
+  function buildVisitDayRow(event) {
+    var row = document.createElement("div");
+    row.className = "detail-visit-row";
+    var multiDay =
+      isIsoDate(event.startDate) && isIsoDate(event.endDate) && event.endDate > event.startDate;
+    var plan = visitPlanFor(event);
+
+    row.appendChild(buildTextElement("span", "detail-visit-label", tr("visitDayLabel")));
+
+    if (!isIsoDate(event.startDate)) {
+      // 날짜 미확인이면 가는 날을 정할 수 없습니다(추정하지 않음).
+      row.appendChild(buildTextElement("span", "detail-visit-note", tr("visitDayNoDate")));
+      return row;
+    }
+
+    if (!multiDay) {
+      // 하루짜리 공연은 그날로 정해 두고 시각만 고르게 합니다.
+      var info = visitTimeOptions(event, event.startDate);
+      row.appendChild(buildTextElement("span", "detail-visit-note", formatReminderDay(event.startDate)));
+      if (info.times.length > 1) {
+        row.appendChild(buildVisitTimeSelect(event, event.startDate, plan ? plan.time : "", info.times));
+      } else if (info.times.length === 1) {
+        row.appendChild(buildTextElement("span", "detail-visit-note", info.times[0]));
+      } else {
+        // 시각을 못 찾은 공연: 직접 입력할 수 있게 합니다.
+        row.appendChild(buildManualTimeInput(event, event.startDate, plan ? plan.time : ""));
+      }
+      return row;
+    }
+
+    var options = typeof window.guideEventVisitDateOptions === "function"
+      ? window.guideEventVisitDateOptions(event, typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : "")
+      : [];
+    if (!options.length) {
+      row.appendChild(buildTextElement("span", "detail-visit-note", tr("visitDayNoDate")));
+      return row;
+    }
+    var select = document.createElement("select");
+    select.className = "detail-visit-select";
+    select.setAttribute("aria-label", tr("visitDayLabel"));
+    var placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = tr("visitDayPlaceholder");
+    select.appendChild(placeholder);
+    options.forEach(function (iso) {
+      var opt = document.createElement("option");
+      opt.value = iso;
+      opt.textContent = formatReminderDay(iso);
+      select.appendChild(opt);
+    });
+    if (plan && plan.date) {
+      select.value = plan.date;
+    }
+    var timeWrap = document.createElement("span");
+    timeWrap.className = "detail-visit-time";
+    function refreshTime() {
+      timeWrap.innerHTML = "";
+      if (!select.value) {
+        return;
+      }
+      var info2 = visitTimeOptions(event, select.value);
+      var saved = visitPlanFor(event);
+      var savedTime = saved && saved.date === select.value ? saved.time : "";
+      if (info2.times.length > 1) {
+        timeWrap.appendChild(buildVisitTimeSelect(event, select.value, savedTime, info2.times));
+      } else if (info2.times.length === 1) {
+        timeWrap.appendChild(buildTextElement("span", "detail-visit-note", info2.times[0]));
+      } else {
+        // 시각을 못 찾은 공연: 직접 입력할 수 있게 합니다.
+        timeWrap.appendChild(buildManualTimeInput(event, select.value, savedTime, refreshTime));
+      }
+    }
+    // 날짜를 고르면 저장합니다. 시각이 여러 개인 날은 시각까지 고른 뒤 저장합니다.
+    select.addEventListener("change", function () {
+      var info3 = visitTimeOptions(event, select.value);
+      var time = info3.times.length === 1 ? info3.times[0] : "";
+      setVisitPlan(event.id, select.value, time);
+      refreshTime();
+      tryCompletePendingCalendar(event);
+    });
+    refreshTime();
+    row.appendChild(select);
+    row.appendChild(timeWrap);
+    return row;
+  }
+
+  function buildVisitTimeSelect(event, dateIso, currentTime, times) {
+    var select = document.createElement("select");
+    select.className = "detail-visit-time-select";
+    select.setAttribute("aria-label", tr("visitTimeLabel"));
+    var blank = document.createElement("option");
+    blank.value = "";
+    blank.textContent = tr("visitTimePlaceholder");
+    select.appendChild(blank);
+    times.forEach(function (t) {
+      var opt = document.createElement("option");
+      opt.value = t;
+      opt.textContent = t;
+      select.appendChild(opt);
+    });
+    if (currentTime && times.indexOf(currentTime) !== -1) {
+      select.value = currentTime;
+    } else if (times.length === 1) {
+      select.value = times[0];
+    }
+    select.addEventListener("change", function () {
+      setVisitPlan(event.id, dateIso, select.value);
+      tryCompletePendingCalendar(event);
+    });
+    return select;
+  }
+
+  // ---------- 6) 내 목록의 '알림' 구역(앱에서만 보임) ----------
+  function buildReminderSection() {
+    var section = document.createElement("section");
+    section.className = "saved-group reminder-section";
+    section.setAttribute("data-saved-group", "reminders");
+    section.setAttribute("aria-labelledby", "saved-reminders-heading");
+
+    var head = document.createElement("div");
+    head.className = "saved-group-head";
+    var heading = document.createElement("h3");
+    heading.className = "saved-group-title";
+    heading.id = "saved-reminders-heading";
+    heading.tabIndex = -1;
+    heading.textContent = tr("reminderSectionTitle");
+    head.appendChild(heading);
+    section.appendChild(head);
+    section.appendChild(buildTextElement("p", "reminder-section-note", tr("reminderSectionNote")));
+
+    var settings = readReminderSettings();
+
+    section.appendChild(buildReminderToggle(tr("reminderMaster"), "enabled", settings, true));
+
+    var kindsBox = document.createElement("div");
+    kindsBox.className = "reminder-kinds";
+    var kindRows = [
+      ["newInfo", "reminderKindNewInfo"],
+      ["openEve", "reminderKindOpenEve"],
+      ["openSoon", "reminderKindOpenSoon"],
+      ["showEve", "reminderKindShowEve"],
+      ["showDay", "reminderKindShowDay"]
+    ];
+    kindRows.forEach(function (pair) {
+      kindsBox.appendChild(buildReminderToggle(tr(pair[1]), pair[0], settings, false));
+    });
+    section.appendChild(kindsBox);
+
+    var status = buildTextElement("p", "reminder-status", reminderNotice ? tr(reminderNotice) : "");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    section.appendChild(status);
+
+    // 정확한 알람을 쓸 수 없을 때: '알람 및 리마인더'를 켜도록 안내합니다.
+    var exactPrompt = buildExactAlarmPrompt(settings);
+    if (exactPrompt) {
+      section.appendChild(exactPrompt);
+    }
+
+    section.appendChild(buildTextElement("p", "reminder-list-title", tr("reminderUpcoming")));
+    var list = document.createElement("ul");
+    list.className = "saved-items reminder-items";
+    var upcoming = reminderPlanCache.slice(0, 10);
+    if (!settings.enabled) {
+      list.appendChild(buildTextElement("li", "saved-empty", tr("reminderAllOff")));
+    } else if (!upcoming.length) {
+      list.appendChild(buildTextElement("li", "saved-empty", tr("reminderEmpty")));
+    } else {
+      upcoming.forEach(function (item) {
+        var li = document.createElement("li");
+        li.className = "saved-item reminder-item";
+        var main = document.createElement("div");
+        main.className = "saved-item-main";
+        main.appendChild(buildTextElement("p", "reminder-item-title", item.title));
+        main.appendChild(buildTextElement("p", "saved-item-meta", item.body));
+        main.appendChild(buildTextElement("p", "reminder-item-when", formatReminderWhenFromIso(item.atIso)));
+        li.appendChild(main);
+        list.appendChild(li);
+      });
+    }
+    section.appendChild(list);
+    return section;
+  }
+
+  function formatReminderWhenFromIso(isoUtc) {
+    var d = new Date(isoUtc);
+    if (isNaN(d.getTime())) {
+      return "";
+    }
+    var iso = typeof window.guideKstIsoFromInstant === "function"
+      ? window.guideKstIsoFromInstant(isoUtc)
+      : "";
+    if (!iso) {
+      var parts2 = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Seoul",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(d);
+      var map2 = {};
+      parts2.forEach(function (p) {
+        map2[p.type] = p.value;
+      });
+      iso = map2.year + "-" + map2.month + "-" + map2.day;
+      return formatReminderDay(iso) + " " + map2.hour + ":" + map2.minute;
+    }
+    var clock = typeof window.guideKstClockFromInstant === "function"
+      ? window.guideKstClockFromInstant(isoUtc)
+      : "";
+    return clock ? formatReminderWhen(iso, clockToMinutes(clock)) : formatReminderDay(iso);
+  }
+
+  // 정확한 알람을 쓸 수 없을 때, '알람 및 리마인더'를 켜도록 안내하는 상자.
+  // 휴대폰 앱에서만 나타납니다(웹에서는 안내가 필요 없음).
+  function buildExactAlarmPrompt(settings) {
+    var bridge = remindersBridge();
+    if (!bridge || typeof bridge.canScheduleExactAlarms !== "function") {
+      return null;
+    }
+    var exactOk = true;
+    try {
+      exactOk = bridge.canScheduleExactAlarms() === true;
+    } catch (err) {
+      exactOk = true;
+    }
+    if (exactOk || settings.enabled !== true) {
+      return null;
+    }
+    var box = document.createElement("div");
+    box.className = "reminder-exact-prompt";
+    box.appendChild(buildTextElement("p", "reminder-exact-text", tr("reminderExactAlarmNote")));
+    var open = document.createElement("button");
+    open.type = "button";
+    open.className = "reminder-exact-open";
+    open.textContent = tr("reminderExactAlarmOpen");
+    open.addEventListener("click", function () {
+      try {
+        bridge.openExactAlarmSettings();
+      } catch (err) {
+        // 열 수 없으면 아무 것도 하지 않습니다.
+      }
+    });
+    box.appendChild(open);
+    return box;
+  }
+
+  function buildReminderToggle(labelText, key, settings, isMaster) {
+    var wrap = document.createElement("label");
+    wrap.className = "reminder-toggle" + (isMaster ? " reminder-toggle-master" : "");
+    var input = document.createElement("input");
+    input.type = "checkbox";
+    input.className = "reminder-check";
+    input.checked = settings[key] === true;
+    input.setAttribute("data-reminder-key", key);
+    if (isMaster) {
+      input.setAttribute("data-reminder-master", "true");
+    }
+    input.addEventListener("change", function () {
+      var current = readReminderSettings();
+      current[key] = input.checked;
+      if (isMaster) {
+        if (input.checked) {
+          // 켜면 직전 선택을 되돌립니다(기억이 없으면 다섯 가지를 모두 켭니다).
+          var restore = readReminderRestoreKinds();
+          REMINDER_KINDS.forEach(function (k) {
+            current[k] = restore[k] === true;
+          });
+          writeReminderSettings(current);
+          saveReminderLastSelection(current);
+        } else {
+          // 끄면 나머지도 끄되, 직전 선택을 기억해 두었다가 다시 켜면 되돌립니다.
+          saveReminderLastSelection(current);
+          REMINDER_KINDS.forEach(function (k) {
+            current[k] = false;
+          });
+          writeReminderSettings(current);
+          reminderNotice = "";
+          refreshReminderPlan();
+          return;
+        }
+      } else {
+        writeReminderSettings(current);
+      }
+      if (isMaster && input.checked) {
+        requestReminderPermission(function (state) {
+          if (state === "denied") {
+            // 허락이 거부되면 전체 스위치를 다시 꺼짐으로 돌립니다.
+            var after = readReminderSettings();
+            after.enabled = false;
+            REMINDER_KINDS.forEach(function (k) {
+              after[k] = false;
+            });
+            writeReminderSettings(after);
+            reminderNotice = "reminderPermissionDenied";
+            refreshReminderPlan();
+          } else {
+            reminderNotice = "";
+            refreshReminderPlan();
+          }
+        });
+      } else {
+        reminderNotice = "";
+        refreshReminderPlan();
+      }
+    });
+    wrap.appendChild(input);
+    wrap.appendChild(buildTextElement("span", "reminder-toggle-label", labelText));
+    return wrap;
+  }
+
+  // 전체 스위치를 다시 켤 때 되돌릴 직전 선택(이 기기에만 저장).
+  var REMINDER_LAST_KEY = "guide-reminder-last-v1";
+
+  function saveReminderLastSelection(settings) {
+    try {
+      if (!window.localStorage) {
+        return;
+      }
+      var out = {};
+      REMINDER_KINDS.forEach(function (k) {
+        out[k] = settings[k] === true;
+      });
+      window.localStorage.setItem(REMINDER_LAST_KEY, JSON.stringify(out));
+    } catch (err) {
+      // 저장 실패는 무시합니다.
+    }
+  }
+
+  // 전체 스위치를 켤 때 되돌릴 선택을 읽습니다. 없으면 다섯 가지를 모두 켭니다.
+  function readReminderRestoreKinds() {
+    var out = {};
+    var any = false;
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(REMINDER_LAST_KEY) : null;
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          REMINDER_KINDS.forEach(function (k) {
+            out[k] = parsed[k] === true;
+            if (out[k]) {
+              any = true;
+            }
+          });
+        }
+      }
+    } catch (err) {
+      any = false;
+    }
+    if (!any) {
+      REMINDER_KINDS.forEach(function (k) {
+        out[k] = true;
+      });
+    }
+    return out;
+  }
+
+  function requestReminderPermission(done) {
+    var bridge = remindersBridge();
+    if (!bridge || typeof bridge.requestPermission !== "function") {
+      if (done) {
+        done("denied");
+      }
+      return;
+    }
+    try {
+      var result = bridge.requestPermission();
+      if (result && typeof result.then === "function") {
+        result.then(function (state) {
+          if (done) {
+            done(state || "denied");
+          }
+        }, function () {
+          if (done) {
+            done("denied");
+          }
+        });
+      } else if (done) {
+        done(result || "granted");
+      }
+    } catch (err) {
+      if (done) {
+        done("denied");
+      }
+    }
+  }
+
+  // 달력 저장: 앱 연결(addCalendarEvent)이 있으면 그것을, 없으면 .ics 파일을 씁니다.
+  function saveEventToCalendar(event, plan, statusEl, done) {
+    var bridge = remindersBridge();
+    if (bridge && typeof bridge.addCalendarEvent === "function") {
+      // 2026-12-18 B-2(3): 저장을 눌렀을 때 달력 권한을 요청합니다. 허락하면 이어서 저장,
+      // 거부하면 앱이 달력 앱 새 일정 화면을 엽니다("opened").
+      requestCalendarPermission(function () {
+        appSaveEventToCalendar(bridge, event, plan, statusEl, done);
+      });
+      return;
+    }
+    // 웹: 지금처럼 .ics 파일로 내려받습니다.
+    var ok = downloadEventCalendar(event, statusEl);
+    if (done) {
+      done(ok ? "saved" : "failed");
+    }
+  }
+
+  // 2026-12-18 B-2(3): 달력 읽기·쓰기 권한이 없으면 한 번 요청하고 결과 뒤에 이어 갑니다.
+  // 앱이 없으면 아무 것도 하지 않고 곧바로 이어 갑니다(.ics 경로).
+  function requestCalendarPermission(done) {
+    var bridge = remindersBridge();
+    if (!bridge || typeof bridge.requestCalendarPermission !== "function") {
+      if (done) {
+        done("granted");
+      }
+      return;
+    }
+    var already = false;
+    try {
+      already = typeof bridge.hasCalendarPermission === "function" && bridge.hasCalendarPermission() === true;
+    } catch (err) {
+      already = false;
+    }
+    if (already) {
+      if (done) {
+        done("granted");
+      }
+      return;
+    }
+    try {
+      var result = bridge.requestCalendarPermission();
+      if (result && typeof result.then === "function") {
+        result.then(function (state) {
+          if (done) {
+            done(state || "denied");
+          }
+        }, function () {
+          if (done) {
+            done("denied");
+          }
+        });
+      } else if (done) {
+        done(result || "granted");
+      }
+    } catch (err) {
+      if (done) {
+        done("denied");
+      }
+    }
+  }
+
+  // 권한을 확인한 뒤 실제로 앱 달력에 넣는 부분(권한이 있으면 저장, 없으면 달력 앱을 엽니다).
+  function appSaveEventToCalendar(bridge, event, plan, statusEl, done) {
+    var entry = buildEventDayCalendarEntry(event, plan);
+    if (!entry) {
+      if (statusEl) {
+        statusEl.textContent = tr("calendarNoDates");
+      }
+      if (done) {
+        done("failed");
+      }
+      return;
+    }
+    var payload = calendarEntryPayload(entry);
+    try {
+      Promise.resolve(bridge.addCalendarEvent(payload)).then(
+        function (result) {
+          var state2 = result || "saved";
+          applyCalendarResult(statusEl, state2);
+          if (done) {
+            done(state2);
+          }
+        },
+        function () {
+          if (statusEl) {
+            statusEl.textContent = tr("calendarFailedApp");
+          }
+          if (done) {
+            done("failed");
+          }
+        }
+      );
+    } catch (err) {
+      if (statusEl) {
+        statusEl.textContent = tr("calendarFailedApp");
+      }
+      if (done) {
+        done("failed");
+      }
+    }
+  }
+
+  // 달력 저장·열기·불가·알림 거부 결과를 화면 문구로 바꿉니다.
+  // 2026-12-18 B-2(12): "no-reminder" 는 일정은 넣었지만 오전 9시 알림을 달력이 받지 않은 경우입니다.
+  function applyCalendarResult(statusEl, state) {
+    if (!statusEl) {
+      return;
+    }
+    if (state === "saved") {
+      statusEl.textContent = tr("calendarAddedApp");
+    } else if (state === "opened") {
+      statusEl.textContent = tr("calendarOpenedApp");
+    } else if (state === "no-reminder") {
+      statusEl.textContent = tr("calendarNoReminder");
+    } else {
+      statusEl.textContent = tr("calendarFailedApp");
+    }
+  }
+
+  // 달력에 넘길 값(일정 하나). 단건·일괄 저장이 같은 값을 쓰도록 한 곳에 둡니다.
+  function calendarEntryPayload(entry) {
+    var minutesBefore = entry.alarmAfterOnly
+      ? -Math.round(Number(entry.alarmAfterMinutes) || 9 * 60)
+      : Math.round(Number(entry.alarmMinutes) || 0);
+    var payload = {
+      title: entry.summary,
+      description: entry.description || "",
+      location: entry.location || "",
+      startMs: entry.time
+        ? kstLocalMs(dayNumber(entry.date), clockToMinutes(entry.time), 0)
+        : kstLocalMs(dayNumber(entry.date), 0, 0),
+      endMs: entry.time
+        ? kstLocalMs(dayNumber(entry.date), clockToMinutes(entry.time) + (entry.durationMinutes || 120), 0)
+        : kstLocalMs(dayNumber(entry.date) + 1, 0, 0),
+      allDay: !entry.time,
+      reminderMinutesBefore: minutesBefore
+    };
+    if (entry.alarmAfterOnly) {
+      // 종일 일정은 안드로이드 규칙상 UTC 자정에 놓이므로, 알림이 울릴 실제 시각(오전 9시)과
+      // 날짜(한국 기준)를 함께 넘겨 앱이 시각 차이를 분으로 계산하게 합니다(시각대 어긋남 방지).
+      payload.alarmAtMs = kstLocalMs(dayNumber(entry.date), 0, 0) + 9 * 60 * 60 * 1000;
+      payload.allDayDateIso = entry.date;
+    }
+    return payload;
+  }
+
+  // 앱이 열릴 때·찜·가는 날·설정이 바뀔 때 목록을 다시 계산합니다.
+  // 화면으로 돌아올 때(visibilitychange)도 다시 계산하되, 1분에 한 번만 합니다.
+  function initReminders() {
+    if (!remindersAvailable()) {
+      return;
+    }
+    refreshReminderPlan();
+    checkReminderNewInfo();
+    if (typeof document !== "undefined" && !initReminders.bound) {
+      initReminders.bound = true;
+      initReminders.lastAt = 0;
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible") {
+          return;
+        }
+        var nowMs = Date.now();
+        if (nowMs - (initReminders.lastAt || 0) < 60000) {
+          return;
+        }
+        initReminders.lastAt = nowMs;
+        try {
+          refreshReminderPlan();
+          checkReminderNewInfo();
+        } catch (err) {
+          // 화면으로 돌아올 때의 갱신 실패는 화면 동작을 막지 않습니다.
+        }
+      });
+    }
+  }
+
+  // 검증기·시험에서 순수 함수를 직접 부를 수 있게 공개합니다.
+  window.guideCompareForReminders = guideCompareForReminders;
+  window.guideBuildReminderPlan = guideBuildReminderPlan;
+  window.guideReadGuideOpenDate = readGuideOpenDate;
+  window.guideBeginCalendarPending = beginCalendarPending;
+  window.guideTryCompletePendingCalendar = tryCompletePendingCalendar;
+  window.guideEventCalendarEntries = eventCalendarEntries;
+  window.guideFavoriteCalendarEntries = favoriteCalendarEntries;
+  window.guideSetVisitPlan = setVisitPlan;
+  window.guideBuildEventDayCalendarEntry = buildEventDayCalendarEntry;
+  window.guideBuildVisitDayRow = buildVisitDayRow;
+  window.guideReminderPlanPure = guideBuildReminderPlan;
+  // 2026-12-18 B-2(3,12): 시험과 일괄 저장이 같은 함수를 쓰도록 공개합니다.
+  window.guideRequestCalendarPermission = requestCalendarPermission;
+  window.guideCalendarEntryPayload = calendarEntryPayload;
+  window.guideSaveEventToCalendar = saveEventToCalendar;
+
   // ---- 찜·최근 본 공연·최근 검색어 ----
   var FAVORITE_EVENTS_KEY = "guide-favorite-events-v1";
   var RECENT_EVENTS_KEY = "guide-recent-events-v1";
@@ -15152,6 +18362,9 @@
     }
     saveFavoriteIds(list);
     updateFavoriteButtons(canon);
+    if (typeof refreshReminderPlan === "function") {
+      refreshReminderPlan();
+    }
     return nextFav;
   }
 
@@ -15162,6 +18375,9 @@
     });
     saveFavoriteIds(list);
     updateFavoriteButtons(canon);
+    if (typeof refreshReminderPlan === "function") {
+      refreshReminderPlan();
+    }
   }
 
   // ---- 찜한 방청 안내(방송·방청 공식 안내 카드) ----
@@ -15316,6 +18532,9 @@
     }
     saveFavoriteGuideIds(list);
     updateGuideFavoriteButtons(wanted);
+    if (typeof refreshReminderPlan === "function") {
+      refreshReminderPlan();
+    }
     if (state.view === "saved") {
       renderSavedView();
     }
@@ -15332,6 +18551,9 @@
     });
     saveFavoriteGuideIds(list);
     updateGuideFavoriteButtons(wanted);
+    if (typeof refreshReminderPlan === "function") {
+      refreshReminderPlan();
+    }
   }
 
   // 알림 서버가 즐겨찾기한 행사·방청 프로그램을 매칭할 수 있도록 현재 찜 목록을 돌려줍니다.
@@ -15643,74 +18865,7 @@
     return "encorebell-" + (clean || "event") + ".ics";
   }
 
-  function eventCalendarEntries(event) {
-    if (!event) {
-      return [];
-    }
-    var title = displayTextWithKoreanDates(event.title) || "(제목 없음)";
-    var note = tr("calendarFileDesc");
-    var sourceUrl = "";
-    try {
-      sourceUrl = detailDestination(event) || "";
-    } catch (err) {
-      sourceUrl = "";
-    }
-    var entries = [];
-    if (isIsoDate(event.startDate)) {
-      entries.push({
-        uid: "event-" + event.id,
-        date: event.startDate,
-        endDate: isIsoDate(event.endDate) && event.endDate > event.startDate ? event.endDate : "",
-        time: "",
-        summary: title,
-        description: note + (sourceUrl ? "\n" + sourceUrl : ""),
-        location: event.placeText || "",
-        url: sourceUrl
-      });
-    }
-    if (typeof window.guideScheduleCollectionItems === "function") {
-      window.guideScheduleCollectionItems(event).forEach(function (row) {
-        if (!row || !isIsoDate(row.iso)) {
-          return;
-        }
-        var time = "";
-        if (row.minutes !== null && row.minutes !== undefined && isFinite(Number(row.minutes))) {
-          var mins = Math.round(Number(row.minutes));
-          if (mins >= 0 && mins < 24 * 60) {
-            time =
-              (mins < 600 ? "0" : "") +
-              Math.floor(mins / 60) +
-              ":" +
-              (mins % 60 < 10 ? "0" : "") +
-              (mins % 60);
-          }
-        }
-        var entry = {
-          uid:
-            "schedule-" +
-            event.id +
-            "-" +
-            row.kind +
-            "-" +
-            row.iso +
-            "-" +
-            (row.minutes === null || row.minutes === undefined ? "day" : row.minutes),
-          date: row.iso,
-          time: time,
-          summary: title + " — " + (row.label || row.value || ""),
-          description: (row.value ? row.value + "\n" : "") + note + (sourceUrl ? "\n" + sourceUrl : ""),
-          location: event.placeText || "",
-          url: sourceUrl,
-          durationMinutes: 30
-        };
-        if (time) {
-          entry.alarmMinutes = 60;
-        }
-        entries.push(entry);
-      });
-    }
-    return entries;
-  }
+  // 2026-12-18 A: eventCalendarEntries 는 14-reminders.js 로 옮겼습니다(공연 당일 하루만 넣는 규칙).
 
   function personalCalendarEntry(item) {
     var entry = {
@@ -15909,6 +19064,56 @@
       var meta = savedEventMetaText(event);
       if (meta) {
         main.appendChild(buildTextElement("p", "saved-item-meta", meta));
+      }
+      // 2026-12-18 A: 찜한 공연에 정한 가는 날을 보여 주고 바꿀 수 있게 합니다.
+      if (isFavorite && isIsoDate(event.startDate)) {
+        var multiDay =
+          isIsoDate(event.endDate) && event.endDate > event.startDate;
+        var plan = typeof visitPlanFor === "function" ? visitPlanFor(event) : null;
+        var visitLine = document.createElement("div");
+        visitLine.className = "saved-visit-row";
+        visitLine.appendChild(
+          buildTextElement(
+            "span",
+            "saved-visit-text",
+            tr("visitDayLabel") + " " +
+              (plan && plan.date
+                ? formatReminderDay(plan.date) + (plan.time ? " " + plan.time : "")
+                : (multiDay ? tr("visitDayPlaceholder") : tr("visitDayNoDate")))
+          )
+        );
+        if (multiDay && typeof window.guideEventVisitDateOptions === "function") {
+          var options = window.guideEventVisitDateOptions(
+            event,
+            typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : ""
+          );
+          if (options.length) {
+            var pick = document.createElement("select");
+            pick.className = "saved-visit-select";
+            pick.setAttribute("aria-label", tr("visitDayLabel"));
+            var blank = document.createElement("option");
+            blank.value = "";
+            blank.textContent = tr("visitDayPlaceholder");
+            pick.appendChild(blank);
+            options.forEach(function (iso) {
+              var opt = document.createElement("option");
+              opt.value = iso;
+              opt.textContent = formatReminderDay(iso);
+              pick.appendChild(opt);
+            });
+            if (plan && plan.date) {
+              pick.value = plan.date;
+            }
+            pick.addEventListener("change", function () {
+              var info = typeof visitTimeOptions === "function" ? visitTimeOptions(event, pick.value) : { times: [] };
+              var chosen = info.times.length === 1 ? info.times[0] : "";
+              setVisitPlan(event.id, pick.value, chosen);
+              renderSavedView({ group: groupKey });
+            });
+            visitLine.appendChild(pick);
+          }
+        }
+        main.appendChild(visitLine);
       }
       li.appendChild(main);
 
@@ -16308,6 +19513,10 @@
     );
     savedContent.appendChild(buildSavedSearchGroup(recentSearches));
     savedContent.appendChild(buildSavedScheduleGroup(personalSchedules));
+    // 2026-12-18 A: 알림 구역은 휴대폰 앱에서만 보입니다(window.EncoreBellReminders).
+    if (typeof remindersAvailable === "function" && remindersAvailable()) {
+      savedContent.appendChild(buildReminderSection());
+    }
     if (focusAfter) {
       restoreSavedFocus(focusAfter);
     }
@@ -16332,6 +19541,11 @@
       } else if (key === RECENT_EVENTS_KEY || key === RECENT_SEARCHES_KEY || key === PERSONAL_SCHEDULES_KEY) {
         if (state.view === "saved") {
           renderSavedView();
+        }
+      } else if (key === VISIT_PLANS_KEY || key === REMINDER_SETTINGS_KEY) {
+        visitPlansMemory = null;
+        if (typeof refreshReminderPlan === "function") {
+          refreshReminderPlan();
         }
       }
     });
@@ -17260,6 +20474,7 @@
   initColorMode(); // 색 모드(다크/화이트) 저장값 복원 + 버튼 연결(분류 테마와 무관).
   initP0Features(); // 2026-12-17 P0: 글씨 크기·모션 설정 복원, 결과 내 재검색 입력 연결.
   initInterestAndVisited(); // 2026-12-18 E: 관심 설정·다녀온 공연 기록의 다른 탭 변경 반영.
+  initReminders(); // 2026-12-18 A: 휴대폰 앱 알림 목록 계산(window.EncoreBellReminders 가 있을 때만).
   initPrimaryMenus();
   initStageMenu();
   // 최초 해시(직접 접속/새로고침)를 해석해 시작 화면을 정합니다. 해시가 없으면 홈입니다.

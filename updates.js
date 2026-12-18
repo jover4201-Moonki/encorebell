@@ -31224,7 +31224,7 @@ window.GUIDE_UPDATES = {
       "artist": "미스&미스터 불타는 금요일",
       "title": "미스&미스터 불타는 금요일 — 12월 24일 공개녹화 방청 모집",
       "statusLabel": "방청 모집 안내 게시 · 마감일 미확인",
-      "checkDate": "2026-12-15",
+      "checkDate": "2026-12-18",
       "startDate": "2026-12-24",
       "endDate": "2026-12-24",
       "dateText": "2026년 12월 24일(목) 녹화 · 정확한 녹화 시간 미확인",
@@ -31288,9 +31288,9 @@ window.GUIDE_UPDATES = {
         }
       ],
       "sourceNote": "2026년 12월 15일 TV조선 공식 방청 게시판의 2026-12-14 안내에서 녹화 일시·장소·모집 대상·신청 링크·유의사항을 확인했습니다.",
-      "verifiedAt": "2026-12-15T22:29:57+09:00",
+      "verifiedAt": "2026-12-18T21:41:00+09:00",
       "scopeNote": "TV조선 공식 방청신청 안내에서 확인한 회차입니다.",
-      "categoryCheckedAt": "2026-12-15T22:29:57+09:00",
+      "categoryCheckedAt": "2026-12-18T21:41:00+09:00",
       "broadcaster": "TV조선",
       "program": "미스&미스터 불타는 금요일",
       "region": "경기",
@@ -35716,33 +35716,6 @@ window.GUIDE_UPDATES = {
   },
   "discoveryGuides": [
     {
-      "id": "discovery-tvchosun-misstrot4you-board",
-      "major": "음악방송",
-      "broadcastProgram": "미스트롯 포유",
-      "broadcaster": "TV조선",
-      "broadcastName": "미스트롯 포유",
-      "genres": [
-        "트로트"
-      ],
-      "recordType": "official-directory",
-      "officialUrls": {
-        "programHome": "https://broadcast.tvchosun.com/broadcast/program/2/C202600063.cstv",
-        "recruitBoard": "https://broadcast.tvchosun.com/broadcast/program/2/C202600063/bbs/11722/C202600063_6/list.cstv"
-      },
-      "confirmed": [
-        "프로그램 홈에 방청객 모집 게시판이 있습니다.",
-        "공개 공지는 지난 회차 1건뿐이며 이후는 비밀글입니다."
-      ],
-      "unconfirmed": [
-        "신청 방법·현재 모집 회차·자격·정원"
-      ],
-      "roundStatusNote": "공식 안내 경로입니다. 방청 모집을 확인한 것이 아니며, 지난 회차 조건을 현재 안내로 쓰지 않습니다.",
-      "verifiedAt": "2026-11-17T06:54:34+09:00",
-      "posterUrl": "https://img.tvchosun.com/upload_img/broad_image/2026051117475542167519554239764.jpg",
-      "posterSourceUrl": "https://broadcast.tvchosun.com/broadcast/program/2/C202600063.cstv",
-      "posterMediaKind": "program-art"
-    },
-    {
       "id": "discovery-tvchosun-geumgeum-board",
       "major": "음악방송",
       "broadcastProgram": "금타는 금요일",
@@ -36579,7 +36552,10 @@ window.GUIDE_UPDATES = {
         "모집 대상은 트롯을 사랑하는 누구나이며, 1인 2매 신청 가능·중복 참여 불가입니다.",
         "공식 안내에 1부(그 남자 VS 그 여자 편)와 2부(인생역전! 출세곡 편) 네이버 폼 링크가 각각 게시되어 있습니다.",
         "당첨자에게는 개별 연락하며, 신청 정보와 실제 정보가 다르거나 동반자 신청 내용과 다르면 입장·당첨이 제한될 수 있습니다.",
-        "녹화 흐름을 방해하거나 출연진에게 야유·고성을 하면 즉시 퇴장 조치됩니다."
+        "녹화 흐름을 방해하거나 출연진에게 야유·고성을 하면 즉시 퇴장 조치됩니다.",
+        "진행: 붐, 안성훈",
+        "출연: 이소나, 허찬미, 홍성윤, 길려원, 윤태화, 윤윤서, 염유리, 김용빈, 손빈아, 천록담, 춘길, 최재명, 남승민, 추혁진",
+        "방송: 매주 금요일 밤 10시(공식 프로그램 홈 표기)"
       ],
       "unconfirmed": [
         "방청 신청 마감일·정확한 녹화 시간·방청 입장 시간",
@@ -36587,10 +36563,11 @@ window.GUIDE_UPDATES = {
       ],
       "roundStatusNote": "2026-12-15 조회 기준 방청신청 게시판 최신 공지(2026-12-14): 12월 24일 녹화 방청 모집. 1인 2매·중복 참여 불가, 마감일 미표기.",
       "status": "공식 방청 모집 안내 확인 · 12월 24일 녹화(마감일 미확인)",
-      "verifiedAt": "2026-12-15T22:29:57+09:00",
+      "verifiedAt": "2026-12-18T21:41:00+09:00",
       "posterUrl": "https://img.tvchosun.com/upload_img/broad_image/2026120314111517719175438768450.jpg",
       "posterSourceUrl": "https://broadcast.tvchosun.com/broadcast/program/2/C202600206.cstv",
-      "posterMediaKind": "program-art"
+      "posterMediaKind": "program-art",
+      "checkedAt": "2026-12-18T21:41:00+09:00"
     },
     {
       "id": "discovery-tvn-story-leehostalk-26",
