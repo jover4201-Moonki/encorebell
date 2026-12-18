@@ -31616,6 +31616,2964 @@ window.GUIDE_UPDATES = {
       "otherTypes": [
         "????????"
       ]
+    },
+    {
+      "id": "yes24-60589-leechanwon-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "이찬원",
+      "title": "2026 이찬원 콘서트 <찬스 감사제 : 함께여서 찬란했습니다>",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-18",
+      "endDate": "2026-12-20",
+      "dateText": "2026년 12월 18일(금) 19:30 / 19일(토) 17:00 / 20일(일) 16:00",
+      "placeText": "일산 킨텍스 제1전시장 5홀 · 경기",
+      "ageText": "초등학생 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 18일(금) 19:30 / 19일(토) 17:00 / 20일(일) 16:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 초등학생 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/60589"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261012/20261012-60589.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/60589"
+    },
+    {
+      "id": "nol-26011605-mumyeong-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "무명전설",
+      "title": "2026 무명전설 전국투어 콘서트 - 부산앵콜",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-31",
+      "endDate": "2026-12-31",
+      "dateText": "2026년 12월 31일(목) 19:00",
+      "placeText": "벡스코 오디토리움 · 부산",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 31일(목) 19:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26011605"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26011605_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26011605"
+    },
+    {
+      "id": "nol-26013136-mumyeong-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "무명전설",
+      "title": "2026 무명전설 크리스마스 콘서트 - 수원앵콜",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-25",
+      "endDate": "2026-12-25",
+      "dateText": "2026년 12월 25일(금) 14:00 / 18:00",
+      "placeText": "수원컨벤션센터 · 경기",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 25일(금) 14:00 / 18:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26013136"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26013136_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26013136"
+    },
+    {
+      "id": "nol-26015949-mumyeong-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "무명전설",
+      "title": "2027 무명전설 전국투어 콘서트 - 광주앵콜",
+      "statusLabel": "예정 공연 · 광주",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-16",
+      "endDate": "2027-01-16",
+      "dateText": "2027년 1월 16일(토) 17:00",
+      "placeText": "광주 김대중 컨벤션센터 · 광주",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 16일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26015949"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015949_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015949"
+    },
+    {
+      "id": "nol-26015950-mumyeong-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "무명전설",
+      "title": "2027 무명전설 전국투어 콘서트 - 천안",
+      "statusLabel": "예정 공연 · 충남",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-23",
+      "endDate": "2027-01-23",
+      "dateText": "2027년 1월 23일(토) 17:00",
+      "placeText": "남서울대학교 성암문화체육관 · 충남",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 23일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26015950"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015950_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015950"
+    },
+    {
+      "id": "nol-26015880-mumyeong-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "무명전설",
+      "title": "2027 무명전설 전국투어 콘서트 - 안동",
+      "statusLabel": "예정 공연 · 경북",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-30",
+      "endDate": "2027-01-30",
+      "dateText": "2027년 1월 30일(토) 17:00",
+      "placeText": "안동체육관 · 경북",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 30일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26015880"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015880_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015880"
+    },
+    {
+      "id": "nol-26017346-mumyeong-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "무명전설",
+      "title": "2027 무명전설 전국투어 콘서트 - 서울앵콜",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-02-20",
+      "endDate": "2027-02-21",
+      "dateText": "2027년 2월 20일(토) 17:00 / 21일(일) 16:00",
+      "placeText": "고려대학교 화정체육관 · 서울",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 2월 20일(토) 17:00 / 21일(일) 16:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26017346"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017346_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017346"
+    },
+    {
+      "id": "nol-26014308-binyeseo-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "빈예서",
+      "title": "선물 : 빈예서 연말 콘서트",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-27",
+      "endDate": "2026-12-27",
+      "dateText": "2026년 12월 27일(일) 17:00",
+      "placeText": "코엑스아티움 우리은행홀 · 서울",
+      "ageText": "만 7세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 27일(일) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 7세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26014308"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26014308_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26014308"
+    },
+    {
+      "id": "nol-26016461-sontaejin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "손태진",
+      "title": "2027 손태진 전국투어 콘서트 'Bon Voyage' - 서울",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-10",
+      "dateText": "2027년 1월 9일(토) 18:00 / 10일(일) 17:00",
+      "placeText": "올림픽공원 올림픽홀 · 서울",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 9일(토) 18:00 / 10일(일) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26016461"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016461_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26016461"
+    },
+    {
+      "id": "nol-26016685-sontaejin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "손태진",
+      "title": "2027 손태진 전국투어 콘서트 'Bon Voyage' - 부산",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-23",
+      "endDate": "2027-01-24",
+      "dateText": "2027년 1월 23일(토) 18:00 / 24일(일) 17:00",
+      "placeText": "소향씨어터 우리은행홀 · 부산",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 23일(토) 18:00 / 24일(일) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26016685"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016685_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26016685"
+    },
+    {
+      "id": "nol-26017409-sontaejin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "손태진",
+      "title": "2027 손태진 전국투어 콘서트 'Bon Voyage' - 성남",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-02-20",
+      "endDate": "2027-02-21",
+      "dateText": "2027년 2월 20일(토) 18:00 / 21일(일) 17:00",
+      "placeText": "성남아트센터 오페라하우스 · 경기",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 2월 20일(토) 18:00 / 21일(일) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26017409"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017409_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017409"
+    },
+    {
+      "id": "nol-26017508-sontaejin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "손태진",
+      "title": "2027 손태진 전국투어 콘서트 'Bon Voyage' - 고양",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-02-27",
+      "endDate": "2027-02-28",
+      "dateText": "2027년 2월 27일(토) 18:00 / 28일(일) 17:00",
+      "placeText": "고양아람누리 아람극장 · 경기",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 2월 27일(토) 18:00 / 28일(일) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26017508"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017508_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017508"
+    },
+    {
+      "id": "nol-26017757-hongjiyoon-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "홍지윤",
+      "title": "2027 홍지윤 단독 콘서트 '복 띄워라'",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-30",
+      "endDate": "2027-01-31",
+      "dateText": "2027년 1월 30일(토) 18:00 / 31일(일) 17:00",
+      "placeText": "NOL 씨어터 대학로 우리카드홀 · 서울",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 30일(토) 18:00 / 31일(일) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26017757"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017757_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017757"
+    },
+    {
+      "id": "nol-26016999-johangjo-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "조항조",
+      "title": "조항조 전국투어 콘서트 : 생각 - 평택",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-10",
+      "endDate": "2027-01-10",
+      "dateText": "2027년 1월 10일(일) 17:00",
+      "placeText": "평택아트센터 대공연장 · 경기",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 10일(일) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26016999"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016999_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26016999"
+    },
+    {
+      "id": "nol-26017278-johangjo-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "조항조",
+      "title": "조항조 전국투어 콘서트 : 생각 - 안양",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-23",
+      "endDate": "2027-01-23",
+      "dateText": "2027년 1월 23일(토) 17:00",
+      "placeText": "안양아트센터 관악홀 · 경기",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 23일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26017278"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017278_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017278"
+    },
+    {
+      "id": "nol-26017442-jinseong-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "진성",
+      "title": "2027 진성 단독 토크콘서트 \"진성쑈\" - 진주",
+      "statusLabel": "예정 공연 · 경남",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-30",
+      "endDate": "2027-01-30",
+      "dateText": "2027년 1월 30일(토) 17:00",
+      "placeText": "경남문화예술회관 대공연장 · 경남",
+      "ageText": "만 7세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 30일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 7세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26017442"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017442_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017442"
+    },
+    {
+      "id": "yes24-61368-anseonghun-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "안성훈 & 진해성",
+      "title": "[부산] 안성훈 & 진해성 콘서트 <투맨쇼>",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-09",
+      "dateText": "2027년 1월 9일(토) 17:00",
+      "placeText": "부산시민회관 대극장 · 부산",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 9일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61368"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261204/20261204-61368.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61368"
+    },
+    {
+      "id": "yes24-61454-anseonghun-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "안성훈 & 진해성",
+      "title": "[대구] 안성훈 & 진해성 콘서트 <투맨쇼>",
+      "statusLabel": "예정 공연 · 대구",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-30",
+      "endDate": "2027-01-30",
+      "dateText": "2027년 1월 30일(토) 17:00",
+      "placeText": "경북대학교 글로벌플라자 대강당 · 대구",
+      "ageText": "초등학생 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 30일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 초등학생 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61454"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261202/20261202-61454.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61454"
+    },
+    {
+      "id": "yes24-61560-anseonghun-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "안성훈 & 진해성",
+      "title": "[성남] 안성훈 & 진해성 콘서트 <투맨쇼>",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-02-13",
+      "endDate": "2027-02-13",
+      "dateText": "2027년 2월 13일(토) 17:00",
+      "placeText": "성남아트센터 오페라하우스 · 경기",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 2월 13일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61560"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261211/20261211-61560.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61560"
+    },
+    {
+      "id": "melon-214039-youngtak-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "영탁",
+      "title": "2026 영탁 단독 콘서트 \"TAK SHOW5\" - 인천",
+      "statusLabel": "예정 공연 · 인천",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-20",
+      "dateText": "2026년 12월 19일(토) / 20일(일)",
+      "placeText": "인천 남동체육관 · 인천",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 19일(토) / 20일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "멜론티켓 공식 예매 페이지",
+          "url": "https://ticket.melon.com/performance/index.htm?prodId=214039"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/10/20261006194142b512aee4-7900-46a2-b03d-484a806fb8af.jpg",
+      "posterSourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214039"
+    },
+    {
+      "id": "melon-214232-youngtak-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "영탁",
+      "title": "2026 영탁 단독 콘서트 \"TAK SHOW5\" - 부산",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-16",
+      "endDate": "2027-01-17",
+      "dateText": "2027년 1월 16일(토) / 17일(일)",
+      "placeText": "부산 벡스코 제1전시장 3홀 · 부산",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 16일(토) / 17일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "멜론티켓 공식 예매 페이지",
+          "url": "https://ticket.melon.com/performance/index.htm?prodId=214232"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/20261102151019d8792af5-53c9-4f92-9bab-e9a6231306f2.jpg",
+      "posterSourceUrl": "https://ticket.melon.com/performance/index.htm?prodId=214232"
+    },
+    {
+      "id": "yes24-60989-maijin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "마이진",
+      "title": "2026-2027 마이진 콘서트 <ORIGIN>",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-25",
+      "endDate": "2026-12-25",
+      "dateText": "2026년 12월 25일(금) 18:00",
+      "placeText": "성신여대 운정그린캠퍼스 대강당 · 서울",
+      "ageText": "초등학생 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 25일(금) 18:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 초등학생 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/60989"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261104/20261104-60989.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/60989"
+    },
+    {
+      "id": "yes24-61235-maijin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "마이진",
+      "title": "[부산] 2026-2027 마이진 콘서트 <ORIGIN>",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-16",
+      "endDate": "2027-01-16",
+      "dateText": "2027년 1월 16일(토) 17:00",
+      "placeText": "부산 소향씨어터 우리은행홀 · 부산",
+      "ageText": "초등학생 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 16일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 초등학생 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61235"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261118/20261118-61235.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61235"
+    },
+    {
+      "id": "yes24-61267-jangminho-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "장민호",
+      "title": "[서울] 2026-27 장민호 전국투어 콘서트 '호시절 : 호(好)캉스'",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-25",
+      "endDate": "2026-12-27",
+      "dateText": "2026년 12월 25일(금) 18:00 / 26일(토) 17:00 / 27일(일) 16:00",
+      "placeText": "세종대학교 대양홀 · 서울",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 25일(금) 18:00 / 26일(토) 17:00 / 27일(일) 16:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61267"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261123/20261123-61267.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61267"
+    },
+    {
+      "id": "yes24-61380-jangminho-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "장민호",
+      "title": "[대구] 2026-27 장민호 전국투어 콘서트 '호시절 : 호(好)캉스'",
+      "statusLabel": "예정 공연 · 대구",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-10",
+      "dateText": "2027년 1월 9일(토) / 10일(일)",
+      "placeText": "경북대학교 글로벌플라자 대강당 · 대구",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 9일(토) / 10일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61380"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261130/20261130-61380.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61380"
+    },
+    {
+      "id": "yes24-61487-jangminho-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "장민호",
+      "title": "[부산] 2026-27 장민호 전국투어 콘서트 '호시절 : 호(好)캉스'",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-30",
+      "endDate": "2027-01-31",
+      "dateText": "2027년 1월 30일(토) / 31일(일)",
+      "placeText": "KBS부산홀 · 부산",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 30일(토) / 31일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61487"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261204/20261204-61487.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61487"
+    },
+    {
+      "id": "yes24-61224-kimyongbin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "김용빈",
+      "title": "김용빈 전국투어 콘서트 '동행' in 대구",
+      "statusLabel": "예정 공연 · 대구",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-25",
+      "endDate": "2026-12-26",
+      "dateText": "2026년 12월 25일(금) / 26일(토)",
+      "placeText": "대구 엑스코 5층 컨벤션홀 · 대구",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 25일(금) / 26일(토)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61224"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261124/20261124-61224.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61224"
+    },
+    {
+      "id": "yes24-61396-kimyongbin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "김용빈",
+      "title": "김용빈 전국투어 콘서트 '동행' in 대전",
+      "statusLabel": "예정 공연 · 대전",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-30",
+      "endDate": "2027-01-31",
+      "dateText": "2027년 1월 30일(토) / 31일(일)",
+      "placeText": "충남대학교 정심화국제문화회관 정심화홀 · 대전",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 30일(토) / 31일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61396"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261202/20261202-61396.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61396"
+    },
+    {
+      "id": "yes24-61493-kimyongbin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "김용빈",
+      "title": "김용빈 전국투어 콘서트 '동행' in 전주",
+      "statusLabel": "예정 공연 · 전북",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-02-13",
+      "endDate": "2027-02-14",
+      "dateText": "2027년 2월 13일(토) / 14일(일)",
+      "placeText": "한국소리문화의전당 모악당 · 전북",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 2월 13일(토) / 14일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61493"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261208/20261208-61493.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61493"
+    },
+    {
+      "id": "yes24-61579-kimyongbin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "김용빈",
+      "title": "김용빈 전국투어 콘서트 '동행' in 부산",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-02-27",
+      "endDate": "2027-02-28",
+      "dateText": "2027년 2월 27일(토) / 28일(일)",
+      "placeText": "벡스코 오디토리움 · 부산",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 2월 27일(토) / 28일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61579"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261214/20261214-61579.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61579"
+    },
+    {
+      "id": "yes24-61402-sonbina-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "손빈아",
+      "title": "[부산] 2027 손빈아 전국투어 콘서트 <더 라이브>",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-09",
+      "dateText": "2027년 1월 9일(토) 17:00",
+      "placeText": "KBS부산홀 · 부산",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 9일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61402"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261130/20261130-61402.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61402"
+    },
+    {
+      "id": "yes24-61406-sonbina-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "손빈아",
+      "title": "[대전] 2027 손빈아 전국투어 콘서트 <더 라이브>",
+      "statusLabel": "예정 공연 · 대전",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-30",
+      "endDate": "2027-01-30",
+      "dateText": "2027년 1월 30일(토) 17:00",
+      "placeText": "대전 우송예술회관 · 대전",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 30일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61406"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261130/20261130-61406.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61406"
+    },
+    {
+      "id": "yes24-60672-juhyeonmi-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "주현미",
+      "title": "2026 주현미 크리스마스 디너쇼",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-25",
+      "endDate": "2026-12-25",
+      "dateText": "2026년 12월 25일(금) 18:00",
+      "placeText": "그랜드 인터컨티넨탈 서울 파르나스 그랜드 볼룸 · 서울",
+      "ageText": "초등학생 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 25일(금) 18:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 초등학생 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/60672"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261125/20261125-60672.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/60672"
+    },
+    {
+      "id": "yes24-60926-juhyeonmi-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "주현미",
+      "title": "[안산] ASAC 콘서트 [주현미, 가요백년을 노래하다]",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-26",
+      "endDate": "2026-12-26",
+      "dateText": "2026년 12월 26일(토)",
+      "placeText": "안산문화예술의전당 달맞이극장 · 경기",
+      "ageText": "초등학생 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 26일(토)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 초등학생 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/60926"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261030/20261030-60926.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/60926"
+    },
+    {
+      "id": "yes24-61570-juhyeonmi-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "주현미",
+      "title": "[평택] 2027 주현미 전국투어 콘서트 [내 인생의 노래]",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-31",
+      "endDate": "2027-01-31",
+      "dateText": "2027년 1월 31일(일)",
+      "placeText": "평택아트센터 대공연장 · 경기",
+      "ageText": "초등학생 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 31일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 초등학생 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61570"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261214/20261214-61570.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61570"
+    },
+    {
+      "id": "yes24-60905-kimsuhui-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "김수희",
+      "title": "[영천] 2026 김수희 전국투어 콘서트 : 우리 다시, 김수희",
+      "statusLabel": "예정 공연 · 경북",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-20",
+      "endDate": "2026-12-20",
+      "dateText": "2026년 12월 20일(일)",
+      "placeText": "영천시민회관 스타홀 · 경북",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 20일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/60905"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261029/20261029-60905.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/60905"
+    },
+    {
+      "id": "yes24-60922-kimsuhui-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "김수희",
+      "title": "[부산] 2026 김수희 전국투어 콘서트 : 우리 다시, 김수희",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-23",
+      "endDate": "2026-12-23",
+      "dateText": "2026년 12월 23일(수)",
+      "placeText": "부산 영화의전당 하늘연극장 · 부산",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 23일(수)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/60922"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261030/20261030-60922.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/60922"
+    },
+    {
+      "id": "ticketlink-66325-parkseojin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "박서진",
+      "title": "2026-27 박서진 전국투어 콘서트 <MY NAME IS SEOJIN:갓> - 서울",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-25",
+      "endDate": "2026-12-26",
+      "dateText": "2026년 12월 25일(금) ~ 26일(토) 17:00",
+      "placeText": "코엑스 D홀 · 서울",
+      "ageText": "8세 이상 관람가능 (미취학 아동 입장 불가)",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 25일(금) ~ 26일(토) 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능 (미취학 아동 입장 불가)으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "티켓링크 공식 공지",
+          "url": "https://www.ticketlink.co.kr/help/notice/66325"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_6/PSJ_OPEN_1026.jpg",
+      "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66325"
+    },
+    {
+      "id": "ticketlink-66476-parkseojin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "박서진",
+      "title": "2026-27 박서진 전국투어 콘서트 <MY NAME IS SEOJIN:갓> - 전주",
+      "statusLabel": "예정 공연 · 전북",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-10",
+      "dateText": "2027년 1월 9일(토) 17:00 / 10일(일) 15:00",
+      "placeText": "한국소리문화의전당 모악당 · 전북",
+      "ageText": "8세 이상 관람가능 (미취학 아동 입장 불가)",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 9일(토) 17:00 / 10일(일) 15:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능 (미취학 아동 입장 불가)으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "티켓링크 공식 공지",
+          "url": "https://www.ticketlink.co.kr/help/notice/66476"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_10/2026-27_psj_open_1110.jpg",
+      "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66476"
+    },
+    {
+      "id": "ticketlink-66609-parkseojin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "박서진",
+      "title": "2026-27 박서진 전국투어 콘서트 <MY NAME IS SEOJIN:갓> - 대구",
+      "statusLabel": "예정 공연 · 대구",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-23",
+      "endDate": "2027-01-24",
+      "dateText": "2027년 1월 23일(토) 17:00 / 24일(일) 15:00",
+      "placeText": "엑스코 5층 컨벤션홀 · 대구",
+      "ageText": "8세 이상 관람가능 (미취학 아동 입장 불가)",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 23일(토) 17:00 / 24일(일) 15:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능 (미취학 아동 입장 불가)으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "티켓링크 공식 공지",
+          "url": "https://www.ticketlink.co.kr/help/notice/66609"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_4/sj_open1123.jpg",
+      "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66609"
+    },
+    {
+      "id": "ticketlink-66786-parkseojin-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "박서진",
+      "title": "2026-27 박서진 전국투어 콘서트 <MY NAME IS SEOJIN:갓> - 대전",
+      "statusLabel": "예정 공연 · 대전",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-02-20",
+      "endDate": "2027-02-21",
+      "dateText": "2027년 2월 20일(토) 17:00 / 21일(일) 15:00",
+      "placeText": "충남대학교 정심화국제문화회관 정심화홀 · 대전",
+      "ageText": "8세 이상 관람가능 (미취학 아동 입장 불가)",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 트로트 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 2월 20일(토) 17:00 / 21일(일) 15:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능 (미취학 아동 입장 불가)으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "티켓링크 공식 공지",
+          "url": "https://www.ticketlink.co.kr/help/notice/66786"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다. 트로트 분류는 공식 원문 장르 표기 또는 나무위키 인물 문서로 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "트로트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_9/dj_open_1214.jpg",
+      "posterSourceUrl": "https://www.ticketlink.co.kr/help/notice/66786"
+    },
+    {
+      "id": "nol-26007874-choihyunwoo-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "최현우",
+      "title": "최현우 30주년 기념 공연 - LEGACY",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-11-28",
+      "endDate": "2027-01-03",
+      "dateText": "2026년 11월 28일(토) ~ 2027년 1월 3일(일)",
+      "placeText": "올림픽공원 우리금융아트홀 · 서울",
+      "ageText": "8세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 11월 28일(토) ~ 2027년 1월 3일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 8세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26007874"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26007874_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26007874"
+    },
+    {
+      "id": "ticketlink-65943-leeeungyul-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "이은결",
+      "title": "이은결 30주년 <ONE OF ONE> - 대구",
+      "statusLabel": "예정 공연 · 대구",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-15",
+      "endDate": "2027-01-17",
+      "dateText": "2027년 1월 15일(금) 19:30 / 16일(토) 14:00·18:30 / 17일(일) 14:00",
+      "placeText": "아양아트센터 아양홀 · 대구",
+      "ageText": "만 7세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 15일(금) 19:30 / 16일(토) 14:00·18:30 / 17일(일) 14:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 7세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "티켓링크 공식 예매 페이지",
+          "url": "https://www.ticketlink.co.kr/product/65943"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_7/pst_0928.jpg",
+      "posterSourceUrl": "https://www.ticketlink.co.kr/product/65943"
+    },
+    {
+      "id": "ticketlink-66099-leeeungyul-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "이은결",
+      "title": "이은결 30주년 <ONE OF ONE> - 수원",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-29",
+      "endDate": "2027-01-31",
+      "dateText": "2027년 1월 29일(금) 19:30 / 30일(토) 14:00·18:30 / 31일(일) 14:00",
+      "placeText": "경기아트센터 대극장 · 경기",
+      "ageText": "만 7세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 29일(금) 19:30 / 30일(토) 14:00·18:30 / 31일(일) 14:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 7세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "티켓링크 공식 예매 페이지",
+          "url": "https://www.ticketlink.co.kr/product/66099"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://image.toast.com/aaaaab/ticketlink/TKL_1/ooo_open1006.jpg",
+      "posterSourceUrl": "https://www.ticketlink.co.kr/product/66099"
+    },
+    {
+      "id": "nol-26015968-themagiccircus-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "더:매직서커스",
+      "title": "2027 <더:매직서커스> - 수원",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-09",
+      "dateText": "2027년 1월 9일(토) 11:00 / 13:00 / 15:00",
+      "placeText": "장안구민회관 한누리아트홀 · 경기",
+      "ageText": "24개월 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 9일(토) 11:00 / 13:00 / 15:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 24개월 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26015968"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015968_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015968"
+    },
+    {
+      "id": "yes24-61026-sandmagic-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "신비한 샌드매직쇼",
+      "title": "[울산] 2027 신비한 샌드매직쇼 [사라진 모래상자]",
+      "statusLabel": "예정 공연 · 울산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-10",
+      "dateText": "2027년 1월 9일(토) ~ 10일(일)",
+      "placeText": "울산문화예술회관 소공연장 · 울산",
+      "ageText": "24개월 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 9일(토) ~ 10일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 24개월 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61026"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261105/20261105-61026.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61026"
+    },
+    {
+      "id": "yes24-61143-sandmagic-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "신비한 샌드매직쇼",
+      "title": "[수원] 2027 신비한 샌드매직쇼 [사라진 모래상자]",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-24",
+      "endDate": "2027-01-24",
+      "dateText": "2027년 1월 24일(일)",
+      "placeText": "장안구민회관 한누리아트홀 · 경기",
+      "ageText": "24개월 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 24일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 24개월 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "YES24 공식 예매 페이지",
+          "url": "https://ticket.yes24.com/Perf/61143"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261116/20261116-61143.jpg",
+      "posterSourceUrl": "https://ticket.yes24.com/Perf/61143"
+    },
+    {
+      "id": "nol-20007770-cookingmagician-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "요리하는 마술사",
+      "title": "요리하는 마술사 - 서울 대학로점",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2020-10-03",
+      "endDate": "2026-12-31",
+      "dateText": "2020년 10월 3일(토) ~ 2026년 12월 31일(목)",
+      "placeText": "맛있는극장 · 서울",
+      "ageText": "24개월 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2020년 10월 3일(토) ~ 2026년 12월 31일(목)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 24개월 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/20007770"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/20/20007770_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/20007770"
+    },
+    {
+      "id": "nol-25009325-kidsmagic-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "어린이 마술쇼",
+      "title": "인천 송도 어린이 마술쇼",
+      "statusLabel": "예정 공연 · 인천",
+      "checkDate": "2026-12-18",
+      "startDate": "2025-07-02",
+      "endDate": "2027-03-31",
+      "dateText": "2025년 7월 2일(수) ~ 2027년 3월 31일(수)",
+      "placeText": "미리내 마술극단 송도점 · 인천",
+      "ageText": "24개월 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2025년 7월 2일(수) ~ 2027년 3월 31일(수)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 24개월 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/25009325"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/25/25009325_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/25009325"
+    },
+    {
+      "id": "nol-25009365-kidsmagic-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "어린이 마술쇼",
+      "title": "어린이 마술쇼 (광교)",
+      "statusLabel": "예정 공연 · 경기",
+      "checkDate": "2026-12-18",
+      "startDate": "2025-07-05",
+      "endDate": "2027-03-31",
+      "dateText": "2025년 7월 5일(토) ~ 2027년 3월 31일(수)",
+      "placeText": "매직앤조이 광교점 · 경기",
+      "ageText": "24개월 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2025년 7월 5일(토) ~ 2027년 3월 31일(수)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 24개월 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/25009365"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/25/25009365_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/25009365"
+    },
+    {
+      "id": "nol-26002168-magicjip-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "마술집",
+      "title": "마술집 - 송도",
+      "statusLabel": "예정 공연 · 인천",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-03-27",
+      "endDate": "2026-12-25",
+      "dateText": "2026년 3월 27일(금) ~ 12월 25일(금)",
+      "placeText": "송도 카페와안 · 인천",
+      "ageText": "만 19세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 3월 27일(금) ~ 12월 25일(금)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 19세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26002168"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26002168_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26002168"
+    },
+    {
+      "id": "nol-26008321-rion-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "리온의 신비한 과자상점",
+      "title": "2026 어린이 마술 공연 리온의 신비한 과자상점 (부산공연)",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-06-27",
+      "endDate": "2026-12-26",
+      "dateText": "2026년 6월 27일(토) ~ 12월 26일(토)",
+      "placeText": "가온아트홀 · 부산",
+      "ageText": "전체 관람가",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 6월 27일(토) ~ 12월 26일(토)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 전체 관람가으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26008321"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26008321_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26008321"
+    },
+    {
+      "id": "nol-26008318-rion-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "리온의 신비한 과자상점",
+      "title": "2026 어린이 마술 공연 리온의 신비한 과자상점 (양산공연)",
+      "statusLabel": "예정 공연 · 경남",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-07-26",
+      "endDate": "2026-12-27",
+      "dateText": "2026년 7월 26일(일) ~ 12월 27일(일)",
+      "placeText": "아르디ys아트홀 · 경남",
+      "ageText": "전체 관람가",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 7월 26일(일) ~ 12월 27일(일)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 전체 관람가으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26008318"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26008318_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26008318"
+    },
+    {
+      "id": "nol-26014367-magiclivepub-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "매직라이브펍",
+      "title": "매직라이브펍 - 대학로",
+      "statusLabel": "예정 공연 · 서울",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-10-12",
+      "endDate": "2027-06-30",
+      "dateText": "2026년 10월 12일(월)부터 상시 공연",
+      "placeText": "매직라이브펍 · 서울",
+      "ageText": "만 19세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 마술 공연입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 10월 12일(월)부터 상시 공연"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 19세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26014367"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "마술"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26014367_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26014367"
+    },
+    {
+      "id": "nol-26013469-kimchangok-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "김창옥",
+      "title": "2026 김창옥 토크콘서트 시즌5 - 인천",
+      "statusLabel": "예정 공연 · 인천",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-27",
+      "endDate": "2026-12-27",
+      "dateText": "2026년 12월 27일(일) 13:00 / 17:00",
+      "placeText": "인천문화예술회관 대공연장 · 인천",
+      "ageText": "만 15세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 토크 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 27일(일) 13:00 / 17:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 15세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26013469"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "토크 콘서트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26013469_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26013469"
+    },
+    {
+      "id": "nol-26015183-takjaehoon-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "탁재훈",
+      "title": "탁재훈쇼 - 탁월한 쇼맨 - 창원",
+      "statusLabel": "예정 공연 · 경남",
+      "checkDate": "2026-12-18",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-19",
+      "dateText": "2026년 12월 19일(토)",
+      "placeText": "KBS창원홀 · 경남",
+      "ageText": "만 15세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 토크 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2026년 12월 19일(토)"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 15세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26015183"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "토크 콘서트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26015183_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26015183"
+    },
+    {
+      "id": "nol-26016703-takjaehoon-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "탁재훈",
+      "title": "탁재훈쇼 - 탁월한 쇼맨 - 부산",
+      "statusLabel": "예정 공연 · 부산",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-01-09",
+      "endDate": "2027-01-09",
+      "dateText": "2027년 1월 9일(토) 19:00",
+      "placeText": "벡스코 오디토리움 · 부산",
+      "ageText": "만 15세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 토크 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 1월 9일(토) 19:00"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 15세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26016703"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "토크 콘서트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26016703_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26016703"
+    },
+    {
+      "id": "nol-26017743-takjaehoon-20261218",
+      "category": "공연",
+      "categoryLabel": "공연 · 국내",
+      "artist": "탁재훈",
+      "title": "탁재훈쇼 - 탁월한 쇼맨 - 대구",
+      "statusLabel": "예정 공연 · 대구",
+      "checkDate": "2026-12-18",
+      "startDate": "2027-02-13",
+      "endDate": "2027-02-13",
+      "dateText": "2027년 2월 13일(토) 18:30",
+      "placeText": "엑스코(EXCO) · 대구",
+      "ageText": "만 15세 이상 관람가능",
+      "summary": "공식 예매처 개별 원문에서 일시·장소가 확인된 토크 콘서트입니다.",
+      "steps": [
+        "공식 예매처에서 일시·장소를 확인합니다.",
+        "예매 내역·입장 조건은 예매처 안내를 확인합니다."
+      ],
+      "scheduleNote": "모두 한국 시각입니다.",
+      "schedule": [
+        {
+          "label": "공연",
+          "value": "2027년 2월 13일(토) 18:30"
+        }
+      ],
+      "conditionsTitle": "확인된 안내와 미확인 준비물",
+      "conditionsNote": "공식 예매처 원문 기준입니다.",
+      "conditions": [
+        "관람 연령 만 15세 이상 관람가능으로 안내되어 있습니다.",
+        "입장 준비물·개인 결과 확인 경로는 미확인입니다."
+      ],
+      "unknownNote": "입장 준비물·개인 결과 확인 경로는 미확인입니다.",
+      "resultTitle": "공식 결과 확인 방법",
+      "resultNote": "이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.",
+      "memoryTitle": "개인 확인 메모 — 공식 접수·결과가 아닙니다",
+      "memory": [],
+      "sources": [
+        {
+          "label": "NOL 공식 예매 페이지",
+          "url": "https://nol.yanolja.com/ticket/products/26017743"
+        }
+      ],
+      "sourceNote": "공식 예매처 개별 상품 원문에서 날짜·장소를 확인했습니다.",
+      "verifiedAt": "2026-12-18T05:20:00.000Z",
+      "concertTypes": [
+        "토크 콘서트"
+      ],
+      "categoryCheckedAt": "2026-12-18T05:20:00.000Z",
+      "posterUrl": "https://ticketimage.interpark.com/Play/image/large/26/26017743_p.gif",
+      "posterSourceUrl": "https://nol.yanolja.com/ticket/products/26017743"
     }
   ],
   "eventsUpdatedAt": "2026-12-17T19:01:04+09:00",

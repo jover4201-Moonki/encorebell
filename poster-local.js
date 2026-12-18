@@ -2811,5 +2811,237 @@ window.GUIDE_POSTER_LOCALS = {
   "sbs-gayodaejeon-20261225": {
     "local": "assets/posters/9aa3cb3fb111875c.png",
     "source": "https://gayo.sbs.co.kr/image/2026gayo_2/poster_1st_ko.png"
+  },
+  "yes24-60589-leechanwon-20261218": {
+    "local": "assets/posters/224328040293bf8b.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261012/20261012-60589.jpg"
+  },
+  "nol-26011605-mumyeong-20261218": {
+    "local": "assets/posters/bfbfd886e3a2df2b.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26011605_p.gif"
+  },
+  "nol-26013136-mumyeong-20261218": {
+    "local": "assets/posters/4d4e8f3a5975ac81.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26013136_p.gif"
+  },
+  "nol-26015949-mumyeong-20261218": {
+    "local": "assets/posters/d7db1c97ae856bab.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26015949_p.gif"
+  },
+  "nol-26015950-mumyeong-20261218": {
+    "local": "assets/posters/dc599a2380900505.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26015950_p.gif"
+  },
+  "nol-26015880-mumyeong-20261218": {
+    "local": "assets/posters/3e6f898c6cc06061.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26015880_p.gif"
+  },
+  "nol-26017346-mumyeong-20261218": {
+    "local": "assets/posters/13ae3033c4754003.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26017346_p.gif"
+  },
+  "nol-26014308-binyeseo-20261218": {
+    "local": "assets/posters/b10a7c0b9c767844.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26014308_p.gif"
+  },
+  "nol-26016461-sontaejin-20261218": {
+    "local": "assets/posters/3075c24ceac76f63.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26016461_p.gif"
+  },
+  "nol-26016685-sontaejin-20261218": {
+    "local": "assets/posters/f4d4df6dd291ba06.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26016685_p.gif"
+  },
+  "nol-26017409-sontaejin-20261218": {
+    "local": "assets/posters/6503b5f45d42fdca.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26017409_p.gif"
+  },
+  "nol-26017508-sontaejin-20261218": {
+    "local": "assets/posters/d12cc9e73427d507.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26017508_p.gif"
+  },
+  "nol-26017757-hongjiyoon-20261218": {
+    "local": "assets/posters/15f74f13a90af80f.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26017757_p.gif"
+  },
+  "nol-26016999-johangjo-20261218": {
+    "local": "assets/posters/a1c672bcfe34641d.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26016999_p.gif"
+  },
+  "nol-26017278-johangjo-20261218": {
+    "local": "assets/posters/b7efbe0e85a19db5.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26017278_p.gif"
+  },
+  "nol-26017442-jinseong-20261218": {
+    "local": "assets/posters/bf333f749fbed31c.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26017442_p.gif"
+  },
+  "yes24-61368-anseonghun-20261218": {
+    "local": "assets/posters/fb7d4fbb0709708e.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261204/20261204-61368.jpg"
+  },
+  "yes24-61454-anseonghun-20261218": {
+    "local": "assets/posters/db0f081e866b50dd.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261202/20261202-61454.jpg"
+  },
+  "yes24-61560-anseonghun-20261218": {
+    "local": "assets/posters/022de213bfb2c410.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261211/20261211-61560.jpg"
+  },
+  "melon-214039-youngtak-20261218": {
+    "local": "assets/posters/578b5a36f97c2226.jpg",
+    "source": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/10/20261006194142b512aee4-7900-46a2-b03d-484a806fb8af.jpg"
+  },
+  "melon-214232-youngtak-20261218": {
+    "local": "assets/posters/e35f7c48fcd34b1e.jpg",
+    "source": "https://cdnticket.melon.co.kr/resource/image/upload/product/2026/11/20261102151019d8792af5-53c9-4f92-9bab-e9a6231306f2.jpg"
+  },
+  "yes24-60989-maijin-20261218": {
+    "local": "assets/posters/494807284ff60b41.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261104/20261104-60989.jpg"
+  },
+  "yes24-61235-maijin-20261218": {
+    "local": "assets/posters/254242584145d59e.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261118/20261118-61235.jpg"
+  },
+  "yes24-61267-jangminho-20261218": {
+    "local": "assets/posters/58bcce0751d4246a.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261123/20261123-61267.jpg"
+  },
+  "yes24-61380-jangminho-20261218": {
+    "local": "assets/posters/85717edad1510bce.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261130/20261130-61380.jpg"
+  },
+  "yes24-61487-jangminho-20261218": {
+    "local": "assets/posters/1de08e62c988e290.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261204/20261204-61487.jpg"
+  },
+  "yes24-61224-kimyongbin-20261218": {
+    "local": "assets/posters/7d6da7cbaeb3de2c.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261124/20261124-61224.jpg"
+  },
+  "yes24-61396-kimyongbin-20261218": {
+    "local": "assets/posters/43c6ba1f043dcad3.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261202/20261202-61396.jpg"
+  },
+  "yes24-61493-kimyongbin-20261218": {
+    "local": "assets/posters/722c75698b8733dc.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261208/20261208-61493.jpg"
+  },
+  "yes24-61579-kimyongbin-20261218": {
+    "local": "assets/posters/62e769a9f1df7b06.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261214/20261214-61579.jpg"
+  },
+  "yes24-61402-sonbina-20261218": {
+    "local": "assets/posters/7a2e84acb962ea58.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261130/20261130-61402.jpg"
+  },
+  "yes24-61406-sonbina-20261218": {
+    "local": "assets/posters/2cf0fb571806b8e4.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261130/20261130-61406.jpg"
+  },
+  "yes24-60672-juhyeonmi-20261218": {
+    "local": "assets/posters/95459580876cb9aa.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261125/20261125-60672.jpg"
+  },
+  "yes24-60926-juhyeonmi-20261218": {
+    "local": "assets/posters/919b6efd83256538.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261030/20261030-60926.jpg"
+  },
+  "yes24-61570-juhyeonmi-20261218": {
+    "local": "assets/posters/f6187c9dc10a6096.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202612/20261214/20261214-61570.jpg"
+  },
+  "yes24-60905-kimsuhui-20261218": {
+    "local": "assets/posters/d9dbbccea3a06280.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261029/20261029-60905.jpg"
+  },
+  "yes24-60922-kimsuhui-20261218": {
+    "local": "assets/posters/0a1c4fac36aaa796.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202610/20261030/20261030-60922.jpg"
+  },
+  "ticketlink-66325-parkseojin-20261218": {
+    "local": "assets/posters/020edf2968edde59.jpg",
+    "source": "https://image.toast.com/aaaaab/ticketlink/TKL_6/PSJ_OPEN_1026.jpg"
+  },
+  "ticketlink-66476-parkseojin-20261218": {
+    "local": "assets/posters/210aa46100564a71.jpg",
+    "source": "https://image.toast.com/aaaaab/ticketlink/TKL_10/2026-27_psj_open_1110.jpg"
+  },
+  "ticketlink-66609-parkseojin-20261218": {
+    "local": "assets/posters/e150b6201dec4be3.jpg",
+    "source": "https://image.toast.com/aaaaab/ticketlink/TKL_4/sj_open1123.jpg"
+  },
+  "ticketlink-66786-parkseojin-20261218": {
+    "local": "assets/posters/b06c43ec7ab6f6de.jpg",
+    "source": "https://image.toast.com/aaaaab/ticketlink/TKL_9/dj_open_1214.jpg"
+  },
+  "nol-26007874-choihyunwoo-20261218": {
+    "local": "assets/posters/40b101a21c6dce52.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26007874_p.gif"
+  },
+  "ticketlink-65943-leeeungyul-20261218": {
+    "local": "assets/posters/f594c82f05ac027c.jpg",
+    "source": "https://image.toast.com/aaaaab/ticketlink/TKL_7/pst_0928.jpg"
+  },
+  "ticketlink-66099-leeeungyul-20261218": {
+    "local": "assets/posters/0c296f3484a48ee8.jpg",
+    "source": "https://image.toast.com/aaaaab/ticketlink/TKL_1/ooo_open1006.jpg"
+  },
+  "nol-26015968-themagiccircus-20261218": {
+    "local": "assets/posters/1d89cee6a0c241e2.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26015968_p.gif"
+  },
+  "yes24-61026-sandmagic-20261218": {
+    "local": "assets/posters/2aa61edba28e2b01.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261105/20261105-61026.jpg"
+  },
+  "yes24-61143-sandmagic-20261218": {
+    "local": "assets/posters/f24a2b352b7b9ef2.jpg",
+    "source": "https://tkfile.yes24.com/upload2/PerfBlog/202611/20261116/20261116-61143.jpg"
+  },
+  "nol-20007770-cookingmagician-20261218": {
+    "local": "assets/posters/eb9b8cdd721b5441.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/20/20007770_p.gif"
+  },
+  "nol-25009325-kidsmagic-20261218": {
+    "local": "assets/posters/913744a9d3746646.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/25/25009325_p.gif"
+  },
+  "nol-25009365-kidsmagic-20261218": {
+    "local": "assets/posters/81309f17a75231ec.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/25/25009365_p.gif"
+  },
+  "nol-26002168-magicjip-20261218": {
+    "local": "assets/posters/644834f7a2f1dca2.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26002168_p.gif"
+  },
+  "nol-26008321-rion-20261218": {
+    "local": "assets/posters/1d80f8b54737d5b0.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26008321_p.gif"
+  },
+  "nol-26008318-rion-20261218": {
+    "local": "assets/posters/cdb2c43e266459ac.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26008318_p.gif"
+  },
+  "nol-26014367-magiclivepub-20261218": {
+    "local": "assets/posters/60fab0c913a4a50f.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26014367_p.gif"
+  },
+  "nol-26013469-kimchangok-20261218": {
+    "local": "assets/posters/b125ffb357aa6e4b.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26013469_p.gif"
+  },
+  "nol-26015183-takjaehoon-20261218": {
+    "local": "assets/posters/f6323348d2877b10.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26015183_p.gif"
+  },
+  "nol-26016703-takjaehoon-20261218": {
+    "local": "assets/posters/5c744c8e175f85ce.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26016703_p.gif"
+  },
+  "nol-26017743-takjaehoon-20261218": {
+    "local": "assets/posters/16ed41bdc74abe10.gif",
+    "source": "https://ticketimage.interpark.com/Play/image/large/26/26017743_p.gif"
   }
 };
