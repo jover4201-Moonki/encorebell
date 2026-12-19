@@ -13332,7 +13332,7 @@ html[data-color-mode="light"] #push-title .section-text {
    C. 휴대폰 폭(≤760px) 공통
    --------------------------------------------------------------------------- */
 @media (max-width: 760px) {
-  /* --- 1) 헤더: 본문과 함께 스크롤 + 컴팩트 3줄 --- */
+  /* --- 1) 헤더: 본문과 함께 스크롤 + 컴팩트(첫 줄 로고·색 모드·업데이트 / 둘째 줄 알림·내 목록·언어) --- */
   html[data-color-mode] .topbar {
     position: static !important;
     top: auto !important;
@@ -13345,32 +13345,20 @@ html[data-color-mode="light"] #push-title .section-text {
     gap: 6px 8px !important;
   }
   html[data-color-mode] .topbar .brand {
-    order: 1 !important;
+    order: 0 !important;
     flex: 1 1 auto !important;
     width: auto !important;
     min-width: 0 !important;
   }
   html[data-color-mode] .topbar .brand .brand-logo {
-    width: clamp(100px, 28vw, 128px) !important;
+    width: clamp(96px, 27vw, 128px) !important;
     max-width: 100%;
     height: auto !important;
   }
-  html[data-color-mode] .topbar .language-switch {
-    order: 2 !important;
-    flex: 0 0 auto !important;
-    margin-left: auto;
-  }
-  html[data-color-mode] .topbar .language-select {
-    height: 42px !important;
-    padding: 0 26px 0 10px !important;
-    font-size: 12.5px !important;
-    background-position: right 8px center;
-    background-size: 12px;
-  }
   html[data-color-mode] .topbar .color-mode-switch {
-    order: 3 !important;
+    order: 0 !important;
     flex: 0 0 auto !important;
-    margin-left: 0 !important;
+    margin-left: auto !important;
   }
   html[data-color-mode] .topbar .color-mode-btn {
     height: 42px !important;
@@ -13379,15 +13367,36 @@ html[data-color-mode="light"] #push-title .section-text {
     font-size: 12.5px !important;
     border-radius: 999px !important;
   }
-  html[data-color-mode] .topbar .utility-nav {
-    order: 4 !important;
-    flex: 1 1 100% !important;
+  html[data-color-mode] .topbar .top-update-slot {
+    order: 0 !important;
+    flex: 0 0 auto !important;
+    margin-left: 0 !important;
+  }
+  html[data-color-mode] .topbar .top-update-btn {
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 11px !important;
+    font-size: 12.5px !important;
+    border-radius: 999px !important;
+  }
+  html[data-color-mode] .topbar .topbar-break {
+    display: block !important;
+    order: 0 !important;
+    flex: 0 0 100% !important;
     width: 100% !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html[data-color-mode] .topbar .utility-nav {
+    order: 0 !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
     min-width: 0 !important;
-    max-width: 100%;
+    max-width: none !important;
   }
   html[data-color-mode] .topbar .utility-filters {
-    width: 100%;
+    width: auto;
     flex-wrap: nowrap !important;
     justify-content: flex-start !important;
     gap: 6px !important;
@@ -13409,11 +13418,23 @@ html[data-color-mode="light"] #push-title .section-text {
   html[data-color-mode] .topbar .utility-filters .utility-btn.is-active {
     font-weight: 700 !important;
   }
-  /* 유틸 버튼 안 라벨은 버튼 글씨 크기를 그대로 상속합니다(작은 11.12px 고정값 해제). */
   html[data-color-mode] .topbar .utility-filters .utility-btn .filter-label {
     font-size: inherit !important;
     line-height: 1.2;
   }
+  html[data-color-mode] .topbar .language-switch {
+    order: 0 !important;
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+  }
+  html[data-color-mode] .topbar .language-select {
+    height: 42px !important;
+    padding: 0 26px 0 10px !important;
+    font-size: 12.5px !important;
+    background-position: right 8px center;
+    background-size: 12px;
+  }
+
   /* B-6 (2026-12-18): 좁은 화면의 메뉴를 선택창(select)이 아니라 상단 가로 탭 줄로 바꿉니다.
      홈~기타 행사·방송 13개 분류를 한 줄로 늘어놓고 가로로 넘겨 봅니다.
      지금 보고 있는 분류는 왼쪽으로 자동으로 스크롤해 항상 보이게 하고,
@@ -13595,44 +13616,7 @@ html[data-color-mode="light"] #push-title .section-text {
     font-size: 13px;
   }
 
-  /* --- 4) 카드·목록 글씨를 읽기 편하게 (최소 12px 이상) --- */
-  html[data-color-mode] .td-card-kicker {
-    font-size: 12px !important;
-    line-height: 1.45;
-  }
-  html[data-color-mode] .td-card-booking {
-    font-size: 12.5px !important;
-    line-height: 1.45;
-  }
-  html[data-color-mode] .td-card-title {
-    font-size: 17px !important;
-    line-height: 1.36 !important;
-  }
-  html[data-color-mode] .td-card-sub {
-    font-size: 13px !important;
-  }
-  html[data-color-mode] .td-status,
-  html[data-color-mode] .td-booking-status {
-    padding: 4px 10px !important;
-    font-size: 12px !important;
-    line-height: 1.4 !important;
-  }
-  html[data-color-mode] .td-card-metrics {
-    font-size: 12px !important;
-    line-height: 1.5 !important;
-  }
-  html[data-color-mode] .td-card-spec {
-    gap: 8px !important;
-    padding-top: 10px !important;
-  }
-  html[data-color-mode] .td-card-spec dt {
-    font-size: 12px !important;
-    line-height: 1.4 !important;
-  }
-  html[data-color-mode] .td-card-spec dd {
-    font-size: 13.5px !important;
-    line-height: 1.5 !important;
-  }
+  /* --- 4) 목록 글씨 최소 12px 이상 (포스터 격자 카드 규칙은 p1-features.css에 모읍니다) --- */
   html[data-color-mode] .card-favorite-btn {
     min-height: 36px;
     padding: 4px 12px !important;
@@ -13998,173 +13982,10 @@ html[data-color-mode] .favorite-btn-icon.is-favorite {
 }
 
 /* ---------------------------------------------------------------------------
-   F. 2026-12-18 B-4: 휴대폰 목록 카드를 한 눈에 들어오는 '한 줄 카드'(약 130px)로 압축
-   - 카드마다 280~450px를 차지해 첫 화면에 카드가 거의 안 보이던 문제를 고칩니다.
-   - 포스터(52px) + 제목(2줄) + 상태 배지 + 평점 + 일정·장소 한 줄 구조로 줄입니다.
-   - 정보는 없애지 않고 줄입니다. 예매 시작·부제·지표 줄은 상세 화면에서 그대로 봅니다.
-   - 찜은 오른쪽 위 별 아이콘(44×44)으로 옮겨 누르기 편하게 합니다(DOM·동작은 그대로).
+   2026-12-19: 휴대폰 목록 카드는 포스터 격자 카드로 바꿨습니다(p1-features.css).
+   이전 한 줄 카드 압축 규칙은 이 자리에서 제거했습니다.
    --------------------------------------------------------------------------- */
 @media (max-width: 760px) {
-  /* 카드 본문: 포스터(왼쪽) + 내용(오른쪽) 2열. 내용 높이에 맞춰 카드가 낮아집니다. */
-  html[data-color-mode] .td-card-body,
-  html[data-color-mode] .td-card-body.has-poster {
-    position: relative;
-    display: grid !important;
-    grid-template-columns: 52px minmax(0, 1fr) !important;
-    grid-template-rows: auto auto;
-    align-content: start;
-    gap: 3px 10px !important;
-    padding: 8px 10px 9px !important;
-  }
-  html[data-color-mode] .td-card-body .card-poster-link {
-    grid-column: 1 !important;
-    grid-row: 1 / span 2 !important;
-    align-self: start;
-    border-radius: 8px !important;
-  }
-  html[data-color-mode] .td-card-body .td-card-poster {
-    width: 52px !important;
-    height: 64px !important;
-    aspect-ratio: auto !important;
-    object-fit: cover;
-    border-radius: 8px !important;
-  }
-  /* 내용 열: 제목(2줄) → 상태 배지·평점 순으로 쌓습니다. */
-  html[data-color-mode] .td-card-body .td-card-head {
-    grid-column: 2;
-    grid-row: 1;
-    display: flex !important;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 3px !important;
-    min-width: 0;
-  }
-  html[data-color-mode] .td-card-body .td-card-heading {
-    min-width: 0;
-  }
-  /* 상태 배지·평점은 제목 아래 줄에 두고, 찜은 카드 오른쪽 위 아이콘으로 띄웁니다. */
-  html[data-color-mode] .td-card-body .td-card-side {
-    display: block !important;
-    max-width: 100%;
-  }
-  html[data-color-mode] .td-card-body .td-card-spec {
-    grid-column: 2;
-    grid-row: 2;
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: baseline;
-    gap: 8px !important;
-    margin: 2px 0 0 !important;
-    padding: 0 !important;
-    border-top: 0 !important;
-    min-width: 0;
-  }
-  html[data-color-mode] .td-card-body .td-card-metrics {
-    margin: 4px 0 0 !important;
-  }
-
-  /* 줄이는 부분: 부제·장식용 작은 줄은 목록에서만 숨깁니다(상세에는 그대로). */
-  html[data-color-mode] .td-card-body .td-card-sub,
-  html[data-color-mode] .td-card-body .td-card-kicker,
-  html[data-color-mode] .td-card-body .td-card-booking {
-    display: none !important;
-  }
-
-  /* 제목은 2줄까지, 읽기 좋은 크기 유지. 오른쪽 위 찜 아이콘 자리를 비워 둡니다. */
-  html[data-color-mode] .td-card-body .td-card-title {
-    margin: 0 !important;
-    padding-right: 44px;
-    font-size: 14.5px !important;
-    line-height: 1.34 !important;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  /* 상태 배지·평점 줄은 한 줄로 붙입니다. */
-  html[data-color-mode] .td-card-body .td-card-badges,
-  html[data-color-mode] .td-card-body.has-poster .td-card-badges {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 4px !important;
-    margin-top: 0 !important;
-    overflow: hidden;
-    max-width: 100%;
-  }
-  html[data-color-mode] .td-card-body .td-card-side .td-status,
-  html[data-color-mode] .td-card-body .td-card-side .td-booking-status {
-    padding: 3px 9px !important;
-    font-size: 12px !important;
-    line-height: 1.35 !important;
-    white-space: nowrap;
-  }
-  html[data-color-mode] .td-card-body .td-card-side .event-rating {
-    margin-left: 2px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
-  /* 일정·장소는 라벨 없이 값만 한 줄에 나란히 붙여 높이를 줄입니다. */
-  html[data-color-mode] .td-card-body .td-card-spec > div {
-    display: block !important;
-    min-width: 0;
-    flex: 0 1 auto;
-  }
-  html[data-color-mode] .td-card-body .td-card-spec > div:first-child {
-    flex: 1 1 auto;
-    max-width: 62%;
-  }
-  html[data-color-mode] .td-card-body .td-card-spec dt {
-    display: none !important;
-  }
-  html[data-color-mode] .td-card-body .td-card-spec dd {
-    margin: 0 !important;
-    font-size: 12.5px !important;
-    line-height: 1.35 !important;
-    color: var(--td-ink-soft) !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* 일정 줄은 강조색으로 구분합니다. */
-  html[data-color-mode] .td-card-body .td-card-spec > div:first-child dd {
-    color: var(--td-accent-strong) !important;
-    font-weight: 700;
-  }
-  html[data-color-mode] .td-card-body .td-card-spec > div:nth-child(n + 3) {
-    display: none !important; /* 신청 등 세 번째 줄은 상세에서 확인 */
-  }
-
-  /* 찜 아이콘 버튼: 카드 오른쪽 위 44×44 */
-  html[data-color-mode] .td-card-body .card-favorite-btn {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 44px !important;
-    min-width: 44px !important;
-    height: 44px !important;
-    min-height: 44px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: 0 !important;
-    border-radius: 12px !important;
-    font-size: 22px !important;
-    line-height: 1 !important;
-    color: var(--td-ink-faint) !important;
-    z-index: 2;
-  }
-  html[data-color-mode] .td-card-body .card-favorite-btn.is-favorite {
-    color: var(--td-gold, var(--td-accent)) !important;
-  }
-
-  /* 목록 카드 사이 간격을 살짝 줄여 한 화면에 더 보이게 합니다. */
-  html[data-color-mode] .card-list {
-    gap: 8px !important;
-  }
-
   /* 첫 화면에 카드가 더 보이도록 필터 영역(상태 칩·기간·지역·정렬)의
      위아래 여백과 행 간격을 줄입니다. 버튼·선택창 높이(누르기 영역)는 그대로 둡니다. */
   html[data-color-mode] .filter-panel-top + .filter-panel-bottom {
@@ -14206,6 +14027,14 @@ html[data-color-mode] .favorite-btn-icon.is-favorite {
   html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) {
     aspect-ratio: 4.6 / 1 !important;
     margin: 2px 0 4px !important;
+  }
+  /* 분류 배너(2026-12-19): 좁은 화면에서 비율대로 줄면 제목 윗부분이 잘려,
+     제목+검색창이 들어가는 최소 높이를 둡니다. */
+  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact {
+    min-height: 82px !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel {
+    gap: 4px !important;
   }
   html[data-color-mode] .top-notice {
     margin: 3px 0 0 !important;
@@ -14301,34 +14130,6 @@ html[data-color-mode] .favorite-btn-icon.is-favorite {
   }
 }
 
-/* ---------------------------------------------------------------------------
-   G. 2026-12-18 B 수정(검수 반영): 넓은 화면 목록 카드의 찜 별 아이콘을
-   카드 오른쪽 위 모서리로 옮기고, 제목이 별과 겹치지 않게 오른쪽 여백을 둡니다.
-   - 지금까지는 포스터가 있는 카드에서 .td-card-head가 block이 되어 상태 배지·별이
-     카드 가운데 왼쪽에 한 줄을 차지했습니다(요구 B-4는 '오른쪽 위 아이콘').
-   - 별을 카드 기준 절대 위치로 오른쪽 위에 고정하고, 제목·부제는 오른쪽 여백(44px)을
-     두어 별 아래로 흐르지 않게 합니다. 44×44 누르기 영역·aria-label·상세로 가지 않는
-     동작은 그대로입니다(DOM·리스너 그대로).
-   - 휴대폰(≤760px)은 이미 F 규칙에서 오른쪽 위로 두고 있어 이 규칙은 761px 이상에만 적용합니다.
-   --------------------------------------------------------------------------- */
-@media (min-width: 761px) {
-  html[data-color-mode] .td-card-body,
-  html[data-color-mode] .td-card-body.has-poster {
-    position: relative;
-  }
-  html[data-color-mode] .td-card-body .card-favorite-btn {
-    position: absolute !important;
-    top: 8px !important;
-    right: 8px !important;
-    margin: 0 !important;
-    z-index: 2;
-  }
-  /* 별이 차지하는 오른쪽 위 공간만큼 제목·부제 오른쪽에 여백을 둡니다(겹침 방지). */
-  html[data-color-mode] .td-card-body .td-card-heading {
-    padding-right: 44px;
-  }
-}
-
 @media (max-width: 380px) {
   html[data-color-mode] .topbar .brand .brand-logo {
     width: 96px !important;
@@ -14338,6 +14139,10 @@ html[data-color-mode] .favorite-btn-icon.is-favorite {
     font-size: 12px !important;
   }
   html[data-color-mode] .topbar .color-mode-btn {
+    padding: 0 9px !important;
+    font-size: 12px !important;
+  }
+  html[data-color-mode] .topbar .top-update-btn {
     padding: 0 9px !important;
     font-size: 12px !important;
   }
@@ -14358,9 +14163,6 @@ html[data-color-mode] .favorite-btn-icon.is-favorite {
   }
   html[data-hide-banner-images="false"][data-color-mode] #home-banner .home-banner-title {
     font-size: 16px !important;
-  }
-  html[data-color-mode] .td-card-title {
-    font-size: 16.5px !important;
   }
   html[data-color-mode] .schedule-calendar-cell {
     min-height: 54px !important;
@@ -15533,7 +15335,7 @@ html[data-color-mode] .home-top-rated-note {
   }
 }
 /* ==== p1-features.css ==== */
-﻿/* ============================================================================
+/* ============================================================================
    2026-12-17 P1 湲곕뒫 ?덉씠??(p0-features.css ?ㅼ뿉 濡쒕뱶)
    - 二쇱젣蹂?臾띠쓬: ??鍮좊Ⅸ 移?以꾩쓽 二쇱젣 移?+ 二쇱슂 ?쇱젙 ?붾㈃ ?곷떒 二쇱젣 移대뱶
    - ?뚮┝ ?ㅼ젙: ?ㅼ젣濡?諛붾??댁슜留??덈궡?섍퀬 ?꾨Ⅴ硫??대떦 怨듭뿰?쇰줈 ?대룞 ?덈궡
@@ -16117,6 +15919,1478 @@ html[data-color-mode] .reminder-item .reminder-item-title {
 html[data-color-mode] .reminder-item .reminder-item-when {
   font-size: 12.5px;
   opacity: 0.8;
+  margin: 2px 0 0;
+}
+
+
+/* ============================================================================
+   2026-12-19 포스터 격자 카드 · 주요 일정 이동 · 업데이트 버튼 이동 · 안내 검색
+   - 상단 버튼 순서: DOM 순서(JS syncTopbarOrder)가 시각·Tab 순서가 되게 order를 0으로 맞춥니다.
+   - 새 카드 규칙은 이 파일 한 곳에 모읍니다(휴대폰 이전 한 줄 카드 압축 규칙은 mobile-ux.css에서 정리).
+   ============================================================================ */
+
+/* ---- 1) 상단 헤더: 업데이트 버튼(색 모드 버튼 오른쪽) ---- */
+html[data-color-mode] .topbar-inner > * {
+  order: 0 !important;
+}
+html[data-color-mode] .topbar-break {
+  display: none;
+}
+html[data-color-mode] .topbar .top-update-slot {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-left: 0;
+}
+html[data-color-mode] .topbar .top-update-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 11px;
+  background: var(--td-surface) !important;
+  border: 0 !important;
+  border-radius: 999px;
+  color: var(--td-ink-soft) !important;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-color-mode] .topbar .top-update-btn:hover {
+  color: var(--td-ink) !important;
+}
+html[data-color-mode] .topbar .top-update-btn.is-active {
+  background: var(--td-ink) !important;
+  border-color: var(--td-ink) !important;
+  color: var(--td-bg) !important;
+}
+html[data-color-mode] .topbar .top-update-btn:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode] .topbar .top-update-btn .utility-icon,
+html[data-color-mode] .topbar .top-update-btn .utility-icon img {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  font-size: 14px;
+  line-height: 1;
+  border-radius: 4px;
+}
+
+/* ---- 2) 홈 '다가오는 행사' 아래 주요 일정 버튼 ---- */
+html[data-color-mode] .home-collections-cta-wrap {
+  margin: 0 0 12px;
+}
+html[data-color-mode] .home-collections-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  text-decoration: none;
+  box-shadow: var(--td-shadow);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+html[data-color-mode="light"] .home-collections-cta {
+  background: #0B6660;
+  color: #FFFFFF;
+}
+html[data-color-mode="dark"] .home-collections-cta {
+  background: #5FD3C7;
+  color: #042B28;
+}
+html[data-color-mode] .home-collections-cta:hover,
+html[data-color-mode] .home-collections-cta:focus-visible {
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+html[data-color-mode="light"] .home-collections-cta:hover,
+html[data-color-mode="light"] .home-collections-cta:focus-visible {
+  color: #FFFFFF;
+  filter: brightness(1.06);
+}
+html[data-color-mode="dark"] .home-collections-cta:hover,
+html[data-color-mode="dark"] .home-collections-cta:focus-visible {
+  color: #042B28;
+  filter: brightness(1.04);
+}
+html[data-color-mode] .home-collections-cta:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode] .home-collections-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+html[data-color-mode] .home-collections-icon svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+html[data-color-mode] .home-collections-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+html[data-color-mode] .home-collections-title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: inherit;
+  letter-spacing: -0.1px;
+}
+html[data-color-mode] .home-collections-desc {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode="light"] .home-collections-desc {
+  color: #DDF5F2;
+}
+html[data-color-mode="dark"] .home-collections-desc {
+  color: #0A3B37;
+}
+html[data-color-mode] .home-collections-counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 1px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: inherit;
+}
+html[data-color-mode] .home-collections-arrow {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 22px;
+  line-height: 1;
+  color: inherit;
+}
+
+/* ---- 3) 주요 일정 화면: 홈으로 돌아가기 ---- */
+html[data-color-mode] .collections-home-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: 0 0 12px;
+  padding: 0 14px;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  background: var(--td-surface);
+  color: var(--td-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+html[data-color-mode] .collections-home-back:hover,
+html[data-color-mode] .collections-home-back:focus-visible {
+  border-color: var(--td-gold);
+  color: var(--td-ink);
+  text-decoration: none;
+}
+html[data-color-mode] .collections-home-back:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+
+/* ---- 4) 검색 결과의 방송·방청 안내 묶음 ---- */
+html[data-color-mode] .search-guide-area {
+  margin: 0 0 16px;
+}
+html[data-color-mode] .search-guide-area .search-guide-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: var(--td-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+html[data-color-mode] .search-guide-area .search-guide-heading::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--td-line);
+}
+html[data-color-mode] .search-guide-area .broadcast-guide-cards {
+  margin-top: 0;
+}
+
+/* ---- 5) 포스터 격자 카드(홈 · 모든 분류 목록) ---- */
+html[data-color-mode] #events-area {
+  container-type: inline-size;
+  container-name: event-list-area;
+}
+html[data-color-mode] #home-event-list,
+html[data-color-mode] #event-list.card-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-color-mode] #home-event-list > .summary-group-heading,
+html[data-color-mode] #home-event-list > .home-empty,
+html[data-color-mode] #home-event-list > .home-broadcast-block,
+html[data-color-mode] #home-event-list > .home-interest,
+html[data-color-mode] #home-event-list > .home-top-rated,
+html[data-color-mode] #event-list .summary-group-heading {
+  grid-column: 1 / -1;
+}
+@media (min-width: 600px) {
+  html[data-color-mode] #home-event-list,
+  html[data-color-mode] #event-list.card-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@media (min-width: 900px) {
+  html[data-color-mode] #home-event-list,
+  html[data-color-mode] #event-list.card-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  html[data-color-mode] #home-event-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  html[data-color-mode] #event-list.card-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container event-list-area (min-width: 1000px) {
+  html[data-color-mode] #event-list.card-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+html[data-color-mode] .td-card.td-card-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--td-surface);
+  box-shadow: none !important;
+}
+html[data-color-mode] #home-event-list .td-card.td-card-grid,
+html[data-color-mode] #event-list .td-card.td-card-grid {
+  padding: 0 !important;
+  border-radius: 16px !important;
+}
+html[data-color-mode] .td-card-grid .td-card-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+}
+html[data-color-mode] .td-card-grid .td-card-body .td-card-media {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--td-soft);
+}
+html[data-color-mode] .td-card-grid .td-card-media .card-poster-link {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: hidden;
+}
+html[data-color-mode] .td-card-grid .td-card-media .card-poster-link.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--td-ink) 8%, transparent) 50%, transparent 70%);
+  animation: sk-shimmer 1.4s ease infinite;
+  pointer-events: none;
+}
+html[data-color-mode] .td-card-grid .td-card-body .td-card-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0;
+  background: var(--td-soft);
+}
+html[data-color-mode] .td-card-grid .td-card-poster-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  background: linear-gradient(160deg, var(--td-soft), var(--td-soft-2));
+  color: var(--td-ink-soft);
+  text-align: center;
+}
+html[data-color-mode] .td-card-grid .td-card-fallback-icon {
+  display: block;
+  width: 38%;
+  max-width: 58px;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.95;
+}
+html[data-color-mode] .td-card-grid .td-card-fallback-label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--td-ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] .td-card-grid .card-favorite-btn {
+  position: absolute !important;
+  top: 6px !important;
+  right: 6px !important;
+  left: auto !important;
+  bottom: auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(10, 10, 12, 0.72) !important;
+  color: #FFFFFF !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  z-index: 3;
+}
+html[data-color-mode] .td-card-grid .card-favorite-btn.is-favorite {
+  color: #FFD27A !important;
+}
+html[data-color-mode] .td-card-grid .card-favorite-btn:focus-visible {
+  outline: 2px solid #FFFFFF !important;
+  outline-offset: 2px;
+}
+html[data-color-mode] .td-card-grid .td-card-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 11px 12px;
+}
+html[data-color-mode] .td-card-grid .td-card-badges {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+html[data-color-mode] .td-card-grid .td-status,
+html[data-color-mode] .td-card-grid .td-booking-status {
+  display: inline-block;
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 2px 8px !important;
+  border-radius: 999px;
+  font-size: 12px !important;
+  font-weight: 700;
+  line-height: 1.4 !important;
+  white-space: normal !important;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-align: left;
+  box-sizing: border-box;
+}
+html[data-color-mode] .td-card-grid .td-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.1px;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-color-mode] .td-card-grid .td-card-title a.event-title-link {
+  display: inline;
+  color: inherit !important;
+  font: inherit !important;
+  text-decoration: none !important;
+}
+html[data-color-mode] .td-card-grid .td-card-title a.event-title-link:hover,
+html[data-color-mode] .td-card-grid .td-card-title a.event-title-link:focus-visible {
+  color: var(--td-accent-strong) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 0.16em;
+}
+html[data-color-mode] .td-card-grid .td-card-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html[data-color-mode] .td-card-grid .td-card-spec > div {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+html[data-color-mode] .td-card-grid .td-card-spec dt {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+html[data-color-mode] .td-card-grid .td-card-spec dd {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+html[data-color-mode] .td-card-grid .td-card-spec .td-card-date {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--td-ink-soft);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] .td-card-grid .td-card-spec .td-card-place {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--td-ink-soft);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-color-mode] .td-card-grid .td-card-metrics {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: var(--td-ink-faint);
+  font-size: 12px;
+  line-height: 1.4;
+}
+html[data-color-mode] .td-card-grid .td-card-metrics .event-rating {
+  color: var(--td-accent-strong);
+  font-weight: 700;
+}
+@media (min-width: 761px) {
+  html[data-color-mode] .topbar .color-mode-btn,
+  html[data-color-mode] .topbar .top-update-btn {
+    height: 42px;
+    min-height: 42px;
+  }
+  html[data-color-mode] .td-card-grid .td-card-info {
+    padding: 12px 13px 13px;
+    gap: 7px;
+  }
+  html[data-color-mode] .td-card-grid .td-card-title {
+    font-size: 15px;
+  }
+  html[data-color-mode] .td-card-grid .td-card-spec .td-card-date,
+  html[data-color-mode] .td-card-grid .td-card-spec .td-card-place {
+    font-size: 13px;
+  }
+}
+
+/* ---- 6) 첫 화면 뼈대 카드도 새 모양(포스터 위·글 아래)에 맞춤 ---- */
+.sk-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sk-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.sk-poster {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 0;
+}
+.sk-card-body {
+  padding: 10px 11px 14px;
+  gap: 8px;
+}
+@media (min-width: 600px) {
+  .sk-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .sk-card-body {
+    padding: 12px 13px 14px;
+  }
+}
+@media (min-width: 900px) {
+  .sk-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .sk-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* ---- 7) 휴대폰 상세 큰 제목 22px 안팎 · 주요 일정 버튼 터치 크기 ---- */
+@media (max-width: 360px) {
+  html[data-color-mode] .topbar .brand .brand-logo {
+    width: 88px !important;
+  }
+  html[data-color-mode] .topbar-inner {
+    column-gap: 6px !important;
+  }
+  html[data-color-mode] .topbar .color-mode-btn,
+  html[data-color-mode] .topbar .top-update-btn {
+    padding: 0 8px !important;
+  }
+}
+@media (max-width: 760px) {
+  html[data-color-mode][data-font-size="large"] .topbar .brand .brand-logo {
+    width: clamp(84px, 24vw, 112px) !important;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .topbar .brand .brand-logo {
+    width: clamp(72px, 20vw, 100px) !important;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .topbar-inner {
+    gap: 4px 5px !important;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .topbar .color-mode-btn,
+  html[data-color-mode][data-font-size="xlarge"] .topbar .top-update-btn {
+    padding: 0 7px !important;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .topbar .utility-filters .utility-btn {
+    padding: 0 7px !important;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .topbar .language-select {
+    padding: 0 20px 0 7px !important;
+    background-position: right 5px center;
+  }
+  html[data-color-mode] .detail-hero-title {
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  html[data-color-mode] .collections-home-back {
+    min-height: 44px;
+  }
+  html[data-color-mode] .home-collections-cta {
+    padding: 11px 13px;
+    gap: 10px;
+  }
+  html[data-color-mode] .home-collections-title {
+    font-size: 15px;
+  }
+}
+
+/* 움직임 줄이기: 새 버튼·카드 전환 최소화 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-color-mode] .home-collections-cta,
+  html[data-color-mode] .td-card-grid .td-card-media .card-poster-link.is-loading::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+html[data-color-mode][data-reduce-motion="true"] .home-collections-cta,
+html[data-color-mode][data-reduce-motion="true"] .td-card-grid .td-card-media .card-poster-link.is-loading::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ============================================================================
+   2026-12-19 수정 1 (Claude 검수)
+   1) 업데이트 버튼 안쪽 글자·그림을 색 모드 버튼과 같게
+   2) 찜 버튼: 보이는 동그라미 34px·옅은 바탕, 누르는 크기 44px 유지
+   3) 주요 일정 버튼: 휴대폰 2줄(제목+건수 / 설명), PC 한 줄, 높이 60px 이하
+   4) 휴대폰 조건 칸: 기간·지역·정렬 3칸, 초기화는 보기 전환 왼쪽, 연극 극장은 2×2
+   5) 검색 안내 묶음을 건수 줄 바로 아래로 옮긴 뒤 여백 정리
+   ============================================================================ */
+
+/* ---- 1) 업데이트 버튼 안쪽 글자·그림 ---- */
+html[data-color-mode] .topbar .color-mode-btn .color-mode-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  font-size: 12px;
+  line-height: 1;
+}
+html[data-color-mode] .topbar .top-update-btn .filter-label {
+  display: inline-flex;
+  align-items: center;
+  position: static;
+  top: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: inherit;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 12px !important;
+  color: inherit;
+  letter-spacing: normal;
+}
+html[data-color-mode] .topbar .top-update-btn .utility-icon,
+html[data-color-mode] .topbar .top-update-btn .utility-icon img {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* ---- 2) 찜 버튼: 보이는 원 34px, 누르는 영역 44px ---- */
+html[data-color-mode] .td-card-grid .card-favorite-btn {
+  box-sizing: border-box;
+  padding: 5px !important;
+  background-color: rgba(255, 255, 255, 0.62) !important;
+  background-clip: content-box !important;
+  border-radius: 50% !important;
+  color: #1F2328 !important;
+  font-size: 19px !important;
+  box-shadow: none;
+}
+html[data-color-mode] .td-card-grid .card-favorite-btn::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid rgba(20, 20, 24, 0.16);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.26);
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-color-mode] .td-card-grid .card-favorite-btn.is-favorite {
+  color: #5A2E00 !important;
+}
+
+/* ---- 3) 주요 일정 버튼: PC 한 줄, 높이 60px 이하 ---- */
+html[data-color-mode] .home-collections-cta {
+  min-height: 0;
+  height: auto;
+  padding: 8px 14px;
+  gap: 10px;
+}
+html[data-color-mode] .home-collections-icon {
+  width: 26px;
+  height: 26px;
+}
+html[data-color-mode] .home-collections-icon svg {
+  width: 24px;
+  height: 24px;
+}
+html[data-color-mode] .home-collections-body {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+}
+html[data-color-mode] .home-collections-title {
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+html[data-color-mode] .home-collections-desc {
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+html[data-color-mode] .home-collections-desc::before {
+  content: "·";
+  margin-right: 8px;
+  color: inherit;
+}
+html[data-color-mode] .home-collections-counts {
+  margin: 0;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+html[data-color-mode] .home-collections-counts::before {
+  content: "·";
+  margin-right: 4px;
+  color: inherit;
+}
+html[data-color-mode] .home-collections-arrow {
+  font-size: 20px;
+}
+
+/* ---- 5) 검색 안내 묶음: 건수 줄 바로 아래 ---- */
+html[data-color-mode] .search-guide-area {
+  margin: 6px 0 12px;
+}
+
+@media (max-width: 760px) {
+  /* ---- 3) 주요 일정 버튼: 첫 줄 제목+건수, 둘째 줄 설명, 높이 60px 이하 ---- */
+  html[data-color-mode] .home-collections-cta-wrap {
+    margin: 0 0 5px !important;
+  }
+  html[data-color-mode] .home-collections-cta {
+    padding: 5px 12px !important;
+    gap: 8px !important;
+    min-height: 0 !important;
+  }
+  html[data-color-mode] .home-collections-icon {
+    width: 24px;
+    height: 24px;
+  }
+  html[data-color-mode] .home-collections-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  html[data-color-mode] .home-collections-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title counts" "desc desc";
+    column-gap: 8px;
+    row-gap: 0;
+    align-items: center;
+    width: 100%;
+    flex: 1 1 auto;
+  }
+  html[data-color-mode] .home-collections-title {
+    grid-area: title;
+    font-size: 15px !important;
+    line-height: 1.25;
+  }
+  html[data-color-mode] .home-collections-desc {
+    grid-area: desc;
+    font-size: 12.5px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  html[data-color-mode] .home-collections-desc::before {
+    content: none;
+  }
+  html[data-color-mode] .home-collections-counts {
+    grid-area: counts;
+    justify-self: end;
+    margin: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    white-space: nowrap;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  html[data-color-mode] .home-collections-counts::before {
+    content: none;
+  }
+
+  /* ---- 4) 휴대폰 조건 칸: 기간·지역·정렬 3칸 + 초기화/보기 전환 한 줄 ---- */
+  html[data-color-mode] .home-view .filter-panel,
+  html[data-color-mode] .browse-view .filter-panel {
+    padding: 3px 6px !important;
+    margin-bottom: 2px !important;
+    border-radius: 14px;
+  }
+  html[data-color-mode] .filter-panel .filter-panel-top,
+  html[data-color-mode] .filter-panel-top {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 3px 6px !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+  html[data-color-mode] .filter-panel .filter-panel-top .home-status-filters,
+  html[data-color-mode] .filter-panel .filter-panel-top .browse-status-filters,
+  html[data-color-mode] .filter-panel-top .home-status-filters,
+  html[data-color-mode] .filter-panel-top .browse-status-filters {
+    flex: 1 1 100% !important;
+    order: 1;
+    padding: 0 2px 0 0 !important;
+  }
+  html[data-color-mode] .filter-panel-top .home-status-chip {
+    min-height: 40px !important;
+    height: 40px !important;
+  }
+  html[data-color-mode] .filter-panel-top .filter-reset {
+    order: 2;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap;
+  }
+  html[data-color-mode] .filter-panel-top .view-toggle {
+    order: 3;
+    flex: 0 0 auto;
+    margin-left: auto !important;
+    height: 40px !important;
+    padding: 0 !important;
+    gap: 2px !important;
+  }
+  html[data-color-mode] .filter-panel-top .view-toggle-btn {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+  }
+  html[data-color-mode] .filter-panel-top + .filter-panel-bottom {
+    margin-top: 2px !important;
+    padding-top: 3px !important;
+  }
+  html[data-color-mode] .filter-panel-bottom {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    align-items: stretch !important;
+    width: 100%;
+    min-width: 0;
+    padding: 0 !important;
+    border-top: 1px solid var(--td-line);
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter-row {
+    display: contents !important;
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter {
+    display: block !important;
+    width: 100%;
+    min-width: 0 !important;
+    flex: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter[hidden] {
+    display: none !important;
+  }
+  html[data-color-mode] .filter-panel-bottom .schedule-filter-select,
+  html[data-color-mode] .filter-panel-bottom .browse-sort-select {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 15px 0 3px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    background-position: right 4px center !important;
+    background-size: 10px !important;
+    text-overflow: clip;
+  }
+  html[data-color-mode] .filter-panel-bottom .browse-sort-row {
+    display: block !important;
+    width: 100%;
+    min-width: 0 !important;
+    flex: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html[data-color-mode] .filter-panel-bottom .filter-panel-divider {
+    display: none !important;
+  }
+  /* 연극 극장 조건이 있으면 2×2 */
+  html[data-color-mode] .filter-panel-bottom:has(#browse-theater-filter-label:not([hidden])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  /* 글씨가 아주 크면 2줄로 넘어가도 됩니다(3개면 2+1, 연극은 2×2) */
+  html[data-color-mode][data-font-size="xlarge"] .filter-panel-bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 760px) {
+  html[data-color-mode] .topbar .top-update-btn .filter-label {
+    font-size: 12.5px !important;
+    line-height: 12.5px !important;
+  }
+  html[data-color-mode] .home-view .filter-panel,
+  html[data-color-mode] .browse-view .filter-panel {
+    padding: 2px 6px !important;
+  }
+  html[data-color-mode] .home-collections-cta {
+    padding: 4px 12px !important;
+  }
+}
+@media (max-width: 380px) {
+  html[data-color-mode] .topbar .top-update-btn .filter-label {
+    font-size: 12px !important;
+    line-height: 12px !important;
+  }
+}
+
+/* ============================================================================
+   2026-12-19 A: 찜할 때 알림 시점 고르기(휴대폰 앱 전용 아래 창)
+   ============================================================================ */
+html[data-color-mode] .alert-pick-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  background: rgba(8, 10, 14, 0.52);
+}
+html[data-color-mode] .alert-pick-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  min-height: 0;
+  max-height: min(86vh, 720px);
+  max-height: min(86dvh, 720px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--td-line);
+  border-radius: 20px;
+  background: var(--td-surface);
+  color: var(--td-ink);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+  font-family: var(--font-gothic, inherit);
+}
+html[data-color-mode] .alert-pick-sheet *,
+html[data-color-mode] .alert-pick-sheet *::before,
+html[data-color-mode] .alert-pick-sheet *::after {
+  box-sizing: border-box;
+}
+html[data-color-mode] .alert-pick-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 14px 10px 16px;
+  border-bottom: 1px solid var(--td-line);
+}
+html[data-color-mode] .alert-pick-titles {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+html[data-color-mode] .alert-pick-title {
+  margin: 0;
+  color: var(--td-ink);
+  font-family: var(--font-gothic, inherit);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-color-mode] .alert-pick-name {
+  margin: 4px 0 0;
+  color: var(--td-ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-color-mode] .alert-pick-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--td-ink);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+html[data-color-mode] .alert-pick-close:hover,
+html[data-color-mode] .alert-pick-close:focus-visible {
+  background: var(--td-soft);
+  outline: 2px solid var(--td-focus);
+  outline-offset: -2px;
+}
+html[data-color-mode] .alert-pick-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 16px 4px;
+}
+html[data-color-mode] .alert-pick-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 2px;
+  color: var(--td-ink);
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+html[data-color-mode] .alert-pick-row.is-disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+html[data-color-mode] .alert-pick-check {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--td-accent, #ff7629);
+}
+html[data-color-mode] .alert-pick-row-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-color-mode] .alert-pick-visit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 10px;
+  color: var(--td-ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+html[data-color-mode] .alert-pick-visit-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--td-line);
+  border-radius: 12px;
+  background: var(--td-soft);
+  color: var(--td-ink);
+  font: inherit;
+  font-size: 14px;
+}
+html[data-color-mode] .alert-pick-newinfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 10px 2px 6px;
+  border-top: 1px solid var(--td-line);
+  color: var(--td-ink-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+html[data-color-mode] .alert-pick-newinfo .alert-pick-check {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+html[data-color-mode] .alert-pick-newinfo-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-color-mode] .alert-pick-status {
+  margin: 0;
+  padding: 0 16px 8px;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode="dark"] .alert-pick-status {
+  color: #ffb4a8;
+}
+html[data-color-mode] .alert-pick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--td-line);
+  background: var(--td-surface);
+}
+html[data-color-mode] .alert-pick-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] .alert-pick-btn-primary {
+  border: 1px solid transparent;
+  background: var(--td-accent, #ff7629);
+  color: var(--td-on-accent, #fff);
+}
+html[data-color-mode] .alert-pick-btn-secondary {
+  border: 1px solid var(--td-line);
+  background: transparent;
+  color: var(--td-ink);
+}
+html[data-color-mode] .alert-pick-btn:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+@media (min-width: 560px) {
+  html[data-color-mode] .alert-pick-actions {
+    flex-direction: row-reverse;
+  }
+  html[data-color-mode] .alert-pick-btn {
+    flex: 1 1 0;
+    width: auto;
+  }
+}
+@media (max-width: 340px) {
+  html[data-color-mode] .alert-pick-backdrop {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  html[data-color-mode] .alert-pick-head {
+    padding-left: 12px;
+    padding-right: 10px;
+  }
+  html[data-color-mode] .alert-pick-body {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  html[data-color-mode] .alert-pick-actions {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+/* 알림 바꾸기 버튼(내 목록·상세) */
+html[data-color-mode] .reminder-edit-slot {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+html[data-color-mode] .reminder-edit-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  background: var(--td-soft);
+  color: var(--td-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+html[data-color-mode] .reminder-edit-btn:hover,
+html[data-color-mode] .reminder-edit-btn:focus-visible {
+  border-color: var(--td-accent);
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode] .saved-item-actions .reminder-edit-btn {
+  min-height: 44px;
+}
+
+/* ============================================================================
+   2026-12-19 B: 방청 안내 모집 상태 묶음·상태 표시
+   ============================================================================ */
+html[data-color-mode] .recruit-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+html[data-color-mode] .recruit-group {
+  min-width: 0;
+}
+html[data-color-mode] .recruit-group-title {
+  margin: 0 0 10px;
+  color: var(--td-ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+html[data-color-mode] .recruit-group-hint {
+  margin: -4px 0 10px;
+  color: var(--td-ink-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+html[data-color-mode] .recruit-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--td-line);
+  border-radius: 12px;
+  background: var(--td-soft);
+  color: var(--td-ink-soft);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+html[data-color-mode] .recruit-group-toggle::after {
+  content: "▾";
+  flex: none;
+  display: inline-block;
+  font-size: 13px;
+  transition: transform 0.15s ease;
+  transform: rotate(-90deg);
+}
+html[data-color-mode] .recruit-group-toggle[aria-expanded="true"]::after {
+  transform: rotate(0deg);
+}
+html[data-color-mode] .recruit-group-toggle:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+html[data-color-mode] .recruit-group-content {
+  max-height: 30000px;
+  overflow: hidden;
+  transition: max-height 0.2s ease, opacity 0.2s ease;
+}
+html[data-color-mode] .recruit-group-content.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* 2026-12-19 수정 1: '모집이 끝났어요' 안의 글은 투명도로 흐리게 하지 않고
+   밝은/어두운 화면 각각의 바탕에 맞는 진한 색으로 4.5:1 이상 대비를 냅니다. */
+html[data-color-mode] .recruit-group-ended .broadcast-guide-card,
+html[data-color-mode] .recruit-group-ended .summary-item {
+  opacity: 1;
+}
+html[data-color-mode="light"] .recruit-group-ended .summary-item,
+html[data-color-mode="light"] .recruit-group-ended .summary-title,
+html[data-color-mode="light"] .recruit-group-ended a.summary-title,
+html[data-color-mode="light"] .recruit-group-ended .summary-title-btn,
+html[data-color-mode="light"] .recruit-group-ended .broadcast-guide-name {
+  color: #30363d;
+}
+html[data-color-mode="light"] .recruit-group-ended .summary-title:hover,
+html[data-color-mode="light"] .recruit-group-ended a.summary-title:hover,
+html[data-color-mode="light"] .recruit-group-ended .summary-title-btn:hover {
+  color: #17202a;
+}
+html[data-color-mode="light"] .recruit-group-ended .summary-meta,
+html[data-color-mode="light"] .recruit-group-ended .summary-status,
+html[data-color-mode="light"] .recruit-group-ended .summary-classification,
+html[data-color-mode="light"] .recruit-group-ended .summary-booking-status,
+html[data-color-mode="light"] .recruit-group-ended .broadcast-guide-method,
+html[data-color-mode="light"] .recruit-group-ended .guide-recruit-verified {
+  color: #4a5058;
+}
+html[data-color-mode="dark"] .recruit-group-ended .summary-item,
+html[data-color-mode="dark"] .recruit-group-ended .summary-title,
+html[data-color-mode="dark"] .recruit-group-ended a.summary-title,
+html[data-color-mode="dark"] .recruit-group-ended .summary-title-btn,
+html[data-color-mode="dark"] .recruit-group-ended .broadcast-guide-name {
+  color: #dad6ce;
+}
+html[data-color-mode="dark"] .recruit-group-ended .summary-title:hover,
+html[data-color-mode="dark"] .recruit-group-ended a.summary-title:hover,
+html[data-color-mode="dark"] .recruit-group-ended .summary-title-btn:hover {
+  color: #ffffff;
+}
+html[data-color-mode="dark"] .recruit-group-ended .summary-meta,
+html[data-color-mode="dark"] .recruit-group-ended .summary-status,
+html[data-color-mode="dark"] .recruit-group-ended .summary-classification,
+html[data-color-mode="dark"] .recruit-group-ended .summary-booking-status,
+html[data-color-mode="dark"] .recruit-group-ended .broadcast-guide-method,
+html[data-color-mode="dark"] .recruit-group-ended .guide-recruit-verified {
+  color: #bdb8af;
+}
+html[data-color-mode] .recruit-group-subtitle {
+  margin: 4px 0 8px;
+  color: var(--td-ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+html[data-color-mode] .recruit-ended-rounds {
+  margin-bottom: 12px;
+}
+html[data-color-mode] .guide-recruit-status {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 6px 0 2px;
+  min-width: 0;
+}
+html[data-color-mode] .guide-recruit-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-color-mode] .guide-recruit-badge.recruit-state-open {
+  background: #e7f7ee;
+  border-color: #a9dfc2;
+  color: #0b6b3a;
+}
+html[data-color-mode] .guide-recruit-badge.recruit-state-soon {
+  background: #e8f4ff;
+  border-color: #b4d8fa;
+  color: #0b5a9e;
+}
+html[data-color-mode] .guide-recruit-badge.recruit-state-check {
+  background: #fff5e1;
+  border-color: #f1d49a;
+  color: #7a4b00;
+}
+html[data-color-mode] .guide-recruit-badge.recruit-state-ended {
+  background: #f1f1f3;
+  border-color: #d7dae0;
+  color: #5b616b;
+}
+html[data-color-mode="dark"] .guide-recruit-badge.recruit-state-open {
+  background: rgba(46, 160, 67, 0.18);
+  border-color: rgba(142, 230, 180, 0.35);
+  color: #8ee6b4;
+}
+html[data-color-mode="dark"] .guide-recruit-badge.recruit-state-soon {
+  background: rgba(66, 133, 244, 0.2);
+  border-color: rgba(156, 199, 255, 0.35);
+  color: #9cc7ff;
+}
+html[data-color-mode="dark"] .guide-recruit-badge.recruit-state-check {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(255, 213, 138, 0.35);
+  color: #ffd58a;
+}
+html[data-color-mode="dark"] .guide-recruit-badge.recruit-state-ended {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #b8bdc7;
+}
+html[data-color-mode] .guide-recruit-verified,
+html[data-color-mode] .guide-recruit-recheck {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] .guide-recruit-verified {
+  color: var(--td-ink-faint);
+}
+html[data-color-mode] .guide-recruit-recheck {
+  color: var(--td-accent-strong, #b45309);
+  font-weight: 600;
+}
+html[data-color-mode="dark"] .guide-recruit-recheck {
+  color: #ffd58a;
+}
+html[data-color-mode] .saved-guide-status {
   margin: 2px 0 0;
 }
 /* ==== app-update.css ==== */

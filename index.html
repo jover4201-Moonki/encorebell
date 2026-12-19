@@ -23,7 +23,7 @@
   <!-- 2026-12-18 A-3: 화면 스타일 11개를 bundle.css 한 파일로 묶어 한 번만 읽습니다.
        규칙 내용·순서는 그대로입니다. 원본은 event-guide-preview의 11개 CSS 파일입니다.
        되돌리려면 tools/unbundle_css.py 를 참고하세요. -->
-  <link rel="stylesheet" href="bundle.css?v=20261219-screen1" />
+  <link rel="stylesheet" href="bundle.css?v=20261219-alert2" />
   <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
   <link rel="icon" href="push-icon.svg" type="image/svg+xml" />
@@ -87,6 +87,10 @@
             <span class="color-mode-label">화이트</span>
           </button>
         </div>
+        <!-- 2026-12-19: '업데이트' 버튼을 색 모드 버튼 바로 오른쪽으로 옮깁니다(app.js가 채움). -->
+        <div class="top-update-slot" id="top-update-slot"></div>
+        <!-- 휴대폰에서 첫 줄(로고·색 모드·업데이트)과 둘째 줄(알림·내 목록·언어)을 나누는 줄바꿈 자리 -->
+        <span class="topbar-break" id="topbar-break" aria-hidden="true"></span>
       </div>
 
       <!-- 가로 대분류 내비: 왼쪽 분류 버튼/major-select와 상태를 동기화합니다.
@@ -272,6 +276,8 @@
         <div class="home-section-head">
           <h2 class="home-section-title" id="home-event-title" data-i18n="homeSectionTitle">다가오는 행사</h2>
         </div>
+        <!-- 2026-12-19: '주요 일정' 버튼(달력 그림·설명·오늘 오픈/마감 건수)을 이 자리에 둡니다. -->
+        <div class="home-collections-cta-wrap" id="home-collections-cta"></div>
         <!-- 2026-12-17 P0: 상황별 바로가기(오늘·이번 주말·이번 달·오픈 예정·마감 임박). -->
         <div class="quick-filter-row" id="home-quick-filters" role="group" aria-label="상황별 바로가기"></div>
         <!-- 분류 빠른 필터는 상단 주메뉴와 중복이므로 화면에서 숨깁니다(app.js가 채우던 영역은 그대로 둡니다). -->
@@ -422,6 +428,9 @@
           </div>
 
           <p class="result-count" id="result-count" aria-live="polite"></p>
+          <!-- 2026-12-19 수정 1: 검색 결과에서 맞는 방송·방청 안내를 건수 줄 바로 아래,
+               결과 내 재검색·상황별 버튼·조건 칸보다 위에 보여 줍니다. -->
+          <div id="search-guide-area" class="search-guide-area" hidden></div>
           <!-- 2026-12-17 P0: 검색 결과 안에서 검색어를 더해 다시 좁힙니다(원 검색어와 AND). -->
           <div class="refine-bar" id="browse-refine-bar" hidden>
             <label class="refine-label" for="refine-search-input" data-i18n="refineLabel">결과 내 재검색</label>
@@ -630,8 +639,12 @@
         </div>
         <!-- /updates-view -->
 
-        <!-- 2026-12-15: 오픈·마감·당첨 발표 모아보기 뷰 (유틸리티 탭 '모아보기') -->
+        <!-- 2026-12-15: 오픈·마감·당첨 발표 모아보기 뷰 (홈 '다가오는 행사' 아래 주요 일정 버튼) -->
         <div id="collections-view" class="utility-view" hidden>
+        <a class="collections-home-back" href="#/home">
+          <span class="collections-home-back-arrow" aria-hidden="true">←</span>
+          <span data-i18n="backToHome">홈으로</span>
+        </a>
         <section class="status-section collections-section" aria-labelledby="collections-title">
           <h2 id="collections-title" class="section-title">오픈·마감·당첨 발표</h2>
           <!-- 2026-12-17 P1: 공식 일정·지역·관람 연령·분류로 만든 주제별 묶음. -->
@@ -696,7 +709,7 @@
   <!-- 일반 script: 별도 설치·호스팅 없이 index.html을 파일로 열어도 작동합니다.
        로드 순서: events.js → updates.js → poster-local.js(포스터 로컬 자산) → fan-classifications.js(팬미팅 직업 분야 보정) → ratings.js(평점·리뷰) → app.js -->
   <script src="events.js?v=20261116-theme1"></script>
-  <script src="updates.js?v=20261219-listings2"></script>
+  <script src="updates.js?v=20261219-open1"></script>
   <!-- 2026-12-15: 공식 예매처·공지에서 확인한 상세 보강 자료(행사 id별). -->
   <script src="event-details.js?v=20261215-detail2"></script>
   <!-- 2026-12-15: 공식 공연 상세 공통 보강 자료(관람 연령·러닝타임·출연진·공연 시간·소개).
@@ -714,14 +727,14 @@
       try {
         var lang = window.localStorage.getItem("guide-language");
         if (lang && lang !== "ko") {
-          document.write('<script src="i18n-data.js?v=20261219-listings2"><\/script>');
+          document.write('<script src="i18n-data.js?v=20261219-open1"><\/script>');
         }
       } catch (e) { /* 저장값을 읽지 못하면 한국어 기본으로 둡니다. */ }
     })();
   </script>
   <!-- 2026-12-17 P0: 로딩이 길어질 때 안내·다시 시도·오류 배너를 앱 초기화와 별개로 처리합니다. -->
   <script src="boot-fallback.js?v=20261217-p0a"></script>
-  <script src="app.js?v=20261219-screen2"></script>
+  <script src="app.js?v=20261219-alert4"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
   <script src="push-client.js?v=20261218-a1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->

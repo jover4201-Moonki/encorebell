@@ -547,7 +547,15 @@
     if (start) {
       var startDiff = dayDiff(start.iso);
       if (startDiff > 0 || (startDiff === 0 && !start.local && bookingPseudoMs(start) > nowMs)) {
-        return { kind: "upcoming", type: type, date: start.iso };
+        // 2026-12-19: 이미 예매 중(예매 가능 표시)이거나 공연이 시작됐으면 '추가' 오픈입니다(more).
+        var alreadyOnSale =
+          (isIsoDate(event.startDate) && event.startDate <= nowIso) ||
+          (type === "booking" && bookRows.some(function (row) {
+            return BOOKING_EXPLICIT_OPEN.test(row.value);
+          }));
+        return alreadyOnSale && type === "booking"
+          ? { kind: "upcoming", type: type, date: start.iso, more: true }
+          : { kind: "upcoming", type: type, date: start.iso };
       }
       if (startDiff === 0 && start.local) {
         return { kind: "check", type: type, date: start.iso };
@@ -1047,8 +1055,9 @@
     var value = String(text || "");
     var out = [];
     // 앞뒤가 숫자·콜론이면 날짜로 보지 않습니다("18:00 / 26"에서 "00 / 26"을 막음).
+    // 2026-12-19 수정 1: '일간·일부·일정·일시·일요일'처럼 날짜가 아닌 '일'도 날짜로 보지 않습니다.
     var re =
-      /(?<![\d:])(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*일?|(?<![\d:])(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\s*(?:\(([일월화수목금토])\))?|(?<![\d:])(\d{1,2})\s*일(?!\s*[:;\d])/g;
+      /(?<![\d:])(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*일?|(?<![\d:])(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\s*(?:\(([일월화수목금토])\))?|(?<![\d:])(\d{1,2})\s*일(?!\s*[:;\d])(?!반|간|부|정|시|요|째)(?!\s*요일)/g;
     var m;
     var ctxYear = Number(defaultYear) || 0;
     var ctxMonth = 0;
@@ -3783,6 +3792,10 @@
   var sidebarCount = document.getElementById("sidebar-count");
   var eventsArea = document.getElementById("events-area");
   var broadcastGuideArea = document.getElementById("broadcast-guide-area");
+  // 2026-12-19: 검색 결과에서 방송·방청 안내(가이드)를 행사 목록 위에 보여 주는 영역.
+  var searchGuideArea = document.getElementById("search-guide-area");
+  // 2026-12-19: 상단 색 모드 버튼 오른쪽 '업데이트' 버튼 자리.
+  var topUpdateSlot = document.getElementById("top-update-slot");
   var eventList = document.getElementById("event-list");
   // 2026-12-19: 분류 목록의 '더 보기'(카드가 많을 때 끊어 그림).
   var browseMoreBtn = document.getElementById("browse-more-btn");
@@ -3824,6 +3837,7 @@
   var browseTheaterFilter = document.getElementById("browse-theater-filter");
   var browseViewToggle = document.getElementById("browse-view-toggle");
   var browseFilterReset = document.getElementById("browse-filter-reset");
+  var browseFilterPanel = document.getElementById("browse-filter-panel");
   var browseCalendar = document.getElementById("browse-calendar");
   var venueArea = document.getElementById("venue-area");
   var mobileCategorySelect = document.getElementById("mobile-category-select");
@@ -4206,6 +4220,19 @@
     return normalizeQuery(parts.filter(Boolean).join(" "));
   }
 
+  // 안내 검색은 띄어쓰기 차이를 무시합니다(예: '천만 기인쇼' = '천만기인쇼').
+  function compactGuideSearchText(value) {
+    return normalizeQuery(value).replace(/\s+/g, "");
+  }
+
+  function guideMatchesSearchQuery(guide, query) {
+    var q = compactGuideSearchText(query);
+    if (q === "") {
+      return true;
+    }
+    return compactGuideSearchText(discoveryGuideText(guide)).indexOf(q) !== -1;
+  }
+
   // 안내가 현재 선택한 축 값(장르/프로그램/하위분류)·검색어와 맞는지 판정합니다.
   // 가이드는 실제 회차가 아니므로 가이드 자체의 분류값으로만 좁힙니다.
   function discoveryGuideMatchesFilters(guide, majorKey, query) {
@@ -4247,7 +4274,7 @@
     // 참여방식 필터는 제거했습니다. participationTypes 는 카드 근거 배지로만 남고
     // 프로그램·검색 필터와 무관하게 모든 음악 안내가 그대로 보입니다.
     if (query && query !== "") {
-      if (discoveryGuideText(guide).indexOf(query) === -1) {
+      if (!guideMatchesSearchQuery(guide, query)) {
         return false;
       }
     }
@@ -4315,6 +4342,19 @@
     var src;
     if (majorKey === "음악방송") {
       src = broadcastGuides().concat(discoveryGuidesForMajor("음악방송"));
+      // 2026-12-19: '천만기인쇼'는 기타 행사·방송 화면에 그대로 두고,
+      // 방송·방청 화면의 방청 안내 목록에도 보이게 합니다(한 화면에서 중복 없음).
+      discoveryGuides().forEach(function (g) {
+        if (!g || g.id !== "discovery-tvchosun-cheonmangisin") {
+          return;
+        }
+        var exists = src.some(function (x) {
+          return x && x.id === g.id;
+        });
+        if (!exists) {
+          src.push(g);
+        }
+      });
     } else {
       src = discoveryGuidesForMajor("기타 행사·방송");
     }
@@ -4322,6 +4362,82 @@
     return src.filter(function (g) {
       return !isGuideOfficiallyEnded(g);
     });
+  }
+
+  // 2026-12-19: 검색 결과에 함께 보여 줄 방송·방청 안내.
+  // broadcastGuides·discoveryGuides 모두에서 방송사·프로그램 이름 등이 맞는 안내만 고릅니다.
+  // 가이드는 행사 건수에 합산하지 않습니다.
+  function searchGuidesForQuery(query) {
+    var q = compactGuideSearchText(query);
+    if (q === "") {
+      return [];
+    }
+    var out = [];
+    var seen = {};
+    function collect(list) {
+      (list || []).forEach(function (guide) {
+        if (!guide || isGuideOfficiallyEnded(guide)) {
+          return;
+        }
+        if (guide.id) {
+          if (seen[guide.id]) {
+            return;
+          }
+          seen[guide.id] = true;
+        }
+        if (guideMatchesSearchQuery(guide, q)) {
+          out.push(guide);
+        }
+      });
+    }
+    collect(broadcastGuides());
+    collect(discoveryGuides());
+    return out;
+  }
+
+  // 검색 결과(분류·홈 통합 검색)의 행사 목록 위에 맞는 방송·방청 안내 카드를 보여 줍니다.
+  // 방송·방청/기타 행사·방송 화면은 이미 안내 영역이 있으므로 그 화면에서는 숨겨 중복을 막습니다.
+  function renderSearchGuides() {
+    if (!searchGuideArea) {
+      return 0;
+    }
+    var q = normalizeQuery(state.query);
+    var major = currentMajor();
+    var guideMajorScreen =
+      state.view === "browse" &&
+      !state.searchCross &&
+      (major.key === "음악방송" || major.key === "기타 행사·방송");
+    if (state.view !== "browse" || q === "" || guideMajorScreen) {
+      searchGuideArea.hidden = true;
+      searchGuideArea.innerHTML = "";
+      return 0;
+    }
+    var guides = searchGuidesForQuery(q);
+    if (!guides.length) {
+      searchGuideArea.hidden = true;
+      searchGuideArea.innerHTML = "";
+      return 0;
+    }
+    searchGuideArea.hidden = false;
+    searchGuideArea.innerHTML = "";
+    var heading = buildTextElement(
+      "h3",
+      "search-guide-heading summary-heading",
+      tr("searchGuidesHeading", { value: guides.length })
+    );
+    heading.id = "search-guide-heading";
+    searchGuideArea.appendChild(heading);
+    var cards = document.createElement("div");
+    cards.className = "broadcast-guide-cards search-guide-cards";
+    guides.forEach(function (guide) {
+      if (typeof guide.recordType === "string") {
+        cards.appendChild(buildDiscoveryGuideCard(guide, discoveryGuideMajor(guide)));
+      } else {
+        cards.appendChild(buildBroadcastGuideCard(guide, "음악방송"));
+      }
+    });
+    searchGuideArea.appendChild(cards);
+    return guides.length;
   }
 
   // 안내 카드에 현재 선택한 장르·참여방식·검색어를 적용한 결과(렌더와 결과 숫자가 공유).
@@ -4334,6 +4450,570 @@
       }
       return legacyGuideMatchesFilters(g, q);
     });
+  }
+
+  // ---------- 2026-12-19 B: 방청 안내 모집 상태 판정 ----------
+  // guideRecruitState(guide, now) -> "open" | "soon" | "ended" | "check"
+  // 상세(읽은 기간·마감 시각·확인 시각)는 guideRecruitInfo(guide, now)가 돌려줍니다.
+  // 규칙: 공식 안내 글의 신청·접수·모집·응모 기간만 읽습니다. 공연일·녹화일·방송 시각·게시일은 기간으로 읽지 않습니다.
+  // 해가 없는 날짜는 verifiedAt에 가장 가까운 해로 읽고, 모든 비교는 한국 시각 기준입니다.
+  function recruitPad2(value) {
+    return value < 10 ? "0" + value : String(value);
+  }
+
+  function recruitKstMs(year, month, day, minutes) {
+    var mm = minutes === null || minutes === undefined ? 0 : minutes;
+    return Date.UTC(year, month - 1, day, Math.floor(mm / 60) - 9, mm % 60, 0);
+  }
+
+  function recruitKstParts(ms) {
+    var d = new Date(ms + 9 * 3600000);
+    return {
+      year: d.getUTCFullYear(),
+      month: d.getUTCMonth() + 1,
+      day: d.getUTCDate(),
+      hour: d.getUTCHours(),
+      minute: d.getUTCMinutes()
+    };
+  }
+
+  function recruitIsoFromMs(ms) {
+    var p = recruitKstParts(ms);
+    return p.year + "-" + recruitPad2(p.month) + "-" + recruitPad2(p.day);
+  }
+
+  function recruitClockFromMs(ms) {
+    var p = recruitKstParts(ms);
+    return recruitPad2(p.hour) + ":" + recruitPad2(p.minute);
+  }
+
+  function recruitClosestYear(month, day, baseYear, baseMs) {
+    var best = null;
+    for (var y = baseYear - 1; y <= baseYear + 1; y += 1) {
+      var ms = recruitKstMs(y, month, day, 0);
+      var diff = Math.abs(ms - baseMs);
+      if (!best || diff < best.diff) {
+        best = { year: y, diff: diff };
+      }
+    }
+    return best ? best.year : baseYear;
+  }
+
+  function recruitFindDateTokens(text, baseMs, baseYear) {
+    var out = [];
+    var value = String(text || "");
+    var re = /(?<![\d])(?:(\d{4})\s*[.\-\/년]\s*)?(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?(?!\d)/g;
+    var m;
+    while ((m = re.exec(value)) !== null) {
+      var month = Number(m[2]);
+      var day = Number(m[3]);
+      if (month < 1 || month > 12 || day < 1 || day > 31) {
+        continue;
+      }
+      var explicitYear = m[1] ? Number(m[1]) : null;
+      var year = explicitYear || recruitClosestYear(month, day, baseYear, baseMs);
+      var checkDate = new Date(Date.UTC(year, month - 1, day));
+      if (checkDate.getUTCMonth() !== month - 1 || checkDate.getUTCDate() !== day) {
+        continue;
+      }
+      var end = m.index + m[0].length;
+      var minutes = null;
+      var hasTime = false;
+      var after = value.slice(end);
+      var tm = /^\s*(?:\([일월화수목금토]\)\s*)?(\d{1,2})\s*(?::|시)\s*(\d{2})?\s*분?/.exec(after);
+      if (tm) {
+        var hh = Number(tm[1]);
+        var mm = tm[2] ? Number(tm[2]) : 0;
+        if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+          minutes = hh * 60 + mm;
+          hasTime = true;
+          end += tm[0].length;
+        }
+      }
+      out.push({
+        index: m.index,
+        end: end,
+        year: year,
+        month: month,
+        day: day,
+        minutes: minutes,
+        hasTime: hasTime,
+        explicitYear: !!explicitYear
+      });
+    }
+    return out;
+  }
+
+  // 2026-12-19 수정 1: 시청자 위원회·서포터즈·사연·공모처럼 방청이 아닌 모집 글은 방청 상태 근거로 쓰지 않습니다.
+  function recruitIsNonAudienceText(value) {
+    return /시청자\s*위원회|서포터즈|사연|공모/.test(String(value || ""));
+  }
+
+  function recruitSanitizeAudienceText(text) {
+    return String(text || "")
+      .split(/(?<=[.!?。])\s+|\n+|·/)
+      .map(function (part) {
+        return part.trim();
+      })
+      .filter(function (part) {
+        return part && !recruitIsNonAudienceText(part);
+      })
+      .join(" \n ");
+  }
+
+  function guideRecruitInfo(guide, nowInput) {
+    var nowMs;
+    if (nowInput instanceof Date) {
+      nowMs = nowInput.getTime();
+    } else if (typeof nowInput === "number") {
+      nowMs = nowInput;
+    } else if (typeof nowInput === "string" && nowInput) {
+      nowMs = Date.parse(nowInput);
+    } else {
+      nowMs = Date.now();
+    }
+    if (!isFinite(nowMs)) {
+      nowMs = Date.now();
+    }
+    var g = guide && typeof guide === "object" ? guide : {};
+    var fields = [g.roundStatusNote, g.status, g.applyPeriod, g.periodNote].filter(function (v) {
+      return typeof v === "string" && v.trim();
+    });
+    var text = fields.join(" \n ");
+    var analysisText = recruitSanitizeAudienceText(text);
+    var verifiedMs = g.verifiedAt ? Date.parse(g.verifiedAt) : NaN;
+    var verifiedIso = isFinite(verifiedMs) ? recruitIsoFromMs(verifiedMs) : "";
+    var baseMs = isFinite(verifiedMs) ? verifiedMs : nowMs;
+    var baseParts = recruitKstParts(baseMs);
+    var baseYear = baseParts.year;
+    var periods = [];
+    var seenPeriod = {};
+
+    function addPeriod(period) {
+      if (!period || !isFinite(period.endMs)) {
+        return;
+      }
+      if (period.startMs !== null && period.startMs !== undefined && !isFinite(period.startMs)) {
+        period.startMs = null;
+      }
+      var key = (period.startMs === null ? "" : period.startMs) + "|" + period.endMs + "|" + period.source;
+      if (seenPeriod[key]) {
+        return;
+      }
+      seenPeriod[key] = true;
+      period.startIso = period.startMs === null ? "" : recruitIsoFromMs(period.startMs);
+      period.endIso = recruitIsoFromMs(period.endMs);
+      period.startClock = period.startMs === null ? "" : recruitClockFromMs(period.startMs);
+      period.endClock = recruitClockFromMs(period.endMs);
+      periods.push(period);
+    }
+
+    // 1) 구조화된 최신 모집 공지(latestRecruitNotice)의 시작·마감 시각.
+    var notice = g.latestRecruitNotice;
+    if (notice && typeof notice === "object" && !recruitIsNonAudienceText(notice.title)) {
+      var noticeStart = notice.startsAt ? Date.parse(notice.startsAt) : NaN;
+      var noticeEnd = notice.endsAt ? Date.parse(notice.endsAt) : NaN;
+      if (isFinite(noticeEnd)) {
+        addPeriod({
+          startMs: isFinite(noticeStart) ? noticeStart : null,
+          endMs: noticeEnd,
+          hasStartTime: isFinite(noticeStart),
+          hasEndTime: true,
+          source: "notice",
+          raw: String(notice.title || "latestRecruitNotice")
+        });
+      }
+    }
+
+    var tokens = recruitFindDateTokens(analysisText, baseMs, baseYear);
+
+    // 2) 글 안의 명시적 기간(시작~마감). 신청·접수·모집·응모 글자가 가까이 있을 때만 기간으로 봅니다.
+    var labelRe = /신청|접수|모집|응모/;
+    for (var i = 0; i < tokens.length - 1; i += 1) {
+      var a = tokens[i];
+      var b = tokens[i + 1];
+      var between = analysisText.slice(a.end, b.index);
+      if (!/^\s*(?:~|～|∼|–|—|-)\s*$/.test(between)) {
+        continue;
+      }
+      var contextBefore = analysisText.slice(Math.max(0, a.index - 28), a.index);
+      var contextAfter = analysisText.slice(b.end, b.end + 12);
+      if (!labelRe.test(contextBefore) && !labelRe.test(contextAfter)) {
+        continue;
+      }
+      // 공연 기간·회차 목록(예: 2026.12.27~2027.02.28 일요일 ... 회차)은 신청 기간이 아닙니다.
+      if (/^\s*(?:일요일|토요일|월요일|화요일|수요일|목요일|금요일|회차|녹화|공연|방송)/.test(contextAfter)) {
+        continue;
+      }
+      var startMs = recruitKstMs(a.year, a.month, a.day, a.hasTime ? a.minutes : 0);
+      var endMs = recruitKstMs(b.year, b.month, b.day, b.hasTime ? b.minutes : 23 * 60 + 59);
+      if (endMs <= startMs && !b.explicitYear) {
+        b.year += 1;
+        endMs = recruitKstMs(b.year, b.month, b.day, b.hasTime ? b.minutes : 23 * 60 + 59);
+      }
+      addPeriod({
+        startMs: startMs,
+        endMs: endMs,
+        hasStartTime: a.hasTime,
+        hasEndTime: b.hasTime,
+        source: "text",
+        raw: analysisText.slice(a.index, b.end).trim()
+      });
+      i += 1;
+    }
+
+    // 3) 마감 시각만 적힌 글(예: "12.27 회차는 12.20 23:59, 2.28 회차는 2.21 23:59 마감입니다").
+    //    '신청마감'은 끝난 표시로만 쓰고, '마감일 미표기' 같은 문구는 마감 시각이 아닙니다.
+    var sentences = analysisText.split(/\n+|(?<=[.!?。])\s+/);
+    sentences.forEach(function (sentence) {
+      if (!/(?<!신청)마감(?!일)/.test(sentence)) {
+        return;
+      }
+      var sentenceTokens = recruitFindDateTokens(sentence, baseMs, baseYear);
+      sentenceTokens.forEach(function (tok) {
+        var after = sentence.slice(tok.end, tok.end + 12);
+        if (/^\s*신청\s*마감/.test(after)) {
+          return;
+        }
+        var immediate = /^\s*(?:까지\s*)?마감/.test(after);
+        if (!(tok.hasTime || immediate)) {
+          return;
+        }
+        var endMs = recruitKstMs(tok.year, tok.month, tok.day, tok.hasTime ? tok.minutes : 23 * 60 + 59);
+        var duplicate = periods.some(function (p) {
+          return p.source !== "deadline" && p.endMs === endMs;
+        });
+        if (duplicate) {
+          return;
+        }
+        addPeriod({
+          startMs: null,
+          endMs: endMs,
+          hasStartTime: false,
+          hasEndTime: tok.hasTime,
+          source: "deadline",
+          raw: sentence.trim()
+        });
+      });
+    });
+
+    periods.sort(function (p1, p2) {
+      return p1.endMs - p2.endMs;
+    });
+
+    var cleaned = analysisText
+      .replace(/마감\s*일\s*(?:미표기|미확인|안\s*적힘|없음)/g, " ")
+      .replace(/마감\s*시각\s*미확인/g, " ")
+      .replace(/정확한\s*마감\s*시각\s*미확인/g, " ")
+      .replace(/정확한\s*신청\s*기간\s*미확인/g, " ")
+      .replace(/종료\s*일/g, " ");
+    var hasClosedMarker = /신청\s*마감|접수\s*마감|모집\s*마감|마감\s*(?:되었|됐|입니다)|마감\s*표시|끝났|종료|종영/.test(cleaned);
+    var hasActiveConflict = /언제나\s*방청\s*가능|상시\s*(?:접수|모집)|접수\s*중|모집\s*중|진행\s*중/.test(cleaned);
+    var explicitEnded = g.officiallyEnded === true || g.guideEnded === true;
+    var programEnded = /종영/.test(cleaned) || explicitEnded;
+
+    var openPeriods = periods.filter(function (p) {
+      return nowMs < p.endMs && (p.startMs === null || nowMs >= p.startMs);
+    });
+    var futurePeriods = periods.filter(function (p) {
+      return p.startMs !== null && nowMs < p.startMs && p.endMs > nowMs;
+    });
+
+    var state = "check";
+    var deadlineMs = null;
+    var deadlineHasTime = false;
+    var soonStartMs = null;
+    var soonStartHasTime = false;
+    if (explicitEnded) {
+      state = "ended";
+    } else if (openPeriods.length) {
+      state = "open";
+      var openSorted = openPeriods.slice().sort(function (p1, p2) {
+        return p1.endMs - p2.endMs;
+      });
+      deadlineMs = openSorted[0].endMs;
+      deadlineHasTime = openSorted[0].hasEndTime === true;
+    } else if (futurePeriods.length) {
+      state = "soon";
+      var futureSorted = futurePeriods.slice().sort(function (p1, p2) {
+        return p1.startMs - p2.startMs;
+      });
+      soonStartMs = futureSorted[0].startMs;
+      soonStartHasTime = futureSorted[0].hasStartTime === true;
+      deadlineMs = futureSorted[0].endMs;
+      deadlineHasTime = futureSorted[0].hasEndTime === true;
+    } else if (periods.length) {
+      state = "ended";
+      var endedSorted = periods.slice().sort(function (p1, p2) {
+        return p2.endMs - p1.endMs;
+      });
+      deadlineMs = endedSorted[0].endMs;
+      deadlineHasTime = endedSorted[0].hasEndTime === true;
+    } else if (hasClosedMarker && !hasActiveConflict) {
+      state = "ended";
+    } else {
+      state = "check";
+    }
+
+    var stale = false;
+    if (isFinite(verifiedMs)) {
+      stale = nowMs - verifiedMs > 7 * 24 * 3600000;
+    }
+    return {
+      state: state,
+      periods: periods,
+      deadlineMs: deadlineMs,
+      deadlineIso: deadlineMs === null ? "" : recruitIsoFromMs(deadlineMs),
+      deadlineClock: deadlineMs === null ? "" : recruitClockFromMs(deadlineMs),
+      deadlineHasTime: deadlineHasTime,
+      soonStartMs: soonStartMs,
+      soonStartIso: soonStartMs === null ? "" : recruitIsoFromMs(soonStartMs),
+      soonStartClock: soonStartMs === null ? "" : recruitClockFromMs(soonStartMs),
+      soonStartHasTime: soonStartHasTime,
+      verifiedAt: isFinite(verifiedMs) ? g.verifiedAt : "",
+      verifiedIso: verifiedIso,
+      stale: stale,
+      programEnded: programEnded,
+      evidence: text
+    };
+  }
+
+  function guideRecruitState(guide, nowInput) {
+    return guideRecruitInfo(guide, nowInput).state;
+  }
+
+  function recruitFormatDay(iso) {
+    if (!isIsoDate(iso)) {
+      return String(iso || "");
+    }
+    var parts = iso.split("-");
+    var month = Number(parts[1]);
+    var day = Number(parts[2]);
+    var date = new Date(Date.UTC(Number(parts[0]), month - 1, day));
+    var weekdayKo = ["일", "월", "화", "수", "목", "금", "토"][date.getUTCDay()];
+    var lang = typeof currentLang === "function" ? currentLang() : "ko";
+    if (lang === "ko") {
+      return month + "월 " + day + "일(" + weekdayKo + ")";
+    }
+    if (lang === "en") {
+      var enMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var enDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      return enMonths[month - 1] + " " + day + " (" + enDays[date.getUTCDay()] + ")";
+    }
+    if (lang === "ja") {
+      var jaDays = ["日", "月", "火", "水", "木", "金", "土"];
+      return month + "月" + day + "日（" + jaDays[date.getUTCDay()] + "）";
+    }
+    var zhDays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+    return month + "月" + day + "日（" + zhDays[date.getUTCDay()] + "）";
+  }
+
+  function recruitFormatMonthDay(iso) {
+    if (!isIsoDate(iso)) {
+      return String(iso || "");
+    }
+    var parts = iso.split("-");
+    var month = Number(parts[1]);
+    var day = Number(parts[2]);
+    var lang = typeof currentLang === "function" ? currentLang() : "ko";
+    if (lang === "ko") {
+      return month + "월 " + day + "일";
+    }
+    if (lang === "en") {
+      var enMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return enMonths[month - 1] + " " + day;
+    }
+    return month + "月" + day + "日";
+  }
+
+  function recruitDeadlineText(info) {
+    if (!info || !info.deadlineIso) {
+      return "";
+    }
+    var out = recruitFormatDay(info.deadlineIso);
+    if (info.deadlineHasTime && info.deadlineClock) {
+      out += " " + info.deadlineClock;
+    }
+    return out;
+  }
+
+  function recruitStartText(info) {
+    if (!info || !info.soonStartIso) {
+      return "";
+    }
+    var out = recruitFormatDay(info.soonStartIso);
+    if (info.soonStartHasTime && info.soonStartClock) {
+      out += " " + info.soonStartClock;
+    }
+    return out;
+  }
+
+  function guideRecruitStatusTextFromInfo(info) {
+    if (!info) {
+      return tr("recruitCheckStatus");
+    }
+    if (info.state === "open") {
+      return tr("recruitOpenUntil", { value: recruitDeadlineText(info) });
+    }
+    if (info.state === "soon") {
+      return tr("recruitSoonFrom", { value: recruitStartText(info) });
+    }
+    if (info.state === "ended") {
+      if (info.programEnded) {
+        return tr("recruitProgramEnded");
+      }
+      if (info.deadlineIso) {
+        return tr("recruitEndedAt", { value: recruitDeadlineText(info) });
+      }
+      return tr("recruitEndedNoDate");
+    }
+    return tr("recruitCheckStatus");
+  }
+
+  function guideRecruitStatusText(guide, nowInput) {
+    return guideRecruitStatusTextFromInfo(guideRecruitInfo(guide, nowInput));
+  }
+
+  // 안내 카드 안의 상태 표시(배지·근거·확인일)를 만듭니다.
+  function buildGuideRecruitStatusBlock(guide) {
+    var info = guideRecruitInfo(guide, new Date());
+    var wrap = document.createElement("div");
+    wrap.className = "guide-recruit-status recruit-state-" + info.state;
+    wrap.setAttribute("data-recruit-state", info.state);
+    wrap.appendChild(
+      buildTextElement(
+        "span",
+        "guide-recruit-badge recruit-state-" + info.state,
+        guideRecruitStatusTextFromInfo(info)
+      )
+    );
+    if (info.stale && (info.state === "open" || info.state === "soon")) {
+      wrap.appendChild(buildTextElement("p", "guide-recruit-recheck", tr("recruitRecheck")));
+    }
+    if (info.verifiedIso) {
+      wrap.appendChild(
+        buildTextElement(
+          "p",
+          "guide-recruit-verified",
+          tr("recruitVerifiedOn", { value: recruitFormatMonthDay(info.verifiedIso) })
+        )
+      );
+    }
+    return wrap;
+  }
+
+  // 검색 결과·내 목록처럼 묶지 않는 곳에서 쓰는 상태 배지 하나.
+  function buildGuideRecruitBadge(guide) {
+    var info = guideRecruitInfo(guide, new Date());
+    var badge = buildTextElement(
+      "span",
+      "guide-recruit-badge recruit-state-" + info.state,
+      guideRecruitStatusTextFromInfo(info)
+    );
+    badge.setAttribute("data-recruit-state", info.state);
+    return badge;
+  }
+
+  if (typeof window !== "undefined") {
+    window.guideRecruitState = guideRecruitState;
+    window.guideRecruitInfo = guideRecruitInfo;
+    window.guideRecruitStatusText = guideRecruitStatusText;
+  }
+
+  // 방청 회차(행사 기록)의 신청 상태·마감 정보.
+  //  - 신청 마감이라고 statusLabel·신청 기간에 분명히 적히면 시각이 없어도 끝난 것입니다.
+  //    ('마감시각 미확인'·'마감일 미확인'은 끝난 것이 아닙니다.)
+  function eventRoundAudienceText(event) {
+    var parts = [];
+    if (event && event.statusLabel) {
+      parts.push(String(event.statusLabel));
+    }
+    var schedule = event && Array.isArray(event.schedule) ? event.schedule : [];
+    schedule.forEach(function (row) {
+      if (!row) {
+        return;
+      }
+      var label = String(row.label || "");
+      if (/신청|접수|모집|응모|예매|티켓|기간|마감/.test(label)) {
+        parts.push(String(row.value || ""));
+      }
+    });
+    return parts.join(" \n ");
+  }
+
+  function eventRecruitDeadlineInfo(event, nowMs) {
+    var now = isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+    var deadlineMs = null;
+    var deadlineHasTime = false;
+    if (event && typeof window.guideScheduleCollectionItems === "function") {
+      var items = [];
+      try {
+        items = window.guideScheduleCollectionItems(event) || [];
+      } catch (err) {
+        items = [];
+      }
+      var closes = items.filter(function (row) {
+        return row && row.kind === "close" && isIsoDate(row.iso);
+      });
+      closes.forEach(function (row) {
+        var hasClock =
+          row.minutes !== null && row.minutes !== undefined && isFinite(Number(row.minutes));
+        var minutes = hasClock ? Number(row.minutes) : 23 * 60 + 59;
+        var ms = recruitKstMs(
+          Number(row.iso.slice(0, 4)),
+          Number(row.iso.slice(5, 7)),
+          Number(row.iso.slice(8, 10)),
+          minutes
+        );
+        if (deadlineMs === null || ms > deadlineMs) {
+          deadlineMs = ms;
+          deadlineHasTime = hasClock;
+        }
+      });
+    }
+    var cleaned = eventRoundAudienceText(event)
+      .replace(/정확한\s*마감\s*시각\s*미확인/g, " ")
+      .replace(/마감\s*시각\s*미확인/g, " ")
+      .replace(/마감\s*일\s*미확인/g, " ")
+      .replace(/마감일\s*미확인/g, " ")
+      .replace(/마감일\s*미표기/g, " ")
+      .replace(/정확한\s*신청\s*기간\s*미확인/g, " ");
+    var closedText = /신청\s*마감|접수\s*마감|모집\s*마감|응모\s*마감|예매\s*마감|판매\s*마감/.test(cleaned);
+    var openSignal =
+      /신청\s*가능|접수\s*가능|모집\s*중|예매\s*가능|판매\s*중|예매\s*중|접수\s*중/.test(cleaned) ||
+      (deadlineMs !== null && deadlineMs >= now);
+    var ended = closedText || (deadlineMs !== null && deadlineMs < now);
+    return {
+      ended: ended,
+      deadlineMs: deadlineMs,
+      deadlineHasTime: deadlineHasTime,
+      closedText: closedText,
+      openSignal: openSignal
+    };
+  }
+
+  function eventRecruitDeadlineMs(event) {
+    var info = eventRecruitDeadlineInfo(event, Date.now());
+    return info.deadlineMs;
+  }
+
+  function eventRoundSortInfo(event, nowMs) {
+    var info = eventRecruitDeadlineInfo(event, nowMs);
+    var statusText = String((event && event.statusLabel) || "");
+    var open =
+      info.openSignal ||
+      /신청\s*가능|접수\s*가능|공식\s*목록\s*신청가능/.test(statusText);
+    var rank = 2;
+    if (open && info.deadlineMs !== null && info.deadlineMs >= nowMs) {
+      rank = 0;
+    } else if (open) {
+      rank = 1;
+    }
+    return {
+      rank: rank,
+      deadline: info.deadlineMs === null ? Infinity : info.deadlineMs,
+      start: String((event && event.startDate) || "9999-99-99")
+    };
   }
 
   function renderBroadcastGuides() {
@@ -4353,9 +5033,68 @@
     var query = normalizeQuery(state.query);
     var guides = filterGuidesForMajor(guideSourceForMajor(major.key), major.key, query);
     var recruitEvents = majorRecruitEvents();
+    var nowMs = Date.now();
     var roundsLabel = "방청 회차";
     var guidesLabel = "프로그램 안내";
     var guideDetailHeading = isOther ? "행사·방송 안내" : guidesLabel;
+
+    // 2026-12-19 B: 안내를 신청 가능(open·soon) / 확인 필요(check) / 모집 끝남(ended)으로 나눕니다.
+    var openGuides = [];
+    var soonGuides = [];
+    var checkGuides = [];
+    var endedGuides = [];
+    guides.forEach(function (guide) {
+      var info = guideRecruitInfo(guide, nowMs);
+      if (info.state === "open") {
+        openGuides.push({ guide: guide, info: info });
+      } else if (info.state === "soon") {
+        soonGuides.push({ guide: guide, info: info });
+      } else if (info.state === "ended") {
+        endedGuides.push(guide);
+      } else {
+        checkGuides.push(guide);
+      }
+    });
+    openGuides.sort(function (a, b) {
+      return (a.info.deadlineMs || 0) - (b.info.deadlineMs || 0);
+    });
+    soonGuides.sort(function (a, b) {
+      return (a.info.soonStartMs || 0) - (b.info.soonStartMs || 0);
+    });
+    var openGroupGuides = openGuides
+      .map(function (item) {
+        return item.guide;
+      })
+      .concat(
+        soonGuides.map(function (item) {
+          return item.guide;
+        })
+      );
+
+    var activeRounds = [];
+    var endedRounds = [];
+    recruitEvents.forEach(function (event) {
+      var roundInfo = eventRecruitDeadlineInfo(event, nowMs);
+      if (roundInfo.ended) {
+        endedRounds.push(event);
+      } else {
+        activeRounds.push(event);
+      }
+    });
+    activeRounds.sort(function (a, b) {
+      var sa = eventRoundSortInfo(a, nowMs);
+      var sb = eventRoundSortInfo(b, nowMs);
+      if (sa.rank !== sb.rank) {
+        return sa.rank - sb.rank;
+      }
+      if (sa.deadline !== sb.deadline) {
+        return sa.deadline - sb.deadline;
+      }
+      if (sa.start !== sb.start) {
+        return sa.start < sb.start ? -1 : 1;
+      }
+      return 0;
+    });
 
     var jumpNav = document.createElement("nav");
     jumpNav.className = "broadcast-guide-jump";
@@ -4363,10 +5102,14 @@
     var jumpRounds = document.createElement("button");
     jumpRounds.type = "button";
     jumpRounds.className = "broadcast-guide-jump-btn";
-    jumpRounds.textContent = roundsLabel + " " + recruitEvents.length + "건";
+    jumpRounds.textContent = roundsLabel + " " + activeRounds.length + "건";
     jumpRounds.addEventListener("click", function (ev) {
       ev.preventDefault();
-      focusBelowHeader(document.getElementById("broadcast-rounds-heading"));
+      var target =
+        document.getElementById("broadcast-rounds-heading") ||
+        document.getElementById("recruit-group-heading-ended") ||
+        document.getElementById("broadcast-guides-heading");
+      focusBelowHeader(target);
     });
     var jumpGuides = document.createElement("button");
     jumpGuides.type = "button";
@@ -4378,7 +5121,7 @@
     });
     jumpNav.appendChild(jumpRounds);
     jumpNav.appendChild(jumpGuides);
-    if (recruitEvents.length && guides.length) broadcastGuideArea.appendChild(jumpNav);
+    if ((activeRounds.length || endedRounds.length) && guides.length) broadcastGuideArea.appendChild(jumpNav);
 
     var topSummary = document.createElement("section");
     topSummary.className = "broadcast-summary";
@@ -4390,19 +5133,15 @@
     roundsHeading.id = "broadcast-rounds-heading";
     roundsHeading.tabIndex = -1;
     roundsGroup.appendChild(roundsHeading);
-    if (recruitEvents.length) {
-      buildGroupedSummaryList(
-        recruitEvents,
-        todayKstIso(),
-        function (event) {
-          return buildEventSummaryRow(event, "broadcast-guide-event-item");
-        },
-        "broadcast-guide-event-list"
-      ).forEach(function (frag) {
-        roundsGroup.appendChild(frag);
+    if (activeRounds.length) {
+      var roundsList = document.createElement("ul");
+      roundsList.className = "summary-list broadcast-guide-event-list";
+      activeRounds.forEach(function (event) {
+        roundsList.appendChild(buildEventSummaryRow(event, "broadcast-guide-event-item"));
       });
+      roundsGroup.appendChild(roundsList);
     }
-    if (recruitEvents.length) topSummary.appendChild(roundsGroup);
+    if (activeRounds.length) topSummary.appendChild(roundsGroup);
 
     if (!isMusic) {
       var guidesGroup = document.createElement("div");
@@ -4438,20 +5177,106 @@
     head.appendChild(boxTitle);
     box.appendChild(head);
 
-    var cards = document.createElement("div");
-    cards.className = "broadcast-guide-cards";
-    if (guides.length === 0) {
-      cards.appendChild(buildTextElement("p", "home-empty", "등록된 안내가 없습니다."));
-    } else {
-      guides.forEach(function (guide) {
-        cards.appendChild(
-          typeof guide.recordType === "string"
-            ? buildDiscoveryGuideCard(guide, major.key)
-            : buildBroadcastGuideCard(guide, major.key)
-        );
-      });
+    function appendGuideCard(container, guide) {
+      container.appendChild(
+        typeof guide.recordType === "string"
+          ? buildDiscoveryGuideCard(guide, major.key)
+          : buildBroadcastGuideCard(guide, major.key)
+      );
     }
-    box.appendChild(cards);
+
+    function buildRecruitGroup(groupKey, titleText, groupGuides, groupRounds, collapsible) {
+      var section = document.createElement("section");
+      section.className = "recruit-group recruit-group-" + groupKey;
+      section.setAttribute("data-recruit-group", groupKey);
+      var panelId = "recruit-group-panel-" + groupKey;
+      var content = document.createElement("div");
+      content.className = "recruit-group-content";
+      if (collapsible) {
+        var toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "recruit-group-toggle";
+        toggle.id = "recruit-group-heading-" + groupKey;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-controls", panelId);
+        toggle.textContent = titleText;
+        section.appendChild(toggle);
+        content.id = panelId;
+        content.className += " recruit-group-panel is-collapsed";
+        toggle.addEventListener("click", function () {
+          var isOpen = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", isOpen ? "false" : "true");
+          content.classList.toggle("is-collapsed", isOpen);
+        });
+      } else {
+        var heading = buildTextElement("h4", "recruit-group-title", titleText);
+        heading.id = "recruit-group-heading-" + groupKey;
+        section.appendChild(heading);
+        if (groupKey === "check") {
+          section.appendChild(buildTextElement("p", "recruit-group-hint", tr("recruitGroupCheckHint")));
+        }
+      }
+      if (groupRounds && groupRounds.length) {
+        content.appendChild(buildTextElement("h5", "recruit-group-subtitle", "방청 회차"));
+        var roundsList = document.createElement("ul");
+        roundsList.className = "summary-list recruit-ended-rounds";
+        groupRounds.forEach(function (event) {
+          roundsList.appendChild(buildEventSummaryRow(event, "broadcast-guide-event-item"));
+        });
+        content.appendChild(roundsList);
+      }
+      if (groupGuides && groupGuides.length) {
+        var cards = document.createElement("div");
+        cards.className = "broadcast-guide-cards";
+        groupGuides.forEach(function (guide) {
+          appendGuideCard(cards, guide);
+        });
+        content.appendChild(cards);
+      }
+      section.appendChild(content);
+      return section;
+    }
+
+    var groupsRoot = document.createElement("div");
+    groupsRoot.className = "recruit-groups";
+    if (openGroupGuides.length) {
+      groupsRoot.appendChild(
+        buildRecruitGroup(
+          "open",
+          tr("recruitGroupOpen", { value: openGroupGuides.length }),
+          openGroupGuides,
+          [],
+          false
+        )
+      );
+    }
+    if (checkGuides.length) {
+      groupsRoot.appendChild(
+        buildRecruitGroup(
+          "check",
+          tr("recruitGroupCheck", { value: checkGuides.length }),
+          checkGuides,
+          [],
+          false
+        )
+      );
+    }
+    var endedTotal = endedGuides.length + endedRounds.length;
+    if (endedTotal) {
+      groupsRoot.appendChild(
+        buildRecruitGroup(
+          "ended",
+          tr("recruitGroupEnded", { value: endedTotal }),
+          endedGuides,
+          endedRounds,
+          true
+        )
+      );
+    }
+    if (!groupsRoot.childElementCount) {
+      groupsRoot.appendChild(buildTextElement("p", "home-empty", "등록된 안내가 없습니다."));
+    }
+    box.appendChild(groupsRoot);
     broadcastGuideArea.appendChild(box);
   }
 
@@ -4472,7 +5297,7 @@
     }
     // 참여방식 필터는 제거했습니다(participationTypes 는 카드 배지로만 유지).
     if (query && query !== "") {
-      if (discoveryGuideText(g).indexOf(query) === -1) {
+      if (!guideMatchesSearchQuery(g, query)) {
         return false;
       }
     }
@@ -4510,6 +5335,11 @@
     );
 
     card.appendChild(guideHeading(guide));
+    if (guide && guide.id) {
+      var legacyRecruitInfo = guideRecruitInfo(guide, new Date());
+      card.setAttribute("data-recruit-state", legacyRecruitInfo.state);
+    }
+    card.appendChild(buildGuideRecruitStatusBlock(guide));
 
     if (guide.applyMethod) {
       card.appendChild(
@@ -4569,6 +5399,11 @@
     );
 
     card.appendChild(guideHeading(guide));
+    if (guide && guide.id) {
+      var discoveryRecruitInfo = guideRecruitInfo(guide, new Date());
+      card.setAttribute("data-recruit-state", discoveryRecruitInfo.state);
+    }
+    card.appendChild(buildGuideRecruitStatusBlock(guide));
 
     if (guide.applyMethod && guide.applyMethodConfirmed === true) {
       card.appendChild(
@@ -4951,33 +5786,99 @@
     return tr("guide");
   }
 
-  function buildUtilityButtons() {
-    if (!utilityFilters) {
+  function buildUtilityButtonNode(tab) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "filter-btn utility-btn" + (tab.view === state.view ? " is-active" : "");
+    button.setAttribute("data-view", tab.view);
+    button.setAttribute("aria-pressed", tab.view === state.view ? "true" : "false");
+    button.setAttribute("aria-controls", tab.id);
+    // 유틸리티 탭도 고정 글리프의 색 벡터(SVG data URI)를 우선 사용하고,
+    // 없으면 로컬 SVG 파일, 그것도 없으면 텍스트 글리프로 표시합니다. 접근성 라벨 유지.
+    if (tab.glyph && svgIconDataUri(tab.glyph)) {
+      button.appendChild(buildIconSpan("utility-icon", tab.glyph));
+    } else if (UTILITY_ICON[tab.view]) {
+      button.appendChild(buildIconImage("utility-icon tab-icon", UTILITY_ICON[tab.view]));
+    } else {
+      button.appendChild(buildIconSpan("utility-icon", tab.glyph));
+    }
+    button.appendChild(
+      buildTextElement(
+        "span",
+        "filter-label",
+        tab.view === "updates" ? tr("updateButton") : utilityTabLabel(tab.view)
+      )
+    );
+    button.addEventListener("click", function () {
+      setView(tab.view);
+    });
+    return button;
+  }
+
+  // 2026-12-19: 상단 버튼 순서를 화면 폭에 맞춥니다.
+  //  - PC: 로고 · 알림 설정 · 내 목록 · 언어 · 색 모드 · 업데이트
+  //  - 휴대폰(760px 이하): 첫 줄 로고 · 색 모드 · 업데이트, 둘째 줄 알림 설정 · 내 목록 · 언어
+  // 보이는 순서와 Tab 이동 순서가 같도록 실제 DOM 순서를 바꿉니다.
+  function syncTopbarOrder() {
+    var inner = document.querySelector(".topbar-inner");
+    if (!inner) {
       return;
     }
-    utilityFilters.innerHTML = "";
-    UTILITY_TABS.forEach(function (tab) {
-      var button = document.createElement("button");
-      button.type = "button";
-      button.className = "filter-btn utility-btn" + (tab.view === state.view ? " is-active" : "");
-      button.setAttribute("data-view", tab.view);
-      button.setAttribute("aria-pressed", tab.view === state.view ? "true" : "false");
-      button.setAttribute("aria-controls", tab.id);
-      // 유틸리티 탭도 고정 글리프의 색 벡터(SVG data URI)를 우선 사용하고,
-      // 없으면 로컬 SVG 파일, 그것도 없으면 텍스트 글리프로 표시합니다. 접근성 라벨 유지.
-      if (tab.glyph && svgIconDataUri(tab.glyph)) {
-        button.appendChild(buildIconSpan("utility-icon", tab.glyph));
-      } else if (UTILITY_ICON[tab.view]) {
-        button.appendChild(buildIconImage("utility-icon tab-icon", UTILITY_ICON[tab.view]));
-      } else {
-        button.appendChild(buildIconSpan("utility-icon", tab.glyph));
+    var brand = inner.querySelector(".brand");
+    var topSearch = inner.querySelector(".top-search");
+    var utilNav = inner.querySelector(".utility-nav");
+    var langSwitch = inner.querySelector(".language-switch");
+    var colorSwitch =
+      inner.querySelector("#color-mode-switch") || inner.querySelector(".color-mode-switch");
+    var updateSlot = inner.querySelector("#top-update-slot");
+    var breakEl = inner.querySelector("#topbar-break");
+    if (!breakEl) {
+      breakEl = document.createElement("span");
+      breakEl.className = "topbar-break";
+      breakEl.id = "topbar-break";
+      breakEl.setAttribute("aria-hidden", "true");
+    }
+    var compact = typeof window !== "undefined" && window.innerWidth <= 760;
+    var order = compact
+      ? [brand, colorSwitch, updateSlot, breakEl, utilNav, langSwitch, topSearch]
+      : [brand, utilNav, langSwitch, colorSwitch, updateSlot, topSearch, breakEl];
+    order.forEach(function (node) {
+      if (node) {
+        inner.appendChild(node);
       }
-      button.appendChild(buildTextElement("span", "filter-label", utilityTabLabel(tab.view)));
-      button.addEventListener("click", function () {
-        setView(tab.view);
-      });
-      utilityFilters.appendChild(button);
     });
+  }
+
+  function buildUtilityButtons() {
+    if (utilityFilters) {
+      utilityFilters.innerHTML = "";
+    }
+    var updateSlot = topUpdateSlot || document.getElementById("top-update-slot");
+    if (updateSlot) {
+      updateSlot.innerHTML = "";
+    }
+    if (!utilityFilters && !updateSlot) {
+      return;
+    }
+    UTILITY_TABS.forEach(function (tab) {
+      // 2026-12-19: '주요 일정'은 홈의 '다가오는 행사' 아래 버튼으로 옮겼고,
+      // '업데이트'는 색 모드 버튼 오른쪽으로 옮겨 따로 그립니다.
+      if (tab.view === "collections") {
+        return;
+      }
+      var button = buildUtilityButtonNode(tab);
+      if (tab.view === "updates") {
+        if (updateSlot) {
+          button.classList.add("top-update-btn");
+          updateSlot.appendChild(button);
+        }
+        return;
+      }
+      if (utilityFilters) {
+        utilityFilters.appendChild(button);
+      }
+    });
+    syncTopbarOrder();
   }
 
   function syncUtilityButtons() {
@@ -5546,6 +6447,125 @@
     return "";
   }
 
+  // ---- 2026-12-19 포스터 격자 카드용 짧은 날짜 표기 ----
+  //  요구: 날짜를 줄임표로 자르지 않고 전부 보이게 합니다.
+  //  - 올해: 12.19(토) 18:00 / 다른 해: 27.02.04(목)
+  //  - 여러 날: 시작 ~ 끝 / 오픈런: 시작 ~ 오픈런
+  //  - 시각은 eventTimeText로 확인된 공연 시각만 붙입니다(지어내지 않음).
+  function cardWeekdayKo(iso) {
+    var parts = String(iso).split("-");
+    var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    return ["일", "월", "화", "수", "목", "금", "토"][date.getUTCDay()] || "";
+  }
+
+  function formatCardShortDate(iso) {
+    if (!isIsoDate(iso)) {
+      return "";
+    }
+    var parts = String(iso).split("-");
+    var year = String(Number(parts[0]));
+    var currentYear = String(todayKstIso() || "").slice(0, 4);
+    if (currentLang() === "ko") {
+      var yearPrefix = year === currentYear ? "" : year.slice(-2) + ".";
+      return yearPrefix + parts[1] + "." + parts[2] + "(" + cardWeekdayKo(iso) + ")";
+    }
+    var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    try {
+      var options = { month: "short", day: "numeric", weekday: "short", timeZone: "UTC" };
+      if (year !== currentYear) {
+        options.year = "numeric";
+      }
+      return new Intl.DateTimeFormat(languageTag(), options).format(date);
+    } catch (err) {
+      return iso;
+    }
+  }
+
+  // 2026-12-19 수정 1: 카드용 한국 시각 목록.
+  //  - 하루 공연에 시각이 여러 개면(14:00 / 19:00) 모두 돌려줍니다.
+  //  - 현지 시각(예: (마닐라 현지 18:00), / 마카오 현지 18:00)은 섞지 않고 한국 시각만 씁니다.
+  //    한국 시각 표시가 없는 현지 시간 문구만 있으면 시각을 붙이지 않습니다.
+  function cardKoreanTimeList(event) {
+    if (!event) {
+      return [];
+    }
+    var text = String(event.dateText || "");
+    var hasLocal = /현지/.test(text);
+    var hasKorean = /한국/.test(text);
+    if (hasLocal && !hasKorean) {
+      return [];
+    }
+    var source = text;
+    if (hasLocal) {
+      source = source.replace(/\([^)]*현지[^)]*\)/g, " ");
+      source = source
+        .split("/")
+        .filter(function (part) {
+          return !/현지/.test(part);
+        })
+        .join(" ");
+    }
+    var times = [];
+    var re = /(?<!\d)(\d{1,2}):(\d{2})(?!\d)/g;
+    var match;
+    while ((match = re.exec(source)) !== null) {
+      var hh = Number(match[1]);
+      var mm = Number(match[2]);
+      if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+        continue;
+      }
+      var value = ("0" + hh).slice(-2) + ":" + match[2];
+      if (times.indexOf(value) === -1) {
+        times.push(value);
+      }
+    }
+    if (times.length > 0) {
+      return times;
+    }
+    if (!hasLocal) {
+      var single = eventTimeText(event);
+      if (single) {
+        return [single];
+      }
+    }
+    return [];
+  }
+
+  function formatCardDateText(event) {
+    if (!event) {
+      return tr("unknownDate");
+    }
+    var startIso = kstDate(event.startDate) || (isIsoDate(event.startDate) ? event.startDate : "");
+    var endIso = kstDate(event.endDate) || (isIsoDate(event.endDate) ? event.endDate : "");
+    var dateText = String(event.dateText || "");
+    var isOpenRun = event.confirmedOpenRun === true || /오픈런/.test(dateText);
+    if (!isOpenRun && typeof window.isConfirmedOpenRun === "function") {
+      try {
+        isOpenRun = !!window.isConfirmedOpenRun(event);
+      } catch (err) {
+        isOpenRun = false;
+      }
+    }
+    if (isIsoDate(startIso)) {
+      var startShort = formatCardShortDate(startIso);
+      if (isOpenRun) {
+        var todayIso = todayKstIso();
+        // 2026-12-19 수정 1: 이미 시작한 오픈런은 옛 시작일 대신 '오픈런 (종료일 미정)'만 씁니다.
+        if (isIsoDate(todayIso) && startIso < todayIso) {
+          return tr("openRunNoEnd");
+        }
+        return startShort + " ~ " + tr("openRun");
+      }
+      if (isIsoDate(endIso) && endIso !== startIso) {
+        return startShort + " ~ " + formatCardShortDate(endIso);
+      }
+      var times = cardKoreanTimeList(event);
+      return times.length > 0 ? startShort + " " + times.join(" · ") : startShort;
+    }
+    var fallback = formatLocalizedDateRange(event);
+    return fallback || tr("unknownDate");
+  }
+
   // 표시용 일정 그룹·정렬 키를 만듭니다(순수 함수). todayIso: 한국 오늘 'YYYY-MM-DD'.
   //  반환: { key, label, order } — order 오름차순으로 그룹을 배열합니다.
   //   - 진행중: 시작일이 '오늘보다 과거'인 표시가능 행사(order=0). 당일 시작은 진행중이 아니라 오늘 날짜 그룹.
@@ -5759,7 +6779,7 @@
     var isApply = info.type === "application";
     var key = isApply ? "applyCheck" : "bookingCheck";
     if (info.kind === "open") key = isApply ? "applyOpen" : "bookingOpen";
-    else if (info.kind === "upcoming") key = isApply ? "applyUpcoming" : "bookingUpcoming";
+    else if (info.kind === "upcoming") key = isApply ? "applyUpcoming" : (info.more ? "bookingMoreUpcoming" : "bookingUpcoming");
     else if (info.kind === "closing_soon") key = isApply ? "applyClosingSoon" : "bookingClosingSoon";
     else if (info.kind === "today") key = isApply ? "applyToday" : "bookingToday";
     else if (info.kind === "closed") key = isApply ? "applyClosed" : "bookingClosed";
@@ -6317,73 +7337,105 @@
     return img;
   }
 
-  // 홈과 분류 목록이 공유하는 행사 카드
+  // 2026-12-19: 포스터가 없거나 읽지 못한 행사도 같은 2:3 자리에 분류 그림과 분류 이름을 둡니다.
+  // 새 그림 파일을 만들지 않고 기존 분류 아이콘(내장 SVG/테마 자산)만 씁니다.
+  function buildCardPosterFallback(event) {
+    var wrap = document.createElement("span");
+    wrap.className = "td-card-poster-fallback";
+    var iconKey = (event && (event.performanceType || eventGenre(event))) || cardCategoryKey(event);
+    var uri = mediaFigureFallbackUri(iconKey);
+    if (!uri) {
+      uri = mediaFigureFallbackUri(mediaFigureMajorKey(event));
+    }
+    if (!uri && typeof svgIconDataUri === "function") {
+      uri = svgIconDataUri("🎭");
+    }
+    if (uri) {
+      var icon = document.createElement("img");
+      icon.className = "td-card-fallback-icon";
+      icon.src = uri;
+      icon.alt = "";
+      icon.setAttribute("aria-hidden", "true");
+      icon.decoding = "async";
+      icon.width = 64;
+      icon.height = 64;
+      wrap.appendChild(icon);
+    }
+    var label = document.createElement("span");
+    label.className = "td-card-fallback-label";
+    label.textContent = localizeTerm(iconKey || cardCategoryKey(event)) || "";
+    wrap.appendChild(label);
+    return wrap;
+  }
+
+  // 카드 위쪽 포스터 자리(2:3). 실제 포스터는 contain으로 전체를 보이고,
+  // 없거나 실패하면 같은 자리에 분류 그림+이름을 유지합니다(자리 높이 동일).
+  function buildTicketCardMedia(event) {
+    var media = document.createElement("div");
+    media.className = "td-card-media";
+    var link = eventDetailLink(event, "card-poster-link");
+    link.setAttribute("aria-label", displayTextWithKoreanDates(event.title) || "(제목 없음)");
+    media.appendChild(link);
+
+    function showFallback(stateName) {
+      link.innerHTML = "";
+      link.classList.remove("is-loading");
+      link.appendChild(buildCardPosterFallback(event));
+      media.setAttribute("data-poster-state", stateName || "fallback");
+    }
+
+    var sources = posterSourceList(event);
+    if (sources.length === 0) {
+      showFallback("missing");
+    } else {
+      media.setAttribute("data-poster-state", "image");
+      link.classList.add("is-loading");
+      var img = document.createElement("img");
+      img.className = "td-card-poster";
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.width = 120;
+      img.height = 180;
+      var sourceIndex = 0;
+      img.addEventListener("load", function () {
+        link.classList.remove("is-loading");
+      });
+      img.addEventListener("error", function () {
+        sourceIndex += 1;
+        if (sourceIndex < sources.length) {
+          link.classList.add("is-loading");
+          img.src = sources[sourceIndex].url;
+        } else {
+          showFallback("error");
+        }
+      });
+      img.src = sources[0].url;
+      if (img.complete && img.naturalWidth > 0) {
+        link.classList.remove("is-loading");
+      }
+      link.appendChild(img);
+    }
+    return media;
+  }
+
+  // 홈과 분류 목록이 공유하는 행사 카드(2026-12-19 포스터 격자형).
+  //  글 순서: 상태 배지 → 제목(2줄) → 날짜 → 장소 → 평점.
+  //  조회수는 카드에서 빼고(상세에는 유지), 예매 시작·분류·부제 줄은 상세에서 봅니다.
   function buildTicketCardBody(event) {
     var cardBody = document.createElement("div");
     cardBody.className = "td-card-body";
-    // 포스터가 확인된 카드는 작은 포스터를 왼쪽에 두고, 일정·장소를 오른쪽에서 읽습니다.
-    var cardPoster = buildCardPoster(event);
-    if (cardPoster) {
-      cardBody.classList.add("has-poster");
-      var posterLink = eventDetailLink(event, "card-poster-link");
-      posterLink.setAttribute("aria-label", displayTextWithKoreanDates(event.title));
-      posterLink.appendChild(cardPoster);
-      cardBody.appendChild(posterLink);
-    }
 
-    var head = document.createElement("div");
-    head.className = "td-card-head";
-    var heading = document.createElement("div");
-    heading.className = "td-card-heading";
+    var media = buildTicketCardMedia(event);
+    var cardFavoriteBtn = buildFavoriteButton(event, "card-favorite-btn", true);
+    if (cardFavoriteBtn) {
+      media.appendChild(cardFavoriteBtn);
+    }
+    cardBody.appendChild(media);
 
-    var kickerParts = [localizeTerm(cardCategoryKey(event))];
-    var typeLabel = event.performanceType || eventGenre(event);
-    if (typeLabel && typeLabel !== kickerParts[0]) {
-      kickerParts.push(localizeTerm(typeLabel));
-    }
-    // 2026-12-14 사용자 요청: 연극 세부 장르(예: 추리스릴러극)는 배지가 아니라
-    // '공연 · 연극'과 같은 작은 글씨 줄에 이어서 표시합니다.
-    if (
-      event.performanceType === "연극" ||
-      eventAxisValues(event, "concertTypes").indexOf("연극") !== -1
-    ) {
-      theaterGenresFor(event.id).forEach(function (genre) {
-        var genreLabel = localizeTerm(genre);
-        if (genreLabel && kickerParts.indexOf(genreLabel) === -1) {
-          kickerParts.push(genreLabel);
-        }
-      });
-    }
-    // 예매 시작 일자가 확인된 카드만 '공연 · 콘서트' 줄 위에 표시합니다.
-    // 2026-12-17: 이미 지난 예매 시작일은 카드에서 숨기고(상세에는 유지), 앞으로의 일정만 강조합니다.
-    var bookingValue = bookingStartValue(event);
-    var showBookingStart =
-      !!bookingValue && hasBookingStartWhen(bookingValue) && !isPastBookingStart(bookingValue);
-    if (showBookingStart) {
-      var bookingText =
-        currentLang() === "ko"
-          ? formatBookingStartText(bookingValue, event)
-          : bookingValue;
-      heading.appendChild(
-        buildTextElement("p", "td-card-booking", tr("bookingStart") + " " + bookingText)
-      );
-    }
-    heading.appendChild(buildTextElement("p", "td-card-kicker", kickerParts.join(" · ")));
-    var title = buildTextElement("h3", "td-card-title", "");
-    var titleLink = eventDetailLink(event, "event-title-link");
-    titleLink.textContent = displayTextWithKoreanDates(event.title) || "(제목 없음)";
-    title.appendChild(titleLink);
-    heading.appendChild(title);
-    // 뮤지컬·연극은 artist가 작품명이라 제목과 겹칩니다. 그때는 부제를 만들지 않습니다.
-    var cardArtistDuplicated =
-      (event.performanceType === "뮤지컬" || event.performanceType === "연극") &&
-      !!event.artist &&
-      event.artist === event.title;
-    if (!cardArtistDuplicated && event.artist) {
-      heading.appendChild(
-        buildTextElement("p", "td-card-sub", displayTextWithKoreanDates(event.artist))
-      );
-    }
+    var info = document.createElement("div");
+    info.className = "td-card-info";
 
     var statusKey = eventStatus(event);
     var badges = document.createElement("div");
@@ -6398,53 +7450,44 @@
         badges.appendChild(cardBookingBadge);
       }
     }
-    // 2026-12-15: 카드에서 바로 찜을 켜고 끕니다(이 기기에만 저장).
-    // 상태 배지 영역(.td-card-badges)은 그대로 두고, 오른쪽 묶음에 찜 버튼을 함께 둡니다.
-    var side = document.createElement("div");
-    side.className = "td-card-side";
-    side.appendChild(badges);
-    var cardFavoriteBtn = buildFavoriteButton(event, "card-favorite-btn", true);
-    if (cardFavoriteBtn) {
-      side.appendChild(cardFavoriteBtn);
-    }
-    head.appendChild(heading);
-    head.appendChild(side);
-    cardBody.appendChild(head);
+    info.appendChild(badges);
 
-    appendEventMetrics(cardBody, event, "td-card-metrics", true);
+    var title = buildTextElement("h3", "td-card-title", "");
+    var titleLink = eventDetailLink(event, "event-title-link");
+    titleLink.textContent = displayTextWithKoreanDates(event.title) || "(제목 없음)";
+    title.appendChild(titleLink);
+    info.appendChild(title);
 
     var spec = document.createElement("dl");
     spec.className = "td-card-spec";
-    var rows = [
-      [tr("schedule"), formatLocalizedDateRange(event)],
-      [tr("venue"), localizePlaceText(event.placeText) || tr("unknownPlace")]
-    ];
-    // 예매 시작 일자를 위에 보여 준 카드는 같은 값을 '신청' 줄에 한 번 더 쓰지 않습니다.
-    var applyValue = bookingValue
-      ? ""
-      : firstScheduleValue(event, ["신청", "접수", "응모", "모집", "예매"]);
-    if (applyValue) {
-      rows.push([
-        tr("application"),
-        currentLang() === "ko"
-          ? formatKoreanDateTextFull(applyValue, event.startDate)
-          : applyValue
-      ]);
-    }
-    rows.forEach(function (pair) {
-      var row = buildCardSpecRow(pair[0], pair[1]);
-      if (row) {
-        spec.appendChild(row);
-      }
-    });
-    cardBody.appendChild(spec);
+    var dateRow = document.createElement("div");
+    dateRow.className = "td-card-date-row";
+    dateRow.appendChild(buildTextElement("dt", null, tr("schedule")));
+    dateRow.appendChild(
+      buildTextElement("dd", "td-card-date", formatCardDateText(event))
+    );
+    spec.appendChild(dateRow);
+    var placeRow = document.createElement("div");
+    placeRow.className = "td-card-place-row";
+    placeRow.appendChild(buildTextElement("dt", null, tr("venue")));
+    placeRow.appendChild(
+      buildTextElement(
+        "dd",
+        "td-card-place card-place",
+        localizePlaceText(event.placeText) || tr("unknownPlace")
+      )
+    );
+    spec.appendChild(placeRow);
+    info.appendChild(spec);
 
+    appendEventMetrics(info, event, "td-card-metrics", false);
+    cardBody.appendChild(info);
     return cardBody;
   }
 
   function buildEventCard(event) {
     var li = document.createElement("li");
-    li.className = "card td-card";
+    li.className = "card td-card td-card-grid";
     if (event.id) {
       li.setAttribute("data-event-id", event.id);
     }
@@ -6483,6 +7526,10 @@
       }
       if (browseCalendar) {
         browseCalendar.hidden = true;
+      }
+      if (searchGuideArea) {
+        searchGuideArea.hidden = true;
+        searchGuideArea.innerHTML = "";
       }
       emptyMessage.hidden = true;
       expiredMessage.hidden = true;
@@ -6548,6 +7595,33 @@
       return eventMatchesMajorCategory(event, major.key);
     });
     var expiredCount = categoryEvents.length - categoryEvents.filter(isEventVisible).length;
+    var guideOnlyMajor =
+      major.kind === "events" && (major.key === "음악방송" || major.key === "기타 행사·방송");
+    var guideOnlyCount = guideOnlyMajor
+      ? filterGuidesForMajor(guideSourceForMajor(major.key), major.key, normalizeQuery(state.query)).length
+      : 0;
+    // 2026-12-19: 검색 결과에 방송·방청 안내도 함께 보여 줍니다(행사 목록 위).
+    var guideSearchCount =
+      typeof renderSearchGuides === "function" ? renderSearchGuides() : 0;
+    // 2026-12-19 수정 1: 행사 0건이고 안내만 있으면 결과 내 재검색·상황별 버튼·조건 칸을 숨깁니다.
+    var guideOnlySearch =
+      list.length === 0 &&
+      (normalizeQuery(state.query) !== "" || normalizeQuery(state.refineQuery) !== "") &&
+      (guideSearchCount > 0 || (guideOnlyMajor && guideOnlyCount > 0));
+    if (browseFilterPanel) {
+      browseFilterPanel.hidden = guideOnlySearch;
+    }
+    if (guideOnlySearch) {
+      if (browseRefineBar) {
+        browseRefineBar.hidden = true;
+      }
+      if (browseQuickFilters) {
+        browseQuickFilters.hidden = true;
+      }
+      if (browseAppliedConditions) {
+        browseAppliedConditions.hidden = true;
+      }
+    }
     var queryActive =
       normalizeQuery(state.query) !== "" ||
       normalizeQuery(state.refineQuery) !== "" ||
@@ -6612,46 +7686,45 @@
     if (list.length === 0) {
       // 음악방송/기타 행사·방송은 실제 '회차 모집' 자료가 0건입니다(공식 안내는 위 별도 영역).
       // 어떤 하위분류를 골라도 '없는 전체' 안내를 하지 않고, 회차 모집만 미확인임을 한정해 안내합니다.
-      var guideOnlyMajor = major.kind === "events" && (major.key === "음악방송" || major.key === "기타 행사·방송");
+      // 2026-12-19: 행사 0건이어도 맞는 방송·방청 안내가 있으면 '결과 없음' 문구를 보여 주지 않습니다.
+      var hasMatchingGuides = guideSearchCount > 0 || (guideOnlyMajor && guideOnlyCount > 0);
       var searchActive = normalizeQuery(state.query) !== "" || normalizeQuery(state.refineQuery) !== "";
-      if (guideOnlyMajor) {
-        setEmptyMessageText(tr("emptyGuideOnly"));
-        emptyMessage.hidden = false;
-      } else if (major.kind === "events" && categoryEvents.length === 0) {
-        upcomingMessage.textContent = tr("emptyCategory");
-        upcomingMessage.hidden = false; // 미수집 대분류(팬미팅)
-        setupEmptyActions("category");
-      } else if (expiredCount > 0 && !queryActive) {
-        expiredMessage.textContent = tr("emptyExpired");
-        expiredMessage.hidden = false; // 만료
-      } else if (searchActive) {
-        setEmptyMessageText(tr("emptyFilter") + " " + tr("emptySearchHelp"));
-        emptyMessage.hidden = false;
-        setupEmptyActions("search");
-      } else if (state.quickFilter === "openSoon" || state.quickFilter === "closingSoon") {
-        setEmptyMessageText(tr(state.quickFilter === "openSoon" ? "emptyQuickOpen" : "emptyQuickClosing"));
-        emptyMessage.hidden = false;
-        setupEmptyActions("filters");
-      } else if (major.kind === "events" && state.genre === FANSIGN_GENRE_KEY) {
-        // 팬사인회 특수 필터(행사 형식)로 걸린 결과가 없을 때.
-        setEmptyMessageText(tr("emptyFanSign"));
-        emptyMessage.hidden = false;
-        setupEmptyActions("filters");
-      } else {
-        setEmptyMessageText(tr("emptyFilter"));
-        emptyMessage.hidden = false;
-        setupEmptyActions("filters");
+      if (!hasMatchingGuides) {
+        if (guideOnlyMajor) {
+          setEmptyMessageText(tr("emptyGuideOnly"));
+          emptyMessage.hidden = false;
+        } else if (major.kind === "events" && categoryEvents.length === 0) {
+          upcomingMessage.textContent = tr("emptyCategory");
+          upcomingMessage.hidden = false; // 미수집 대분류(팬미팅)
+          setupEmptyActions("category");
+        } else if (expiredCount > 0 && !queryActive) {
+          expiredMessage.textContent = tr("emptyExpired");
+          expiredMessage.hidden = false; // 만료
+        } else if (searchActive) {
+          setEmptyMessageText(tr("emptyFilter") + " " + tr("emptySearchHelp"));
+          emptyMessage.hidden = false;
+          setupEmptyActions("search");
+        } else if (state.quickFilter === "openSoon" || state.quickFilter === "closingSoon") {
+          setEmptyMessageText(tr(state.quickFilter === "openSoon" ? "emptyQuickOpen" : "emptyQuickClosing"));
+          emptyMessage.hidden = false;
+          setupEmptyActions("filters");
+        } else if (major.kind === "events" && state.genre === FANSIGN_GENRE_KEY) {
+          // 팬사인회 특수 필터(행사 형식)로 걸린 결과가 없을 때.
+          setEmptyMessageText(tr("emptyFanSign"));
+          emptyMessage.hidden = false;
+          setupEmptyActions("filters");
+        } else {
+          setEmptyMessageText(tr("emptyFilter"));
+          emptyMessage.hidden = false;
+          setupEmptyActions("filters");
+        }
       }
     }
 
-    if (guideOnlyMajor) {
-      var guideSource = guideSourceForMajor(major.key);
-      var guideCount = filterGuidesForMajor(
-        guideSource,
-        major.key,
-        normalizeQuery(state.query)
-      ).length;
-      resultCount.textContent = tr("guidesCount", { value: guideCount });
+    if (list.length > 0) {
+      resultCount.textContent = countText("eventsCount", list.length);
+    } else if (guideOnlyMajor) {
+      resultCount.textContent = tr("guidesCount", { value: guideOnlyCount });
     } else {
       resultCount.textContent = countText("eventsCount", list.length);
     }
@@ -8177,6 +9250,10 @@
     if (detailFavoriteBtn) {
       detailFavoriteRow.appendChild(detailFavoriteBtn);
     }
+    // 2026-12-19 A: 이미 찜한 행사면 앱에서 알림 시점을 다시 고릅니다.
+    if (typeof buildReminderEditSlot === "function") {
+      detailFavoriteRow.appendChild(buildReminderEditSlot("event", event));
+    }
     // 2026-12-15: 확인된 공식 일정·예매 일정을 기기 달력 파일(.ics)로 내려받습니다.
     // 2026-12-18 A: 공연 당일 하루만 넣고, 가는 날이 없는 여러 날 공연은 먼저 고르게 합니다.
     var detailCalendarStatus = buildTextElement("p", "calendar-status detail-calendar-status", "");
@@ -8594,7 +9671,7 @@
         bookingStart: "예매 시작",
         bookingStatus: "예매·접수 상태",
         bookingOpen: "예매 가능", applyOpen: "신청 가능",
-        bookingUpcoming: "예매 예정", applyUpcoming: "신청 예정",
+        bookingUpcoming: "예매 예정", bookingMoreUpcoming: "추가 예매 예정", applyUpcoming: "신청 예정",
         bookingClosingSoon: "마감 임박", applyClosingSoon: "마감 임박",
         bookingToday: "오늘 마감", applyToday: "오늘 마감",
         bookingClosed: "예매 마감", applyClosed: "신청 마감",
@@ -8612,6 +9689,12 @@
         collectionsEmptyTodayClose: "오늘 공식 마감 일정이 없습니다.",
         collectionsEmptyAnnouncement: "확인된 당첨 발표 일정이 없습니다.",
         collectionsCount: "{value}건", collectionsCountOne: "{value}건",
+        collectionsCtaDesc: "예매 오픈 · 신청 마감 · 당첨 발표",
+        updateButton: "업데이트",
+        backToHome: "홈으로",
+        openRun: "오픈런",
+        openRunNoEnd: "오픈런 (종료일 미정)",
+        searchGuidesHeading: "방송·방청 안내 {value}건",
         saved: "내 목록",
         savedTitle: "내 목록",
         savedNote: "찜한 공연과 방청 안내는 이 기기에 저장되며, 알림을 등록하면 그 기기의 알림 발송에만 함께 사용됩니다. 공식 예매·신청과 무관합니다.",
@@ -8862,6 +9945,36 @@
         pushNotice2: "확인 시각이나 포스터만 바뀐 경우는 알림을 보내지 않습니다.",
         pushNotice3: "알림을 누르면 바뀐 공연의 안내 화면으로 이동합니다.",
         pushNotice4: "하루 한 번, 바뀐 내용을 모아서 보냅니다.",
+        alertPickTitle: "찜했어요. 언제 알려 드릴까요?",
+        alertPickClose: "닫기",
+        alertPickOpenEve: "예매 시작 전날 · {value}",
+        alertPickOpenSoonBoth: "예매 시작 2시간 전과 10분 전 · {value}",
+        alertPickOpen2h: "예매 시작 2시간 전 · {value}",
+        alertPickOpen10m: "예매 시작 10분 전 · {value}",
+        alertPickNoOpenDate: "예매 시작 날짜는 아직 확인하지 못했어요. 확인되면 알림",
+        alertPickShowEve: "공연 전날 · {value}",
+        alertPickShowDay: "공연 당일 아침 · {value}",
+        alertPickShowNeedsDay: "가는 날을 고르면 알려 드려요",
+        alertPickShowEveNeedsDay: "공연 전날 저녁 7시 · 가는 날을 먼저 골라 주세요",
+        alertPickShowDayNeedsDay: "공연 당일 아침 · 가는 날을 먼저 골라 주세요",
+        alertPickNewInfo: "찜한 행사의 정보가 바뀌면 알림 (모든 찜에 적용)",
+        alertPickSave: "알림 받기",
+        alertPickSaveOnly: "알림 없이 찜만",
+        alertPickEdit: "알림 바꾸기",
+        alertPickCount: "알림 {value}개",
+        recruitGroupOpen: "지금 신청할 수 있어요 {value}건",
+        recruitGroupCheck: "모집 확인이 필요해요 {value}건",
+        recruitGroupCheckHint: "공식 화면에서 확인하세요",
+        recruitGroupEnded: "모집이 끝났어요 {value}건",
+        recruitOpenUntil: "신청 가능 · {value}까지",
+        recruitSoonFrom: "곧 신청 시작 · {value}부터",
+        recruitSoonTag: "곧 신청 시작",
+        recruitEndedAt: "이번 모집 끝남 · {value} 마감",
+        recruitEndedNoDate: "이번 모집 끝남",
+        recruitProgramEnded: "방송 종료",
+        recruitCheckStatus: "모집 확인 필요",
+        recruitRecheck: "공식 화면에서 다시 확인하세요",
+        recruitVerifiedOn: "{value}에 확인한 내용",
         aboutItems: [
           "모든 시각은 한국 시각으로 표시합니다.",
           "지난 행사는 종료일 다음날부터 목록에서 내려갑니다. 종료 당일은 표시합니다.",
@@ -8936,7 +10049,7 @@
         bookingStart: "Tickets open",
         bookingStatus: "Booking / application status",
         bookingOpen: "Tickets available", applyOpen: "Applications open",
-        bookingUpcoming: "Tickets open soon", applyUpcoming: "Applications open soon",
+        bookingUpcoming: "Tickets open soon", bookingMoreUpcoming: "More tickets soon", applyUpcoming: "Applications open soon",
         bookingClosingSoon: "Closing soon", applyClosingSoon: "Closing soon",
         bookingToday: "Closes today", applyToday: "Closes today",
         bookingClosed: "Booking closed", applyClosed: "Applications closed",
@@ -8954,6 +10067,12 @@
         collectionsEmptyTodayClose: "No official closing dates today.",
         collectionsEmptyAnnouncement: "No confirmed announcement dates.",
         collectionsCount: "{value} items", collectionsCountOne: "{value} item",
+        collectionsCtaDesc: "Ticket opens · deadlines · results",
+        updateButton: "Update",
+        backToHome: "Back to home",
+        openRun: "Open run",
+        openRunNoEnd: "Open run (end date not set)",
+        searchGuidesHeading: "Broadcast & audience guides: {value}",
         saved: "My list",
         savedTitle: "My list",
         savedNote: "Saved events and broadcast guides are stored on this device and are shared only for notifications on this device when you enable alerts. They are not bookings or applications.",
@@ -9202,6 +10321,36 @@
         pushNotice2: "Changes to the checked time or poster alone do not send an alert.",
         pushNotice3: "Tap an alert to go to the changed event's guide.",
         pushNotice4: "Changed items are grouped into one alert per day.",
+        alertPickTitle: "Saved. When should I remind you?",
+        alertPickClose: "Close",
+        alertPickOpenEve: "Day before booking opens · {value}",
+        alertPickOpenSoonBoth: "2 hours and 10 minutes before booking opens · {value}",
+        alertPickOpen2h: "2 hours before booking opens · {value}",
+        alertPickOpen10m: "10 minutes before booking opens · {value}",
+        alertPickNoOpenDate: "Booking start date hasn't been confirmed yet. I'll remind you when it is",
+        alertPickShowEve: "Day before the show · {value}",
+        alertPickShowDay: "Morning of the show · {value}",
+        alertPickShowNeedsDay: "Choose a visit day to get reminders",
+        alertPickShowEveNeedsDay: "Evening before the show (7 PM) · Choose a visit day first",
+        alertPickShowDayNeedsDay: "Morning of the show · Choose a visit day first",
+        alertPickNewInfo: "Notify me when saved event information changes (applies to all saved items)",
+        alertPickSave: "Get reminders",
+        alertPickSaveOnly: "Save without reminders",
+        alertPickEdit: "Change reminders",
+        alertPickCount: "{value} reminders",
+        recruitGroupOpen: "Open for applications · {value}",
+        recruitGroupCheck: "Check recruitment status · {value}",
+        recruitGroupCheckHint: "Please check the official page",
+        recruitGroupEnded: "Recruitment ended · {value}",
+        recruitOpenUntil: "Open · until {value}",
+        recruitSoonFrom: "Starting soon · from {value}",
+        recruitSoonTag: "Starting soon",
+        recruitEndedAt: "This round ended · closed {value}",
+        recruitEndedNoDate: "This round ended",
+        recruitProgramEnded: "Broadcast ended",
+        recruitCheckStatus: "Check recruitment status",
+        recruitRecheck: "Please check the official page again",
+        recruitVerifiedOn: "Checked {value}",
         aboutItems: [
           "All times are shown in Korea Standard Time.",
           "Past events leave the list the day after they end; the end date itself is included.",
@@ -9275,7 +10424,7 @@
         bookingStart: "チケット販売開始",
         bookingStatus: "予約・申込状況",
         bookingOpen: "チケット販売中", applyOpen: "申込可能",
-        bookingUpcoming: "チケット販売予定", applyUpcoming: "申込予定",
+        bookingUpcoming: "チケット販売予定", bookingMoreUpcoming: "追加販売予定", applyUpcoming: "申込予定",
         bookingClosingSoon: "まもなく締切", applyClosingSoon: "まもなく締切",
         bookingToday: "本日締切", applyToday: "本日締切",
         bookingClosed: "チケット販売終了", applyClosed: "申込終了",
@@ -9293,6 +10442,12 @@
         collectionsEmptyTodayClose: "本日の公式締切日程はありません。",
         collectionsEmptyAnnouncement: "確認された当選発表日程はありません。",
         collectionsCount: "{value}件", collectionsCountOne: "{value}件",
+        collectionsCtaDesc: "販売開始・申込締切・当選発表",
+        updateButton: "更新",
+        backToHome: "ホームへ",
+        openRun: "オープンラン",
+        openRunNoEnd: "オープンラン（終了日未定）",
+        searchGuidesHeading: "放送・観覧案内 {value}件",
         saved: "マイリスト",
         savedTitle: "マイリスト",
         savedNote: "お気に入りのイベントと観覧案内はこの端末に保存され、通知を登録するとこの端末への通知送信にのみ使用されます。公式の予約・申込とは関係ありません。",
@@ -9541,6 +10696,36 @@
         pushNotice2: "確認時刻やポスターだけが変わった場合は通知しません。",
         pushNotice3: "通知を押すと、変更された公演の案内画面に移動します。",
         pushNotice4: "変更内容は1日1回にまとめて送ります。",
+        alertPickTitle: "お気に入りに保存しました。いつお知らせしますか？",
+        alertPickClose: "閉じる",
+        alertPickOpenEve: "予約開始の前日 · {value}",
+        alertPickOpenSoonBoth: "予約開始の2時間前と10分前 · {value}",
+        alertPickOpen2h: "予約開始の2時間前 · {value}",
+        alertPickOpen10m: "予約開始の10分前 · {value}",
+        alertPickNoOpenDate: "予約開始日はまだ確認できていません。確認できたらお知らせします",
+        alertPickShowEve: "公演の前日 · {value}",
+        alertPickShowDay: "公演当日の朝 · {value}",
+        alertPickShowNeedsDay: "観覧日を選ぶとお知らせします",
+        alertPickShowEveNeedsDay: "公演前日の夜7時 · 先に観覧日を選んでください",
+        alertPickShowDayNeedsDay: "公演当日の朝 · 先に観覧日を選んでください",
+        alertPickNewInfo: "お気に入り公演の情報が変わったら通知（すべてのお気に入りに適用）",
+        alertPickSave: "通知を受け取る",
+        alertPickSaveOnly: "通知なしで保存だけ",
+        alertPickEdit: "通知を変更",
+        alertPickCount: "通知 {value}件",
+        recruitGroupOpen: "今申し込めます {value}件",
+        recruitGroupCheck: "募集状況の確認が必要です {value}件",
+        recruitGroupCheckHint: "公式ページで確認してください",
+        recruitGroupEnded: "募集が終わりました {value}件",
+        recruitOpenUntil: "申込可能 · {value}まで",
+        recruitSoonFrom: "まもなく受付開始 · {value}から",
+        recruitSoonTag: "まもなく受付開始",
+        recruitEndedAt: "今回の募集終了 · {value}締切",
+        recruitEndedNoDate: "今回の募集終了",
+        recruitProgramEnded: "放送終了",
+        recruitCheckStatus: "募集状況を確認",
+        recruitRecheck: "公式ページでもう一度確認してください",
+        recruitVerifiedOn: "{value}に確認した内容",
         aboutItems: [
           "すべての時刻は韓国時間で表示します。",
           "過去のイベントは終了日の翌日から一覧から外れます。終了当日は表示します。",
@@ -9614,7 +10799,7 @@
         bookingStart: "门票开售",
         bookingStatus: "购票/申请状态",
         bookingOpen: "可购票", applyOpen: "可申请",
-        bookingUpcoming: "门票开售预告", applyUpcoming: "申请预告",
+        bookingUpcoming: "门票开售预告", bookingMoreUpcoming: "新一轮开售预告", applyUpcoming: "申请预告",
         bookingClosingSoon: "即将截止", applyClosingSoon: "即将截止",
         bookingToday: "今日截止", applyToday: "今日截止",
         bookingClosed: "购票截止", applyClosed: "申请截止",
@@ -9632,6 +10817,12 @@
         collectionsEmptyTodayClose: "今天没有官方截止日程。",
         collectionsEmptyAnnouncement: "没有已确认的结果公布日程。",
         collectionsCount: "{value}条", collectionsCountOne: "{value}条",
+        collectionsCtaDesc: "开售 · 申请截止 · 结果公布",
+        updateButton: "更新",
+        backToHome: "返回首页",
+        openRun: "常设演出",
+        openRunNoEnd: "常设演出（结束日期未定）",
+        searchGuidesHeading: "广播·观演指南 {value}条",
         saved: "我的列表",
         savedTitle: "我的列表",
         savedNote: "收藏的活动和观演指南保存在此设备，注册通知后仅用于向该设备发送提醒。与官方购票或申请无关。",
@@ -9880,6 +11071,36 @@
         pushNotice2: "仅确认时间或海报变化时不发送通知。",
         pushNotice3: "点击通知即可前往发生变化演出的指南页面。",
         pushNotice4: "每天一次，将变化内容汇总后发送。",
+        alertPickTitle: "已收藏。什么时候提醒你？",
+        alertPickClose: "关闭",
+        alertPickOpenEve: "预约开始前一天 · {value}",
+        alertPickOpenSoonBoth: "预约开始前2小时和10分钟 · {value}",
+        alertPickOpen2h: "预约开始前2小时 · {value}",
+        alertPickOpen10m: "预约开始前10分钟 · {value}",
+        alertPickNoOpenDate: "还没有确认预约开始日期。确认后会提醒你",
+        alertPickShowEve: "演出前一天 · {value}",
+        alertPickShowDay: "演出当天早上 · {value}",
+        alertPickShowNeedsDay: "选择观演日期后会提醒你",
+        alertPickShowEveNeedsDay: "演出前一天晚上7点 · 请先选择观演日期",
+        alertPickShowDayNeedsDay: "演出当天早上 · 请先选择观演日期",
+        alertPickNewInfo: "收藏的演出信息变化时提醒（适用于所有收藏）",
+        alertPickSave: "接收提醒",
+        alertPickSaveOnly: "只收藏不提醒",
+        alertPickEdit: "修改提醒",
+        alertPickCount: "{value}个提醒",
+        recruitGroupOpen: "现在可以申请 {value}个",
+        recruitGroupCheck: "需要确认招募情况 {value}个",
+        recruitGroupCheckHint: "请在官方页面确认",
+        recruitGroupEnded: "招募已结束 {value}个",
+        recruitOpenUntil: "可申请 · 截止 {value}",
+        recruitSoonFrom: "即将开始 · {value}起",
+        recruitSoonTag: "即将开始",
+        recruitEndedAt: "本轮招募结束 · {value}截止",
+        recruitEndedNoDate: "本轮招募结束",
+        recruitProgramEnded: "节目结束",
+        recruitCheckStatus: "需确认招募",
+        recruitRecheck: "请在官方页面再次确认",
+        recruitVerifiedOn: "{value}确认的内容",
         aboutItems: [
           "所有时间均按韩国时间显示。",
           "过去的活动从结束日的次日起从列表移除；结束当天仍会显示。",
@@ -9966,7 +11187,10 @@
     }
     i18nDataLoading = new Promise(function (resolve, reject) {
       var script = document.createElement("script");
-      script.src = "i18n-data.js?v=20261216-i18n1";
+      // 2026-12-19: 자료(updates.js)의 ?v= 값을 함께 써서 새 번역이 예전 저장본에 가려지지 않게 합니다.
+      var dataScript = document.querySelector('script[src*="updates.js?v="]');
+      var dataVersion = dataScript ? String(dataScript.getAttribute("src")).split("?v=")[1] : "";
+      script.src = "i18n-data.js?v=" + (dataVersion || "20261219-open1");
       script.async = false;
       script.onload = function () {
         resolve();
@@ -10062,6 +11286,8 @@
 
   // 날짜 필드 전용: '2026년 12월 18일(금) 20:00 / 19일(토) 18:00'처럼
   // 연·월이 생략된 이어지는 날짜도 기준 시작일을 이용해 yyyy.mm.dd로 채웁니다.
+  // 2026-12-19 수정 1: '18:00 일반예매'의 '00 일'이나 '3일간·일부·일정·일시'처럼
+  // 날짜가 아닌 '일'은 바꾸지 않고, 월·일 값은 1~31(월은 1~12)만 날짜로 인정합니다.
   function formatKoreanDateTextFull(value, referenceIso) {
     var text = formatKoreanDateText(value);
     if (!/\d{1,2}\s*일/.test(text)) {
@@ -10074,8 +11300,10 @@
       state.month = Number(ref[1]);
       state.day = Number(ref[2]);
     }
+    var pattern =
+      /(?<![\d:])(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일(?!반|간|부|정|시)|(?<![\d:])(\d{1,2})\s*월\s*(\d{1,2})\s*일(?!반|간|부|정|시)|(?<![\d:])(\d{1,2})\s*일(?!반|간|부|정|시|요|째)/g;
     text = text.replace(
-      /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일|(\d{1,2})\s*월\s*(\d{1,2})\s*일|(\d{1,2})\s*일/g,
+      pattern,
       function (match, y, m, d, m2, d2, d3) {
         var year = state.year;
         var month = state.month;
@@ -10107,6 +11335,9 @@
           }
         }
         if (year == null || month == null || day == null) {
+          return match;
+        }
+        if (month < 1 || month > 12 || day < 1 || day > 31) {
           return match;
         }
         state.year = year;
@@ -11658,9 +12889,7 @@
           if (isGuideOfficiallyEnded(guide)) {
             return;
           }
-          var nameHit =
-            normalizeQuery(guide.broadcastName).indexOf(query) !== -1 ||
-            normalizeQuery(guide.broadcaster).indexOf(query) !== -1;
+          var nameHit = guideMatchesSearchQuery(guide, query);
           if (nameHit) {
             addItem({
               type: "음악방송",
@@ -11688,7 +12917,7 @@
         if (!cross && major.key !== "all" && major.key !== gMajor) {
           return;
         }
-        if (query === "" || discoveryGuideText(guide).indexOf(query) !== -1) {
+        if (guideMatchesSearchQuery(guide, query)) {
           var label = displayTextWithKoreanDates(guide.broadcastName || guide.title || "");
           var gType = gMajor === "음악방송" ? "음악방송" : "행사·방송";
           addItem({
@@ -12717,6 +13946,19 @@
     return items;
   }
 
+  // 2026-12-19: 마감 시각이 이미 지난 항목은 '오늘 마감'이 아니라 '지난 일정'입니다(시각 미확인은 그날 끝까지 유지).
+  function isPastCloseItem(item, todayIso) {
+    if (!item || item.kind !== "close" || item.iso !== todayIso) {
+      return false;
+    }
+    if (item.minutes === null || item.minutes === undefined) {
+      return false;
+    }
+    var clock = String(window.guideKstClockFromInstant(new Date()) || "").split(":");
+    var nowMinutes = Number(clock[0]) * 60 + Number(clock[1]);
+    return !isNaN(nowMinutes) && item.minutes < nowMinutes;
+  }
+
   function collectionItemsForTab(items, tabKey, todayIso) {
     if (tabKey === "today-open") {
       return items.filter(function (item) {
@@ -12731,7 +13973,7 @@
     }
     if (tabKey === "today-close") {
       return items.filter(function (item) {
-        return item.kind === "close" && item.iso === todayIso;
+        return item.kind === "close" && item.iso === todayIso && !isPastCloseItem(item, todayIso);
       });
     }
     if (tabKey === "announcement") {
@@ -12884,10 +14126,10 @@
       if (filtered.length > 0) {
         if (tabKey === "all" || tabKey === "announcement") {
           var upcoming = filtered.filter(function (item) {
-            return item.iso >= todayIso;
+            return item.iso >= todayIso && !isPastCloseItem(item, todayIso);
           });
           var past = filtered.filter(function (item) {
-            return item.iso < todayIso;
+            return item.iso < todayIso || isPastCloseItem(item, todayIso);
           });
           if (upcoming.length > 0) {
             collectionList.appendChild(buildCollectionGroup("collectionsUpcoming", upcoming));
@@ -13593,6 +14835,83 @@
     return out;
   }
 
+  // 2026-12-19: 홈 '다가오는 행사' 제목 바로 아래의 '주요 일정' 버튼.
+  //  - 예전 상단 '주요 일정' 버튼을 홈 안으로 옮겨 한 번에 눌리는 버튼 1개로 둡니다.
+  //  - 오늘 오픈·오늘 마감은 기존 주요 일정 화면과 같은 계산(collectionAllItems)을 씁니다.
+  function renderHomeCollectionsCta() {
+    var slot = document.getElementById("home-collections-cta");
+    if (!slot) {
+      return;
+    }
+    slot.innerHTML = "";
+    var link = document.createElement("a");
+    link.className = "home-collections-cta";
+    link.href = "#/collections";
+    link.setAttribute("data-collections-cta", "true");
+
+    var icon = document.createElement("span");
+    icon.className = "home-collections-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="3" y="5" width="18" height="16" rx="3"/>' +
+      '<path d="M8 3v4M16 3v4M3 10h18"/>' +
+      '<path d="M8 14h2M12 14h2M16 14h.01M8 17h2M12 17h2"/>' +
+      "</svg>";
+    link.appendChild(icon);
+
+    var body = document.createElement("span");
+    body.className = "home-collections-body";
+    body.appendChild(buildTextElement("span", "home-collections-title", tr("collections")));
+    body.appendChild(buildTextElement("span", "home-collections-desc", tr("collectionsCtaDesc")));
+
+    var todayIso = todayKstIso();
+    var items =
+      typeof collectionAllItems === "function" ? collectionAllItems(todayIso) : [];
+    var openCount =
+      typeof collectionItemsForTab === "function"
+        ? collectionItemsForTab(items, "today-open", todayIso).length
+        : 0;
+    var closeCount =
+      typeof collectionItemsForTab === "function"
+        ? collectionItemsForTab(items, "today-close", todayIso).length
+        : 0;
+    if (openCount > 0 || closeCount > 0) {
+      var counts = document.createElement("span");
+      counts.className = "home-collections-counts";
+      if (openCount > 0) {
+        counts.appendChild(
+          buildTextElement(
+            "span",
+            "home-collections-count",
+            tr("collectionsTodayOpen") + " " + openCount
+          )
+        );
+      }
+      if (openCount > 0 && closeCount > 0) {
+        counts.appendChild(buildTextElement("span", "home-collections-count-sep", "·"));
+      }
+      if (closeCount > 0) {
+        counts.appendChild(
+          buildTextElement(
+            "span",
+            "home-collections-count",
+            tr("collectionsTodayClose") + " " + closeCount
+          )
+        );
+      }
+      body.appendChild(counts);
+    }
+    link.appendChild(body);
+
+    var arrow = document.createElement("span");
+    arrow.className = "home-collections-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    link.appendChild(arrow);
+    slot.appendChild(link);
+  }
+
   function renderHome() {
     if (!homeView) {
       return;
@@ -13600,6 +14919,7 @@
     // 0) 히어로 오른쪽 '다가오는 일정' 3건(있을 때만) + 상단 한 줄 공지.
     renderHomeAgenda();
     renderTopNotice();
+    renderHomeCollectionsCta();
     var updates =
       typeof window.GUIDE_UPDATES !== "undefined" && window.GUIDE_UPDATES
         ? window.GUIDE_UPDATES
@@ -13742,7 +15062,10 @@
   // 홈 행사 카드: 목록 카드와 같은 2026-12-13 디자인 부품을 쓰되,
   function buildHomeEventCard(event) {
     var card = document.createElement("article");
-    card.className = "card home-card td-card";
+    card.className = "card home-card td-card td-card-grid";
+    if (event.id) {
+      card.setAttribute("data-event-id", event.id);
+    }
     card.setAttribute("data-category", cardCategoryKey(event));
 
     var stripe = document.createElement("span");
@@ -16048,9 +17371,43 @@
     }
   }
 
+  // 2026-12-19 수정 1: 휴대폰에서 '초기화'를 '모아보기/달력'과 같은 줄 왼쪽으로 옮깁니다.
+  //  - 홈·분류 필터 패널 모두 적용. PC에서는 원래 자리(아래 줄 끝)로 되돌립니다.
+  function syncFilterResetPlacement() {
+    var compact = typeof window !== "undefined" && window.innerWidth <= 760;
+    [
+      ["home-filter-reset", "home-filter-panel"],
+      ["browse-filter-reset", "browse-filter-panel"]
+    ].forEach(function (pair) {
+      var btn = document.getElementById(pair[0]);
+      var panel = document.getElementById(pair[1]);
+      if (!btn || !panel) {
+        return;
+      }
+      var top = panel.querySelector(".filter-panel-top");
+      var bottom = panel.querySelector(".filter-panel-bottom");
+      if (!top || !bottom) {
+        return;
+      }
+      if (compact) {
+        var toggle = top.querySelector(".view-toggle");
+        if (btn.parentElement !== top) {
+          top.insertBefore(btn, toggle || null);
+        }
+        btn.classList.add("filter-reset-top");
+      } else {
+        if (btn.parentElement !== bottom) {
+          bottom.appendChild(btn);
+        }
+        btn.classList.remove("filter-reset-top");
+      }
+    });
+  }
+
   // ---- 초기화: 결과 내 재검색 입력·설정 복원 ----
   function initP0Features() {
     initReadableSettings();
+    syncFilterResetPlacement();
     if (refineSearchInput) {
       refineSearchInput.addEventListener("input", function () {
         state.refineQuery = refineSearchInput.value || "";
@@ -16742,6 +18099,7 @@
   // ---------- 1) 가는 날(이 기기에만 저장) ----------
   var VISIT_PLANS_KEY = "guide-visit-plans-v1";
   var REMINDER_SETTINGS_KEY = "guide-reminder-settings-v1";
+  var REMINDER_EVENT_KEY = "guide-reminder-event-v1";
   var visitPlansMemory = null;
 
   function readVisitPlans() {
@@ -17066,6 +18424,10 @@
       }
       if (!(item.at > nowMs - 60000)) {
         // 이미 지난 시각이면 만들지 않습니다(1분 여유).
+        return;
+      }
+      // 2026-12-19 A: 행사별 알림 설정으로 거른 뒤 100개 제한을 적용합니다.
+      if (typeof src.allowItem === "function" && !src.allowItem(item)) {
         return;
       }
       seenIds[item.id] = true;
@@ -17502,6 +18864,254 @@
     } catch (err) {
       // 저장에 실패해도 화면은 그대로 동작합니다.
     }
+  }
+
+  // ---------- 2026-12-19 A: 찜한 대상별 알림 선택(이 기기에만 저장) ----------
+  // guide-reminder-event-v1 = { "행사id": {openEve, openSoon, showEve, showDay}, "g:안내id": {...} }
+  function normalizeEventReminderEntry(entry) {
+    return {
+      openEve: !!(entry && entry.openEve === true),
+      openSoon: !!(entry && entry.openSoon === true),
+      showEve: !!(entry && entry.showEve === true),
+      showDay: !!(entry && entry.showDay === true)
+    };
+  }
+
+  function readReminderEventMap() {
+    var map = {};
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(REMINDER_EVENT_KEY) : null;
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          Object.keys(parsed).forEach(function (key) {
+            if (parsed[key] && typeof parsed[key] === "object") {
+              map[key] = normalizeEventReminderEntry(parsed[key]);
+            }
+          });
+        }
+      }
+    } catch (err) {
+      map = {};
+    }
+    return map;
+  }
+
+  function writeReminderEventMap(map) {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(REMINDER_EVENT_KEY, JSON.stringify(map || {}));
+      }
+    } catch (err) {
+      // 저장 실패는 무시합니다.
+    }
+  }
+
+  function reminderSettingKey(kind, id) {
+    var text = id === null || id === undefined ? "" : String(id);
+    if (kind === "guide") {
+      return text ? "g:" + text : "";
+    }
+    if (!text) {
+      return "";
+    }
+    return typeof canonicalSavedEventId === "function" ? canonicalSavedEventId(text) : text;
+  }
+
+  function readTargetReminderSetting(kind, id) {
+    var key = reminderSettingKey(kind, id);
+    if (!key) {
+      return null;
+    }
+    var map = readReminderEventMap();
+    return map[key] ? normalizeEventReminderEntry(map[key]) : null;
+  }
+
+  function writeTargetReminderSetting(kind, id, values) {
+    var key = reminderSettingKey(kind, id);
+    if (!key) {
+      return;
+    }
+    var map = readReminderEventMap();
+    map[key] = normalizeEventReminderEntry(values);
+    writeReminderEventMap(map);
+  }
+
+  function deleteTargetReminderSetting(kind, id) {
+    var key = reminderSettingKey(kind, id);
+    if (!key) {
+      return;
+    }
+    var map = readReminderEventMap();
+    if (Object.prototype.hasOwnProperty.call(map, key)) {
+      delete map[key];
+      writeReminderEventMap(map);
+    }
+  }
+
+  // 찜이 풀린 대상의 행사별 알림 값은 남기지 않습니다.
+  function pruneReminderEventSettings() {
+    var map = readReminderEventMap();
+    var keep = {};
+    if (typeof favoriteIds === "function") {
+      favoriteIds().forEach(function (id) {
+        keep[reminderSettingKey("event", id)] = true;
+      });
+    }
+    if (typeof favoriteGuideIds === "function") {
+      favoriteGuideIds().forEach(function (id) {
+        keep[reminderSettingKey("guide", id)] = true;
+      });
+    }
+    var changed = false;
+    Object.keys(map).forEach(function (key) {
+      if (!keep[key]) {
+        delete map[key];
+        changed = true;
+      }
+    });
+    if (changed) {
+      writeReminderEventMap(map);
+    }
+  }
+
+  function reminderOptionKeyForKind(kind) {
+    if (kind === "open-eve") {
+      return "openEve";
+    }
+    if (kind === "open-2h" || kind === "open-10m") {
+      return "openSoon";
+    }
+    if (kind === "show-eve") {
+      return "showEve";
+    }
+    if (kind === "show-day") {
+      return "showDay";
+    }
+    return "";
+  }
+
+  function reminderTargetKeyForPlanItem(item) {
+    if (!item) {
+      return "";
+    }
+    if (item.eventId) {
+      return reminderSettingKey("event", item.eventId);
+    }
+    var match = /^[^:]+:g:(.+):\d{4}-\d{2}-\d{2}(?::|$)/.exec(String(item.id || ""));
+    return match ? "g:" + match[1] : "";
+  }
+
+  function isReminderItemAllowed(item, settings, eventMap) {
+    if (item.kind === "new-info") {
+      return settings.newInfo === true;
+    }
+    var optionKey = reminderOptionKeyForKind(item.kind);
+    if (!optionKey) {
+      return true;
+    }
+    var targetKey = reminderTargetKeyForPlanItem(item);
+    var perTarget = targetKey ? eventMap[targetKey] : null;
+    if (perTarget) {
+      return perTarget[optionKey] === true;
+    }
+    return settings[optionKey] === true;
+  }
+
+  // 찜한 대상에 정해 둔 알림 값(행사별 값이 있으면 그것, 없으면 전체 설정이 켜져 있을 때 전체 값).
+  function configuredReminderValues(kind, id) {
+    var per = readTargetReminderSetting(kind, id);
+    if (per) {
+      return per;
+    }
+    var settings = readReminderSettings();
+    if (settings.enabled) {
+      return normalizeEventReminderEntry(settings);
+    }
+    return null;
+  }
+
+  // 실제로 울릴 수 있는 칸(선택 항목)만 셉니다. 예: 예매 날짜가 없는 행사의 예매 칸은 세지 않습니다.
+  function reminderRingableOptions(kind, id, record) {
+    var result = { openEve: false, openSoon: false, showEve: false, showDay: false };
+    if (!record) {
+      return result;
+    }
+    var plan = buildPickerPlan(kind, id, record);
+    var groups = pickerPlanGroups(plan);
+    result.openEve = groups.openEve.length > 0;
+    result.openSoon = groups.openSoon.length > 0;
+    if (kind === "event") {
+      result.showEve = groups.showEve.length > 0;
+      result.showDay = groups.showDay.length > 0;
+      var multiDay =
+        isIsoDate(record.startDate) && isIsoDate(record.endDate) && record.endDate > record.startDate;
+      if (multiDay && !visitPlanFor(record) && (!result.showEve || !result.showDay)) {
+        var options =
+          typeof window.guideEventVisitDateOptions === "function"
+            ? window.guideEventVisitDateOptions(
+                record,
+                typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : ""
+              )
+            : [];
+        var basePlans = readVisitPlans();
+        options.forEach(function (iso) {
+          if (result.showEve && result.showDay) {
+            return;
+          }
+          var trial = {};
+          Object.keys(basePlans).forEach(function (key) {
+            trial[key] = basePlans[key];
+          });
+          var info = visitTimeOptions(record, iso);
+          var time = info && info.times && info.times.length === 1 ? info.times[0] : "";
+          trial[record.id] = { date: iso, time: time, manual: false };
+          var trialPlan = guideBuildReminderPlan(
+            {
+              events: [record],
+              guides: [],
+              favoriteEventIds: [reminderSettingKey("event", id)],
+              favoriteGuideIds: [],
+              visitPlans: trial,
+              newChanges: [],
+              t: tr
+            },
+            new Date()
+          );
+          var trialGroups = pickerPlanGroups(trialPlan);
+          if (trialGroups.showEve.length) {
+            result.showEve = true;
+          }
+          if (trialGroups.showDay.length) {
+            result.showDay = true;
+          }
+        });
+      }
+    }
+    return result;
+  }
+
+  function reminderCountForTarget(kind, id) {
+    var values = configuredReminderValues(kind, id);
+    if (!values) {
+      return 0;
+    }
+    var record =
+      kind === "guide"
+        ? typeof findGuideRecord === "function"
+          ? findGuideRecord(id)
+          : null
+        : typeof findSavedEventRecord === "function"
+        ? findSavedEventRecord(id)
+        : null;
+    var ringable = reminderRingableOptions(kind, id, record);
+    var count = 0;
+    ["openEve", "openSoon", "showEve", "showDay"].forEach(function (key) {
+      if (values[key] && ringable[key]) {
+        count += 1;
+      }
+    });
+    return count;
   }
 
   function remindersBridge() {
@@ -17965,6 +19575,7 @@
           guideBodies.push(g.body || g);
         }
       });
+      var eventReminderMap = readReminderEventMap();
       plan = guideBuildReminderPlan(
         {
           events: events,
@@ -17973,14 +19584,15 @@
           favoriteGuideIds: favoriteGuideIds(),
           visitPlans: readVisitPlans(),
           newChanges: [],
-          t: tr
+          t: tr,
+          // 2026-12-19 A: 행사별 값이 있으면 그 값을, 없으면 전체 설정을 씁니다.
+          // 100개 제한은 이 거르기를 거친 뒤에 적용됩니다(guideBuildReminderPlan 안 push).
+          allowItem: function (item) {
+            return isReminderItemAllowed(item, settings, eventReminderMap);
+          }
         },
         new Date()
       );
-      var allowed = allowedKindsForSettings(settings);
-      plan = plan.filter(function (item) {
-        return allowed[item.kind];
-      });
     }
     reminderPlanCache = plan;
     // 앱에 목록을 넘깁니다(앱이 아니면 bridge 가 없어 아무 일도 하지 않습니다).
@@ -18020,6 +19632,931 @@
     if (state.view === "saved" && typeof renderSavedView === "function") {
       renderSavedView();
     }
+  }
+
+  // ---------- 2026-12-19 A: 별을 누르면 알림 시점 고르기(휴대폰 앱에서만) ----------
+  var ALERT_PICKER_BACKDROP_ID = "alert-pick-backdrop";
+  var alertPickerState = null;
+
+  function reminderInstantParts(item) {
+    var ms = item && item.atIso ? Date.parse(item.atIso) : (item && item.at ? Number(item.at) : NaN);
+    if (!isFinite(ms)) {
+      return { iso: "", minutes: 0, clock: "" };
+    }
+    var iso = typeof window.guideKstIsoFromInstant === "function" ? window.guideKstIsoFromInstant(ms) : "";
+    var clock = typeof window.guideKstClockFromInstant === "function" ? window.guideKstClockFromInstant(ms) : "";
+    if (!iso || !clock) {
+      var parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Seoul",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date(ms));
+      var map = {};
+      parts.forEach(function (p) {
+        map[p.type] = p.value;
+      });
+      iso = map.year + "-" + map.month + "-" + map.day;
+      clock = (map.hour === "24" ? "00" : map.hour) + ":" + map.minute;
+    }
+    return { iso: iso, minutes: clockToMinutes(clock), clock: clock };
+  }
+
+  function formatPickerFriendlyTime(minutes, style) {
+    var mm = Math.max(0, Math.min(23 * 60 + 59, Math.round(Number(minutes) || 0)));
+    if (style === "clock") {
+      return minutesToClock(mm);
+    }
+    var hour = Math.floor(mm / 60);
+    var minute = mm % 60;
+    var lang = currentLanguageCode();
+    var h12 = hour % 12 === 0 ? 12 : hour % 12;
+    if (lang === "en") {
+      var ap = hour < 12 ? "AM" : "PM";
+      return minute ? h12 + ":" + twoDigit(minute) + " " + ap : h12 + " " + ap;
+    }
+    if (lang === "ja") {
+      var jaAp = style === "evening" ? "午後" : (hour < 12 ? "午前" : "午後");
+      return jaAp + h12 + "時" + (minute ? minute + "分" : "");
+    }
+    if (lang === "zh") {
+      var zhAp = style === "evening" ? "晚上" : (hour < 12 ? "上午" : "下午");
+      return zhAp + h12 + "点" + (minute ? minute + "分" : "");
+    }
+    if (style === "evening") {
+      if (hour >= 18) {
+        return "저녁 " + (hour - 12) + "시" + (minute ? " " + minute + "분" : "");
+      }
+      if (hour < 12) {
+        return "오전 " + hour + "시" + (minute ? " " + minute + "분" : "");
+      }
+      return "오후 " + (hour - 12) + "시" + (minute ? " " + minute + "분" : "");
+    }
+    if (style === "morning") {
+      if (hour < 8) {
+        return "아침 " + hour + "시" + (minute ? " " + minute + "분" : "");
+      }
+      return hour + "시" + (minute ? " " + minute + "분" : "");
+    }
+    return minutesToClock(mm);
+  }
+
+  function pickerPlanGroups(plan) {
+    var out = { openEve: [], openSoon: [], showEve: [], showDay: [] };
+    (Array.isArray(plan) ? plan : []).forEach(function (item) {
+      if (!item) {
+        return;
+      }
+      if (item.kind === "open-eve") {
+        out.openEve.push(item);
+      } else if (item.kind === "open-2h" || item.kind === "open-10m") {
+        out.openSoon.push(item);
+      } else if (item.kind === "show-eve") {
+        out.showEve.push(item);
+      } else if (item.kind === "show-day") {
+        out.showDay.push(item);
+      }
+    });
+    ["openEve", "openSoon", "showEve", "showDay"].forEach(function (key) {
+      out[key].sort(function (a, b) {
+        return Number(a.at || 0) - Number(b.at || 0);
+      });
+    });
+    return out;
+  }
+
+  function buildPickerPlan(kind, id, record) {
+    var input = {
+      events: [],
+      guides: [],
+      favoriteEventIds: [],
+      favoriteGuideIds: [],
+      visitPlans: readVisitPlans(),
+      newChanges: [],
+      t: tr
+    };
+    if (kind === "guide") {
+      input.guides = [record];
+      input.favoriteGuideIds = [String(id)];
+    } else {
+      input.events = [record];
+      input.favoriteEventIds = [reminderSettingKey("event", id)];
+    }
+    return guideBuildReminderPlan(input, new Date());
+  }
+
+  function eventOpenRows(event) {
+    var rows = [];
+    try {
+      if (event && typeof window.guideScheduleCollectionItems === "function") {
+        rows = window.guideScheduleCollectionItems(event) || [];
+      }
+    } catch (err) {
+      rows = [];
+    }
+    return rows.filter(function (row) {
+      return row && row.kind === "open" && isIsoDate(row.iso);
+    });
+  }
+
+  // 2026-12-19 수정 1: 예매 상태가 이미 예매 가능·판매 중·매진·마감이거나 공연이 이미 시작했으면
+  // '예매 시작 날짜 확인 못함' 칸을 보여 주지 않습니다.
+  function eventBookingStateExplicit(event) {
+    if (!event) {
+      return false;
+    }
+    var texts = [];
+    if (event.statusLabel) {
+      texts.push(String(event.statusLabel));
+    }
+    (Array.isArray(event.schedule) ? event.schedule : []).forEach(function (row) {
+      if (!row) {
+        return;
+      }
+      var label = String(row.label || "");
+      if (/예매|판매|티켓|접수|신청|상태/.test(label)) {
+        texts.push(String(row.value || ""));
+      }
+    });
+    var combined = texts.join(" ");
+    if (
+      /예매\s*가능|판매\s*중|판매중|매진|예매\s*마감|판매\s*마감|예매\s*종료|판매\s*종료|접수\s*중|접수\s*마감|신청\s*가능|신청\s*마감|모집\s*중|모집\s*마감/.test(
+        combined
+      )
+    ) {
+      return true;
+    }
+    if (typeof window.guideBookingStatusInfo === "function") {
+      try {
+        var info = window.guideBookingStatusInfo(event, new Date());
+        if (
+          info &&
+          (info.kind === "open" ||
+            info.kind === "closing_soon" ||
+            info.kind === "closed" ||
+            info.kind === "today")
+        ) {
+          return true;
+        }
+      } catch (err) {
+        // 판정 실패는 아래 날짜 판정으로 이어 갑니다.
+      }
+    }
+    return false;
+  }
+
+  function eventStartedForPicker(event, nowDate) {
+    if (!event || !isIsoDate(event.startDate)) {
+      return false;
+    }
+    var now = nowDate instanceof Date ? nowDate : new Date();
+    var todayIso =
+      typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : kstIsoFromDateLocal(now);
+    if (event.startDate < todayIso) {
+      return true;
+    }
+    if (event.startDate > todayIso) {
+      return false;
+    }
+    // 오늘 공연: 확인된 가장 이른 공연 시각이 지났으면 이미 시작한 것으로 봅니다.
+    var info = visitTimeOptions(event, todayIso);
+    var times = info && Array.isArray(info.times) ? info.times.slice().sort() : [];
+    if (!times.length) {
+      return true;
+    }
+    var clock =
+      typeof window.guideKstClockFromInstant === "function"
+        ? window.guideKstClockFromInstant(now.getTime())
+        : "";
+    if (!/^\d{2}:\d{2}$/.test(clock)) {
+      return true;
+    }
+    return clockToMinutes(times[0]) <= clockToMinutes(clock);
+  }
+
+  function pickerAvailability(st) {
+    var plan = buildPickerPlan(st.kind, st.id, st.record);
+    var items = pickerPlanGroups(plan);
+    var avail = {
+      items: items,
+      noOpenDate: false,
+      noOpenDateBlocked: false,
+      hasOpenEve: items.openEve.length > 0,
+      hasOpenSoon: items.openSoon.length > 0,
+      hasShowEve: false,
+      hasShowDay: false,
+      multiDay: false,
+      needsDay: false,
+      visitSelect: false,
+      visitOptions: [],
+      hasChoice: false
+    };
+    if (st.kind === "guide") {
+      avail.hasChoice = avail.hasOpenEve || avail.hasOpenSoon;
+      return avail;
+    }
+    var event = st.record;
+    var noOpenRows = eventOpenRows(event).length === 0;
+    var blocked = eventBookingStateExplicit(event) || eventStartedForPicker(event, new Date());
+    avail.noOpenDate = noOpenRows && !blocked;
+    avail.noOpenDateBlocked = noOpenRows && blocked;
+    avail.multiDay =
+      isIsoDate(event.startDate) && isIsoDate(event.endDate) && event.endDate > event.startDate;
+    if (avail.multiDay) {
+      avail.visitOptions =
+        typeof window.guideEventVisitDateOptions === "function"
+          ? window.guideEventVisitDateOptions(
+              event,
+              typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : ""
+            )
+          : [];
+      avail.visitSelect = avail.visitOptions.length > 0;
+      avail.needsDay = avail.visitSelect && !visitPlanFor(event);
+      if (avail.needsDay) {
+        avail.hasShowEve = true;
+        avail.hasShowDay = true;
+      } else {
+        avail.hasShowEve = items.showEve.length > 0;
+        avail.hasShowDay = items.showDay.length > 0;
+      }
+    } else {
+      avail.hasShowEve = items.showEve.length > 0;
+      avail.hasShowDay = items.showDay.length > 0;
+    }
+    avail.hasChoice = !!(
+      avail.visitSelect ||
+      avail.noOpenDate ||
+      avail.hasOpenEve ||
+      avail.hasOpenSoon ||
+      avail.hasShowEve ||
+      avail.hasShowDay
+    );
+    return avail;
+  }
+
+  function initialPickerDraft(kind, id) {
+    var saved = readTargetReminderSetting(kind, id);
+    var settings = readReminderSettings();
+    if (saved) {
+      return {
+        openEve: saved.openEve,
+        openSoon: saved.openSoon,
+        showEve: saved.showEve,
+        showDay: saved.showDay,
+        newInfo: settings.newInfo === true
+      };
+    }
+    if (settings.enabled) {
+      return {
+        openEve: settings.openEve === true,
+        openSoon: settings.openSoon === true,
+        showEve: settings.showEve === true,
+        showDay: settings.showDay === true,
+        newInfo: settings.newInfo === true
+      };
+    }
+    return { openEve: true, openSoon: true, showEve: true, showDay: true, newInfo: true };
+  }
+
+  function pickerOpenEveText(item) {
+    var p = reminderInstantParts(item);
+    return tr("alertPickOpenEve", {
+      value: formatReminderDay(p.iso) + " " + formatPickerFriendlyTime(p.minutes, "evening")
+    });
+  }
+
+  function pickerOpenSoonText(items) {
+    var list = (items || []).map(function (item) {
+      return { kind: item.kind, part: reminderInstantParts(item) };
+    });
+    if (!list.length) {
+      return "";
+    }
+    var has2h = list.some(function (x) {
+      return x.kind === "open-2h";
+    });
+    var has10m = list.some(function (x) {
+      return x.kind === "open-10m";
+    });
+    if (has2h && has10m) {
+      var sameDay = list.every(function (x) {
+        return x.part.iso === list[0].part.iso;
+      });
+      var value;
+      if (sameDay) {
+        value =
+          formatReminderDay(list[0].part.iso) +
+          " " +
+          list
+            .map(function (x) {
+              return minutesToClock(x.part.minutes);
+            })
+            .join(", ");
+      } else {
+        value = list
+          .map(function (x) {
+            return formatReminderDay(x.part.iso) + " " + minutesToClock(x.part.minutes);
+          })
+          .join(", ");
+      }
+      return tr("alertPickOpenSoonBoth", { value: value });
+    }
+    var one = list[0];
+    var key = one.kind === "open-2h" ? "alertPickOpen2h" : "alertPickOpen10m";
+    return tr(key, {
+      value: formatReminderDay(one.part.iso) + " " + minutesToClock(one.part.minutes)
+    });
+  }
+
+  function pickerShowEveText(item) {
+    var p = reminderInstantParts(item);
+    return tr("alertPickShowEve", { value: formatPickerFriendlyTime(p.minutes, "evening") });
+  }
+
+  function pickerShowDayText(item) {
+    var p = reminderInstantParts(item);
+    return tr("alertPickShowDay", { value: formatPickerFriendlyTime(p.minutes, "morning") });
+  }
+
+  function buildAlertPickRow(key, checked, text, disabled, onChange) {
+    var label = document.createElement("label");
+    label.className = "alert-pick-row" + (disabled ? " is-disabled" : "");
+    var input = document.createElement("input");
+    input.type = "checkbox";
+    input.className = "alert-pick-check";
+    input.id = "alert-pick-opt-" + key;
+    input.checked = !!checked;
+    if (disabled) {
+      input.disabled = true;
+    }
+    input.addEventListener("change", function () {
+      if (onChange) {
+        onChange(input.checked);
+      }
+    });
+    label.appendChild(input);
+    label.appendChild(buildTextElement("span", "alert-pick-row-text", text));
+    return label;
+  }
+
+  function applyAlertPickerViewport() {
+    var sheet = document.getElementById("alert-pick-sheet");
+    if (!sheet) {
+      return;
+    }
+    var h = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+    if (h > 0) {
+      // 글씨 크기 설정은 body에 zoom을 적용합니다. 그 배율을 나눠 화면 밖으로 넘치지 않게 합니다.
+      var zoom = 1;
+      try {
+        var z = parseFloat(getComputedStyle(document.body).zoom);
+        if (isFinite(z) && z > 0) {
+          zoom = z;
+        }
+      } catch (err) {
+        zoom = 1;
+      }
+      sheet.style.maxHeight = Math.max(180, Math.round(Math.min((h / zoom) * 0.86, 720))) + "px";
+    }
+  }
+
+  function renderAlertPicker(focusSelector) {
+    var st = alertPickerState;
+    if (!st) {
+      return;
+    }
+    var oldBackdrop = document.getElementById(ALERT_PICKER_BACKDROP_ID);
+    var oldScroll = 0;
+    if (oldBackdrop) {
+      var oldBody = oldBackdrop.querySelector(".alert-pick-body");
+      oldScroll = oldBody ? oldBody.scrollTop : 0;
+      oldBackdrop.parentNode.removeChild(oldBackdrop);
+    }
+    var avail = pickerAvailability(st);
+    st.avail = avail;
+    var items = avail.items;
+
+    var backdrop = document.createElement("div");
+    backdrop.className = "alert-pick-backdrop";
+    backdrop.id = ALERT_PICKER_BACKDROP_ID;
+    var sheet = document.createElement("div");
+    sheet.className = "alert-pick-sheet";
+    sheet.id = "alert-pick-sheet";
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-labelledby", "alert-pick-title");
+    sheet.tabIndex = -1;
+
+    var head = document.createElement("div");
+    head.className = "alert-pick-head";
+    var titles = document.createElement("div");
+    titles.className = "alert-pick-titles";
+    var title = document.createElement("h2");
+    title.className = "alert-pick-title";
+    title.id = "alert-pick-title";
+    title.textContent = tr("alertPickTitle");
+    titles.appendChild(title);
+    var nameText =
+      st.kind === "guide"
+        ? (typeof guideFavoriteFullName === "function" ? guideFavoriteFullName(st.record) : (st.record && st.record.id) || "")
+        : reminderEventTitle(st.record);
+    var nameEl = document.createElement("p");
+    nameEl.className = "alert-pick-name";
+    nameEl.textContent = nameText;
+    titles.appendChild(nameEl);
+    head.appendChild(titles);
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "alert-pick-close";
+    closeBtn.setAttribute("aria-label", tr("alertPickClose"));
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", function () {
+      closeAlertPicker();
+    });
+    head.appendChild(closeBtn);
+    sheet.appendChild(head);
+
+    var body = document.createElement("div");
+    body.className = "alert-pick-body";
+
+    // 여러 날 공연: 가는 날 고르기
+    if (st.kind === "event" && avail.multiDay && avail.visitOptions.length) {
+      var dayRow = document.createElement("label");
+      dayRow.className = "alert-pick-visit";
+      dayRow.appendChild(buildTextElement("span", "alert-pick-visit-label", tr("visitDayLabel")));
+      var select = document.createElement("select");
+      select.className = "alert-pick-visit-select";
+      select.setAttribute("aria-label", tr("visitDayLabel"));
+      var blank = document.createElement("option");
+      blank.value = "";
+      blank.textContent = tr("visitDayPlaceholder");
+      select.appendChild(blank);
+      avail.visitOptions.forEach(function (iso) {
+        var opt = document.createElement("option");
+        opt.value = iso;
+        opt.textContent = formatReminderDay(iso);
+        select.appendChild(opt);
+      });
+      var currentVisit = visitPlanFor(st.record);
+      if (currentVisit && currentVisit.date) {
+        select.value = currentVisit.date;
+      }
+      select.addEventListener("change", function () {
+        var info = visitTimeOptions(st.record, select.value);
+        var chosenTime = info.times && info.times.length === 1 ? info.times[0] : "";
+        setVisitPlan(st.record.id, select.value, chosenTime);
+        renderAlertPicker(".alert-pick-visit-select");
+      });
+      dayRow.appendChild(select);
+      body.appendChild(dayRow);
+    }
+
+    // 예매·신청 시작 알림 칸
+    if (st.kind === "guide" || !avail.noOpenDate) {
+      if (avail.hasOpenEve) {
+        body.appendChild(
+          buildAlertPickRow("openEve", st.draft.openEve, pickerOpenEveText(items.openEve[0]), false, function (checked) {
+            st.draft.openEve = checked;
+          })
+        );
+      }
+      if (avail.hasOpenSoon) {
+        body.appendChild(
+          buildAlertPickRow("openSoon", st.draft.openSoon, pickerOpenSoonText(items.openSoon), false, function (checked) {
+            st.draft.openSoon = checked;
+          })
+        );
+      }
+    } else if (st.kind === "event") {
+      // 예매 시작 날짜가 없는 행사: 체크 칸 하나(openEve·openSoon 함께 저장)
+      var noDateChecked = !!(st.draft.openEve || st.draft.openSoon);
+      body.appendChild(
+        buildAlertPickRow("noOpenDate", noDateChecked, tr("alertPickNoOpenDate"), false, function (checked) {
+          st.draft.openEve = checked;
+          st.draft.openSoon = checked;
+        })
+      );
+    }
+
+    // 공연 전날·당일 알림 칸
+    if (st.kind === "event") {
+      if (avail.multiDay && avail.needsDay) {
+        body.appendChild(
+          buildAlertPickRow(
+            "showEve",
+            st.draft.showEve,
+            tr("alertPickShowEveNeedsDay"),
+            true,
+            null
+          )
+        );
+        body.appendChild(
+          buildAlertPickRow(
+            "showDay",
+            st.draft.showDay,
+            tr("alertPickShowDayNeedsDay"),
+            true,
+            null
+          )
+        );
+      } else {
+        if (avail.hasShowEve) {
+          body.appendChild(
+            buildAlertPickRow("showEve", st.draft.showEve, pickerShowEveText(items.showEve[0]), false, function (checked) {
+              st.draft.showEve = checked;
+            })
+          );
+        }
+        if (avail.hasShowDay) {
+          body.appendChild(
+            buildAlertPickRow("showDay", st.draft.showDay, pickerShowDayText(items.showDay[0]), false, function (checked) {
+              st.draft.showDay = checked;
+            })
+          );
+        }
+      }
+    }
+
+    // 맨 아래 작은 전체 설정(newInfo)
+    var newInfoLabel = document.createElement("label");
+    newInfoLabel.className = "alert-pick-newinfo";
+    var newInfoInput = document.createElement("input");
+    newInfoInput.type = "checkbox";
+    newInfoInput.className = "alert-pick-check";
+    newInfoInput.id = "alert-pick-opt-newInfo";
+    newInfoInput.checked = !!st.draft.newInfo;
+    newInfoInput.addEventListener("change", function () {
+      st.draft.newInfo = newInfoInput.checked;
+    });
+    newInfoLabel.appendChild(newInfoInput);
+    newInfoLabel.appendChild(buildTextElement("span", "alert-pick-newinfo-text", tr("alertPickNewInfo")));
+    body.appendChild(newInfoLabel);
+
+    sheet.appendChild(body);
+
+    var status = document.createElement("p");
+    status.className = "alert-pick-status";
+    status.id = "alert-pick-status";
+    status.setAttribute("role", "alert");
+    if (st.messageKey) {
+      status.textContent = tr(st.messageKey);
+    } else {
+      status.hidden = true;
+    }
+    sheet.appendChild(status);
+
+    var actions = document.createElement("div");
+    actions.className = "alert-pick-actions";
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "alert-pick-btn alert-pick-btn-primary";
+    saveBtn.textContent = tr("alertPickSave");
+    saveBtn.addEventListener("click", function () {
+      saveAlertPicker(st, false);
+    });
+    var onlyBtn = document.createElement("button");
+    onlyBtn.type = "button";
+    onlyBtn.className = "alert-pick-btn alert-pick-btn-secondary";
+    onlyBtn.textContent = tr("alertPickSaveOnly");
+    onlyBtn.addEventListener("click", function () {
+      saveAlertPicker(st, true);
+    });
+    actions.appendChild(saveBtn);
+    actions.appendChild(onlyBtn);
+    sheet.appendChild(actions);
+
+    backdrop.appendChild(sheet);
+    backdrop.addEventListener("click", function (ev) {
+      if (ev.target === backdrop) {
+        closeAlertPicker();
+      }
+    });
+    document.body.appendChild(backdrop);
+    applyAlertPickerViewport();
+    var newBody = sheet.querySelector(".alert-pick-body");
+    if (newBody && oldScroll) {
+      newBody.scrollTop = oldScroll;
+    }
+    var focusEl = focusSelector
+      ? sheet.querySelector(focusSelector)
+      : sheet.querySelector(".alert-pick-row input:not([disabled])");
+    if (!focusEl) {
+      focusEl = closeBtn;
+    }
+    if (focusEl && typeof focusEl.focus === "function") {
+      try {
+        focusEl.focus({ preventScroll: true });
+      } catch (err) {
+        focusEl.focus();
+      }
+    }
+  }
+
+  function showAlertPickerMessage(st, key) {
+    if (!st || alertPickerState !== st) {
+      return;
+    }
+    st.messageKey = key;
+    var status = document.getElementById("alert-pick-status");
+    if (status) {
+      status.hidden = false;
+      status.textContent = tr(key);
+    }
+  }
+
+  function closeAlertPicker(options) {
+    var st = alertPickerState;
+    if (!st) {
+      return;
+    }
+    alertPickerState = null;
+    var backdrop = document.getElementById(ALERT_PICKER_BACKDROP_ID);
+    if (backdrop && backdrop.parentNode) {
+      backdrop.parentNode.removeChild(backdrop);
+    }
+    document.removeEventListener("keydown", st.onKeydown, true);
+    window.removeEventListener("popstate", st.onPopstate);
+    if (st.onResize) {
+      window.removeEventListener("resize", st.onResize);
+    }
+    if (st.fontObserver) {
+      try {
+        st.fontObserver.disconnect();
+      } catch (err) {
+        // 정리 실패는 무시합니다.
+      }
+    }
+    var trigger = st.trigger;
+    if (trigger && typeof trigger.focus === "function" && document.body.contains(trigger)) {
+      try {
+        trigger.focus({ preventScroll: true });
+      } catch (err) {
+        trigger.focus();
+      }
+    }
+    if (!(options && options.fromPop) && st.pushedHistory && window.history && typeof window.history.back === "function") {
+      try {
+        window.history.back();
+      } catch (err) {
+        // 뒤로 가기 실패는 무시합니다.
+      }
+    }
+  }
+
+  function saveAlertPicker(st, onlyFavorite) {
+    if (!st || alertPickerState !== st) {
+      return;
+    }
+    var avail = st.avail || pickerAvailability(st);
+    var values = { openEve: false, openSoon: false, showEve: false, showDay: false };
+    if (!onlyFavorite) {
+      if (st.kind === "guide") {
+        values.openEve = avail.hasOpenEve && st.draft.openEve === true;
+        values.openSoon = avail.hasOpenSoon && st.draft.openSoon === true;
+      } else {
+        if (avail.noOpenDate) {
+          values.openEve = st.draft.openEve === true || st.draft.openSoon === true;
+          values.openSoon = values.openEve;
+        } else if (avail.noOpenDateBlocked) {
+          // 보이지 않는 칸의 값은 참으로 저장하지 않습니다.
+          values.openEve = false;
+          values.openSoon = false;
+        } else {
+          values.openEve = avail.hasOpenEve && st.draft.openEve === true;
+          values.openSoon = avail.hasOpenSoon && st.draft.openSoon === true;
+        }
+        values.showEve = avail.hasShowEve && st.draft.showEve === true;
+        values.showDay = avail.hasShowDay && st.draft.showDay === true;
+      }
+    }
+    var settings = readReminderSettings();
+    function finishSave(enableMaster) {
+      if (enableMaster) {
+        var nextSettings = readReminderSettings();
+        // 전체 스위치를 켤 때도 전체 항목(openEve 등)은 그대로 둡니다(다른 찜 알림이 갑자기 켜지지 않게).
+        nextSettings.enabled = true;
+        nextSettings.newInfo = st.draft.newInfo === true;
+        writeReminderSettings(nextSettings);
+      } else if (settings.enabled) {
+        var cur = readReminderSettings();
+        cur.newInfo = st.draft.newInfo === true;
+        writeReminderSettings(cur);
+      }
+      writeTargetReminderSetting(st.kind, st.id, values);
+      if (typeof refreshReminderPlan === "function") {
+        refreshReminderPlan();
+      }
+      if (typeof syncReminderEditSlots === "function") {
+        syncReminderEditSlots();
+      }
+      closeAlertPicker();
+    }
+    if (!onlyFavorite && !settings.enabled) {
+      requestReminderPermission(function (state) {
+        if (state === "denied") {
+          // 허락이 거부되면 켜지 않고, 기존 거부 안내를 창 안에 보여 줍니다(찜은 유지).
+          var deniedSettings = readReminderSettings();
+          deniedSettings.enabled = false;
+          writeReminderSettings(deniedSettings);
+          showAlertPickerMessage(st, "reminderPermissionDenied");
+          return;
+        }
+        finishSave(true);
+      });
+      return;
+    }
+    finishSave(false);
+  }
+
+  function openAlertPicker(kind, record, trigger) {
+    if (!remindersAvailable() || !record || !record.id) {
+      return false;
+    }
+    var key = reminderSettingKey(kind, record.id);
+    if (!key) {
+      return false;
+    }
+    if (alertPickerState) {
+      closeAlertPicker({ fromPop: true });
+    }
+    var st = {
+      kind: kind,
+      id: record.id,
+      key: key,
+      record: record,
+      trigger: trigger || document.activeElement || null,
+      draft: initialPickerDraft(kind, record.id),
+      messageKey: "",
+      pushedHistory: false
+    };
+    // 고를 행사별 칸이 하나도 없고 전체 새 소식 칸만 남으면 창을 띄우지 않고 찜만 합니다.
+    var initialAvail = pickerAvailability(st);
+    if (!initialAvail.hasChoice) {
+      return false;
+    }
+    alertPickerState = st;
+    st.onPopstate = function () {
+      if (alertPickerState === st) {
+        closeAlertPicker({ fromPop: true });
+      }
+    };
+    st.onKeydown = function (ev) {
+      if (!alertPickerState || alertPickerState !== st) {
+        return;
+      }
+      if (ev.key === "Escape" || ev.key === "Esc") {
+        if (typeof ev.preventDefault === "function") {
+          ev.preventDefault();
+        }
+        closeAlertPicker();
+        return;
+      }
+      if (ev.key === "Tab") {
+        var sheet = document.getElementById("alert-pick-sheet");
+        if (!sheet) {
+          return;
+        }
+        var focusables = Array.prototype.filter.call(
+          sheet.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+          function (el) {
+            var rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          }
+        );
+        if (!focusables.length) {
+          return;
+        }
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    try {
+      if (window.history && typeof window.history.pushState === "function") {
+        window.history.pushState({ guideAlertPicker: true }, "");
+        st.pushedHistory = true;
+      }
+    } catch (err) {
+      st.pushedHistory = false;
+    }
+    st.onResize = function () {
+      applyAlertPickerViewport();
+    };
+    window.addEventListener("popstate", st.onPopstate);
+    window.addEventListener("resize", st.onResize);
+    if (typeof MutationObserver === "function") {
+      try {
+        st.fontObserver = new MutationObserver(function () {
+          applyAlertPickerViewport();
+        });
+        st.fontObserver.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-font-size"]
+        });
+      } catch (err) {
+        st.fontObserver = null;
+      }
+    }
+    document.addEventListener("keydown", st.onKeydown, true);
+    renderAlertPicker();
+    return true;
+  }
+
+  function openAlertPickerForEvent(event, trigger) {
+    if (!remindersAvailable()) {
+      return false;
+    }
+    return openAlertPicker("event", event, trigger);
+  }
+
+  function openAlertPickerForGuide(guide, trigger) {
+    if (!remindersAvailable()) {
+      return false;
+    }
+    return openAlertPicker("guide", guide, trigger);
+  }
+
+  function reminderEditButtonText(kind, id) {
+    var count = reminderCountForTarget(kind, id);
+    return tr("alertPickEdit") + (count > 0 ? " · " + tr("alertPickCount", { value: count }) : "");
+  }
+
+  function buildReminderEditButton(kind, record) {
+    if (!record || !record.id || !remindersAvailable()) {
+      return null;
+    }
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "reminder-edit-btn";
+    btn.setAttribute("data-reminder-edit-btn", kind);
+    btn.setAttribute("data-reminder-id", String(record.id));
+    var text = reminderEditButtonText(kind, record.id);
+    btn.textContent = text;
+    btn.setAttribute("aria-label", text);
+    btn.addEventListener("click", function (ev) {
+      if (ev && typeof ev.preventDefault === "function") {
+        ev.preventDefault();
+      }
+      if (ev && typeof ev.stopPropagation === "function") {
+        ev.stopPropagation();
+      }
+      openAlertPicker(kind, record, btn);
+    });
+    return btn;
+  }
+
+  function reminderPickerHasChoice(kind, record) {
+    if (!record || !record.id) {
+      return false;
+    }
+    var st = { kind: kind, id: record.id, record: record };
+    return !!pickerAvailability(st).hasChoice;
+  }
+
+  function fillReminderEditSlot(slot, kind, record) {
+    if (!slot) {
+      return;
+    }
+    slot.innerHTML = "";
+    if (!record || !remindersAvailable()) {
+      return;
+    }
+    var id = record.id;
+    var fav = kind === "guide" ? (typeof isFavoriteGuide === "function" && isFavoriteGuide(id)) : (typeof isFavoriteEvent === "function" && isFavoriteEvent(id));
+    if (!fav) {
+      return;
+    }
+    if (!reminderPickerHasChoice(kind, record)) {
+      return;
+    }
+    var btn = buildReminderEditButton(kind, record);
+    if (btn) {
+      slot.appendChild(btn);
+    }
+  }
+
+  function buildReminderEditSlot(kind, record) {
+    var slot = document.createElement("span");
+    slot.className = "reminder-edit-slot";
+    slot.setAttribute("data-reminder-edit-slot", kind);
+    slot.setAttribute("data-reminder-edit-id", String(record && record.id ? record.id : ""));
+    fillReminderEditSlot(slot, kind, record);
+    return slot;
+  }
+
+  function syncReminderEditSlots() {
+    var slots = document.querySelectorAll("[data-reminder-edit-slot]");
+    Array.prototype.forEach.call(slots, function (slot) {
+      var kind = slot.getAttribute("data-reminder-edit-slot");
+      var id = slot.getAttribute("data-reminder-edit-id");
+      var record = kind === "guide" ? (typeof findGuideRecord === "function" ? findGuideRecord(id) : null) : (typeof findSavedEventRecord === "function" ? findSavedEventRecord(id) : null);
+      fillReminderEditSlot(slot, kind, record);
+    });
   }
 
   // ---------- 5) 상세 화면의 '가는 날' 줄 ----------
@@ -18625,6 +21162,13 @@
   window.guideRequestCalendarPermission = requestCalendarPermission;
   window.guideCalendarEntryPayload = calendarEntryPayload;
   window.guideSaveEventToCalendar = saveEventToCalendar;
+  // 2026-12-19 A: 찜할 때 알림 고르기 시험용 공개 함수
+  window.guideOpenAlertPickerForEvent = openAlertPickerForEvent;
+  window.guideOpenAlertPickerForGuide = openAlertPickerForGuide;
+  window.guideReadReminderEventMap = readReminderEventMap;
+  window.guideReadTargetReminderSetting = readTargetReminderSetting;
+  window.guideReminderCountForTarget = reminderCountForTarget;
+  window.guideCloseAlertPicker = closeAlertPicker;
 
   // ---- 찜·최근 본 공연·최근 검색어 ----
   var FAVORITE_EVENTS_KEY = "guide-favorite-events-v1";
@@ -18870,7 +21414,10 @@
       if (ev && typeof ev.stopPropagation === "function") {
         ev.stopPropagation();
       }
-      toggleFavoriteEvent(event.id);
+      var nextFav = toggleFavoriteEvent(event.id);
+      if (nextFav && typeof openAlertPickerForEvent === "function") {
+        openAlertPickerForEvent(event, btn);
+      }
     });
     return btn;
   }
@@ -18917,11 +21464,17 @@
     } else {
       list.splice(index, 1);
       nextFav = false;
+      if (typeof deleteTargetReminderSetting === "function") {
+        deleteTargetReminderSetting("event", canon);
+      }
     }
     saveFavoriteIds(list);
     updateFavoriteButtons(canon);
     if (typeof refreshReminderPlan === "function") {
       refreshReminderPlan();
+    }
+    if (typeof syncReminderEditSlots === "function") {
+      syncReminderEditSlots();
     }
     return nextFav;
   }
@@ -18932,9 +21485,15 @@
       return item !== canon;
     });
     saveFavoriteIds(list);
+    if (typeof deleteTargetReminderSetting === "function") {
+      deleteTargetReminderSetting("event", canon);
+    }
     updateFavoriteButtons(canon);
     if (typeof refreshReminderPlan === "function") {
       refreshReminderPlan();
+    }
+    if (typeof syncReminderEditSlots === "function") {
+      syncReminderEditSlots();
     }
   }
 
@@ -19046,7 +21605,10 @@
       if (ev && typeof ev.stopPropagation === "function") {
         ev.stopPropagation();
       }
-      toggleGuideFavorite(guide.id);
+      var nextFav = toggleGuideFavorite(guide.id);
+      if (nextFav && typeof openAlertPickerForGuide === "function") {
+        openAlertPickerForGuide(guide, btn);
+      }
     });
     return btn;
   }
@@ -19087,11 +21649,17 @@
     } else {
       list.splice(index, 1);
       nextFav = false;
+      if (typeof deleteTargetReminderSetting === "function") {
+        deleteTargetReminderSetting("guide", wanted);
+      }
     }
     saveFavoriteGuideIds(list);
     updateGuideFavoriteButtons(wanted);
     if (typeof refreshReminderPlan === "function") {
       refreshReminderPlan();
+    }
+    if (typeof syncReminderEditSlots === "function") {
+      syncReminderEditSlots();
     }
     if (state.view === "saved") {
       renderSavedView();
@@ -19108,9 +21676,15 @@
       return item !== wanted;
     });
     saveFavoriteGuideIds(list);
+    if (typeof deleteTargetReminderSetting === "function") {
+      deleteTargetReminderSetting("guide", wanted);
+    }
     updateGuideFavoriteButtons(wanted);
     if (typeof refreshReminderPlan === "function") {
       refreshReminderPlan();
+    }
+    if (typeof syncReminderEditSlots === "function") {
+      syncReminderEditSlots();
     }
   }
 
@@ -19561,10 +22135,28 @@
   function clearSavedGroup(groupKey) {
     if (groupKey === "favorites") {
       saveFavoriteIds([]);
+      if (typeof pruneReminderEventSettings === "function") {
+        pruneReminderEventSettings();
+      }
+      if (typeof refreshReminderPlan === "function") {
+        refreshReminderPlan();
+      }
       updateAllFavoriteButtons();
+      if (typeof syncReminderEditSlots === "function") {
+        syncReminderEditSlots();
+      }
     } else if (groupKey === "favorite-guides") {
       saveFavoriteGuideIds([]);
+      if (typeof pruneReminderEventSettings === "function") {
+        pruneReminderEventSettings();
+      }
+      if (typeof refreshReminderPlan === "function") {
+        refreshReminderPlan();
+      }
       updateAllGuideFavoriteButtons();
+      if (typeof syncReminderEditSlots === "function") {
+        syncReminderEditSlots();
+      }
     } else if (groupKey === "recent-events") {
       writeSavedStringList(RECENT_EVENTS_KEY, "recentEvents", []);
     } else if (groupKey === "searches") {
@@ -19693,7 +22285,20 @@
         }
         renderSavedView({ group: groupKey, index: currentIndex });
       });
-      li.appendChild(removeBtn);
+      // 2026-12-19 A: 앱에서만 찜한 행사의 알림을 다시 고릅니다.
+      var reminderEditBtn =
+        isFavorite && typeof buildReminderEditButton === "function"
+          ? buildReminderEditButton("event", event)
+          : null;
+      if (reminderEditBtn) {
+        var savedActions = document.createElement("div");
+        savedActions.className = "saved-item-actions";
+        savedActions.appendChild(reminderEditBtn);
+        savedActions.appendChild(removeBtn);
+        li.appendChild(savedActions);
+      } else {
+        li.appendChild(removeBtn);
+      }
       ul.appendChild(li);
     });
     section.appendChild(ul);
@@ -19972,6 +22577,19 @@
       main.className = "saved-item-main";
       main.appendChild(buildTextElement("p", "saved-item-title", titleText));
       main.appendChild(buildTextElement("p", "saved-item-meta", savedGuideMetaText(guide)));
+      // 2026-12-19 B: 내 목록의 찜한 안내에는 묶지 않고 상태 표시만 붙입니다.
+      if (typeof buildGuideRecruitBadge === "function") {
+        var savedStatus = document.createElement("p");
+        savedStatus.className = "saved-guide-status";
+        savedStatus.appendChild(buildGuideRecruitBadge(guide));
+        main.appendChild(savedStatus);
+      }
+      if (typeof buildReminderEditSlot === "function") {
+        var guideEditSlot = buildReminderEditSlot("guide", guide);
+        if (guideEditSlot.querySelector(".reminder-edit-btn")) {
+          main.appendChild(guideEditSlot);
+        }
+      }
       var guideUrl = savedGuidePrimaryUrl(guide);
       if (guideUrl) {
         var guideLink = buildSafeExternalLink(tr("guideView"), guideUrl, "saved-guide-link");
@@ -20101,10 +22719,13 @@
         if (state.view === "saved") {
           renderSavedView();
         }
-      } else if (key === VISIT_PLANS_KEY || key === REMINDER_SETTINGS_KEY) {
+      } else if (key === VISIT_PLANS_KEY || key === REMINDER_SETTINGS_KEY || key === REMINDER_EVENT_KEY) {
         visitPlansMemory = null;
         if (typeof refreshReminderPlan === "function") {
           refreshReminderPlan();
+        }
+        if (typeof syncReminderEditSlots === "function") {
+          syncReminderEditSlots();
         }
       }
     });
@@ -21066,6 +23687,17 @@
   initReminders(); // 2026-12-18 A: 휴대폰 앱 알림 목록 계산(window.EncoreBellReminders 가 있을 때만).
   initPrimaryMenus();
   initStageMenu();
+  // 2026-12-19: 창 너비가 바뀌면 상단 버튼의 실제 DOM 순서(Tab 순서)도 다시 맞춥니다.
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("resize", function () {
+      if (typeof syncTopbarOrder === "function") {
+        syncTopbarOrder();
+      }
+      if (typeof syncFilterResetPlacement === "function") {
+        syncFilterResetPlacement();
+      }
+    });
+  }
   // 최초 해시(직접 접속/새로고침)를 해석해 시작 화면을 정합니다. 해시가 없으면 홈입니다.
   (function initFromHash() {
     var recognized = applyHashToState(window.location.hash);
@@ -21283,18 +23915,25 @@
     }
     var out = text;
     // 2026년 12월 16일(수)
+    // 2026-12-19 수정 1: 월·일 값이 1~31(월 1~12)을 벗어나면 날짜로 바꾸지 않습니다.
     out = out.replace(
-      /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*\(([일월화수목금토])\))?/g,
+      /(?<![\d:])(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일(?!반|간|부|정|시)(?:\s*\(([일월화수목금토])\))?/g,
       function (m, y, mo, d, wd) {
+        if (Number(mo) < 1 || Number(mo) > 12 || Number(d) < 1 || Number(d) > 31) {
+          return m;
+        }
         return contentFormatDateParts(y, mo, d, wd || "", lang);
       }
     );
     // 12월 16일(수) (연도 생략)
     out = out.replace(
-      /(?<!\d)(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*\(([일월화수목금토])\))?/g,
+      /(?<![\d:])(\d{1,2})\s*월\s*(\d{1,2})\s*일(?!반|간|부|정|시)(?:\s*\(([일월화수목금토])\))?/g,
       function (m, mo, d, wd) {
         var mnum = Number(mo);
         var dnum = Number(d);
+        if (mnum < 1 || mnum > 12 || dnum < 1 || dnum > 31) {
+          return m;
+        }
         var weekday = wd ? contentWeekdayText(wd, lang) : "";
         if (lang === "en") {
           return contentMonthText(mnum, "en") + " " + dnum + (weekday ? " (" + weekday + ")" : "");
