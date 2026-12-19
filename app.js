@@ -2760,6 +2760,9 @@
     if (t === "기타·장르 미확인" || t === "unknown") {
       return "콘서트"; // 세부 장르를 모르는 명시 콘서트 → 콘서트 전체에서 찾습니다.
     }
+    if (t === "아동·가족") {
+      return t; // 2026-12-19: 아동·가족 대분류가 이 값을 읽습니다(빠지면 목록이 0건이 됨).
+    }
     return "";
   }
 
@@ -3725,6 +3728,8 @@
     // 2026-12-13: 날짜·지역 필터(홈과 분류 화면이 같은 조건을 공유), 목록/달력 전환.
     scheduleDate: "all",   // all | today | weekend | month
     scheduleRegion: "all", // all | 서울 | 경기 | ... | 해외 | unknown
+    // 2026-12-19: 연극 화면 전용 극장 필터. all(전체 극장) | small(소극장).
+    scheduleTheater: "all",
     scheduleView: "list",  // list | calendar
     calendarMonth: "",     // 비우면 오늘 기준 이번 달(YYYY-MM)
     // 2026-12-17 P0: 상황별 빠른 조건(오픈 예정/마감 임박)과 결과 내 재검색어.
@@ -3743,6 +3748,8 @@
     homeSort: "schedule",
     // 홈에서 한 번에 보여줄 행사 카드 수(‘더 보기’로 늘림). 잘림 방지용.
     homeLimit: 8,
+    // 2026-12-19: 분류 화면도 카드가 너무 많으면 끊어 그립니다(‘더 보기’로 늘림).
+    browseLimit: 24,
     // 2026-11-21: 대분류(공연 등) 화면의 상태 필터(기본=전체). statusFilterMatches 를 재사용합니다.
     // 탭을 바꾸면 초기화됩니다(아래 resetNavBrowseState 등).
     browseStatus: "all",
@@ -3777,6 +3784,8 @@
   var eventsArea = document.getElementById("events-area");
   var broadcastGuideArea = document.getElementById("broadcast-guide-area");
   var eventList = document.getElementById("event-list");
+  // 2026-12-19: 분류 목록의 '더 보기'(카드가 많을 때 끊어 그림).
+  var browseMoreBtn = document.getElementById("browse-more-btn");
   var eventSummaryArea = document.getElementById("event-summary-area");
   var emptyMessage = document.getElementById("empty-message");
   var expiredMessage = document.getElementById("expired-message");
@@ -3811,6 +3820,8 @@
   var emptyActions = document.getElementById("empty-actions");
   var browseDateFilter = document.getElementById("browse-date-filter");
   var browseRegionFilter = document.getElementById("browse-region-filter");
+  // 2026-12-19: 연극 전용 극장 필터(전체 극장/소극장).
+  var browseTheaterFilter = document.getElementById("browse-theater-filter");
   var browseViewToggle = document.getElementById("browse-view-toggle");
   var browseFilterReset = document.getElementById("browse-filter-reset");
   var browseCalendar = document.getElementById("browse-calendar");
@@ -4698,10 +4709,22 @@
     majorFilters.appendChild(wrapper);
     // 2026-12-13 디자인 적용: 하위 필터 패널이 없는 탭(뮤지컬·연극 등)은
     // 빈 사이드바를 화면에서 접고 본문이 전체 폭을 쓰게 합니다.
+    // 2026-12-19 사용자 요청: '기타 행사·방송'은 사이드바를 아예 쓰지 않으므로
+    // (PC·휴대폰 모두) 사이드바를 완전히 숨기고 빈 자리도 남기지 않습니다.
     var shell = document.getElementById("browse-shell");
+    var hideSidebar = isSidebarHiddenMajor(group.key);
     if (shell) {
-      shell.classList.toggle("sidebar-empty", !panel);
+      shell.classList.toggle("sidebar-empty", !panel || hideSidebar);
+      shell.classList.toggle("sidebar-hidden", hideSidebar);
     }
+  }
+
+  // 2026-12-19: 사이드바를 통째로 쓰지 않는 대분류.
+  //  - '기타 행사·방송': 하위분류·방송사 필터 대신 상단 안내 카드와 목록을 씁니다.
+  //  - 이 대분류에서 이전에 고른 하위 필터가 남아 있어도 목록은 그대로 보이며,
+  //    조건칩/초기화로 빠져나올 수 있습니다(필터 선택 상태는 지우지 않음).
+  function isSidebarHiddenMajor(key) {
+    return key === "기타 행사·방송";
   }
 
   // id에 쓸 수 있도록 대분류 key를 안전한 문자열로 바꿉니다(공연→gongyeon 등 한글은 그대로 허용).
@@ -6118,6 +6141,11 @@
     ) {
       return category;
     }
+    // 2026-12-19 사용자 요청(지시 6): 전시·축제·레저처럼 공연용 칸이 없는 대분류는
+    //  카드에 '공연'이라는 맞지 않는 말을 쓰지 않고 그 대분류 이름을 그대로 씁니다.
+    if (category === "전시" || category === "축제·레저" || category === "아동·가족" || category === "클래식" || category === "페스티벌" || category === "연극" || category === "뮤지컬" || category === "콘서트") {
+      return category;
+    }
     return "공연";
   }
 
@@ -6498,6 +6526,23 @@
     if (browseRegionFilter) {
       browseRegionFilter.value = state.scheduleRegion;
     }
+    // 2026-12-19: 극장 조건은 '연극' 화면에서만 보입니다. 다른 분류로 가면 숨기고
+    // 조건도 해제합니다(남아 있는 조건이 목록을 잘못 좁히지 않게).
+    var theaterLabel = document.getElementById("browse-theater-filter-label");
+    var theaterVisible = major.kind === "events" && major.key === "연극" && !state.searchCross;
+    if (!theaterVisible && state.scheduleTheater !== "all") {
+      state.scheduleTheater = "all";
+    }
+    if (theaterLabel) {
+      theaterLabel.hidden = !theaterVisible;
+    }
+    if (browseTheaterFilter) {
+      if (!theaterVisible) {
+        browseTheaterFilter.value = "all";
+      } else {
+        browseTheaterFilter.value = state.scheduleTheater || "all";
+      }
+    }
     var list = sortEventsForDisplay(filterEvents());
     var categoryEvents = ALL_EVENTS.filter(function (event) {
       return eventMatchesMajorCategory(event, major.key);
@@ -6510,6 +6555,7 @@
       state.genre !== "all" ||
       state.scheduleDate !== "all" ||
       state.scheduleRegion !== "all" ||
+      state.scheduleTheater !== "all" ||
       state.quickFilter !== "" ||
       state.topicFilter !== "";
 
@@ -6535,9 +6581,27 @@
     // 2026-12-14 사용자 요청: 날짜 묶음 제목이 한 줄 전체를 차지해 생기던 오른쪽 빈칸을 없애고,
     // 아래 날짜의 카드가 앞 줄의 빈칸을 채우도록 제목 없이 정렬 순서대로 카드만 그립니다.
     // 날짜는 이미 각 카드의 '일정' 줄에 표시되므로 정보는 그대로 남습니다.
-    list.forEach(function (event) {
+    // 2026-12-19: 카드가 아주 많을 때 화면이 멈추지 않도록 끊어 그리고 '더 보기'로 늘립니다.
+    var visibleList = list;
+    if (list.length > state.browseLimit) {
+      visibleList = list.slice(0, state.browseLimit);
+    }
+    visibleList.forEach(function (event) {
       eventList.appendChild(buildEventCard(event));
     });
+    if (browseMoreBtn) {
+      if (list.length > visibleList.length) {
+        browseMoreBtn.hidden = false;
+        browseMoreBtn.textContent = tr("moreRemaining", { value: list.length - visibleList.length });
+        browseMoreBtn.onclick = function () {
+          state.browseLimit += moreEventsStep();
+          renderList();
+        };
+      } else {
+        browseMoreBtn.hidden = true;
+        browseMoreBtn.onclick = null;
+      }
+    }
 
     // 0건 원인을 미수집(자료 없음) / 선택 필터 / 만료로 구분합니다.
     emptyMessage.hidden = true;
@@ -8503,6 +8567,7 @@
         serviceAboutText: "이용 방법과 주의 사항을 안내합니다.",
         period: "기간", allDates: "전체 일정", dateToday: "오늘", weekend: "이번 주말", month: "이번 달",
         region: "지역", allRegions: "전체 지역", statusLabel: "일정 상태",
+        theater: "극장", allTheaters: "전체 극장", smallTheater: "소극장",
         active: "진행 중·예정", ongoing: "진행 중", upcoming: "예정", ended: "최근 종료",
         unknown: "미확인", allStatuses: "전체",
         startUnknown: "시작일 미확인",
@@ -8519,6 +8584,7 @@
         emptyFilter: "조건에 맞는 행사가 없습니다.",
         emptyFanSign: "등록된 팬사인회가 없습니다.",
         nextSchedule: "다음 일정", ongoingTag: "진행 중",
+        tickerPause: "일정 흐름 멈추기", tickerResume: "일정 흐름 다시 시작",
         moreRemaining: "더 보기 ({value}건 남음)",
         emptyExpired: "진행 중이거나 예정된 행사가 없습니다.",
         emptyCategory: "이 분류에는 아직 등록된 행사가 없습니다. 아래에서 다른 일정을 찾아보세요.",
@@ -8737,7 +8803,7 @@
         fontSizeLarge: "크게",
         fontSizeXLarge: "아주 크게",
         motionReduce: "모션 줄이기",
-        motionReduceNote: "기기 설정에서 모션 줄이기를 켜면 자동으로 적용됩니다. 여기서 켜면 이 앱에서만 움직임을 줄입니다.",
+        motionReduceNote: "여기서 켜면 이 앱의 움직임을 줄입니다. 위쪽 '다음 일정' 띠도 멈춥니다.",
         colorBlindNote: "상태는 색뿐 아니라 글자로도 함께 표시합니다.",
         officialCheckBooking: "가격·좌석·취소 마감·본인 확인은 공식 예매처 안내를 확인하세요.",
         officialCheckApplication: "신청 조건·준비물·취소 마감·본인 확인은 공식 안내를 확인하세요.",
@@ -8843,6 +8909,7 @@
         serviceAboutText: "Read how to use the app and what to keep in mind.",
         period: "Date range", allDates: "All dates", dateToday: "Today", weekend: "This weekend", month: "This month",
         region: "Region", allRegions: "All regions", statusLabel: "Event status",
+        theater: "Theater", allTheaters: "All theaters", smallTheater: "Small theater",
         active: "Ongoing & upcoming", ongoing: "Ongoing", upcoming: "Upcoming", ended: "Recently ended",
         unknown: "Unconfirmed", allStatuses: "All",
         startUnknown: "Start date unconfirmed",
@@ -8859,6 +8926,7 @@
         emptyFilter: "No events match your filters. Try another search or category.",
         emptyFanSign: "No fan signing events are confirmed. Check the full fan meeting list.",
         nextSchedule: "Next up", ongoingTag: "Ongoing",
+        tickerPause: "Pause schedule flow", tickerResume: "Resume schedule flow",
         moreRemaining: "Show more ({value} left)",
         emptyExpired: "No current or upcoming events.",
         emptyCategory: "No events are registered in this category yet. Try another schedule below.",
@@ -9076,7 +9144,7 @@
         fontSizeLarge: "Large",
         fontSizeXLarge: "Extra large",
         motionReduce: "Reduce motion",
-        motionReduceNote: "Your device's reduce-motion setting is applied automatically. Turning this on also reduces motion in this app.",
+        motionReduceNote: "Turning this on reduces motion in this app, including the 'Next dates' strip at the top.",
         colorBlindNote: "Statuses are shown with text as well as color.",
         officialCheckBooking: "Check prices, seats, cancellation deadlines and ID requirements on the official booking page.",
         officialCheckApplication: "Check application conditions, what to bring, deadlines and ID requirements in the official notice.",
@@ -9180,6 +9248,7 @@
         serviceAboutText: "使い方と注意事項をご案内します。",
         period: "期間", allDates: "すべての日程", dateToday: "今日", weekend: "今週末", month: "今月",
         region: "地域", allRegions: "すべての地域", statusLabel: "開催状況",
+        theater: "劇場", allTheaters: "すべての劇場", smallTheater: "小劇場",
         active: "開催中・予定", ongoing: "開催中", upcoming: "開催予定", ended: "最近終了",
         unknown: "未確認", allStatuses: "すべて",
         startUnknown: "開始日未確認",
@@ -9196,6 +9265,7 @@
         emptyFilter: "条件に合うイベントがありません。検索語や分類を変えてください。",
         emptyFanSign: "確認されたファンサイン会はありません。ファンミーティング一覧をご確認ください。",
         nextSchedule: "次の予定", ongoingTag: "開催中",
+        tickerPause: "予定の流れを止める", tickerResume: "予定の流れを再開",
         moreRemaining: "もっと見る（残り{value}件）",
         emptyExpired: "開催中・開催予定のイベントはありません。",
         emptyCategory: "この分類にはまだ登録されたイベントがありません。下から別の日程を探してみてください。",
@@ -9413,7 +9483,7 @@
         fontSizeLarge: "大きめ",
         fontSizeXLarge: "特大",
         motionReduce: "動きを減らす",
-        motionReduceNote: "端末の「視差効果を減らす」設定は自動で適用されます。こちらをオンにすると、このアプリでも動きを減らします。",
+        motionReduceNote: "ここでオンにすると、このアプリの動きを減らします。上部の「次の日程」の帯も止まります。",
         colorBlindNote: "状態は色だけでなく文字でも表示します。",
         officialCheckBooking: "価格・座席・キャンセル期限・本人確認は公式予約サイトの案内で確認してください。",
         officialCheckApplication: "申込条件・持ち物・締切・本人確認は公式案内で確認してください。",
@@ -9517,6 +9587,7 @@
         serviceAboutText: "查看使用方法和注意事项。",
         period: "日期范围", allDates: "全部日期", dateToday: "今天", weekend: "本周末", month: "本月",
         region: "地区", allRegions: "全部地区", statusLabel: "活动状态",
+        theater: "剧场", allTheaters: "全部剧场", smallTheater: "小剧场",
         active: "进行中与即将举行", ongoing: "进行中", upcoming: "即将举行", ended: "最近结束",
         unknown: "未确认", allStatuses: "全部",
         startUnknown: "开始日期未确认",
@@ -9533,6 +9604,7 @@
         emptyFilter: "没有符合条件的活动。请更换搜索词或分类。",
         emptyFanSign: "没有已确认的粉丝签名会。请查看粉丝见面会完整列表。",
         nextSchedule: "下一日程", ongoingTag: "进行中",
+        tickerPause: "暂停日程滚动", tickerResume: "重新开始日程滚动",
         moreRemaining: "查看更多（剩余{value}个）",
         emptyExpired: "暂无进行中或即将开始的活动。",
         emptyCategory: "此分类暂无登记的活动。请在下方查找其他日程。",
@@ -9750,7 +9822,7 @@
         fontSizeLarge: "大",
         fontSizeXLarge: "特大",
         motionReduce: "减少动画",
-        motionReduceNote: "会自动遵循设备的“减少动态效果”设置。在这里开启后，本应用也会减少动画。",
+        motionReduceNote: "在这里开启后，本应用会减少动画，顶部的“近期日程”条也会停止。",
         colorBlindNote: "状态不仅用颜色，也用文字显示。",
         officialCheckBooking: "价格、座位、取消截止时间和身份验证请在官方购票页面确认。",
         officialCheckApplication: "申请条件、准备物品、截止时间和身份验证请在官方指南中确认。",
@@ -10630,6 +10702,58 @@
     return eventRegionInfo(event).key === state.scheduleRegion;
   }
 
+  // 2026-12-19: 연극 화면 전용 '극장' 조건(전체 극장/소극장).
+  //  - 소극장 판정은 두 가지만 씁니다(추정 금지).
+  //    ① 장소 이름에 '소극장'이 들어 있는 경우
+  //    ② 다른 작업에서 채우는 소극장 명단(window.GUIDE_UPDATES.smallTheaterVenues)에
+  //       장소 이름이 있는 경우 (지금은 비어 있어도 이 필터는 정상 동작합니다)
+  //  - 장소 이름은 앞뒤 공백과 ' · 서울' 같은 뒤쪽 지역 표기를 떼고 비교합니다.
+  function normalizeVenueKey(name) {
+    var t = String(name || "");
+    var cut = t.indexOf(" · ");
+    if (cut !== -1) {
+      t = t.slice(0, cut);
+    }
+    return t.replace(/\s+/g, " ").trim();
+  }
+
+  function smallTheaterVenueSet() {
+    var set = {};
+    try {
+      var updates = window.GUIDE_UPDATES;
+      var list = updates && updates.smallTheaterVenues;
+      if (list && typeof list === "object") {
+        Object.keys(list).forEach(function (key) {
+          var norm = normalizeVenueKey(key);
+          if (norm) {
+            set[norm] = true;
+          }
+        });
+      }
+    } catch (err) {
+      set = {};
+    }
+    return set;
+  }
+
+  function isSmallTheaterEvent(event) {
+    var venue = normalizeVenueKey(eventRegionInfo(event).venue);
+    if (!venue) {
+      return false;
+    }
+    if (venue.indexOf("소극장") !== -1) {
+      return true;
+    }
+    return smallTheaterVenueSet()[venue] === true;
+  }
+
+  function eventMatchesScheduleTheater(event) {
+    if (state.scheduleTheater !== "small") {
+      return true;
+    }
+    return isSmallTheaterEvent(event);
+  }
+
   // 공식 일정에서 확인된 오픈·마감·발표 항목만 돌려줍니다(추정 없음).
   function eventCollectionItems(event) {
     if (!event || typeof window.guideScheduleCollectionItems !== "function") {
@@ -10721,6 +10845,9 @@
       return false;
     }
     if (!topicFilterMatches(event)) {
+      return false;
+    }
+    if (!eventMatchesScheduleTheater(event)) {
       return false;
     }
     return eventMatchesScheduleRegion(event);
@@ -11964,6 +12091,7 @@
       if (state.view !== "home") {
         state.scheduleDate = "all";
         state.scheduleRegion = "all";
+        state.scheduleTheater = "all";
         state.quickFilter = "";
         state.topicFilter = "";
         state.refineQuery = "";
@@ -12109,7 +12237,7 @@
 
   // 하위 메뉴/전체 보기 공통: 이전 검색어·선택 잔재 없이 부모 분류 검색뷰로 초기화합니다.
   // 같은 해시여도 항상 실행되며(호출측), 대분류가 같아도 이전 genre/minor/query를 지웁니다.
-  function resetNavBrowseState(majorKey) {
+  function resetNavBrowseState(majorKey, keepConditions) {
     state.view = "browse";
     state.major = majorKey;
     state.searchCross = false;
@@ -12121,9 +12249,24 @@
     state.browseStatus = "all"; // 2026-11-21: 탭 이동/재클릭 시 상태 필터도 초기화.
     state.sort = "schedule"; // 2026-12-11: 탭 이동/재클릭 시 정렬도 기본 일정순으로.
     state.refineQuery = "";
+    // 2026-12-19 추가 지시 3: 대분류를 누르면 그 화면의 조건(기간·지역·극장·상황별·주제)이
+    //  모두 풀린 '전체 일정'을 보여 줍니다.
+    //  - 다만 펼침 목록에서 '오늘'/지역/하위 분류를 고른 경우처럼 방금 정한 조건은 유지합니다
+    //    (keepConditions=true). 이때는 기간·지역·극장·상황별·주제를 그대로 둡니다.
+    if (!keepConditions) {
+      state.scheduleDate = "all";
+      state.scheduleRegion = "all";
+      state.scheduleTheater = "all";
+      state.quickFilter = "";
+      state.topicFilter = "";
+      state.calendarMonth = "";
+      resetCalendarDaySelections();
+    }
+    // 2026-12-19: 분류를 옮기면 목록은 처음 개수부터 다시 그립니다.
+    state.browseLimit = 24;
     // B-2: 분류 이동·재클릭은 목록 조건을 바꾸므로 저장한 복원값을 지웁니다.
     clearListStateForRestore();
-    if (isVenueMajorKey(majorKey)) {
+    if (isVenueMajorKey(majorKey) && !keepConditions) {
       state.quickFilter = "";
       state.topicFilter = "";
     }
@@ -12154,8 +12297,8 @@
   //  - 사이드바(세부 필터)를 엽니다(모바일 포함)
   //  - 해시를 현재 상태로 맞춥니다.
   //  - 동기 재렌더 뒤 선택된 화면의 맨 위로 되돌립니다(같은 탭 재클릭 포함).
-  function applyPrimaryTab(majorKey) {
-    resetNavBrowseState(majorKey);
+  function applyPrimaryTab(majorKey, keepConditions) {
+    resetNavBrowseState(majorKey, keepConditions);
     openSidebar();
     syncHashFromState(false);
     // 분류 탭(다른 분류 이동·같은 탭 재클릭 모두)은 히어로를 지나쳐 스크롤하지 않고
@@ -13012,17 +13155,329 @@
     return btn;
   }
 
-  // 상단 한 줄 공지: 가까운 '예정' 행사 하나, 없으면 '진행중' 행사 하나만 씁니다.
-  // 자료에 없는 알림 문구를 만들지 않으며, 연결할 상세가 없으면 띠를 숨깁니다.
+  // ---- 2026-12-19: 상단 한 줄 공지 띠(가까운 '예정' 행사 최대 5건 왼쪽 흐름) ----
+  //  - 고르는 기준·정렬은 이전과 같습니다(표시 규칙 통과 + 상세 라우트 가능, 시작일 가까운 순).
+  //  - 제목과 장소가 모두 같은 행사는 가장 가까운 1건만 넣습니다(중복 방지 → 다음 행사로 채움).
+  //  - 예정이 5건 미만이면 있는 만큼만. 예정이 0건이면 진행 중(최대 5건)과 '진행 중' 표시.
+  //    둘 다 없으면 띠를 숨깁니다. 자료에 없는 문구를 만들지 않습니다.
+  var TOP_NOTICE_LIMIT = 5;
+
+  // 흐름 상태는 화면을 다시 그려도 이어지도록 모듈 지역 변수에 보관합니다.
+  var topNoticeTickerState = {
+    signature: "",       // 현재 띠에 담긴 항목의 지문(내용이 같으면 DOM을 다시 만들지 않음)
+    paused: false,       // 사용자가 멈춤 버튼을 눌렀는지
+    hovered: false,      // 마우스가 흐르는 칸 위에 있는지(터치 엔터는 무시)
+    focused: false,      // 키보드(:focus-visible) 초점이 안쪽 링크에 있는지
+    durationMs: 0,       // 한 묶음이 지나가는 데 걸리는 시간
+    width: 0,            // 잰 한 묶음 너비
+    observer: null,      // 칸 크기 관찰자
+    observedSeqs: [],    // 관찰 중인 묶음(다시 그릴 때 새 묶음으로 교체)
+    bound: false,        // 이벤트·관찰자를 이미 달았는지(매번 새로 달지 않게)
+    reduced: false,      // 움직임 줄이기(기기 설정 또는 사용자 설정)
+    wasHidden: true      // 직전 그리기에서 띠가 숨겨져 있었는지(다시 보일 때 초기화)
+  };
+
+  // 묶음 끝에도 항목 사이와 같은 구분점·간격을 둬 이음매 간격을 맞춥니다(수정 1-1).
+  function buildTopNoticeSep() {
+    var sep = document.createElement("span");
+    sep.className = "top-notice-sep";
+    sep.setAttribute("aria-hidden", "true");
+    return sep;
+  }
+
+  // 흐르는 칸의 가로 스크롤 위치를 되돌립니다(키보드 초점이 떠난 뒤 빈칸 방지, 수정 1-3).
+  function resetTopNoticeScroll() {
+    var viewport = document.getElementById("top-notice-viewport");
+    if (viewport && viewport.scrollLeft) {
+      viewport.scrollLeft = 0;
+    }
+  }
+
+  // 초점 받은 항목이 칸 안에 보이도록 칸의 scrollLeft를 직접 계산합니다(페이지는 움직이지 않음).
+  function revealTopNoticeItem(item) {
+    var viewport = document.getElementById("top-notice-viewport");
+    if (!viewport || !item || !item.getBoundingClientRect) {
+      return;
+    }
+    var itemRect = item.getBoundingClientRect();
+    var viewRect = viewport.getBoundingClientRect();
+    if (itemRect.left < viewRect.left) {
+      viewport.scrollLeft += itemRect.left - viewRect.left;
+    } else if (itemRect.right > viewRect.right) {
+      viewport.scrollLeft += itemRect.right - viewRect.right;
+    }
+  }
+
+  // 키보드(:focus-visible) 초점일 때만 멈춥니다(마우스·손가락 누름 초점은 멈추지 않음. 수정 1-4).
+  function isTickerKeyboardFocus(el) {
+    if (!el) {
+      return false;
+    }
+    try {
+      return el.matches(":focus-visible");
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function topNoticeTracks() {
+    var track = document.getElementById("top-notice-text");
+    if (!track) {
+      return null;
+    }
+    return {
+      track: track,
+      primary: track.querySelector(".top-notice-seq[data-primary]"),
+      duplicate: track.querySelector('.top-notice-seq[aria-hidden="true"]')
+    };
+  }
+
+  // 움직임 줄이기 여부.
+  //  2026-12-19 사용자 요청: '다음 일정' 흐르는 띠는 앱 안에서 사용자가 직접 '움직임 줄이기'를
+  //  켰을 때만 멈춥니다. 기기(운영체제) 설정만 켜져 있는 경우에는 휴대폰에서도 계속 흐릅니다.
+  //  (전역 prefers-reduced-motion 규칙은 그대로 두고, 띠의 흐름만 이 기준을 씁니다.)
+  function topNoticeReduced() {
+    if (state && state.reduceMotion) {
+      return true;
+    }
+    return document.documentElement.getAttribute("data-reduce-motion") === "true";
+  }
+
+  // 한 묶음 너비를 재어 시간을 정합니다(컴퓨터 초당 약 50px, 좁은 화면 약 40px).
+  // 띠가 숨어 너비가 0일 때는 재지 않습니다(보일 때 다시 잽니다).
+  function measureTopNoticeTicker() {
+    var parts = topNoticeTracks();
+    var box = document.getElementById("top-notice");
+    var viewport = document.getElementById("top-notice-viewport");
+    if (!parts || !parts.primary || !box || box.hidden) {
+      return;
+    }
+    // 한 묶음이 칸보다 좁으면 빈틈이 생기므로, 두 묶음 모두 최소 폭을 칸 너비로 맞춥니다.
+    var viewportWidth = viewport && viewport.clientWidth ? viewport.clientWidth : 0;
+    if (viewportWidth > 0) {
+      var minWidth = viewportWidth + "px";
+      [parts.primary, parts.duplicate].forEach(function (seq) {
+        if (seq) {
+          seq.style.minWidth = minWidth;
+        }
+      });
+    }
+    var width = parts.primary.getBoundingClientRect().width;
+    if (!width || width < 1) {
+      return;
+    }
+    var speed = window.innerWidth <= 767 ? 40 : 50;
+    var durationMs = Math.round((width / speed) * 1000);
+    if (durationMs < 4000) {
+      durationMs = 4000;
+    }
+    topNoticeTickerState.width = Math.round(width);
+    topNoticeTickerState.durationMs = durationMs;
+    parts.track.style.setProperty("--top-notice-duration", durationMs + "ms");
+    parts.track.classList.add("is-measured");
+  }
+
+  // 멈춤·재생 상태를 화면(클래스)과 버튼에 반영합니다.
+  function applyTopNoticeTickerState() {
+    var box = document.getElementById("top-notice");
+    var parts = topNoticeTracks();
+    var toggle = document.getElementById("top-notice-toggle");
+    var icon = document.getElementById("top-notice-toggle-icon");
+    var label = document.getElementById("top-notice-toggle-label");
+    if (!box || !parts || !parts.track) {
+      return;
+    }
+    var reduced = topNoticeTickerState.reduced;
+    var stopped = reduced ? true : topNoticeTickerState.paused || topNoticeTickerState.hovered || topNoticeTickerState.focused;
+    parts.track.classList.toggle("is-paused", !!stopped);
+    // 움직임 줄이기(기기 설정만 켠 경우 포함): 흐르지 않고 옆으로 밀어 봅니다.
+    var viewport = document.getElementById("top-notice-viewport");
+    if (viewport) {
+      viewport.classList.toggle("is-static", !!reduced);
+    }
+    // 멈춤/재생 버튼: 움직임 줄이기면 숨깁니다.
+    if (toggle) {
+      toggle.hidden = reduced;
+      var showResume = !!topNoticeTickerState.paused;
+      if (icon) {
+        // 글자 아이콘 대신 CSS로 그리는 도형(.top-notice-toggle-icon)을 씁니다(색 그림 방지).
+        icon.setAttribute("data-state", showResume ? "resume" : "pause");
+      }
+      if (label) {
+        label.textContent = showResume ? tr("tickerResume") : tr("tickerPause");
+      }
+      toggle.setAttribute("aria-label", showResume ? tr("tickerResume") : tr("tickerPause"));
+      // aria-pressed 는 쓰지 않습니다(이름이 '멈추기/다시 시작'으로 바뀌어 겹쳐 읽힘).
+      toggle.removeAttribute("aria-pressed");
+    }
+  }
+
+  // 띠 이벤트·관찰자를 한 번만 답니다.
+  function bindTopNoticeTicker() {
+    if (topNoticeTickerState.bound) {
+      return;
+    }
+    var box = document.getElementById("top-notice");
+    var parts = topNoticeTracks();
+    if (!box || !parts || !parts.track) {
+      return;
+    }
+    topNoticeTickerState.bound = true;
+    var track = parts.track;
+    var viewport = document.getElementById("top-notice-viewport");
+
+    // 올림 감지는 흐르는 칸에만, 마우스(pointerType=mouse)일 때만 합니다.
+    //  - 휴대폰 터치 뒤 따라오는 가짜 mouseenter/mouseleave 때문에 계속 멈추던 문제를 막습니다.
+    if (viewport) {
+      viewport.addEventListener("pointerenter", function (ev) {
+        if (ev && ev.pointerType && ev.pointerType !== "mouse") {
+          return;
+        }
+        topNoticeTickerState.hovered = true;
+        applyTopNoticeTickerState();
+      });
+      viewport.addEventListener("pointerleave", function (ev) {
+        if (ev && ev.pointerType && ev.pointerType !== "mouse") {
+          return;
+        }
+        topNoticeTickerState.hovered = false;
+        applyTopNoticeTickerState();
+      });
+      // 구형 포인터 이벤트만 있는 환경 대비(마우스 올림/벗어남).
+      viewport.addEventListener("mouseleave", function () {
+        if (topNoticeTickerState.hovered) {
+          topNoticeTickerState.hovered = false;
+          applyTopNoticeTickerState();
+        }
+      });
+    }
+    // 초점: 키보드(:focus-visible) 초점일 때만 멈춥니다.
+    track.addEventListener("focusin", function (ev) {
+      if (!isTickerKeyboardFocus(ev && ev.target)) {
+        return;
+      }
+      topNoticeTickerState.focused = true;
+      applyTopNoticeTickerState();
+      revealTopNoticeItem(ev.target.closest(".top-notice-item"));
+    });
+    track.addEventListener("focusout", function (ev) {
+      // 초점이 띠 밖으로 완전히 나갔을 때만 이어서 갑니다.
+      if (ev && ev.relatedTarget && track.contains(ev.relatedTarget)) {
+        return;
+      }
+      topNoticeTickerState.focused = false;
+      // 초점이 떠나면 칸 스크롤을 처음으로 되돌립니다(오른쪽 빈칸 방지).
+      resetTopNoticeScroll();
+      applyTopNoticeTickerState();
+    });
+
+    var toggle = document.getElementById("top-notice-toggle");
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        topNoticeTickerState.paused = !topNoticeTickerState.paused;
+        applyTopNoticeTickerState();
+      });
+    }
+
+    // 칸·묶음 크기가 바뀌면(창 크기·글꼴·언어) 시간을 다시 잽니다.
+    if (typeof window.ResizeObserver === "function") {
+      topNoticeTickerState.observer = new window.ResizeObserver(function () {
+        measureTopNoticeTicker();
+      });
+      observeTopNoticeTargets();
+    }
+    window.addEventListener("resize", measureTopNoticeTicker);
+  }
+
+  // 관찰 대상(칸 + 현재 묶음들)을 관찰합니다. 다시 그리면 새 묶음으로 교체합니다.
+  function observeTopNoticeTargets() {
+    var observer = topNoticeTickerState.observer;
+    if (!observer || typeof observer.observe !== "function") {
+      return;
+    }
+    (topNoticeTickerState.observedSeqs || []).forEach(function (seq) {
+      try {
+        observer.unobserve(seq);
+      } catch (err) {
+        /* 이미 사라진 요소는 무시합니다. */
+      }
+    });
+    topNoticeTickerState.observedSeqs = [];
+    var viewport = document.getElementById("top-notice-viewport");
+    if (viewport) {
+      observer.observe(viewport);
+    }
+    var parts = topNoticeTracks();
+    if (parts && parts.primary) {
+      observer.observe(parts.primary);
+      topNoticeTickerState.observedSeqs.push(parts.primary);
+    }
+    if (parts && parts.duplicate) {
+      observer.observe(parts.duplicate);
+      topNoticeTickerState.observedSeqs.push(parts.duplicate);
+    }
+  }
+
+  // 항목 한 줄: 날짜 + 제목 · 장소 (없는 내용은 만들지 않음).
+  function buildTopNoticeItem(event) {
+    var link = document.createElement("a");
+    link.className = "top-notice-item";
+    link.href = "#/event/" + encodeURIComponent(event.id);
+    var dateText = formatHomeAgendaDate(event.startDate);
+    if (dateText) {
+      link.appendChild(buildTextElement("b", "top-notice-item-date", dateText + " "));
+    }
+    link.appendChild(
+      document.createTextNode(displayTextWithKoreanDates(event.title) || "공연 안내")
+    );
+    var meta = localizePlaceText(event.placeText) || localizeTerm(eventGenre(event)) || localizeTerm(event.category) || "";
+    if (meta) {
+      link.appendChild(document.createTextNode(" · " + meta));
+    }
+    return link;
+  }
+
+  // 묶음 하나를 만듭니다. 각 항목 뒤에 구분점을 두어, 마지막 항목 뒤에도 항목 사이와
+  // 같은 간격이 생기게 합니다(이음매 간격이 항목 사이와 같아짐).
+  function buildTopNoticeSequence(items, primary, reduced) {
+    var seq = document.createElement("div");
+    seq.className = "top-notice-seq";
+    if (primary) {
+      seq.setAttribute("data-primary", "true");
+    } else {
+      // 두 번째 묶음: 화면 낭독기에서 숨기고, 링크는 탭 순서에서 뺍니다(마우스 클릭은 정상).
+      seq.setAttribute("aria-hidden", "true");
+    }
+    items.forEach(function (event) {
+      var link = buildTopNoticeItem(event);
+      if (!primary) {
+        link.setAttribute("tabindex", "-1");
+      }
+      seq.appendChild(link);
+      var sep = buildTopNoticeSep();
+      if (!primary && reduced) {
+        // 움직임 줄이기에서는 두 번째 묶음을 쓰지 않으므로 표시되지 않습니다.
+        sep.setAttribute("data-trailing", "true");
+      }
+      seq.appendChild(sep);
+    });
+    return seq;
+  }
+
   function renderTopNotice() {
     var box = document.getElementById("top-notice");
     var tag = document.getElementById("top-notice-tag");
-    var text = document.getElementById("top-notice-text");
-    if (!box || !tag || !text) {
+    var track = document.getElementById("top-notice-text");
+    if (!box || !tag || !track) {
       return;
     }
     var routable = ALL_EVENTS.filter(function (event) {
-      return event && event.id && findRoutableEvent(event.id);
+      if (!event || !event.id || !findRoutableEvent(event.id)) {
+        return false;
+      }
+      // 2026-12-19 사용자 요청(지시 6): 상단 '다음 일정' 띠에는 전시를 넣지 않습니다.
+      //  - 전시는 기간이 길어 띠 5칸을 모두 차지할 수 있어, 예정 공연이 우선 보이게 합니다.
+      return event.category !== "전시";
     });
     var upcoming = routable.filter(function (event) {
       return eventStatus(event) === "upcoming";
@@ -13035,9 +13490,9 @@
       }
       return da < db ? -1 : 1;
     });
-    var pick = upcoming[0] || null;
-    var isUpcoming = !!pick;
-    if (!pick) {
+    var picks = pickDistinctTopNoticeEvents(upcoming, TOP_NOTICE_LIMIT);
+    var isUpcoming = picks.length > 0;
+    if (picks.length === 0) {
       var ongoing = routable.filter(function (event) {
         return eventStatus(event) === "ongoing";
       });
@@ -13049,29 +13504,93 @@
         }
         return da < db ? -1 : 1;
       });
-      pick = ongoing[0] || null;
+      picks = pickDistinctTopNoticeEvents(ongoing, TOP_NOTICE_LIMIT);
     }
-    if (!pick) {
+    if (picks.length === 0) {
       box.hidden = true;
-      text.textContent = "";
+      track.innerHTML = "";
+      topNoticeTickerState.signature = "";
+      topNoticeTickerState.wasHidden = true;
       return;
     }
 
     tag.textContent = isUpcoming ? tr("nextSchedule") : tr("ongoingTag");
-    text.innerHTML = "";
-    var dateText = formatHomeAgendaDate(pick.startDate);
-    if (dateText) {
-      text.appendChild(buildTextElement("b", null, dateText + " "));
+    box.setAttribute("data-notice-kind", isUpcoming ? "upcoming" : "ongoing");
+
+    topNoticeTickerState.reduced = topNoticeReduced();
+
+    // 내용이 같으면(항목 id·표시 문구·언어·표시 종류가 같으면) DOM을 다시 만들지 않습니다.
+    //  - 다시 그려도 흐름이 처음으로 돌아가지 않게 합니다.
+    var signature = (isUpcoming ? "u:" : "o:") + currentLang() + "|" + picks
+      .map(function (event) {
+        return event.id + "~" + (displayTextWithKoreanDates(event.title) || "") + "~" +
+          (localizePlaceText(event.placeText) || "");
+      })
+      .join("||") + "|r:" + (topNoticeTickerState.reduced ? "1" : "0");
+
+    var structureOk;
+    if (topNoticeTickerState.reduced) {
+      // 움직임 줄이기에서는 첫 번째 묶음만 있으면 정상입니다(두 번째 묶음 없음).
+      structureOk = !!track.querySelector(".top-notice-seq[data-primary]");
+    } else {
+      structureOk = !!track.querySelector(".top-notice-seq[data-primary]") &&
+        !!track.querySelector('.top-notice-seq[aria-hidden="true"]');
     }
-    text.appendChild(
-      document.createTextNode(displayTextWithKoreanDates(pick.title) || "공연 안내")
-    );
-    var meta = localizePlaceText(pick.placeText) || localizeTerm(eventGenre(pick)) || localizeTerm(pick.category) || "";
-    if (meta) {
-      text.appendChild(document.createTextNode(" · " + meta));
+    var sameContent = signature === topNoticeTickerState.signature && structureOk;
+
+    if (!sameContent) {
+      track.innerHTML = "";
+      var primarySeq = buildTopNoticeSequence(picks, true, topNoticeTickerState.reduced);
+      track.appendChild(primarySeq);
+      if (!topNoticeTickerState.reduced) {
+        track.appendChild(buildTopNoticeSequence(picks, false, topNoticeTickerState.reduced));
+      }
+      topNoticeTickerState.signature = signature;
+      // 내용이 바뀌었으면 한 번 잽니다(보이는 상태에서).
+      measureTopNoticeTicker();
     }
-    box.href = "#/event/" + encodeURIComponent(pick.id);
+
+    // 숨어 있다가 다시 보이면 올림·초점·스크롤을 처음 상태로 되돌립니다(사용자가 버튼으로
+    // 멈춘 paused 상태는 유지).
+    if (topNoticeTickerState.wasHidden) {
+      topNoticeTickerState.hovered = false;
+      topNoticeTickerState.focused = false;
+      resetTopNoticeScroll();
+    }
+    topNoticeTickerState.wasHidden = false;
+
     box.hidden = false;
+    bindTopNoticeTicker();
+    if (!sameContent) {
+      // 내용을 새로 만들었으면 새 묶음을 크기 관찰자에 다시 등록합니다.
+      observeTopNoticeTargets();
+      measureTopNoticeTicker();
+    }
+    applyTopNoticeTickerState();
+    // 창 크기·글꼴·언어 변경으로 이미 그려 둔 띠를 다시 볼 때도 시간을 잽니다.
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(measureTopNoticeTicker);
+    } else {
+      measureTopNoticeTicker();
+    }
+  }
+
+  // 제목과 장소가 모두 같은 행사는 가장 가까운 1건만 남기고 상한까지 채웁니다.
+  function pickDistinctTopNoticeEvents(sorted, limit) {
+    var seen = {};
+    var out = [];
+    sorted.some(function (event) {
+      var title = displayTextWithKoreanDates(event.title) || "";
+      var place = localizePlaceText(event.placeText) || "";
+      var key = title + "\u0000" + place;
+      if (seen[key]) {
+        return false;
+      }
+      seen[key] = true;
+      out.push(event);
+      return out.length >= limit;
+    });
+    return out;
   }
 
   function renderHome() {
@@ -14390,10 +14909,38 @@
     focusQuickFilterChip(def.key);
   }
 
+  // 2026-12-19 사용자 요청: 분류 화면에서 '상황별 바로가기'(#browse-quick-filters)를
+  //  방송 안내 영역(#broadcast-guide-area)보다 위로 옮깁니다. 실제 DOM 이동입니다.
+  //  - #broadcast-guide-area 는 #events-area 의 첫 자식, #browse-quick-filters 는 원래 목록
+  //    안쪽에 있습니다. 서로 다른 부모라면 #events-area 의 방송 안내 앞으로 옮겨 붙입니다.
+  //  - 모든 대분류에 같은 위치를 적용합니다.
+  //  - 이미 방송 안내 바로 앞에 있으면 아무 일도 하지 않습니다(중복 이동 없음).
+  //  - 공연장 화면처럼 바로가기를 숨기는 화면에서는 순서만 맞춰 두고 표시는 기존 규칙대로 숨깁니다.
+  function placeBrowseQuickFiltersAboveGuides() {
+    var quick = document.getElementById("browse-quick-filters");
+    var guides = document.getElementById("broadcast-guide-area");
+    if (!quick || !guides) {
+      return;
+    }
+    if (quick.nextElementSibling === guides) {
+      return; // 이미 방송 안내 바로 앞
+    }
+    var parent = guides.parentNode;
+    if (parent) {
+      parent.insertBefore(quick, guides);
+    }
+  }
+
   function renderQuickFilters(scope) {
     var target = scope === "home" ? homeQuickFilters : browseQuickFilters;
     if (!target) {
       return;
+    }
+    // 2026-12-19 사용자 요청: 분류 화면의 '상황별 바로가기'를 방송 안내 영역
+    //  (#broadcast-guide-area) 위로 올립니다. CSS order가 아니라 실제 DOM 위치를 옮겨
+    //  화면 낭독기·키보드 순서도 함께 맞춥니다. 모든 대분류에 같은 규칙을 적용합니다.
+    if (scope === "browse") {
+      placeBrowseQuickFiltersAboveGuides();
     }
     var major = currentMajor();
     var venueView = scope === "browse" && isVenueMajorKey(major.key) && !state.searchCross;
@@ -14436,6 +14983,10 @@
     }
     if (state.scheduleRegion !== "all") {
       items.push({ kind: "region", label: tr("region") + ": " + regionLabel(state.scheduleRegion) });
+    }
+    // 2026-12-19: 연극 화면의 극장 조건(소극장)도 같은 조건칩으로 보여 줍니다.
+    if (scope !== "home" && state.scheduleTheater === "small") {
+      items.push({ kind: "theater", label: tr("theater") + ": " + tr("smallTheater") });
     }
     if (state.quickFilter) {
       items.push({ kind: "quick", label: quickFilterLabelText(state.quickFilter) });
@@ -14559,6 +15110,9 @@
     } else if (kind === "region") {
       state.scheduleRegion = "all";
       refreshFiltersNow();
+    } else if (kind === "theater") {
+      state.scheduleTheater = "all";
+      refreshFiltersNow();
     } else if (kind === "quick") {
       state.quickFilter = "";
       refreshFiltersNow();
@@ -14627,6 +15181,8 @@
   function resetAllAppliedConditions(scope) {
     state.scheduleDate = "all";
     state.scheduleRegion = "all";
+    state.scheduleTheater = "all";
+    state.browseLimit = 24;
     state.quickFilter = "";
     state.topicFilter = "";
     state.calendarMonth = "";
@@ -14902,6 +15458,7 @@
     state.sort = "schedule";
     state.scheduleDate = "all";
     state.scheduleRegion = "all";
+    state.scheduleTheater = "all";
     state.quickFilter = "";
     state.topicFilter = "";
     state.calendarMonth = "";
@@ -14964,6 +15521,7 @@
     state.sort = "schedule";
     state.scheduleDate = "all";
     state.scheduleRegion = "all";
+    state.scheduleTheater = "all";
     state.quickFilter = "";
     state.topicFilter = "";
     state.calendarMonth = "";
@@ -14991,6 +15549,7 @@
     state.sort = "schedule";
     state.scheduleDate = "all";
     state.scheduleRegion = "all";
+    state.scheduleTheater = "all";
     state.quickFilter = "";
     state.topicFilter = "";
     state.calendarMonth = "";
@@ -15065,14 +15624,6 @@
     }
   }
 
-  function devicePrefersReducedMotion() {
-    try {
-      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    } catch (err) {
-      return false;
-    }
-  }
-
   function updateFontSizeControls() {
     var buttons = document.querySelectorAll("[data-font-size-option]");
     Array.prototype.forEach.call(buttons, function (btn) {
@@ -15102,14 +15653,20 @@
     if (checkbox && checkbox.checked !== state.reduceMotion) {
       checkbox.checked = state.reduceMotion;
     }
+    // 2026-12-19: 상단 공지 띠가 움직임 줄이기를 바로 반영하게 합니다.
+    if (typeof renderTopNotice === "function") {
+      renderTopNotice();
+    }
   }
 
   function initReadableSettings() {
     var savedSize = storedSetting(FONT_SIZE_KEY);
     applyFontSize(FONT_SIZE_VALUES.indexOf(savedSize) !== -1 ? savedSize : "normal", false);
+    // 2026-12-19 사용자 요청: '움직임 줄이기'는 기본값을 끔으로 둡니다.
+    //  - 기기(운영체제)의 선호만으로는 자동으로 켜지 않고, 사용자가 앱에서 직접 켜야 합니다.
+    //  - 저장된 값이 있으면 그 값을 그대로 씁니다.
     var savedMotion = storedSetting(REDUCE_MOTION_KEY);
-    var reduceOn =
-      savedMotion === "on" ? true : savedMotion === "off" ? false : devicePrefersReducedMotion();
+    var reduceOn = savedMotion === "on";
     applyReduceMotion(reduceOn, false);
   }
 
@@ -15730,6 +16287,7 @@
     var apply = def.apply;
     state.scheduleDate = apply.scheduleDate;
     state.scheduleRegion = apply.scheduleRegion;
+    state.scheduleTheater = "all";
     state.quickFilter = apply.quickFilter;
     state.topicFilter = apply.topicFilter;
     state.calendarMonth = "";
@@ -18697,6 +19255,7 @@
     state.browseStatus = "all";
     state.scheduleDate = "all";
     state.scheduleRegion = "all";
+    state.scheduleTheater = "all";
     state.quickFilter = "";
     state.topicFilter = "";
     state.refineQuery = "";
@@ -19555,6 +20114,11 @@
   // 외부 함수(tr, genreOptionsForMajor, displayAxisLabelForMajor, applyPrimaryTab, setGenre,
   // scheduleFilterChanged, bannerStageForState, REGION_BASE_KEYS, FANSIGN_GENRE_KEY)는 기존 구현을 그대로 씁니다.
 
+  // 2026-12-19 추가 지시 1: 펼침 목록 맨 위의 '○○ 전체' 항목만 없앱니다.
+  //  - 하위 분류(장르)가 있는 대분류는 하위 분류만 보여 줍니다.
+  //  - 하위 분류가 없는 대분류는 기존의 날짜 바로가기(오늘/이번 주말/이번 달)를 그대로 둡니다.
+  //  - 홈은 기존의 대분류 바로가기 목록을 그대로 둡니다.
+  //  - 정말 보여 줄 항목이 하나도 없을 때만 빈 상자가 뜨지 않게 열지 않습니다.
   var STAGE_MENU_TOP = ["콘서트", "팬미팅", "음악방송", "기타 행사·방송"];
   var STAGE_DATE_ITEMS = [
     { labelKey: "allDates", value: "all" },
@@ -19602,7 +20166,8 @@
         state.scheduleRegion = item.value;
       }
       state.calendarMonth = "";
-      applyPrimaryTab(key);
+      // 펼침 목록에서 고른 기간·지역은 방금 정한 조건이므로 초기화가 덮어쓰지 않게 합니다.
+      applyPrimaryTab(key, true);
       if (typeof scheduleFilterChanged === "function") {
         scheduleFilterChanged();
       }
@@ -19613,6 +20178,7 @@
       return;
     }
     if (kind === "genre") {
+      // 하위 분류를 고르기 전에 조건을 모두 풀고, 이어서 고른 하위 분류만 적용합니다.
       applyPrimaryTab(key);
       if (typeof setGenre === "function") {
         setGenre(item.value);
@@ -19841,25 +20407,13 @@
       panel.innerHTML = "";
       panel.setAttribute("data-stage-key", key);
 
-      var head = document.createElement("button");
-      head.type = "button";
-      head.className = "stage-fly-head stage-fly-item";
-      head.setAttribute("role", "menuitem");
-      head.setAttribute("data-stage-head", "1");
+      // 2026-12-19 추가 지시 1: 펼침 목록 맨 위의 '○○ 전체'(영어 All ○○ 포함) 항목을 없앱니다.
+      //  하위 분류만 남기고, 상위 대분류 자체는 트리거 버튼을 눌러 전체 일정을 봅니다.
       var label = "";
       if (openTrigger) {
         label = openTrigger.textContent.replace(/\s+/g, " ").trim();
       }
-      var parent = openTrigger;
-      var suffix = { ko: " 전체", en: "", ja: "一覧", zh: "全部" };
-      head.textContent = key === "home" ? (currentLang() === "ko" ? "홈 바로가기" : label)
-        : currentLang() === "en" ? "All " + label : label + suffix[currentLang()];
       fly.setAttribute("aria-label", label);
-      head.addEventListener("click", function () {
-        closeFly(true);
-        parent.click();
-      });
-      panel.appendChild(head);
 
       var items = stageMenuItems(key);
       if (!items.length) {
@@ -19891,6 +20445,12 @@
       if (!trigger) {
         return;
       }
+      // 2026-12-19 추가 지시 1: 하위 분류가 없는 대분류(와 홈)는 빈 상자가 뜨지 않게
+      //  펼침 목록을 아예 열지 않습니다.
+      if (!stageMenuItems(triggerKey(trigger)).length) {
+        closeFly(false);
+        return;
+      }
       clearLeave();
       if (openTrigger && openTrigger !== trigger) {
         setExpanded(openTrigger, false);
@@ -19913,13 +20473,30 @@
       focusLeaf(from < 0 ? (delta > 0 ? 0 : list.length - 1) : from + delta);
     }
 
-    triggers.forEach(function (trigger) {
-
-      if (!trigger.hasAttribute("aria-haspopup")) {
-        trigger.setAttribute("aria-haspopup", "true");
+    // 2026-12-19 사용자 요청(5번): 휴대폰(터치·767px 이하)에서 대분류를 누르면
+    //  펼침 목록을 거치지 않고 그 대분류의 전체 일정으로 곧바로 이동합니다.
+    //  컴퓨터(마우스)에서는 기존 hover 펼침 목록 동작을 그대로 둡니다.
+    function useDirectNavigation(pointerType) {
+      if (pointerType === "touch" || pointerType === "pen") {
+        return true;
       }
-      if (!trigger.hasAttribute("aria-expanded")) {
-        trigger.setAttribute("aria-expanded", "false");
+      return window.innerWidth < 768;
+    }
+
+    triggers.forEach(function (trigger) {
+      // 하위 분류가 없는 대분류(와 홈)에는 펼침 목록 표시(aria)를 붙이지 않습니다.
+      var hasMenu = stageMenuItems(triggerKey(trigger)).length > 0;
+      if (hasMenu) {
+        if (!trigger.hasAttribute("aria-haspopup")) {
+          trigger.setAttribute("aria-haspopup", "true");
+        }
+        if (!trigger.hasAttribute("aria-expanded")) {
+          trigger.setAttribute("aria-expanded", "false");
+        }
+      } else {
+        trigger.removeAttribute("aria-haspopup");
+        trigger.removeAttribute("aria-expanded");
+        trigger.removeAttribute("aria-controls");
       }
 
       trigger.addEventListener("pointerenter", function (ev) {
@@ -19963,12 +20540,13 @@
       var pointerType;
       trigger.addEventListener("pointerdown", function (ev) { pointerType = ev.pointerType; });
       trigger.addEventListener("click", function (ev) {
-        if (ev.detail && (pointerType === "touch" || pointerType === "pen") && openTrigger !== trigger) {
-          ev.preventDefault();
-          ev.stopImmediatePropagation();
-          openFly(trigger);
+        // 휴대폰/터치: 펼침 목록 없이 그 대분류의 전체 일정으로 곧바로 이동합니다.
+        if (ev.detail && useDirectNavigation(pointerType)) {
+          closeFly(false);
           return;
         }
+        // 컴퓨터 마우스: 펼침 목록이 열려 있으면 닫기만 하고(다른 곳 클릭),
+        // 이어지는 기본 클릭 동작(applyPrimaryTab = 전체 일정 초기화)은 그대로 둡니다.
         closeFly(false);
       }, true);
     });
@@ -20278,6 +20856,8 @@
   function scheduleFilterChanged() {
     state.calendarMonth = "";
     resetCalendarDaySelections();
+    // 2026-12-19: 기간·지역·극장 조건이 바뀌면 분류 목록은 처음 개수부터 다시 그립니다.
+    state.browseLimit = 24;
     // B-2: 기간·지역 필터 변경은 목록 조건을 바꾸므로 저장한 복원값을 지웁니다.
     if (typeof clearListStateForRestore === "function") {
       clearListStateForRestore();
@@ -20308,11 +20888,20 @@
       scheduleFilterChanged();
     });
   });
+  // 2026-12-19: 연극 화면 전용 극장 조건(전체 극장/소극장).
+  if (browseTheaterFilter) {
+    browseTheaterFilter.addEventListener("change", function () {
+      state.scheduleTheater = browseTheaterFilter.value === "small" ? "small" : "all";
+      scheduleFilterChanged();
+    });
+  }
 
   // 2026-12-14: 필터 카드의 초기화. 기간·지역·상태·정렬만 기본값으로 되돌립니다.
   function resetScheduleFilters(scope) {
     state.scheduleDate = "all";
     state.scheduleRegion = "all";
+    state.scheduleTheater = "all";
+    state.browseLimit = 24;
     state.quickFilter = "";
     state.topicFilter = "";
     state.refineQuery = "";

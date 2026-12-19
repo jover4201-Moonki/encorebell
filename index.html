@@ -23,7 +23,7 @@
   <!-- 2026-12-18 A-3: 화면 스타일 11개를 bundle.css 한 파일로 묶어 한 번만 읽습니다.
        규칙 내용·순서는 그대로입니다. 원본은 event-guide-preview의 11개 CSS 파일입니다.
        되돌리려면 tools/unbundle_css.py 를 참고하세요. -->
-  <link rel="stylesheet" href="bundle.css?v=20261218-remind5" />
+  <link rel="stylesheet" href="bundle.css?v=20261219-screen1" />
   <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
   <link rel="icon" href="push-icon.svg" type="image/svg+xml" />
@@ -116,13 +116,22 @@
       <div class="nav-dropdown" id="nav-dropdown" hidden></div>
     </header>
 
-    <!-- 한 줄 공지 띠: 가까운 '예정/진행중' 행사 하나를 app.js가 채웁니다.
-         확인된 자료가 없으면 문구를 만들지 않고 숨깁니다. -->
-    <a class="top-notice" id="top-notice" href="#/home" hidden>
+    <!-- 한 줄 공지 띠: 가까운 '예정' 행사를 최대 5건 왼쪽으로 흐르게 보여 줍니다.
+         '다음 일정' 표시는 왼쪽에 고정하고, 그 오른쪽 칸 안에서만 글이 흐릅니다.
+         확인된 자료가 없으면 문구를 만들지 않고 숨깁니다.
+         (2026-12-19: 한 건 링크였던 바깥 <a>를 <div>로 바꿔 링크 안에 링크가 생기지 않게 했습니다.
+          같은 날 수정 1: 항목 뒤에도 구분점을 둬 이음매 간격을 맞추고, 멈춤 버튼 아이콘은
+          색 그림 대신 CSS로 그립니다.) -->
+    <div class="top-notice" id="top-notice" hidden>
       <span class="top-notice-tag" id="top-notice-tag">다음 일정</span>
-      <span class="top-notice-text" id="top-notice-text"></span>
-      <span class="top-notice-arrow" aria-hidden="true">›</span>
-    </a>
+      <div class="top-notice-viewport" id="top-notice-viewport">
+        <div class="top-notice-text" id="top-notice-text"></div>
+      </div>
+      <button type="button" class="top-notice-toggle" id="top-notice-toggle" hidden>
+        <span class="top-notice-toggle-icon" id="top-notice-toggle-icon" data-state="pause" aria-hidden="true"></span>
+        <span class="sr-only" id="top-notice-toggle-label"></span>
+      </button>
+    </div>
 
     <!-- 2026-12-12: 첫 화면 스켈레톤. 자료 스크립트를 읽는 동안 빈 화면 대신 자리를 잡아 두고,
          app.js 최초 렌더가 끝나면 hidden 으로 숨깁니다. -->
@@ -468,6 +477,14 @@
                       <option value="all" data-i18n="allRegions">전체 지역</option>
                     </select>
                   </label>
+                  <!-- 2026-12-19: 연극 화면 전용 극장 조건(전체 극장/소극장). 다른 분류에서는 숨깁니다. -->
+                  <label class="schedule-filter" id="browse-theater-filter-label" for="browse-theater-filter" hidden>
+                    <span class="schedule-filter-label" data-i18n="theater">극장</span>
+                    <select class="schedule-filter-select" id="browse-theater-filter">
+                      <option value="all" data-i18n="allTheaters">전체 극장</option>
+                      <option value="small" data-i18n="smallTheater">소극장</option>
+                    </select>
+                  </label>
                 </div>
                 <span class="filter-panel-divider" aria-hidden="true"></span>
                 <!-- 2026-12-11: 정렬 필터. 최신순·평점순·리뷰 많은 순·조회수 많은 순. -->
@@ -493,6 +510,8 @@
             <div id="event-summary-area"></div>
 
             <ul class="card-list" id="event-list"></ul>
+            <!-- 2026-12-19: 분류 목록 카드가 많을 때 끊어 그리는 '더 보기' 버튼. -->
+            <button type="button" class="home-event-more" id="browse-more-btn" hidden></button>
 
             <div class="empty-message" id="empty-message" hidden>
               <img class="empty-illust" src="assets/img/empty.svg" width="240" height="160" alt="" decoding="async" />
@@ -677,12 +696,12 @@
   <!-- 일반 script: 별도 설치·호스팅 없이 index.html을 파일로 열어도 작동합니다.
        로드 순서: events.js → updates.js → poster-local.js(포스터 로컬 자산) → fan-classifications.js(팬미팅 직업 분야 보정) → ratings.js(평점·리뷰) → app.js -->
   <script src="events.js?v=20261116-theme1"></script>
-  <script src="updates.js?v=20261218-remind3"></script>
+  <script src="updates.js?v=20261219-listings2"></script>
   <!-- 2026-12-15: 공식 예매처·공지에서 확인한 상세 보강 자료(행사 id별). -->
   <script src="event-details.js?v=20261215-detail2"></script>
   <!-- 2026-12-15: 공식 공연 상세 공통 보강 자료(관람 연령·러닝타임·출연진·공연 시간·소개).
        2026-12-18 A-2: 상세 화면에서만 쓰므로 미리 읽지 않고, 첫 상세를 열 때 app.js가 불러옵니다. -->
-  <script src="poster-local.js?v=20261218-remind3"></script>
+  <script src="poster-local.js?v=20261219-listings2"></script>
   <!-- 팬미팅 직업 분야 보정 sidecar(공식 근거 확인분만). app.js보다 먼저 로드합니다. -->
   <script src="fan-classifications.js?v=20261117-fanclass1"></script>
   <!-- 평점·리뷰 수 sidecar(공식 예매처 확인분만). app.js보다 먼저 로드합니다. -->
@@ -695,14 +714,14 @@
       try {
         var lang = window.localStorage.getItem("guide-language");
         if (lang && lang !== "ko") {
-          document.write('<script src="i18n-data.js?v=20261218-remind3"><\/script>');
+          document.write('<script src="i18n-data.js?v=20261219-listings2"><\/script>');
         }
       } catch (e) { /* 저장값을 읽지 못하면 한국어 기본으로 둡니다. */ }
     })();
   </script>
   <!-- 2026-12-17 P0: 로딩이 길어질 때 안내·다시 시도·오류 배너를 앱 초기화와 별개로 처리합니다. -->
   <script src="boot-fallback.js?v=20261217-p0a"></script>
-  <script src="app.js?v=20261218-remind5"></script>
+  <script src="app.js?v=20261219-screen2"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
   <script src="push-client.js?v=20261218-a1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->
