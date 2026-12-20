@@ -2056,3 +2056,185 @@ html[data-color-mode="dark"] .guide-recruit-recheck {
 html[data-color-mode] .saved-guide-status {
   margin: 2px 0 0;
 }
+
+/* ============================================================================
+   2026-12-20 fix8 — 사용자 요청 8가지 화면 보완
+   1) 상단 찾기를 로고 오른쪽에 항상 표시(PC 한 줄, 휴대폰 로고 줄 아래 전체 폭)
+   2) 하위 분류 버튼 글자 세로 가운데(전역 .filter-label margin-bottom 제거)
+   3) 배너 안 검색 제거에 맞춘 모바일 배너 높이·제목 줄바꿈
+   4) 홈 전체 건수(제목 줄 오른쪽)·더 보기 강조 버튼
+   ============================================================================ */
+
+/* 긴 일본어·중국어 문장이 좁은 화면을 밀지 않도록 넘침을 막습니다. */
+html[data-color-mode],
+html[data-color-mode] body {
+  overflow-x: clip;
+}
+html[data-color-mode] .block-note {
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+/* 하위 분류 버튼 안 글자는 위아래 여백 없이 버튼 가운데에 둡니다. */
+html[data-color-mode] .filter-btn .filter-label {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* 상단 찾기: 로고 바로 오른쪽, 모든 화면 공통 */
+html[data-color-mode] .topbar .brand {
+  order: 0 !important;
+  flex: 0 0 auto !important;
+  min-width: 0;
+}
+html[data-color-mode] .topbar .brand .brand-logo {
+  width: clamp(140px, 16vw, 200px) !important;
+  max-width: 100%;
+}
+html[data-color-mode] .topbar .top-search {
+  display: flex !important;
+  order: 0 !important;
+  flex: 1 1 220px !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 42px !important;
+  margin: 0 !important;
+  padding: 4px 4px 4px 14px !important;
+  align-items: center;
+  gap: 6px;
+}
+html[data-color-mode] .topbar .top-search input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 2px;
+  font-size: 13.5px;
+}
+html[data-color-mode] .topbar .top-search-btn {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+html[data-color-mode] .topbar .utility-nav,
+html[data-color-mode] .topbar .language-switch,
+html[data-color-mode] .topbar .color-mode-switch,
+html[data-color-mode] .topbar .top-update-slot {
+  order: 0 !important;
+  flex: 0 0 auto !important;
+}
+@media (min-width: 1024px) {
+  html[data-color-mode] .topbar-inner {
+    flex-wrap: nowrap !important;
+    column-gap: 10px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+  html[data-color-mode] .topbar-inner {
+    flex-wrap: wrap !important;
+    row-gap: 6px !important;
+  }
+  html[data-color-mode] .topbar .top-search {
+    flex: 1 1 200px !important;
+  }
+}
+@media (max-width: 760px) {
+  html[data-color-mode] .topbar-inner {
+    flex-wrap: wrap !important;
+  }
+  html[data-color-mode] .topbar .brand .brand-logo {
+    width: clamp(96px, 27vw, 128px) !important;
+  }
+  html[data-color-mode] .topbar .top-search {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    height: 40px !important;
+    padding: 3px 4px 3px 12px !important;
+  }
+  html[data-color-mode] .topbar .top-search input {
+    height: 30px;
+    font-size: 13px;
+  }
+  html[data-color-mode] .topbar .top-search-btn {
+    height: 30px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+  html[data-color-mode] .topbar .topbar-break {
+    display: block !important;
+    order: 0 !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* 배너: 검색 줄이 빠진 만큼 모바일 배너를 낮추되 제목이 잘리지 않게 높이 자동 */
+@media (max-width: 760px) {
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) {
+    display: flex !important;
+    align-items: center !important;
+    aspect-ratio: auto !important;
+    height: auto !important;
+    min-height: 44px !important;
+    margin: 2px 0 2px !important;
+    padding: 0 !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) :is(.home-banner-copy, .hero-panel) {
+    height: auto !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] #home-banner .home-banner-title {
+    white-space: normal !important;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    line-height: 1.15 !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel-label {
+    line-height: 1.1 !important;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 홈 전체 건수: 분류 화면과 같은 글씨 모양으로 제목 줄 오른쪽에 둡니다. */
+html[data-color-mode] .home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+html[data-color-mode] .home-result-count {
+  margin: 0 !important;
+  color: var(--td-ink-soft) !important;
+  font-size: 13px !important;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* 더 보기 버튼: 강조색 테두리의 넓은 버튼으로 눈에 띄게 */
+html[data-color-mode] .home-event-more {
+  width: 100%;
+  border: 2px solid var(--td-accent) !important;
+  background: var(--td-surface) !important;
+  color: var(--td-accent-strong) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+html[data-color-mode] .home-event-more:hover,
+html[data-color-mode] .home-event-more:focus-visible {
+  border-color: var(--td-accent) !important;
+  background: var(--td-accent-soft) !important;
+  color: var(--td-accent-strong) !important;
+}

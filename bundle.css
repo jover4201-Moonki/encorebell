@@ -1991,7 +1991,6 @@ input[type="search"] {
 .filters-sub .filter-btn[data-genre="인기가요"] { --sub-accent: #D06A2C; --sub-bg: #FBEDE0; --sub-bg-strong: #F5DCC6; --sub-border: #EDD1B8; --sub-text: #A94F1C; }
 .filters-sub .filter-btn[data-genre="쇼챔피언"] { --sub-accent: #C29A3E; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #A97F1F; }
 .filters-sub .filter-btn[data-genre="더쇼"] { --sub-accent: #7A3FC2; --sub-bg: #F2E9FB; --sub-bg-strong: #E5D7F6; --sub-border: #D9C8EF; --sub-text: #5A2A96; }
-.filters-sub .filter-btn[data-genre="Simply K-Pop 등"] { --sub-accent: #2F7F7A; --sub-bg: #E6F3F2; --sub-bg-strong: #D2E9E7; --sub-border: #C2DEDB; --sub-text: #1F5F5A; }
 .filters-sub .filter-btn[data-genre="기타 음악 프로그램·특집"] { --sub-accent: #8A8A8A; --sub-bg: #F1F1F1; --sub-bg-strong: #E4E4E4; --sub-border: #DCDCDC; --sub-text: #5F5F5F; }
 
 /* 음악방송 참여방식 축 값 색. */
@@ -5170,77 +5169,10 @@ select:focus-visible,
 }
 
 
-/* ---- 21. 사이드바 인라인 이름(2026-11-21 사용자 요청) ----
-   선택한 장르/직업분야 버튼 '바로 아래'에 가수·작품/인물 이름을 한 열로 넣습니다.
-   - .filters-sub 는 세로 한 열이므로, 이름 묶음(.minor-inline)도 세로 한 열로 두고
-     선택한 장르 버튼 바로 밑에서 시작합니다(다른 장르 아래로 밀리지 않음).
-   - 이름은 무테·무배경·아이콘 없는 텍스트 버튼입니다(한 줄에 하나, 긴 이름은 줄바꿈).
-   - 선택된 이름만 나눔바른고딕 굵게 16px · 밝은 샴페인 골드(#E7D3A8),
-     미선택 이름은 나눔바른고딕 13px 차분한 밝은 회색입니다.
-   - 다른 장르·유틸 버튼 모양은 그대로 두고, 이 이름 버튼에만 스타일을 줍니다. */
-
 /* 2026-12-14: 나눔바른고딕 OTF를 assets/fonts에 직접 넣어 씁니다.
    - 보통 400과 굵게 700 모두 로컬 파일이며, 정의는 styles.css 상단에 있습니다.
    - 외부 CDN 글꼴 요청을 없애기 위해 예전 네이버 웹폰트 @font-face는 제거했습니다.
    - 글꼴이 없는 글자(화살표·별 등)는 다음 순서의 시스템 글꼴로 대체됩니다. */
-.minor-inline {
-  /* 한 열: 이름 하나가 한 줄. 장르 버튼보다 안쪽으로 들여씁니다. */
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  flex-wrap: nowrap;
-  gap: 2px;
-  padding: 2px 0 4px 14px;
-  max-width: 100%;
-  /* 2026-12-19: 좁은 화면(360~412px)에서 글자가 한 줄에 한 자씩 세로로
-     쌓이던 문제를 막습니다. 이름 버튼이 이름 묶음의 폭을 그대로 채우게 합니다. */
-  width: 100%;
-  box-sizing: border-box;
-}
-.minor-inline-btn {
-  appearance: none;
-  background: none;
-  border: none;
-  margin: 0;
-  padding: 1px 2px;
-  /* 미선택: 나눔바른고딕 13px, 차분한 밝은 회색. */
-  font-family: var(--font-gothic);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #A8A59D;
-  cursor: pointer;
-  text-align: left;
-  border-radius: 3px;
-  text-decoration: none;
-  /* 2026-12-19: 남는 폭을 채워 여러 글자가 한 줄에 오게 하고,
-     긴 이름만 줄바꿈되도록 합니다(한 자씩 세로로 쌓이지 않게). */
-  align-self: stretch;
-  width: 100%;
-  box-sizing: border-box;
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: break-word;
-  word-break: keep-all;
-}
-.minor-inline-btn:hover {
-  color: #EDDCB4;
-  text-decoration: underline;
-}
-/* 선택된 이름만: 나눔바른고딕 굵게 700 16px · 밝은 샴페인 골드.
-   단일 가족명 "NanumBarunGothic" 안에서 weight 700이 실제 Bold 파일로 매핑됩니다(합성 아님). */
-.minor-inline-btn.is-active {
-  font-family: var(--font-gothic);
-  font-size: 16px;
-  font-weight: 700;
-  color: #E7D3A8;
-  text-decoration: none;
-}
-.minor-inline-btn:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
 
 /* ---- 22. 일정 그룹 헤더(2026-11-21 사용자 요청) ----
    요약·카드에 한국시각 날짜 기준 그룹(진행중/시작일)을 표시합니다. */
@@ -8834,7 +8766,7 @@ html[data-color-mode] .broadcast-guide-jump-btn:hover {
   color: var(--td-ink) !important;
 }
 /* 하위 필터가 없는 분류(예: 뮤지컬·연극 탭)에서는 빈 사이드바를 접습니다. */
-html[data-color-mode] .sidebar-details:not(:has(.filter-btn, .minor-inline-btn)),
+html[data-color-mode] .sidebar-details:not(:has(.filter-btn)),
 html[data-color-mode] #browse-shell.sidebar-empty .sidebar {
   display: none !important;
 }
@@ -10305,65 +10237,8 @@ html[data-color-mode] .hero.hero-compact .hero-panel-text {
   color: var(--td-ink-soft);
   font-size: 13px;
 }
-/* 배너 안 검색: 왼쪽 글자 흐름 안에서 바로 찾기 */
-html[data-color-mode] .hero-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 560px;
-  margin-top: 14px;
-  padding: 5px 5px 5px 14px;
-  background: var(--td-soft);
-  border: 0;
-  border-radius: 999px;
-}
-html[data-color-mode] .hero-search svg {
-  flex: 0 0 auto;
-  color: var(--td-ink-faint);
-}
-html[data-color-mode] .hero-search input {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 8px 2px;
-  background: transparent;
-  border: 0;
-  color: var(--td-ink);
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
-}
-html[data-color-mode] .hero-search input::placeholder {
-  color: var(--td-ink-faint);
-  opacity: 1;
-}
-html[data-color-mode] .hero-search-btn {
-  flex: 0 0 auto;
-  height: 36px;
-  padding: 0 16px;
-  background: var(--td-ink);
-  border: 0;
-  border-radius: 999px;
-  color: var(--td-bg);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-html[data-color-mode] .hero-search-btn:hover {
-  background: var(--td-accent);
-  color: var(--td-on-accent);
-}
-html[data-color-mode] .hero-search:focus-within {
-  background: var(--td-surface);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--td-gold) 32%, transparent);
-}
 html[data-color-mode] .hero.hero-compact .hero-panel {
   display: block;
-}
-/* 검색은 배너 안 한 곳에서만 보여 줍니다(상단 검색은 같은 상태를 쓰는 숨김 입력). */
-html[data-color-mode] .top-search {
-  display: none !important;
 }
 /* 이전 디자인의 3건 일정 패널은 최종 시안의 배너·결과 흐름과 중복되어 숨깁니다. */
 html[data-color-mode] .home-banner-agenda {
@@ -10897,12 +10772,10 @@ html[data-color-mode] .service-card:focus-visible {
 html[data-color-mode] .sidebar .filter-btn .filter-icon-sub,
 html[data-color-mode] .sidebar .filter-btn .filter-icon-major,
 html[data-color-mode] .sidebar .filter-btn .major-icon-img,
-html[data-color-mode] .sidebar .filter-btn .icon-vector,
-html[data-color-mode] .sidebar .minor-inline-btn .filter-icon-sub {
+html[data-color-mode] .sidebar .filter-btn .icon-vector {
   display: none !important;
 }
-html[data-color-mode] .sidebar .filter-btn,
-html[data-color-mode] .sidebar .minor-inline-btn {
+html[data-color-mode] .sidebar .filter-btn {
   gap: 0;
 }
 /* ---------------------------------------------------------------------------
@@ -10970,17 +10843,6 @@ html[data-color-mode] .td-card-body.has-poster .td-status {
     gap: 4px;
     width: 100%;
     margin: 8px 0 0;
-  }
-  html[data-color-mode] .hero-search {
-    max-width: none;
-  }
-  html[data-color-mode] .hero-search input {
-    font-size: 13px;
-  }
-  html[data-color-mode] .hero-search-btn {
-    height: 34px;
-    padding: 0 14px;
-    font-size: 12px;
   }
   html[data-color-mode] .primary-nav {
     display: none;
@@ -11254,7 +11116,6 @@ html[data-color-mode] .home-cat-chip.is-active,
 html[data-color-mode] .view-toggle-btn,
 html[data-color-mode] .view-toggle-btn.is-active,
 html[data-color-mode] .filter-reset,
-html[data-color-mode] .hero-search-btn,
 html[data-color-mode] .td-card-kicker,
 html[data-color-mode] .td-card-booking,
 html[data-color-mode] .td-status,
@@ -11318,8 +11179,8 @@ html[data-color-mode] :is(.td-card, .detail, .detail-block, .detail-columns,
   .broadcast-guide, .broadcast-guide-card, .discovery-guide-card, .event-summary,
   .summary-item, .sidebar-details, .sidebar .filter-nav, .sidebar .filter-btn,
   .sidebar .major-filter-group, .sidebar .sub-panel, .sidebar .filters-sub,
-  .sidebar .minor-inline, .sidebar .sub-title, .filter-panel,
-  .sidebar .minor-inline-btn, .venue-card, .venue-event-link) {
+  .sidebar .sub-title, .filter-panel,
+  .venue-card, .venue-event-link) {
   border: 0 !important;
   box-shadow: none !important;
 }
@@ -11857,102 +11718,6 @@ html[data-hide-banner-images="false"][data-color-mode] #home-banner .home-banner
   max-width: 490px;
 }
 
-/* 어두운 검색 폼 */
-html[data-hide-banner-images="false"][data-color-mode] .hero-search {
-  position: relative !important;
-  z-index: 2 !important;
-  display: flex !important;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box !important;
-  width: min(83%, 370px) !important;
-  margin: 6px 0 0 !important;
-  padding: 6px 6px 6px 14px !important;
-  border: 0 !important;
-  border-radius: 12px !important;
-  background: rgba(14, 15, 19, 0.72) !important;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(6px);
-}
-
-html[data-hide-banner-images="false"][data-color-mode] .hero-search input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 34px;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: #ffffff !important;
-  font-size: 14.5px !important;
-  box-shadow: none !important;
-}
-
-html[data-hide-banner-images="false"][data-color-mode] .hero-search input::placeholder {
-  color: rgba(255, 255, 255, 0.62) !important;
-}
-
-html[data-hide-banner-images="false"][data-color-mode] .hero-search input:focus {
-  outline: none !important;
-}
-
-
-
-html[data-hide-banner-images="false"][data-color-mode] .hero-search-btn {
-  flex: 0 0 auto;
-  margin: 0 !important;
-  padding: 0 18px !important;
-  height: 34px !important;
-  min-width: 64px;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: var(--td-accent) !important;
-  color: var(--td-on-accent) !important;
-  font-size: 13.5px !important;
-  font-weight: 400 !important;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-/* 키보드 포커스는 남깁니다(장식 외곽선만 없앰) */
-html[data-hide-banner-images="false"][data-color-mode] .hero-search:focus-within {
-  outline: none !important;
-  box-shadow: 0 0 0 2px var(--td-accent) !important;
-}
-
-html[data-hide-banner-images="false"][data-color-mode="light"] .hero-search:focus-within {
-  box-shadow: 0 0 0 2px var(--td-accent) !important;
-}
-
-html[data-hide-banner-images="false"][data-color-mode] .hero-search input:focus,
-html[data-hide-banner-images="false"][data-color-mode] .hero-search input:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-html[data-hide-banner-images="false"][data-color-mode] .hero-search-btn:focus-visible {
-  outline: none !important;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--td-accent) !important;
-}
-
-html[data-hide-banner-images="false"][data-color-mode="light"] .hero-search-btn:focus-visible {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--td-accent) !important;
-}
-
-/* hover는 색만 살짝, 크기·테두리 변화 없음 */
-html[data-hide-banner-images="false"][data-color-mode="light"] .hero-search-btn:hover {
-  background: #ff8a4c !important;
-}
-
-/* 다크 모드에서는 찾기 버튼에만 밝기가 살짝 달라지는 금빛을 씁니다. */
-html[data-hide-banner-images="false"][data-color-mode="dark"] .hero-search-btn {
-  background: var(--td-gold) linear-gradient(165deg, #F1E0BD, var(--td-gold) 56%, #C6A26B) !important;
-}
-html[data-hide-banner-images="false"][data-color-mode="dark"] .hero-search-btn:is(:hover, :focus-visible) {
-  background: var(--td-gold-strong) linear-gradient(165deg, var(--td-gold-strong), #E7CCA0 56%, #D7B783) !important;
-}
-
 /* 선택 상태에는 단색을 사용해 글자와 링크 강조색의 대비를 유지합니다. */
 html[data-color-mode="dark"] :is(.primary-link, .home-status-chip, .home-cat-chip,
     .view-toggle-btn, .filters-sub .filter-btn).is-active {
@@ -11964,8 +11729,6 @@ html[data-color-mode="dark"] :is(.primary-link, .home-status-chip, .home-cat-chi
 #stage-fly .stage-fly-css { border-radius:inherit; }
 @media (min-width:641px) and (max-width:1000px) {
   html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel { width:55% !important; }
-  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero-search-btn { min-width:0; padding-inline:10px !important; }
-  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero-search { padding-left:9px !important; gap:4px; }
 }
 #stage-fly [data-stage-layout="region-3"] { grid-template-columns:repeat(3,minmax(60px,1fr)); }
 #primary-nav .primary-link[aria-expanded="true"] { color:var(--td-accent-strong) !important; background:var(--td-accent-soft) !important; }
@@ -11990,12 +11753,12 @@ html[data-color-mode="dark"] {
     background: var(--td-accent-soft) !important;
     --link-hover: inherit;
   }
-  :is(.hero-search-btn, .top-search-btn, .td-btn-primary, .cta-primary) {
+  :is(.top-search-btn, .td-btn-primary, .cta-primary) {
     --link-hover: #0b306d;
   }
   :is(a[href]:not(.card-poster-link, .booking-poster-link), button:enabled):is(:hover, :focus-visible),
   :is(a[href], button:enabled):is(:hover, :focus-visible)
-    :is(.filter-label, .minor-inline-label, .brand-text, .color-mode-label,
+    :is(.filter-label, .brand-text, .color-mode-label,
         .venue-card-name, .venue-event-title, .home-agenda-event, .suggestion-label,
         .top-notice-text, .top-notice-item, .top-notice-item b, .shortcut-label) {
     color: var(--link-hover) !important;
@@ -12009,7 +11772,6 @@ html[data-hide-banner-images="false"] :is(#home-banner,#browse-shell .hero.hero-
   align-items:flex-start !important; text-align:left; background:transparent !important; border:none !important; box-shadow:none !important; transform:none !important; inset:auto !important;
 }
 html[data-hide-banner-images="false"] #home-banner .home-lead-accent { color:var(--stage-highlight) !important; }
-html[data-hide-banner-images="false"] :is(#home-banner,#browse-shell) .hero-search svg { color:var(--stage-highlight) !important; }
 @media (max-width:900px) {
   html[data-hide-banner-images="false"][data-color-mode] #home-banner .home-banner-copy { width:62% !important; gap:4px; }
 
@@ -12027,13 +11789,6 @@ html[data-hide-banner-images="false"] :is(#home-banner,#browse-shell) .hero-sear
   }
   html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel-label { font-size:clamp(19px,5.9vw,28px) !important; }
   html[data-hide-banner-images="false"][data-color-mode] #home-banner .home-banner-title { font-size:clamp(17px,5vw,24px) !important; text-wrap:balance; }
-  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner,#browse-shell) .hero-search {
-    width:95% !important; margin:0 !important; padding:4px 5px 4px 9px !important; gap:5px !important;
-    border-radius:10px !important;
-  }
-  html[data-hide-banner-images="false"][data-color-mode] .hero-search input { width:0; height:29px !important; font-size:13px !important; }
-  html[data-hide-banner-images="false"][data-color-mode] .hero-search-btn { padding:0 7px !important; min-width:0; height:29px !important; font-size:12px !important; }
-  html[data-hide-banner-images="false"] .hero-search svg { width:14px; }
   #stage-fly .stage-fly-item { min-height:42px; }
 }
 html[data-hide-banner-images="false"] #home-view > .home-banner-text {
@@ -12058,19 +11813,6 @@ html[data-hide-banner-images="false"][data-color-mode] #home-view > .home-banner
     font-weight: 400 !important;
     line-height: 1.62 !important;
   }
-}
-
-html[data-hide-banner-images="false"][data-color-mode] .hero-search input {
-  font-family: var(--font-gothic) !important;
-  font-weight: 400 !important;
-  letter-spacing: 0;
-}
-
-html[data-hide-banner-images="false"][data-color-mode] .hero-search-btn {
-  font-family: var(--font-gothic) !important;
-  font-weight: 400 !important;
-  letter-spacing: -0.005em;
-  box-shadow: none !important;
 }
 
 /* 사진 위의 강조색만 밝게 조정하고 아래 문장은 기존 테마 색을 사용합니다. */
@@ -12138,7 +11880,6 @@ html[data-color-mode] #detail .detail-hero-body { align-self: center; }
   html[data-color-mode] #detail .detail-hero-media .event-poster-detail { margin-inline: auto; }
 }
 html[data-color-mode] #detail .detail-hero:last-child { margin-bottom: 0; }
-html[data-color-mode] #home-banner .home-banner-copy .hero-search { margin-top: 10px; }
 
 /* ============================================================================
    2026-12-15: 진행 상태와 분리된 예매·방청 접수 상태 배지
@@ -13883,32 +13624,6 @@ html[data-color-mode="light"] #push-title .section-text {
     margin: 0 !important;
     font-size: clamp(16.5px, 4.5vw, 23px) !important;
     line-height: 1.2 !important;
-    white-space: nowrap;
-  }
-  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell) .hero-search {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 3px 4px 3px 9px !important;
-    gap: 4px !important;
-    border-radius: 10px !important;
-  }
-  html[data-hide-banner-images="false"][data-color-mode] .hero-search input {
-    height: 38px !important;
-    font-size: 13.5px !important;
-  }
-  html[data-hide-banner-images="false"][data-color-mode] .hero-search-btn {
-    height: 38px !important;
-    min-width: 48px;
-    padding: 0 11px !important;
-    font-size: 13px !important;
-    border-radius: 8px !important;
-  }
-  html[data-hide-banner-images="false"] :is(#home-banner, #browse-shell) .hero-search svg {
-    width: 15px;
-    height: 15px;
-  }
-  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) .hero-search svg {
-    flex: 0 0 auto;
   }
 
   /* 달력: 너무 작던 요일·날짜·+N건 글씨를 12px로 올리고 좁은 칸에서도 잘리지 않게 조정 */
@@ -17392,6 +17107,188 @@ html[data-color-mode="dark"] .guide-recruit-recheck {
 }
 html[data-color-mode] .saved-guide-status {
   margin: 2px 0 0;
+}
+
+/* ============================================================================
+   2026-12-20 fix8 — 사용자 요청 8가지 화면 보완
+   1) 상단 찾기를 로고 오른쪽에 항상 표시(PC 한 줄, 휴대폰 로고 줄 아래 전체 폭)
+   2) 하위 분류 버튼 글자 세로 가운데(전역 .filter-label margin-bottom 제거)
+   3) 배너 안 검색 제거에 맞춘 모바일 배너 높이·제목 줄바꿈
+   4) 홈 전체 건수(제목 줄 오른쪽)·더 보기 강조 버튼
+   ============================================================================ */
+
+/* 긴 일본어·중국어 문장이 좁은 화면을 밀지 않도록 넘침을 막습니다. */
+html[data-color-mode],
+html[data-color-mode] body {
+  overflow-x: clip;
+}
+html[data-color-mode] .block-note {
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+/* 하위 분류 버튼 안 글자는 위아래 여백 없이 버튼 가운데에 둡니다. */
+html[data-color-mode] .filter-btn .filter-label {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* 상단 찾기: 로고 바로 오른쪽, 모든 화면 공통 */
+html[data-color-mode] .topbar .brand {
+  order: 0 !important;
+  flex: 0 0 auto !important;
+  min-width: 0;
+}
+html[data-color-mode] .topbar .brand .brand-logo {
+  width: clamp(140px, 16vw, 200px) !important;
+  max-width: 100%;
+}
+html[data-color-mode] .topbar .top-search {
+  display: flex !important;
+  order: 0 !important;
+  flex: 1 1 220px !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 42px !important;
+  margin: 0 !important;
+  padding: 4px 4px 4px 14px !important;
+  align-items: center;
+  gap: 6px;
+}
+html[data-color-mode] .topbar .top-search input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 2px;
+  font-size: 13.5px;
+}
+html[data-color-mode] .topbar .top-search-btn {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+html[data-color-mode] .topbar .utility-nav,
+html[data-color-mode] .topbar .language-switch,
+html[data-color-mode] .topbar .color-mode-switch,
+html[data-color-mode] .topbar .top-update-slot {
+  order: 0 !important;
+  flex: 0 0 auto !important;
+}
+@media (min-width: 1024px) {
+  html[data-color-mode] .topbar-inner {
+    flex-wrap: nowrap !important;
+    column-gap: 10px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1023px) {
+  html[data-color-mode] .topbar-inner {
+    flex-wrap: wrap !important;
+    row-gap: 6px !important;
+  }
+  html[data-color-mode] .topbar .top-search {
+    flex: 1 1 200px !important;
+  }
+}
+@media (max-width: 760px) {
+  html[data-color-mode] .topbar-inner {
+    flex-wrap: wrap !important;
+  }
+  html[data-color-mode] .topbar .brand .brand-logo {
+    width: clamp(96px, 27vw, 128px) !important;
+  }
+  html[data-color-mode] .topbar .top-search {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    height: 40px !important;
+    padding: 3px 4px 3px 12px !important;
+  }
+  html[data-color-mode] .topbar .top-search input {
+    height: 30px;
+    font-size: 13px;
+  }
+  html[data-color-mode] .topbar .top-search-btn {
+    height: 30px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+  html[data-color-mode] .topbar .topbar-break {
+    display: block !important;
+    order: 0 !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* 배너: 검색 줄이 빠진 만큼 모바일 배너를 낮추되 제목이 잘리지 않게 높이 자동 */
+@media (max-width: 760px) {
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) {
+    display: flex !important;
+    align-items: center !important;
+    aspect-ratio: auto !important;
+    height: auto !important;
+    min-height: 44px !important;
+    margin: 2px 0 2px !important;
+    padding: 0 !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) :is(.home-banner-copy, .hero-panel) {
+    height: auto !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] #home-banner .home-banner-title {
+    white-space: normal !important;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    line-height: 1.15 !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel-label {
+    line-height: 1.1 !important;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 홈 전체 건수: 분류 화면과 같은 글씨 모양으로 제목 줄 오른쪽에 둡니다. */
+html[data-color-mode] .home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+html[data-color-mode] .home-result-count {
+  margin: 0 !important;
+  color: var(--td-ink-soft) !important;
+  font-size: 13px !important;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* 더 보기 버튼: 강조색 테두리의 넓은 버튼으로 눈에 띄게 */
+html[data-color-mode] .home-event-more {
+  width: 100%;
+  border: 2px solid var(--td-accent) !important;
+  background: var(--td-surface) !important;
+  color: var(--td-accent-strong) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+html[data-color-mode] .home-event-more:hover,
+html[data-color-mode] .home-event-more:focus-visible {
+  border-color: var(--td-accent) !important;
+  background: var(--td-accent-soft) !important;
+  color: var(--td-accent-strong) !important;
 }
 /* ==== app-update.css ==== */
 /* 2026-12-17 앱 파일 자동 업데이트 안내 창 (안드로이드 앱 전용) */

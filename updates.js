@@ -365,8 +365,7 @@ window.GUIDE_UPDATES = {
       "unverifiedBroadcasters": [
         "KBS 뮤직뱅크",
         "MBC M 쇼챔피언",
-        "SBS M The Show",
-        "아리랑 Simply K-Pop"
+        "SBS M The Show"
       ],
       "note": "일반 방청 안내 2건(SBS 인기가요·MBC 쇼! 음악중심) 확인. 현재 모집 회차는 0건(미확인). 가이드는 행사 건수에 합산하지 않습니다."
     },
@@ -626,7 +625,6 @@ window.GUIDE_UPDATES = {
       "newGuides": [
         "discovery-mbc-showchampion-official",
         "discovery-sbs-theshow-official",
-        "discovery-arirang-simplykpop-official",
         "discovery-kbs-theseasons-official",
         "discovery-kbs-immortalsongs-official"
       ],
@@ -692,7 +690,6 @@ window.GUIDE_UPDATES = {
       "KBS event.kbs.co.kr 방청프로그램 목록·공식 회차 목록·공통 방청 가이드",
       "SBS 방청신청 안내·인기가요·컬투쇼·더쇼 공식 페이지/API",
       "MBC 쇼! 음악중심 시청자위원회 모집·방청 게시판, MBC PLUS 쇼챔피언 공식 페이지",
-      "아리랑국제방송 Simply K-Pop 2026 공식 페이지/API",
       "KBS event.kbs.co.kr 방청프로그램 14개 목록·각 프로그램 공개 회차 신청 목록·공통 방청 가이드",
       "KBS fun.kbs.co.kr 방청신청 목록 17건(신청 시작·마감 시각)",
       "TV조선 broadcast.tvchosun.com 미스터트롯4·미스&미스터 불타는 금요일 방청신청 게시판",
@@ -705,7 +702,7 @@ window.GUIDE_UPDATES = {
       "SBS 더트롯쇼·런닝맨·웬디의 영스트리트·배성재의 텐: 이번 메뉴에서 공식 모집 경로를 확보하지 못했습니다",
       "CGV·롯데시네마·메가박스 공식 이벤트(시사회·무대인사) 목록 원문 접근 실패",
       "컬투쇼 방청신청 현재 접수 여부(상태 표기 상충)",
-      "MBC M 쇼챔피언·SBS 더쇼·아리랑 Simply K-Pop: 방송사 공식 페이지에서 일반 방청 신청 메뉴를 확인하지 못했고, 회차별 참여는 공식 팬클럽·소속사 공지 범위로 남김",
+      "MBC M 쇼챔피언·SBS 더쇼: 방송사 공식 페이지에서 일반 방청 신청 메뉴를 확인하지 못했고, 회차별 참여는 공식 팬클럽·소속사 공지 범위로 남김",
       "SBS 컬투쇼 현재 접수 여부: 공식 응답에 기간 종료 표기와 ‘언제나 방청가능’ 옵션이 함께 표시됨",
       "KBS 더 시즌즈·가요무대·열린음악회·개그콘서트·말자쇼의 신청 시작·마감시각과 로그인 상세 조건: 공개 목록에서 미확인",
       "SBS 가요대전 30주년 방청: SBS 공식 안내 기준 응모 마감(2026-12-02 23:59)·당첨 발표(2026-12-08), 개인별 당첨 여부는 미확인",
@@ -729,7 +726,7 @@ window.GUIDE_UPDATES = {
       "unverified": [
         "KBS 프로그램별 신청 시작·마감 시각 규칙(예: 열린음악회 2주 전 금요일 09:00~1주 전 금요일 15:00)은 공식 원문에서 직접 확인하지 못해 대표 안내로 단정하지 않음",
         "KBS 불후의 명곡(명곡 판정단) 현행 모집 회차: 공식 방청신청 목록에서 m_seq 미확인",
-        "SBS 인기가요·TV조선 미스트롯 포유·금타는 금요일 현행 모집 회차: 비밀글·JS 렌더링으로 원문 미확인",
+        "SBS 인기가요·TV조선 미스트롯 포유 현행 모집 회차: 비밀글·JS 렌더링으로 원문 미확인",
         "MBC 쇼! 음악중심 신규 회차 모집 여부: 게시판 공개 글 기준 미확인",
         "MBN 음악방송 방청 모집: 공식 홈에서 확인되지 않음(없음으로 단정하지 않음)"
       ]
@@ -757,11 +754,10 @@ window.GUIDE_UPDATES = {
     "checkedAt": "2026-12-15T22:29:57+09:00",
     "broadcastResearch": {
       "checkedAt": "2026-12-15T21:29:24+09:00",
-      "scope": "KBS·SBS·MBC·아리랑 공식 방청/프로그램 페이지 중심 조사",
+      "scope": "KBS·SBS·MBC 공식 방청/프로그램 페이지 중심 조사",
       "newGuides": [
         "discovery-mbc-showchampion-official",
         "discovery-sbs-theshow-official",
-        "discovery-arirang-simplykpop-official",
         "discovery-kbs-theseasons-official",
         "discovery-kbs-immortalsongs-official"
       ],
@@ -797,7 +793,7 @@ window.GUIDE_UPDATES = {
         "SBS 인기가요: SBS play 앱 신청·당첨·입장, 1매 1인, 만 15세 미만 입장 불가, 앱 푸시만 발송",
         "SBS 컬투쇼: 공식 radioticket API에서 기간 종료 표기와 언제나 방청가능 옵션 동시 확인",
         "MBC 쇼! 음악중심: 시청자위원회 82기 모집 종료(12/11 12시), 12/12 방청 당첨자 안내(12/10 14:30 게시) 확인",
-        "MBC M 쇼챔피언·SBS 더쇼·아리랑 Simply K-Pop: 공식 페이지 메뉴에서 일반 방청 신청 경로 미확인, 공식 소개·포스터 확인"
+        "MBC M 쇼챔피언·SBS 더쇼: 공식 페이지 메뉴에서 일반 방청 신청 경로 미확인, 공식 소개·포스터 확인"
       ]
     },
     "broadcastResearchFull": {
@@ -935,33 +931,6 @@ window.GUIDE_UPDATES = {
     }
   },
   "discoveryGuides": [
-    {
-      "id": "discovery-tvchosun-geumgeum-board",
-      "major": "음악방송",
-      "broadcastProgram": "금타는 금요일",
-      "broadcaster": "TV조선",
-      "broadcastName": "금타는 금요일",
-      "genres": [
-        "트로트"
-      ],
-      "recordType": "official-directory",
-      "officialUrls": {
-        "programHome": "https://broadcast.tvchosun.com/broadcast/program/2/C202500201.cstv",
-        "recruitBoard": "https://broadcast.tvchosun.com/broadcast/program/2/C202500201/bbs/11624/C202500201_10/list.cstv"
-      },
-      "confirmed": [
-        "프로그램 홈에 방청신청 게시판이 있습니다.",
-        "공개 공지는 지난 회차 1건뿐이며 이후는 비밀글입니다."
-      ],
-      "unconfirmed": [
-        "신청 방법·현재 모집 회차·자격·정원"
-      ],
-      "roundStatusNote": "공식 안내 경로입니다. 방청 모집을 확인한 것이 아니며, 지난 회차 조건을 현재 안내로 쓰지 않습니다.",
-      "verifiedAt": "2026-11-17T06:54:34+09:00",
-      "posterUrl": "https://img.tvchosun.com/upload_img/broad_image/2026042217382040525344113808967.jpg",
-      "posterSourceUrl": "https://broadcast.tvchosun.com/broadcast/program/2/C202500201.cstv",
-      "posterMediaKind": "program-art"
-    },
     {
       "id": "discovery-tvchosun-cheonmangisin",
       "major": "기타 행사·방송",
@@ -1295,39 +1264,6 @@ window.GUIDE_UPDATES = {
       "verifiedAt": "2026-12-15T21:29:24+09:00",
       "posterUrl": "https://img2.sbs.co.kr/img/sbs_cms/WE/2026/07/22/qsK1784675745392-640-360.jpg",
       "posterSourceUrl": "https://programs.sbs.co.kr/fune/theshow/about/58354",
-      "posterMediaKind": "program-art"
-    },
-    {
-      "id": "discovery-arirang-simplykpop-official",
-      "major": "음악방송",
-      "broadcastProgram": "Simply K-Pop 등",
-      "broadcaster": "아리랑국제방송",
-      "broadcastName": "Simply K-Pop",
-      "title": "Simply K-Pop 2026 공식 방청 안내",
-      "genres": [],
-      "recordType": "program-info",
-      "officialUrls": {
-        "programHome": "https://www.arirang.com/tv/274"
-      },
-      "officialUrlLabels": {
-        "programHome": "프로그램 홈"
-      },
-      "confirmed": [
-        "아리랑국제방송 공식 프로그램 페이지에서 Simply K-Pop을 매주 금요일 13:00(KST) 방송으로 안내합니다.",
-        "공식 소개에 스튜디오 현장 또는 온라인으로 함께할 수 있다고 안내되어 있습니다.",
-        "공식 페이지 메뉴는 Home·What's on This Episode·Introduction·Video on Demand로 구성되어 있으며 별도 신청 메뉴는 확인되지 않았습니다."
-      ],
-      "unconfirmed": [
-        "현재 회차의 방청 모집 여부·신청 기간·자격·정원",
-        "현장·온라인 참여 신청 방법과 준비물"
-      ],
-      "roundStatusNote": "공식 프로그램 페이지에서 회차별 방청 모집 목록을 확인하지 못했습니다. 공식 페이지·방송사 안내에서 회차별 참여 방법을 확인하세요.",
-      "applyMethod": "아리랑 공식 프로그램 소개는 스튜디오 현장 또는 온라인 참여를 안내합니다. 공식 페이지에는 별도 신청 메뉴가 없어 회차별 모집 안내를 확인하세요.",
-      "applyMethodSource": "아리랑국제방송 공식 프로그램 소개·메뉴 API",
-      "applyMethodConfirmed": true,
-      "verifiedAt": "2026-12-15T21:29:24+09:00",
-      "posterUrl": "https://img.arirang.com/v1/AUTH_d52449c16d3b4bbca17d4fffd9fc44af/public/images/202604/3501693445997593465.jpg",
-      "posterSourceUrl": "https://www.arirang.com/tv/274",
       "posterMediaKind": "program-art"
     },
     {
@@ -5179,7 +5115,7 @@ window.GUIDE_UPDATES = {
 {"id":"melon-214547-alienstage-20270130","category":"공연","categoryLabel":"공연 · 국내","artist":"ALIEN STAGE","title":"3D LIVE ALIEN STAGE Museum in 2372 WORLD TOUR -SEOUL-","statusLabel":"예정 공연 · 서울","checkDate":"2026-12-19","startDate":"2027-01-30","endDate":"2027-01-31","dateText":"2027년 1월 30일(토) ~ 2027년 1월 31일(일) · 시간 미확인","placeText":"이화여자대학교 대강당 · 서울","region":"서울","ageText":"12세 이상 관람가","summary":"3D LIVE ALIEN STAGE Museum in 2372 WORLD TOUR -SEOUL-이 서울 이화여자대학교 대강당에서 2027년 1월 30일과 31일 열립니다.","steps":["공식 예매처에서 일시·장소를 확인합니다.","예매 내역·입장 조건은 예매처 안내를 확인합니다."],"scheduleNote":"모두 한국 시각입니다.","schedule":[{"label":"공연","value":"2027년 1월 30일(토) ~ 2027년 1월 31일(일) · 시간 미확인"},{"label":"일반 예매 시작","value":"2026년 12월 24일(목) 20:00 한국 시각"}],"conditionsTitle":"확인된 안내와 미확인 준비물","conditionsNote":"공식 예매처 원문 기준입니다.","conditions":["관람 연령: 12세 이상 관람가","관람 시간: 120분 (인터미션 없음)","티켓 가격: 130,000원 (전석 지정)","입장 준비물·개인 결과 확인 경로는 미확인입니다."],"unknownNote":"입장 준비물·개인 결과 확인 경로는 미확인입니다.","resultTitle":"공식 결과 확인 방법","resultNote":"이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.","memoryTitle":"개인 확인 메모 — 공식 접수·결과가 아닙니다","memory":[],"sources":[{"label":"멜론티켓 공식 티켓오픈 안내","url":"https://ticket.melon.com/csoon/detail.htm?csoonId=13522"},{"label":"멜론티켓 공식 예매 페이지","url":"https://ticket.melon.com/performance/index.htm?prodId=214547"}],"sourceNote":"공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다.","verifiedAt":"2026-12-19T18:04:26+09:00","performanceType":"콘서트","concertTypes":[],"categoryCheckedAt":"2026-12-19T18:04:26+09:00","posterUrl":"https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/202612161536337c6baece-dd48-43c1-8114-b450ac7c8e4f.jpg","posterSourceUrl":"https://ticket.melon.com/performance/index.htm?prodId=214547"},
 {"id":"melon-214551-yuhojin-20270130","category":"공연","categoryLabel":"공연 · 국내","artist":"유호진","title":"마술사 유호진 프로젝트 “HUNDRED FINGERS”","statusLabel":"예정 공연 · 경기","checkDate":"2026-12-19","startDate":"2027-01-30","endDate":"2027-01-31","dateText":"2027년 1월 30일(토) 15:00, 19:00 / 2027년 1월 31일(일) 15:00","placeText":"고양아람누리 아람극장 · 경기","region":"경기","ageText":"7세 이상 관람가 (2021년 출생자까지 가능)","summary":"마술사 유호진 프로젝트 “HUNDRED FINGERS”가 경기 고양아람누리 아람극장에서 2027년 1월 30일~31일 총 3회 열립니다.","steps":["공식 예매처에서 일시·장소를 확인합니다.","예매 내역·입장 조건은 예매처 안내를 확인합니다."],"scheduleNote":"모두 한국 시각입니다.","schedule":[{"label":"공연","value":"2027년 1월 30일(토) 15:00, 19:00 / 2027년 1월 31일(일) 15:00"},{"label":"일반 예매 시작","value":"2026년 12월 22일(화) 14:00 한국 시각"}],"conditionsTitle":"확인된 안내와 미확인 준비물","conditionsNote":"공식 예매처 원문 기준입니다.","conditions":["관람 연령: 7세 이상 관람가 (2021년 출생자까지 가능)","관람 시간: 100분","티켓 가격: R석 110,000원 / S석 99,000원 / A석 77,000원","입장 준비물·개인 결과 확인 경로는 미확인입니다."],"unknownNote":"입장 준비물·개인 결과 확인 경로는 미확인입니다.","resultTitle":"공식 결과 확인 방법","resultNote":"이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.","memoryTitle":"개인 확인 메모 — 공식 접수·결과가 아닙니다","memory":[],"sources":[{"label":"멜론티켓 공식 티켓오픈 안내","url":"https://ticket.melon.com/csoon/detail.htm?csoonId=13525"},{"label":"멜론티켓 공식 예매 페이지","url":"https://ticket.melon.com/performance/index.htm?prodId=214551"}],"sourceNote":"공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다.","verifiedAt":"2026-12-19T18:04:26+09:00","concertTypes":["마술"],"categoryCheckedAt":"2026-12-19T18:04:26+09:00","posterUrl":"https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/20261217140349f5df4a4f-d6b2-4f27-86ac-bc62f182eaa0.jpg","posterSourceUrl":"https://ticket.melon.com/performance/index.htm?prodId=214551"},
 {"id":"yes24-61661-miyeon-20270131","category":"팬미팅","categoryLabel":"팬미팅 · 국내","artist":"MIYEON","title":"2027 MIYEON FAN-CON [this is MY scene]","statusLabel":"예정 팬미팅 · 서울","checkDate":"2026-12-19","startDate":"2027-01-31","endDate":"2027-01-31","dateText":"2027년 1월 31일(일) 18:00","placeText":"예스24 라이브홀 · 서울","region":"서울","ageText":"7세 이상","summary":"2027 MIYEON FAN-CON [this is MY scene]이 서울 예스24 라이브홀에서 2027년 1월 31일 오후 6시에 열립니다.","steps":["공식 예매처에서 일시·장소를 확인합니다.","예매 내역·입장 조건은 예매처 안내를 확인합니다."],"scheduleNote":"모두 한국 시각입니다.","schedule":[{"label":"공연","value":"2027년 1월 31일(일) 18:00"},{"label":"팬클럽 선예매 시작","value":"2027년 1월 5일(화) 20:00 한국 시각"},{"label":"일반 예매 시작","value":"2027년 1월 6일(수) 20:00 한국 시각"}],"conditionsTitle":"확인된 안내와 미확인 준비물","conditionsNote":"공식 예매처 원문 기준입니다.","conditions":["관람 연령: 7세 이상","관람 시간: 100분","티켓 가격: 132,000원 (VAT 포함)","입장 준비물·개인 결과 확인 경로는 미확인입니다."],"unknownNote":"입장 준비물·개인 결과 확인 경로는 미확인입니다.","resultTitle":"공식 결과 확인 방법","resultNote":"이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.","memoryTitle":"개인 확인 메모 — 공식 접수·결과가 아닙니다","memory":[],"sources":[{"label":"YES24 공식 예매 안내","url":"https://ticket.yes24.com/Notice?id=19012"}],"sourceNote":"공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다.","verifiedAt":"2026-12-19T18:04:26+09:00","fanFields":["기타·분야 미확인"],"fanEventType":"팬미팅","categoryCheckedAt":"2026-12-19T18:04:26+09:00","posterUrl":"https://tkfile.yes24.com/upload2/PerfBlog/202612/20261219/20261219-61661.jpg","posterSourceUrl":"https://ticket.yes24.com/Perf/61661"},
-{"id":"melon-214521-duang-20270202","category":"기타 행사·방송","categoryLabel":"기타 행사·방송","artist":"DUANG GO ROUND","title":"DUANG GO ROUND FANSIGN EVENT IN KOREA","statusLabel":"예정 행사 · 서울","checkDate":"2026-12-19","startDate":"2027-02-02","endDate":"2027-02-02","dateText":"2027년 2월 2일(화) 17:00","placeText":"슈피겐홀 · 서울","region":"서울","ageText":"8세 이상","summary":"DUANG GO ROUND FANSIGN EVENT IN KOREA가 서울 슈피겐홀에서 2027년 2월 2일 오후 5시에 열립니다.","steps":["공식 예매처에서 일시·장소를 확인합니다.","예매 내역·입장 조건은 예매처 안내를 확인합니다."],"scheduleNote":"모두 한국 시각입니다.","schedule":[{"label":"공연","value":"2027년 2월 2일(화) 17:00"},{"label":"일반 예매 시작 (1차 국내)","value":"2026년 12월 21일(월) 19:00 한국 시각"},{"label":"일반 예매 시작 (2차 글로벌 추가예매)","value":"2026년 12월 22일(화) 19:00 한국 시각"}],"conditionsTitle":"확인된 안내와 미확인 준비물","conditionsNote":"공식 예매처 원문 기준입니다.","conditions":["관람 연령: 8세 이상","티켓 가격: 전석 200,000원 (VAT 포함)","회차별 1인 1매까지 예매할 수 있습니다.","예매 시 좌석을 선택한 뒤 그룹포토 권종을 선택해야 합니다.","티켓은 분실·파손·도난 시 재발행되지 않습니다.","입장 준비물·개인 결과 확인 경로는 미확인입니다."],"unknownNote":"입장 준비물·개인 결과 확인 경로는 미확인입니다.","resultTitle":"공식 결과 확인 방법","resultNote":"이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.","memoryTitle":"개인 확인 메모 — 공식 접수·결과가 아닙니다","memory":[],"sources":[{"label":"멜론티켓 공식 티켓오픈 안내","url":"https://ticket.melon.com/csoon/detail.htm?csoonId=13491"},{"label":"멜론티켓 공식 예매 페이지","url":"https://ticket.melon.com/performance/index.htm?prodId=214521"}],"sourceNote":"공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다.","verifiedAt":"2026-12-19T18:04:26+09:00","otherTypes":["팬이벤트"],"categoryCheckedAt":"2026-12-19T18:04:26+09:00","posterUrl":"https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/202612101706532c01a842-3f8d-4268-94aa-dbd763ae3274.jpg","posterSourceUrl":"https://ticket.melon.com/performance/index.htm?prodId=214521"},
+{"id":"melon-214521-duang-20270202","category":"팬미팅","categoryLabel":"팬미팅 · 팬사인회","artist":"DUANG GO ROUND","title":"DUANG GO ROUND FANSIGN EVENT IN KOREA","statusLabel":"예정 행사 · 서울","checkDate":"2026-12-19","startDate":"2027-02-02","endDate":"2027-02-02","dateText":"2027년 2월 2일(화) 17:00","placeText":"슈피겐홀 · 서울","region":"서울","ageText":"8세 이상","summary":"DUANG GO ROUND FANSIGN EVENT IN KOREA가 서울 슈피겐홀에서 2027년 2월 2일 오후 5시에 열리는 팬사인회입니다.","steps":["공식 예매처에서 일시·장소를 확인합니다.","예매 내역·입장 조건은 예매처 안내를 확인합니다."],"scheduleNote":"모두 한국 시각입니다.","schedule":[{"label":"팬사인회","value":"2027년 2월 2일(화) 17:00"},{"label":"일반 예매 시작 (1차 국내)","value":"2026년 12월 21일(월) 19:00 한국 시각"},{"label":"일반 예매 시작 (2차 글로벌 추가예매)","value":"2026년 12월 22일(화) 19:00 한국 시각"}],"conditionsTitle":"확인된 안내와 미확인 준비물","conditionsNote":"공식 예매처 원문 기준입니다.","conditions":["관람 연령: 8세 이상","티켓 가격: 전석 200,000원 (VAT 포함)","회차별 1인 1매까지 예매할 수 있습니다.","예매 시 좌석을 선택한 뒤 그룹포토 권종을 선택해야 합니다.","티켓은 분실·파손·도난 시 재발행되지 않습니다.","입장 준비물·개인 결과 확인 경로는 미확인입니다."],"unknownNote":"입장 준비물·개인 결과 확인 경로는 미확인입니다.","resultTitle":"공식 결과 확인 방법","resultNote":"이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.","memoryTitle":"개인 확인 메모 — 공식 접수·결과가 아닙니다","memory":[],"sources":[{"label":"멜론티켓 공식 티켓오픈 안내","url":"https://ticket.melon.com/csoon/detail.htm?csoonId=13491"},{"label":"멜론티켓 공식 예매 페이지","url":"https://ticket.melon.com/performance/index.htm?prodId=214521"}],"sourceNote":"공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다.","verifiedAt":"2026-12-19T18:04:26+09:00","fanEventType":"팬사인회","fanFields":["기타·분야 미확인"],"categoryCheckedAt":"2026-12-19T18:04:26+09:00","posterUrl":"https://cdnticket.melon.co.kr/resource/image/upload/product/2026/12/202612101706532c01a842-3f8d-4268-94aa-dbd763ae3274.jpg","posterSourceUrl":"https://ticket.melon.com/performance/index.htm?prodId=214521"},
 {"id":"nol-26017784-miafamiglia-20270202","category":"공연","categoryLabel":"공연 · 국내 · 뮤지컬","artist":"뮤지컬 〈미아 파밀리아〉","title":"뮤지컬 〈미아 파밀리아〉","statusLabel":"뮤지컬 · 서울","checkDate":"2026-12-19","startDate":"2027-02-02","endDate":"2027-05-02","dateText":"2027년 2월 2일(화) ~ 2027년 5월 2일(일) · 화·목·금 20:00 / 수 16:00·20:00 / 토 15:00·19:00 / 일·공휴일 14:00·18:00 (월 공연 없음)","placeText":"링크아트센터드림 드림1관 · 서울","region":"서울","ageText":"14세 이상 관람가 (중학생 이상)","summary":"뮤지컬 〈미아 파밀리아〉가 서울 링크아트센터드림 드림1관에서 2027년 2월 2일부터 5월 2일까지 공연됩니다.","steps":["공식 예매처에서 일시·장소를 확인합니다.","예매 내역·입장 조건은 예매처 안내를 확인합니다."],"scheduleNote":"모두 한국 시각입니다.","schedule":[{"label":"공연 기간","value":"2027-02-02 ~ 2027-05-02"},{"label":"공연 시간","value":"화·목·금 20:00 / 수 16:00·20:00 / 토 15:00·19:00 / 일·공휴일 14:00·18:00 (월 공연 없음)"},{"label":"일반 예매 시작","value":"2026년 12월 22일(화) 14:00 한국 시각"}],"conditionsTitle":"확인된 안내와 미확인 준비물","conditionsNote":"공식 예매처 원문 기준입니다.","conditions":["관람 연령: 14세 이상 관람가 (중학생 이상)","관람 시간: 110분(인터미션 없음)","티켓 가격: R석 77,000원 / S석 55,000원","1차 티켓 오픈은 2027년 2월 2일~14일 공연분을 대상으로 합니다.","회차별 캐스팅은 공식 예매처에서 확인하세요.","입장 준비물·개인 결과 확인 경로는 미확인입니다."],"unknownNote":"입장 준비물·개인 결과 확인 경로는 미확인입니다.","resultTitle":"공식 결과 확인 방법","resultNote":"이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.","memoryTitle":"개인 확인 메모 — 공식 접수·결과가 아닙니다","memory":[],"sources":[{"label":"NOL 공식 예매 페이지","url":"https://nol.yanolja.com/ticket/products/26017784"},{"label":"티켓링크 공식 공지","url":"https://www.ticketlink.co.kr/help/notice/66799"}],"sourceNote":"공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다.","verifiedAt":"2026-12-19T18:04:26+09:00","performanceType":"뮤지컬","concertTypes":["뮤지컬·연극"],"categoryCheckedAt":"2026-12-19T18:04:26+09:00","posterUrl":"https://ticketimage.interpark.com/TicketImage/notice_poster/20/2026121413370806.jpg","posterSourceUrl":"https://nol.yanolja.com/ticket/products/26017784"},
 {"id":"ticketlink-66850-parkchanggeun-20270209","category":"공연","categoryLabel":"공연 · 국내","artist":"박창근","title":"2027 박창근 콘서트 “바람에 띄운 편지” -제주","statusLabel":"예정 공연 · 제주","checkDate":"2026-12-19","startDate":"2027-02-09","endDate":"2027-02-09","dateText":"2027년 2월 9일(화) 17:00","placeText":"제주아트센터 대극장 · 제주","region":"제주","ageText":"미취학 아동 입장 불가","summary":"2027 박창근 콘서트 “바람에 띄운 편지” -제주가 제주 제주아트센터 대극장에서 2027년 2월 9일 오후 5시에 열립니다.","steps":["공식 예매처에서 일시·장소를 확인합니다.","예매 내역·입장 조건은 예매처 안내를 확인합니다."],"scheduleNote":"모두 한국 시각입니다.","schedule":[{"label":"공연","value":"2027년 2월 9일(화) 17:00"},{"label":"일반 예매 시작","value":"2026년 12월 21일(월) 12:00 한국 시각"}],"conditionsTitle":"확인된 안내와 미확인 준비물","conditionsNote":"공식 예매처 원문 기준입니다.","conditions":["관람 연령: 미취학 아동 입장 불가","관람 시간: 120분","티켓 가격: R석 143,000원, S석 121,000원, A석 110,000원","입장 준비물·개인 결과 확인 경로는 미확인입니다."],"unknownNote":"입장 준비물·개인 결과 확인 경로는 미확인입니다.","resultTitle":"공식 결과 확인 방법","resultNote":"이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.","memoryTitle":"개인 확인 메모 — 공식 접수·결과가 아닙니다","memory":[],"sources":[{"label":"티켓링크 공식 공지","url":"https://www.ticketlink.co.kr/help/notice/66850"}],"sourceNote":"공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다.","verifiedAt":"2026-12-19T18:04:26+09:00","performanceType":"콘서트","concertTypes":[],"categoryCheckedAt":"2026-12-19T18:04:26+09:00","posterUrl":"https://image.toast.com/aaaaab/ticketlink/TKL_8/pcg_pst1218.jpg","posterSourceUrl":"https://www.ticketlink.co.kr/product/67744"},
 {"id":"nol-26017828-underscores-20270212","category":"공연","categoryLabel":"공연 · 국내","artist":"언더스코어스","title":"언더스코어스 첫 내한공연","statusLabel":"예정 공연 · 서울","checkDate":"2026-12-19","startDate":"2027-02-12","endDate":"2027-02-12","dateText":"2027년 2월 12일(금) 20:00","placeText":"무신사 개러지 · 서울","region":"서울","ageText":"만 15세 이상","summary":"언더스코어스 첫 내한공연이 서울 무신사 개러지에서 2027년 2월 12일 오후 8시에 열립니다.","steps":["공식 예매처에서 일시·장소를 확인합니다.","예매 내역·입장 조건은 예매처 안내를 확인합니다."],"scheduleNote":"모두 한국 시각입니다.","schedule":[{"label":"공연","value":"2027년 2월 12일(금) 20:00"},{"label":"아티스트 선예매 시작","value":"2026년 12월 18일(금) 10:00 한국 시각"},{"label":"일반 예매 시작","value":"2026년 12월 21일(월) 10:00 한국 시각"}],"conditionsTitle":"확인된 안내와 미확인 준비물","conditionsNote":"공식 예매처 원문 기준입니다.","conditions":["관람 연령: 만 15세 이상","입장 준비물·개인 결과 확인 경로는 미확인입니다."],"unknownNote":"입장 준비물·개인 결과 확인 경로는 미확인입니다.","resultTitle":"공식 결과 확인 방법","resultNote":"이 앱은 개인 예매·결과를 조회하지 않습니다. 예매처에서 직접 확인합니다.","memoryTitle":"개인 확인 메모 — 공식 접수·결과가 아닙니다","memory":[],"sources":[{"label":"NOL 공식 예매 페이지","url":"https://nol.yanolja.com/ticket/products/26017828"}],"sourceNote":"공식 예매처 개별 상품/공지 원문에서 날짜·장소를 확인했습니다.","verifiedAt":"2026-12-19T18:04:26+09:00","performanceType":"콘서트","concertTypes":[],"categoryCheckedAt":"2026-12-19T18:04:26+09:00","posterUrl":"https://ticketimage.interpark.com/Play/image/large/26/26017828_p.gif","posterSourceUrl":"https://nol.yanolja.com/ticket/products/26017828"},

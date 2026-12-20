@@ -297,65 +297,8 @@ html[data-color-mode] .hero.hero-compact .hero-panel-text {
   color: var(--td-ink-soft);
   font-size: 13px;
 }
-/* 배너 안 검색: 왼쪽 글자 흐름 안에서 바로 찾기 */
-html[data-color-mode] .hero-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 560px;
-  margin-top: 14px;
-  padding: 5px 5px 5px 14px;
-  background: var(--td-soft);
-  border: 0;
-  border-radius: 999px;
-}
-html[data-color-mode] .hero-search svg {
-  flex: 0 0 auto;
-  color: var(--td-ink-faint);
-}
-html[data-color-mode] .hero-search input {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 8px 2px;
-  background: transparent;
-  border: 0;
-  color: var(--td-ink);
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
-}
-html[data-color-mode] .hero-search input::placeholder {
-  color: var(--td-ink-faint);
-  opacity: 1;
-}
-html[data-color-mode] .hero-search-btn {
-  flex: 0 0 auto;
-  height: 36px;
-  padding: 0 16px;
-  background: var(--td-ink);
-  border: 0;
-  border-radius: 999px;
-  color: var(--td-bg);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-html[data-color-mode] .hero-search-btn:hover {
-  background: var(--td-accent);
-  color: var(--td-on-accent);
-}
-html[data-color-mode] .hero-search:focus-within {
-  background: var(--td-surface);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--td-gold) 32%, transparent);
-}
 html[data-color-mode] .hero.hero-compact .hero-panel {
   display: block;
-}
-/* 검색은 배너 안 한 곳에서만 보여 줍니다(상단 검색은 같은 상태를 쓰는 숨김 입력). */
-html[data-color-mode] .top-search {
-  display: none !important;
 }
 /* 이전 디자인의 3건 일정 패널은 최종 시안의 배너·결과 흐름과 중복되어 숨깁니다. */
 html[data-color-mode] .home-banner-agenda {
@@ -889,12 +832,10 @@ html[data-color-mode] .service-card:focus-visible {
 html[data-color-mode] .sidebar .filter-btn .filter-icon-sub,
 html[data-color-mode] .sidebar .filter-btn .filter-icon-major,
 html[data-color-mode] .sidebar .filter-btn .major-icon-img,
-html[data-color-mode] .sidebar .filter-btn .icon-vector,
-html[data-color-mode] .sidebar .minor-inline-btn .filter-icon-sub {
+html[data-color-mode] .sidebar .filter-btn .icon-vector {
   display: none !important;
 }
-html[data-color-mode] .sidebar .filter-btn,
-html[data-color-mode] .sidebar .minor-inline-btn {
+html[data-color-mode] .sidebar .filter-btn {
   gap: 0;
 }
 /* ---------------------------------------------------------------------------
@@ -962,17 +903,6 @@ html[data-color-mode] .td-card-body.has-poster .td-status {
     gap: 4px;
     width: 100%;
     margin: 8px 0 0;
-  }
-  html[data-color-mode] .hero-search {
-    max-width: none;
-  }
-  html[data-color-mode] .hero-search input {
-    font-size: 13px;
-  }
-  html[data-color-mode] .hero-search-btn {
-    height: 34px;
-    padding: 0 14px;
-    font-size: 12px;
   }
   html[data-color-mode] .primary-nav {
     display: none;
@@ -1236,6 +1166,7 @@ html[data-color-mode] .filter-reset:focus-visible {
    - 날짜·장소·상태·버튼·작은 라벨은 보통 굵기로 표시합니다.
    --------------------------------------------------------------------------- */
 html[data-color-mode] .top-notice-text b,
+html[data-color-mode] .top-notice-item b,
 html[data-color-mode] .home-section-label,
 html[data-color-mode] .summary-group-heading,
 html[data-color-mode] .home-status-chip,
@@ -1245,7 +1176,6 @@ html[data-color-mode] .home-cat-chip.is-active,
 html[data-color-mode] .view-toggle-btn,
 html[data-color-mode] .view-toggle-btn.is-active,
 html[data-color-mode] .filter-reset,
-html[data-color-mode] .hero-search-btn,
 html[data-color-mode] .td-card-kicker,
 html[data-color-mode] .td-card-booking,
 html[data-color-mode] .td-status,
@@ -1309,8 +1239,8 @@ html[data-color-mode] :is(.td-card, .detail, .detail-block, .detail-columns,
   .broadcast-guide, .broadcast-guide-card, .discovery-guide-card, .event-summary,
   .summary-item, .sidebar-details, .sidebar .filter-nav, .sidebar .filter-btn,
   .sidebar .major-filter-group, .sidebar .sub-panel, .sidebar .filters-sub,
-  .sidebar .minor-inline, .sidebar .sub-title, .filter-panel,
-  .sidebar .minor-inline-btn, .venue-card, .venue-event-link) {
+  .sidebar .sub-title, .filter-panel,
+  .venue-card, .venue-event-link) {
   border: 0 !important;
   box-shadow: none !important;
 }

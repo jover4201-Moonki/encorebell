@@ -544,7 +544,7 @@ html[data-color-mode] button.primary-link[aria-expanded="true"]::before {
 }
 
 /* ---------------------------------------------------------------------------
-   4. 공지 띠(한 줄)
+   4. 공지 띠(한 줄, 2026-12-19: 흐르는 일정)
    --------------------------------------------------------------------------- */
 html[data-color-mode] .top-notice {
   display: flex;
@@ -560,6 +560,7 @@ html[data-color-mode] .top-notice {
   font-size: 13px;
   line-height: 1.5;
   text-decoration: none;
+  overflow: hidden;
 }
 html[data-color-mode] .top-notice:hover {
   color: var(--td-ink);
@@ -574,20 +575,168 @@ html[data-color-mode] .top-notice-tag {
   font-weight: 700;
   line-height: 1.45;
 }
-html[data-color-mode] .top-notice-text {
+/* 흐르는 글자가 움직이는 칸: '다음 일정' 표시 오른쪽에서만 잘려 보입니다. */
+html[data-color-mode] .top-notice-viewport {
+  flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
 }
-html[data-color-mode] .top-notice-text b {
+html[data-color-mode] .top-notice-text {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  width: max-content;
+  will-change: transform;
+}
+/* 두 묶음이 같은 내용으로 이어져 끊김 없이 돕니다. 묶음 사이 간격은 두지 않습니다. */
+html[data-color-mode] .top-notice-text.is-measured {
+  animation: top-notice-scroll var(--top-notice-duration, 30s) linear infinite;
+}
+html[data-color-mode] .top-notice-text.is-paused {
+  animation-play-state: paused;
+}
+html[data-color-mode] .top-notice-seq {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
+  min-width: 100%;
+}
+html[data-color-mode] .top-notice-seq[aria-hidden="true"] {
+  /* 두 번째 묶음은 이어지는 이음매 역할이므로 접힌 화면 낭독기에서만 숨깁니다. */
+  pointer-events: auto;
+}
+html[data-color-mode] .top-notice-item {
+  flex: 0 0 auto;
+  color: var(--td-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-color-mode] .top-notice-item:hover,
+html[data-color-mode] .top-notice-item:focus-visible {
+  color: var(--td-accent-strong, var(--td-accent));
+  text-decoration: underline;
+}
+html[data-color-mode] .top-notice-item b {
   color: var(--td-ink);
   font-weight: 700;
   margin-right: 6px;
 }
-html[data-color-mode] .top-notice-arrow {
-  margin-left: auto;
-  color: var(--td-ink-faint);
-  font-size: 18px;
+html[data-color-mode] .top-notice-sep {
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  margin: 0 14px;
+  border-radius: 50%;
+  background: var(--td-ink-faint);
+}
+/* 움직임 줄이기(두 번째 묶음 없음): 첫 묶음의 맨 끝 구분점은 숨깁니다. */
+html[data-color-mode] .top-notice-viewport.is-static .top-notice-seq .top-notice-sep:last-child,
+html[data-color-mode][data-reduce-motion="true"] .top-notice-seq .top-notice-sep:last-child {
+  display: none;
+}
+/* 2026-12-19 사용자 요청: '다음 일정' 흐르는 띠는 앱에서 '움직임 줄이기'를 직접 켰을 때만 멈춥니다.
+   기기(운영체제)의 '움직임 줄이기' 설정만 켜져 있어도 휴대폰에서 계속 흐르도록,
+   흐르는 칸(.top-notice-text)만 전역 prefers-reduced-motion 규칙(animation-duration 0.001ms)에서
+   예외로 둡니다. 앱 설정(data-reduce-motion="true")일 때는 아래 .is-static/[data-reduce-motion] 규칙이
+   animation:none 으로 멈추므로 그대로 멈춥니다. 다른 요소의 전역 규칙은 건드리지 않습니다. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-color-mode] .top-notice-text.is-measured {
+    animation: top-notice-scroll var(--top-notice-duration, 30s) linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-color-mode]:not([data-reduce-motion="true"]) .top-notice-viewport:not(.is-static) .top-notice-text.is-measured {
+    animation: top-notice-scroll var(--top-notice-duration, 30s) linear infinite !important;
+    animation-duration: var(--top-notice-duration, 30s) !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+/* 멈춤/재생 버튼: 오른쪽에 고정(휴대폰에는 마우스가 없어 필요). */
+html[data-color-mode] .top-notice-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  min-height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--td-line, rgba(0, 0, 0, 0.14));
+  border-radius: 999px;
+  color: var(--td-ink);
+  font-size: 13px;
   line-height: 1;
+  cursor: pointer;
+}
+html[data-color-mode] .top-notice-toggle:hover,
+html[data-color-mode] .top-notice-toggle:focus-visible {
+  border-color: var(--td-accent);
+  color: var(--td-accent-strong, var(--td-accent));
+}
+/* 버튼 아이콘: 색 그림(이모지) 대신 CSS로 그립니다(멈춤=두 막대, 재생=삼각형). */
+html[data-color-mode] .top-notice-toggle-icon {
+  position: relative;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  color: var(--td-ink);
+}
+html[data-color-mode] .top-notice-toggle:hover .top-notice-toggle-icon,
+html[data-color-mode] .top-notice-toggle:focus-visible .top-notice-toggle-icon {
+  color: var(--td-accent-strong, var(--td-accent));
+}
+html[data-color-mode] .top-notice-toggle-icon[data-state="pause"]::before,
+html[data-color-mode] .top-notice-toggle-icon[data-state="pause"]::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  width: 3px;
+  height: 10px;
+  border-radius: 1px;
+  background: currentColor;
+}
+html[data-color-mode] .top-notice-toggle-icon[data-state="pause"]::before {
+  left: 2px;
+}
+html[data-color-mode] .top-notice-toggle-icon[data-state="pause"]::after {
+  right: 2px;
+}
+html[data-color-mode] .top-notice-toggle-icon[data-state="resume"]::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent currentColor;
+}
+@keyframes top-notice-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* 움직임 줄이기: 흐르지 않고, 두 번째 묶음·버튼을 숨기며, 옆으로 밀어 5건을 봅니다. */
+html[data-color-mode] .top-notice-viewport.is-static,
+html[data-color-mode][data-reduce-motion="true"] .top-notice-viewport {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-color-mode] .top-notice-viewport.is-static .top-notice-text,
+html[data-color-mode][data-reduce-motion="true"] .top-notice-text {
+  animation: none;
+  width: max-content;
+}
+html[data-color-mode] .top-notice-viewport.is-static .top-notice-seq[aria-hidden="true"],
+html[data-color-mode][data-reduce-motion="true"] .top-notice-seq[aria-hidden="true"],
+html[data-color-mode] .top-notice-toggle[hidden],
+html[data-color-mode][data-reduce-motion="true"] .top-notice-toggle {
+  display: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -849,8 +998,13 @@ html[data-color-mode] .broadcast-guide-jump-btn:hover {
   color: var(--td-ink) !important;
 }
 /* 하위 필터가 없는 분류(예: 뮤지컬·연극 탭)에서는 빈 사이드바를 접습니다. */
-html[data-color-mode] .sidebar-details:not(:has(.filter-btn, .minor-inline-btn)),
+html[data-color-mode] .sidebar-details:not(:has(.filter-btn)),
 html[data-color-mode] #browse-shell.sidebar-empty .sidebar {
+  display: none !important;
+}
+/* 2026-12-19 사용자 요청: '기타 행사·방송'은 사이드바를 아예 쓰지 않으므로
+   PC·휴대폰 모두 사이드바를 숨기고 빈 자리를 남기지 않습니다(본문이 전체 폭). */
+html[data-color-mode] #browse-shell.sidebar-hidden > .layout > .sidebar {
   display: none !important;
 }
 @media (min-width: 760px) {
@@ -860,6 +1014,14 @@ html[data-color-mode] #browse-shell.sidebar-empty .sidebar {
   html[data-color-mode] #browse-shell.sidebar-empty:not([hidden]) > .hero,
   html[data-color-mode] #browse-shell.sidebar-empty:not([hidden]) > .layout > #main.content {
     grid-column: 1;
+  }
+}
+@media (max-width: 759px) {
+  html[data-color-mode] #browse-shell.sidebar-hidden > .layout > .sidebar {
+    margin: 0 !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
   }
 }
 html[data-color-mode] .home-event-more {
@@ -1910,10 +2072,8 @@ html[data-color-mode] .sk-chip {
   html[data-color-mode] .topbar .utility-filters .utility-btn .utility-icon {
     display: none;
   }
-  html[data-color-mode] .top-notice-text {
+  html[data-color-mode] .top-notice-item {
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   html[data-color-mode] .top-notice-tag {
     padding: 3px 8px;
@@ -1946,8 +2106,10 @@ html[data-color-mode] .sk-chip {
     padding: 10px 12px;
     font-size: 12.5px;
   }
-  html[data-color-mode] .top-notice-arrow {
-    display: none;
+  /* 2026-12-19: 휴대폰에서는 멈춤/재생 버튼을 누르기 좋게 키웁니다(약 44px). */
+  html[data-color-mode] .top-notice-toggle {
+    width: 40px;
+    min-height: 32px;
   }
   html[data-color-mode] .home-section {
     margin-top: 24px;

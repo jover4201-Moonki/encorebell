@@ -2248,11 +2248,9 @@
     "인기가요",
     "쇼챔피언",
     "더쇼",
-    "Simply K-Pop 등",
     // 2026-11-17: 공식 방청게시판 경로가 확인된 음악 프로그램(안내 카드와 연결).
     // 2026-12-18: '미스트롯 포유' 삭제(사용자 지시)에 따라 그 자리에 '미스&미스터 불타는 금요일'을 둡니다.
     "미스&미스터 불타는 금요일",
-    "금타는 금요일",
     // 2026-11-20: 기존에 없던 KBS 가요무대 / KBS 열린음악회를 개별 프로그램 pill 로 추가합니다.
     // 내부 값은 안내(broadcastGuides)의 broadcastProgram("기타 음악 프로그램·특집")과 다르고,
     // 아래 BROADCAST_PROGRAM_GUIDE_IDS 로 해당 안내 카드에만 연결합니다(자료 값은 그대로).
@@ -2281,8 +2279,6 @@
     "인기가요": "SBS",
     "쇼챔피언": "MBC M",
     "더쇼": "SBS M",
-    "Simply K-Pop 등": "아리랑국제방송",
-    "금타는 금요일": "TV조선",
     "KBS 가요무대": "KBS",
     "KBS 열린음악회": "KBS",
     "더 시즌즈": "KBS",
@@ -3367,12 +3363,10 @@
     "인기가요": "🌈",
     "쇼챔피언": "🏆",
     "더쇼": "⭐",
-    "Simply K-Pop 등": "🌐",
     "기타 음악 프로그램·특집": "❔",
     // 2026-11-17 신규 음악 프로그램/트로트 방송
     // 2026-12-18: '미스트롯 포유' 삭제에 따라 그 자리에 '미스&미스터 불타는 금요일' 아이콘을 둡니다.
     "미스&미스터 불타는 금요일": "🎙",
-    "금타는 금요일": "🎸",
     "트로트 방송": "🎶",
     // 기타 행사·방송 하위분류
     "예능·토크·방송 안내": "📺",
@@ -3731,8 +3725,8 @@
     routeDetailId: null,
     // 해시가 분류 목록 주소를 명시해 이전 상세를 닫아야 하는지(라우터 1회용).
     routeListOnly: false,
-    // 홈 행사 목록: 상태 필터(active=진행중+예정 기본)와 분류 필터(all=전체).
-    homeStatus: "active",
+    // 홈 행사 목록: 상태 필터(기본=전체)와 분류 필터(all=전체).
+    homeStatus: "all",
     homeCategory: "all",
     // 2026-12-13: 날짜·지역 필터(홈과 분류 화면이 같은 조건을 공유), 목록/달력 전환.
     scheduleDate: "all",   // all | today | weekend | month
@@ -3755,8 +3749,8 @@
     lang: "ko",
     // 홈 행사 목록 정렬(2026-12-11).
     homeSort: "schedule",
-    // 홈에서 한 번에 보여줄 행사 카드 수(‘더 보기’로 늘림). 잘림 방지용.
-    homeLimit: 8,
+    // 홈에서 한 번에 보여줄 행사 카드 수(‘더 보기’로 늘림). 분류 화면과 같은 기준(PC 24·휴대폰 12).
+    homeLimit: moreEventsStep(),
     // 2026-12-19: 분류 화면도 카드가 너무 많으면 끊어 그립니다(‘더 보기’로 늘림).
     browseLimit: 24,
     // 2026-11-21: 대분류(공연 등) 화면의 상태 필터(기본=전체). statusFilterMatches 를 재사용합니다.
@@ -3912,10 +3906,11 @@
     return eventStatus(event) === statusKey;
   }
 
-  // 2026-11-21: 대분류(공연 등) 화면 상태 필터 값. 공연에서만 노출하므로 그 밖에는 항상 "all".
-  //  - '연극'은 공연 종류(concertTypes)의 한 값이므로 공연 대분류의 상태 필터가 그대로 적용됩니다.
+  // 대분류 화면 상태 필터 값. 행사를 보여 주는 모든 분류에서 선택값을 적용하고,
+  // 공연장·통합 검색처럼 상태 버튼이 없는 화면에서는 항상 "all"입니다.
   function browseStatusKey() {
-    return isConcertTabKey(currentMajor().key) ? state.browseStatus : "all";
+    var major = currentMajor();
+    return major && major.kind === "events" ? state.browseStatus : "all";
   }
 
   // 공연 화면 상태 필터 칩(전체/공연 중/공연 예정). 기존 statusFilterMatches 를 재사용합니다.
@@ -4107,46 +4102,6 @@
     return false;
   }
 
-  // 특정 행사 종류·장르에서 가수·주체 이름 목록을 도출합니다.
-  // 2026-11-21: 사이드바 '가수·작품/인물' 이름은 지금 화면의 실제 행사 목록에서 보여줄 수 있는
-  // 항목으로만 한정합니다(기간 만료 제외·현재 장르·검색어·연극 상태 필터를 목록과 동일하게 적용).
-  //  - 예: SF9 처럼 종료(만료)되어 목록에 안 뜨는 항목은 이름 버튼도 만들지 않습니다(0건 버튼 숨김).
-  //  - 매칭 판정은 목록 필터(filterEvents)와 같은 함수를 재사용해 건수·카드와 어긋나지 않게 합니다.
-  function minorArtistsForCategory(majorKey, genreKey) {
-    var names = [];
-    var seen = {};
-    // 상태 필터가 있으면 행사(공연) 목록과 같은 조건을 적용합니다.
-    var statusKey = browseStatusKey();
-    ALL_EVENTS.forEach(function (event) {
-      if (!event || !event.artist) {
-        return;
-      }
-      if (!isEventVisible(event)) {
-        return;
-      }
-      if (!eventMatchesMajorCategory(event, majorKey)) {
-        return;
-      }
-      if (!eventMatchesGenre(event, genreKey)) {
-        return;
-      }
-      if (statusKey && statusKey !== "all" && !statusFilterMatches(event, statusKey)) {
-        return;
-      }
-      // 검색어가 있으면 목록과 같은 검색 판정을 씁니다(검색과 어긋난 이름 숨김).
-      var q = normalizeQuery(state.query);
-      if (q !== "" && !eventMatchesQuery(event, q)) {
-        return;
-      }
-      if (seen[event.artist]) {
-        return;
-      }
-      seen[event.artist] = true;
-      names.push(event.artist);
-    });
-    return names;
-  }
-
   // ---- 음악방송 공식 신청 안내(가이드) ----
   // 가이드는 행사(events)가 아닙니다. 건수·소분류·행사 검색 결과에 합산하지 않습니다.
   // 데이터는 GUIDE_UPDATES.broadcastGuides(공식 안내 본문이 확인된 항목만)입니다.
@@ -4296,6 +4251,15 @@
         return false;
       }
       if (!eventMatchesGenre(event, state.genre)) {
+        return false;
+      }
+      // 날짜·지역·상태 필터를 행사 목록(filterEvents)과 똑같이 적용해 요약·건수·카드를 맞춥니다.
+      if (!eventMatchesScheduleFilters(event)) {
+        return false;
+      }
+      // 분류 화면에서만 선택한 상태 버튼을 적용합니다(홈 음악방송 블록은 홈 상태를 따로 적용).
+      var statusKey = state.view === "browse" ? browseStatusKey() : "all";
+      if (statusKey !== "all" && !statusFilterMatches(event, statusKey)) {
         return false;
       }
       if (state.minor !== "all" && event.artist !== state.minor) {
@@ -5490,12 +5454,7 @@
     }
     var attr = focusKeyAttr(kind);
     var target = null;
-    // 2026-11-21: minor 는 기존 소분류 버튼(.filter-btn)과 인라인 이름 버튼(.minor-inline-btn)이
-    // 함께 존재하므로 두 선택자를 모두 봅니다(장르 선택 후 인라인 이름으로 초점을 옮겨도 복구).
-    var selector =
-      kind === "minor"
-        ? ".filter-btn[" + attr + "], .minor-inline-btn[" + attr + "]"
-        : ".filter-btn[" + attr + "]";
+    var selector = ".filter-btn[" + attr + "]";
     var buttons = document.querySelectorAll(selector);
     Array.prototype.some.call(buttons, function (btn) {
       if (btn.getAttribute(attr) === value) {
@@ -5554,12 +5513,13 @@
     }
   }
 
-  // 2026-12-19: 사이드바를 통째로 쓰지 않는 대분류.
+  // 사이드바를 통째로 쓰지 않는 대분류(PC·휴대폰 모두 숨기고 본문이 전체 폭을 씁니다).
   //  - '기타 행사·방송': 하위분류·방송사 필터 대신 상단 안내 카드와 목록을 씁니다.
+  //  - '팬미팅': 위쪽 대분류 펼침 목록(분야·팬사인회 고르기)은 그대로 두고 사이드바만 없앱니다.
   //  - 이 대분류에서 이전에 고른 하위 필터가 남아 있어도 목록은 그대로 보이며,
   //    조건칩/초기화로 빠져나올 수 있습니다(필터 선택 상태는 지우지 않음).
   function isSidebarHiddenMajor(key) {
-    return key === "기타 행사·방송";
+    return key === "기타 행사·방송" || key === "팬미팅";
   }
 
   // id에 쓸 수 있도록 대분류 key를 안전한 문자열로 바꿉니다(공연→gongyeon 등 한글은 그대로 허용).
@@ -5607,8 +5567,6 @@
         );
       });
       panel.appendChild(axisBox);
-      // 팬미팅도 선택한 직업분야 버튼 바로 다음에 인물 이름을 인라인으로 넣습니다.
-      insertMinorNamesInline(axisBox, cls, group);
       return panel;
     }
 
@@ -5628,86 +5586,8 @@
     //    음악방송은 두 번째 축(participationTypes)을 내부적으로 계속 보유하므로
     //    (아래 가수·주체 블록이 음악방송에 잘못 열리지 않도록) 여기서는 아무 것도 그리지 않습니다.
     //    자료의 participationTypes(source metadata)는 카드 근거 배지로만 유지됩니다.
-
-    // 3) 공연/팬미팅: 분류 값이 선택되었고 자료가 있을 때만 가수·작품/인물 이름을
-    //    '선택한 장르 버튼 바로 다음'에 같은 줄로 끼워 넣습니다(다른 장르 아래로 밀리지 않게).
-    insertMinorNamesInline(axisBox2, cls, group);
+    // 3) 하위 분류를 골라도 그 아래에 인물·공연 이름 목록은 만들지 않습니다(모든 분류·화면 폭).
     return panel;
-  }
-
-  // 선택한 장르 버튼 '바로 아래'에 가수·작품/인물 이름을 한 열로 넣습니다.
-  //  - axisBox: 장르 버튼들이 들어 있는 같은 flex 박스(role=group, 세로 한 열).
-  //  - 선택된 장르가 없으면('all') 아무 것도 넣지 않습니다(전체 이름을 밑에 길게 늘어놓지 않음).
-  //  - 이름은 무테·무배경·아이콘 없는 텍스트 버튼(.minor-inline-btn)으로,
-  //    한 줄에 하나씩(세로), 선택/키보드 초점이 보입니다.
-  //  - 선택된 이름은 같은 묶음의 맨 위(장르 버튼 바로 밑)에 오도록 정렬합니다.
-  //    (자료 순서는 원본 그대로 두고 '표시 순서'만 바꾸므로 클릭 시 깜박임/중복이 없습니다.)
-  //  - 다른 장르 버튼과 유틸 버튼 모양은 그대로 둡니다.
-  function insertMinorNamesInline(axisBox, cls, group) {
-    if (!axisBox || !cls || cls.secondaryAxis || state.genre === "all") {
-      return;
-    }
-    var artists = minorArtistsForCategory(group.key, state.genre);
-    if (artists.length === 0) {
-      return;
-    }
-    // 선택된 장르 버튼을 찾습니다(속성값 기준, 텍스트 비교 금지).
-    var activeBtn = null;
-    var btns = axisBox.querySelectorAll(".filter-btn[data-genre]");
-    Array.prototype.some.call(btns, function (btn) {
-      if (btn.classList.contains("is-active")) {
-        activeBtn = btn;
-        return true;
-      }
-      return false;
-    });
-    if (!activeBtn || !activeBtn.parentNode) {
-      return;
-    }
-    // 표시 순서: 선택된 이름을 맨 앞으로. 원본 artists 배열은 건드리지 않습니다.
-    //  data-orig-index 는 '원본 artists 배열의 순번'을 그대로 심어, 선택 해제 시 원 순서 복원에 씁니다.
-    var orderedNames = artists.slice();
-    if (state.minor !== "all") {
-      var selIdx = orderedNames.indexOf(state.minor);
-      if (selIdx > 0) {
-        orderedNames.splice(selIdx, 1);
-        orderedNames.unshift(state.minor);
-      }
-    }
-    var holder = document.createElement("div");
-    holder.className = "minor-inline";
-    var label = document.createElement("span");
-    label.className = "minor-inline-label sub-title-sr"; // 화면 숨김, 접근성 텍스트만
-    label.textContent = cls.minorTitle + " 소분류";
-    holder.appendChild(label);
-    orderedNames.forEach(function (name) {
-      var origIndex = artists.indexOf(name);
-      holder.appendChild(buildInlineMinorButton(name, state.minor === name, origIndex));
-    });
-    // 선택한 장르 버튼 바로 다음(같은 열의 한 칸)에 삽입합니다.
-    var next = activeBtn.nextSibling;
-    if (next) {
-      axisBox.insertBefore(holder, next);
-    } else {
-      axisBox.appendChild(holder);
-    }
-  }
-
-  // 이름(가수·작품/인물) 인라인 버튼: 무테·무배경·아이콘 없음. 선택/초점 가시화.
-  //  - 동작은 기존 buildMinorButton(소분류 선택/해제)과 동일합니다(setMinor).
-  //  - origIndex: 자료(artists) 원 순번. 선택 해제 시 원래 순서 복원에 씁니다.
-  function buildInlineMinorButton(name, isActive, origIndex) {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "minor-inline-btn" + (isActive ? " is-active" : "");
-    button.setAttribute("data-minor", name);
-    button.setAttribute("data-orig-index", String(typeof origIndex === "number" ? origIndex : 0));
-    button.setAttribute("aria-pressed", isActive ? "true" : "false");
-    button.appendChild(buildTextElement("span", "minor-inline-label", name));
-    button.addEventListener("click", function () {
-      setMinor(name);
-    });
-    return button;
   }
 
   // srOnly가 true면 제목을 화면에서 숨기고 접근성 텍스트로만 유지합니다.
@@ -5815,9 +5695,10 @@
     return button;
   }
 
-  // 2026-12-19: 상단 버튼 순서를 화면 폭에 맞춥니다.
-  //  - PC: 로고 · 알림 설정 · 내 목록 · 언어 · 색 모드 · 업데이트
-  //  - 휴대폰(760px 이하): 첫 줄 로고 · 색 모드 · 업데이트, 둘째 줄 알림 설정 · 내 목록 · 언어
+  // 2026-12-20: 상단 버튼 순서를 화면 폭에 맞춥니다.
+  //  - PC: 로고 · 찾기 · 알림 설정 · 내 목록 · 언어 · 색 모드 · 업데이트
+  //  - 휴대폰(760px 이하): 첫 줄 로고 · 색 모드 · 업데이트, 둘째 줄 찾기(전체 폭),
+  //    셋째 줄 알림 설정 · 내 목록 · 언어
   // 보이는 순서와 Tab 이동 순서가 같도록 실제 DOM 순서를 바꿉니다.
   function syncTopbarOrder() {
     var inner = document.querySelector(".topbar-inner");
@@ -5840,8 +5721,8 @@
     }
     var compact = typeof window !== "undefined" && window.innerWidth <= 760;
     var order = compact
-      ? [brand, colorSwitch, updateSlot, breakEl, utilNav, langSwitch, topSearch]
-      : [brand, utilNav, langSwitch, colorSwitch, updateSlot, topSearch, breakEl];
+      ? [brand, colorSwitch, updateSlot, breakEl, topSearch, utilNav, langSwitch]
+      : [brand, topSearch, utilNav, langSwitch, colorSwitch, updateSlot, breakEl];
     order.forEach(function (node) {
       if (node) {
         inner.appendChild(node);
@@ -6126,10 +6007,8 @@
   }
 
   function minorButtons() {
-    // 기존 소분류 버튼 + 2026-11-21 인라인 이름 버튼(.minor-inline-btn)을 함께 갱신 대상으로 봅니다.
-    // (setMinor 가 클릭 후 클래스/aria-pressed 를 다시 맞출 때 새 버튼도 포함되도록 합니다.)
     return Array.prototype.slice.call(
-      document.querySelectorAll('.filter-btn[data-minor], .minor-inline-btn[data-minor]')
+      document.querySelectorAll(".filter-btn[data-minor]")
     );
   }
 
@@ -6146,64 +6025,10 @@
       btn.classList.toggle("is-active", isActive);
       btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
-    // 2026-11-21: 클릭 시 실제 DOM 순서도 맞춥니다(CSS order 아님).
-    //  - 선택한 이름 버튼을 같은 기존 DOM 노드 그대로 라벨 바로 다음으로 '이동'합니다(초점 유지).
-    //  - 이전 선택/해제는 원래(자료) 순서로 복원합니다.
-    reorderInlineMinorButtons();
     applyTheme();
     renderAllResults();
     // 소분류(장르 하위·가수·주체·기타·분야) 선택도 동기 재렌더 뒤 맨 위로.
     scrollScreenToTop();
-  }
-
-  // .minor-inline 안의 실제 DOM 순서를 선택 상태에 맞춰 재배열합니다.
-  //  - 먼저 모든 이름 버튼을 data-orig-index(원 순번) 오름차순으로 되돌립니다(원 순서 복구).
-  //  - 그다음 선택된 버튼만 라벨(.minor-inline-label) 바로 다음으로 '이동'합니다(같은 노드 → 초점 유지).
-  //  - 선택이 없으면 원 순서 복구만 합니다.
-  //  - 노드 이동(insertBefore/appendChild)이 초점을 흐릴 수 있으므로, 문서 안의 활성 요소가
-  //    이 묶음의 버튼이면 이동 후 같은 노드로 초점을 명시 복원합니다.
-  function reorderInlineMinorButtons() {
-    var holders = document.querySelectorAll(".minor-inline");
-    var prevActive = document.activeElement;
-    var refocus = prevActive &&
-      prevActive.classList &&
-      prevActive.classList.contains("minor-inline-btn") &&
-      document.contains(prevActive)
-      ? prevActive
-      : null;
-    Array.prototype.forEach.call(holders, function (holder) {
-      var label = holder.querySelector(".minor-inline-label");
-      var btns = Array.prototype.slice.call(
-        holder.querySelectorAll(".minor-inline-btn")
-      );
-      if (btns.length === 0) {
-        return;
-      }
-      // 1) 원 순번(자료 순서)대로 되돌립니다.
-      var sorted = btns.slice().sort(function (a, b) {
-        var ai = parseInt(a.getAttribute("data-orig-index"), 10);
-        var bi = parseInt(b.getAttribute("data-orig-index"), 10);
-        if (isNaN(ai)) { ai = 0; }
-        if (isNaN(bi)) { bi = 0; }
-        return ai - bi;
-      });
-      sorted.forEach(function (b) {
-        holder.appendChild(b);
-      });
-      // 2) 선택된 버튼을 라벨 바로 다음으로 이동(같은 노드 유지 → 초점 유지).
-      var active = null;
-      sorted.forEach(function (b) {
-        if (b.classList.contains("is-active")) {
-          active = b;
-        }
-      });
-      if (active && label && label.parentNode === holder) {
-        holder.insertBefore(active, label.nextSibling);
-      }
-    });
-    if (refocus && document.contains(refocus) && typeof refocus.focus === "function") {
-      refocus.focus();
-    }
   }
 
   // 섹션 제목의 장식 아이콘을 유지한 채 라벨 텍스트만 교체합니다.
@@ -6338,7 +6163,7 @@
       if (!eventMatchesScheduleFilters(event)) {
         return false;
       }
-      // 2026-11-21: 공연 화면의 상태 필터(전체/공연 중/공연 예정). 기본 "all"은 무영향.
+      // 행사를 보여 주는 모든 분류의 상태 필터(전체/진행 중/예정/미확인). 기본 "all"은 무영향.
       if (statusKey !== "all" && !statusFilterMatches(event, statusKey)) {
         return false;
       }
@@ -7551,11 +7376,10 @@
       browseStatusFilters.innerHTML = "";
       if (major.kind === "events") {
         browseStatusFilters.hidden = false;
-        browseStatusFilters.appendChild(buildBrowseStatusChip("active", statusLabelText("active")));
+        browseStatusFilters.appendChild(buildBrowseStatusChip("all", statusLabelText("all")));
         browseStatusFilters.appendChild(buildBrowseStatusChip("ongoing", statusLabelText("ongoing")));
         browseStatusFilters.appendChild(buildBrowseStatusChip("upcoming", statusLabelText("upcoming")));
         browseStatusFilters.appendChild(buildBrowseStatusChip("unknown", statusLabelText("unknown")));
-        browseStatusFilters.appendChild(buildBrowseStatusChip("all", statusLabelText("all")));
       } else {
         browseStatusFilters.hidden = true;
       }
@@ -7723,7 +7547,7 @@
 
     if (list.length > 0) {
       resultCount.textContent = countText("eventsCount", list.length);
-    } else if (guideOnlyMajor) {
+    } else if (guideOnlyMajor && browseStatusKey() === "all") {
       resultCount.textContent = tr("guidesCount", { value: guideOnlyCount });
     } else {
       resultCount.textContent = countText("eventsCount", list.length);
@@ -13098,10 +12922,6 @@
 
   // ---- 전체 결과 렌더 통합 ----
   function renderAllResults() {
-    // 상단 검색과 배너 안 검색의 입력값을 같은 상태로 맞춥니다.
-    if (typeof syncHeroSearchInputs === "function") {
-      syncHeroSearchInputs();
-    }
     renderTitlesAndAreas();
     renderSelectedFilters();
     renderBroadcastGuides();
@@ -13324,8 +13144,8 @@
         state.quickFilter = "";
         state.topicFilter = "";
         state.refineQuery = "";
-        state.homeStatus = "active";
-        state.homeLimit = 8;
+        state.homeStatus = "all";
+        state.homeLimit = moreEventsStep();
       }
       state.view = "home";
       state.selectedId = null;
@@ -13747,13 +13567,14 @@
       return;
     }
     if (typeof payload.homeLimit === "number" && payload.homeLimit > 0) {
-      state.homeLimit = payload.homeLimit;
+      state.homeLimit = Math.max(payload.homeLimit, typeof moreEventsStep === "function" ? moreEventsStep() : payload.homeLimit);
     }
     if (payload.homeCategory) {
       state.homeCategory = payload.homeCategory;
     }
     if (payload.homeStatus) {
-      state.homeStatus = payload.homeStatus;
+      // 옛 기본값 "active"는 이제 버튼이 없으므로 "전체"로 이어 씁니다.
+      state.homeStatus = payload.homeStatus === "active" ? "all" : payload.homeStatus;
     }
     if (payload.homeSort) {
       state.homeSort = payload.homeSort;
@@ -14376,7 +14197,7 @@
     btn.textContent = label;
     btn.addEventListener("click", function () {
       state.homeStatus = key;
-      state.homeLimit = 8;
+      state.homeLimit = moreEventsStep();
       renderHome();
     });
     return btn;
@@ -14391,7 +14212,7 @@
     btn.textContent = label;
     btn.addEventListener("click", function () {
       state.homeCategory = key;
-      state.homeLimit = 8;
+      state.homeLimit = moreEventsStep();
       renderHome();
     });
     return btn;
@@ -14960,14 +14781,17 @@
       // '종료 후 7일' 안내 문구는 제거했습니다.
       if (homeStatusFilters) {
         homeStatusFilters.innerHTML = "";
-        homeStatusFilters.appendChild(buildHomeStatusChip("active", statusLabelText("active")));
+        homeStatusFilters.appendChild(buildHomeStatusChip("all", statusLabelText("all")));
         homeStatusFilters.appendChild(buildHomeStatusChip("ongoing", statusLabelText("ongoing")));
         homeStatusFilters.appendChild(buildHomeStatusChip("upcoming", statusLabelText("upcoming")));
         homeStatusFilters.appendChild(buildHomeStatusChip("unknown", statusLabelText("unknown")));
-        homeStatusFilters.appendChild(buildHomeStatusChip("all", statusLabelText("all")));
       }
 
       var events = homeFilteredEvents();
+      var homeResultCount = document.getElementById("home-result-count");
+      if (homeResultCount) {
+        homeResultCount.textContent = countText("eventsCount", events.length);
+      }
       var shown = events.slice(0, state.homeLimit);
 
       // 행사 확인 시각(eventsUpdatedAt).
@@ -15008,10 +14832,13 @@
         //   평점 높은 공연 줄 바로 앞에 넣습니다. 설정이 없으면 줄도 빈 자리도 없습니다.
         var topRatedRow = buildHomeTopRatedRow();
         var interestRow = typeof buildInterestRow === "function" ? buildInterestRow() : null;
-        var topRatedAfter = 8;
+        // 현재 카드 열 수에 맞춰 '카드가 꽉 찬 첫 줄' 뒤에 넣습니다(5열=10장, 4열·2열=8장, 3열=9장).
+        // 줄이 덜 찬 자리에서 끼어들어 오른쪽에 빈칸이 생기지 않게 합니다.
+        var gridCols = homeGridColumnCount();
+        var rowsInsertAfter = Math.max(8, Math.ceil(8 / gridCols) * gridCols);
         shown.forEach(function (event, index) {
           homeEventList.appendChild(buildHomeEventCard(event));
-          if (index + 1 === topRatedAfter) {
+          if (index + 1 === rowsInsertAfter) {
             if (interestRow) {
               homeEventList.appendChild(interestRow);
             }
@@ -15020,8 +14847,8 @@
             }
           }
         });
-        // 보여 준 카드가 8장 미만이면 마지막에 붙입니다(관심 공연 줄 → 평점 줄 순서).
-        if (shown.length < topRatedAfter) {
+        // 보여 준 카드가 그 자리보다 적으면 마지막에 붙입니다(관심 공연 줄 → 평점 줄 순서).
+        if (shown.length < rowsInsertAfter) {
           if (interestRow) {
             homeEventList.appendChild(interestRow);
           }
@@ -15057,6 +14884,21 @@
       }
       applyScheduleView();
     }
+  }
+
+  // 홈 카드 격자의 현재 열 수(p1-features.css의 폭 기준과 같게).
+  function homeGridColumnCount() {
+    var width = typeof window !== "undefined" && window.innerWidth ? window.innerWidth : 1440;
+    if (width >= 1200) {
+      return 5;
+    }
+    if (width >= 900) {
+      return 4;
+    }
+    if (width >= 600) {
+      return 3;
+    }
+    return 2;
   }
 
   // 홈 행사 카드: 목록 카드와 같은 2026-12-13 디자인 부품을 쓰되,
@@ -15189,7 +15031,12 @@
     var wrap = document.createElement("div");
     wrap.className = "home-broadcast-block";
 
-    var recruitEvents = musicBroadcastEvents();
+    var recruitEvents = musicBroadcastEvents().filter(function (event) {
+      if (!eventMatchesScheduleFilters(event)) {
+        return false;
+      }
+      return statusFilterMatches(event, state.homeStatus);
+    });
     var recruit = document.createElement("p");
     recruit.className = "broadcast-guide-recruit";
     recruit.textContent = recruitEvents.length
@@ -16187,7 +16034,7 @@
   }
 
   function refreshFiltersNow() {
-    state.homeLimit = 8;
+    state.homeLimit = moreEventsStep();
     state.calendarMonth = "";
     resetCalendarDaySelections();
     if (typeof clearListStateForRestore === "function") {
@@ -16321,7 +16168,7 @@
       });
     }
     if (scope === "home") {
-      if (state.homeStatus !== "active") {
+      if (state.homeStatus !== "all") {
         items.push({ kind: "status", label: tr("conditionStatus") + ": " + statusLabelText(state.homeStatus) });
       }
       if (state.homeSort && state.homeSort !== "schedule") {
@@ -16414,9 +16261,6 @@
     if (searchInput) {
       searchInput.value = "";
     }
-    if (typeof syncHeroSearchInputs === "function") {
-      syncHeroSearchInputs();
-    }
   }
 
   function clearRefineState() {
@@ -16444,12 +16288,12 @@
       refreshFiltersNow();
     } else if (kind === "category") {
       state.homeCategory = "all";
-      state.homeLimit = 8;
+      state.homeLimit = moreEventsStep();
       renderHome();
     } else if (kind === "status") {
       if (scope === "home") {
-        state.homeStatus = "active";
-        state.homeLimit = 8;
+        state.homeStatus = "all";
+        state.homeLimit = moreEventsStep();
         renderHome();
       } else {
         state.browseStatus = "all";
@@ -16460,7 +16304,7 @@
     } else if (kind === "sort") {
       if (scope === "home") {
         state.homeSort = "schedule";
-        state.homeLimit = 8;
+        state.homeLimit = moreEventsStep();
         renderHome();
       } else {
         state.sort = "schedule";
@@ -16513,9 +16357,9 @@
     clearMainSearchInputs();
     clearRefineState();
     if (scope === "home") {
-      state.homeStatus = "active";
+      state.homeStatus = "all";
       state.homeSort = "schedule";
-      state.homeLimit = 8;
+      state.homeLimit = moreEventsStep();
       renderHome();
       renderList();
       if (typeof renderSidebarCount === "function") {
@@ -16794,9 +16638,6 @@
     if (refineSearchInput) {
       refineSearchInput.value = "";
     }
-    if (typeof syncHeroSearchInputs === "function") {
-      syncHeroSearchInputs();
-    }
     if (majorSelect) {
       majorSelect.value = state.major;
     }
@@ -16855,9 +16696,6 @@
     if (refineSearchInput) {
       refineSearchInput.value = "";
     }
-    if (typeof syncHeroSearchInputs === "function") {
-      syncHeroSearchInputs();
-    }
     buildMajorButtons();
     applyTheme();
     renderAllResults();
@@ -16880,18 +16718,15 @@
     state.searchCross = false;
     state.selectedId = null;
     state.view = "home";
-    state.homeStatus = "active";
+    state.homeStatus = "all";
     state.homeSort = "schedule";
     state.homeCategory = "all";
-    state.homeLimit = 8;
+    state.homeLimit = moreEventsStep();
     if (searchInput) {
       searchInput.value = "";
     }
     if (refineSearchInput) {
       refineSearchInput.value = "";
-    }
-    if (typeof syncHeroSearchInputs === "function") {
-      syncHeroSearchInputs();
     }
     buildMajorButtons();
     syncUtilityButtons();
@@ -16914,7 +16749,7 @@
       state.scheduleRegion !== "all" ||
       state.quickFilter !== "" ||
       state.topicFilter !== "" ||
-      state.homeStatus !== "active" ||
+      state.homeStatus !== "all" ||
       state.homeSort !== "schedule" ||
       state.homeCategory !== "all";
     if (filtersActive) {
@@ -17649,10 +17484,10 @@
     state.topicFilter = apply.topicFilter;
     state.calendarMonth = "";
     resetCalendarDaySelections();
-    state.homeStatus = "active";
+    state.homeStatus = "all";
     state.homeSort = "schedule";
     state.homeCategory = "all";
-    state.homeLimit = 8;
+    state.homeLimit = moreEventsStep();
     state.query = "";
     state.refineQuery = "";
     state.searchCross = false;
@@ -17667,9 +17502,6 @@
     }
     if (refineSearchInput) {
       refineSearchInput.value = "";
-    }
-    if (typeof syncHeroSearchInputs === "function") {
-      syncHeroSearchInputs();
     }
     pendingFocus = null;
     buildMajorButtons();
@@ -21843,9 +21675,6 @@
     if (searchInput) {
       searchInput.value = value;
     }
-    if (typeof syncHeroSearchInputs === "function") {
-      syncHeroSearchInputs();
-    }
     if (majorSelect) {
       majorSelect.value = state.major;
     }
@@ -21857,11 +21686,8 @@
     renderAllResults();
     syncHashFromState(false);
     scrollScreenToTop();
-    // 결과 화면에서 실제로 보이는 검색 입력(분류 배너)으로 초점을 옮깁니다.
-    // 상단 검색 입력은 일부 화면에서 숨김이라 보이는 요소만 사용합니다.
+    // 결과 화면에서 상단 검색 입력으로 초점을 옮깁니다.
     var focusTargets = [
-      document.getElementById("browse-hero-search"),
-      document.getElementById("home-hero-search"),
       searchInput,
       browseView
     ];
@@ -22896,21 +22722,6 @@
   }
 
   function initStageMenu() {
-    var compact = window.matchMedia("(max-width: 1000px)");
-    var shortHint = {ko:"통합 찾기", en:"Search", ja:"総合検索", zh:"综合搜索"};
-    var hint = {ko:"공연·작품·공연장·날짜 찾기", en:"Event, venue or date", ja:"公演・作品・会場・日付", zh:"演出、作品、场馆或日期"};
-    function fitHint() {
-      Object.keys(I18N).forEach(function (lang) {
-        I18N[lang].text.stageSearch = (compact.matches ? shortHint : hint)[lang];
-      });
-      document.querySelectorAll("[data-hero-search-input]").forEach(function (input) {
-        input.dataset.i18nPlaceholder = "stageSearch";
-        input.placeholder = tr("stageSearch");
-      });
-    }
-    fitHint();
-    compact.addEventListener("change", fitHint);
-
     var nav = primaryNav || document.getElementById("primary-nav");
     if (!nav) {
       return;
@@ -23285,7 +23096,6 @@
   var SEARCH_DEBOUNCE_MS = 120;
   var searchRenderCooldown = false;
   function runSearchRender() {
-    refreshSidebarArtistListIfNeeded();
     renderAllResults();
   }
   function flushSearchRender() {
@@ -23294,9 +23104,14 @@
       searchDebounceTimer = 0;
     }
     searchRenderCooldown = false;
-    runSearchRender();
+    if (state.view === "browse") {
+      runSearchRender();
+    }
   }
   function scheduleSearchRender() {
+    if (state.view !== "browse") {
+      return;
+    }
     if (searchRenderCooldown && searchDebounceTimer) {
       // 이미 미뤄 둔 그리기가 있으면 그때 한 번만 다시 그립니다(묶기).
       return;
@@ -23312,42 +23127,60 @@
     }
     searchDebounceTimer = window.setTimeout(function () {
       searchDebounceTimer = 0;
-      runSearchRender();
+      if (state.view === "browse") {
+        runSearchRender();
+      }
     }, SEARCH_DEBOUNCE_MS);
   }
 
-  // 검색 입력 연결
+  // 상단 찾기 입력 연결.
+  //  - 분류 화면: 글자를 쓰는 동안 바로 좁혀집니다(한글 조합 중에는 결과를 다시 그리지 않음).
+  //  - 홈·알림 설정·내 목록 등: 글자를 쓰는 동안 화면을 바꾸지 않고, 찾기/Enter 제출 때만 결과로 갑니다.
+  var searchComposing = false;
+  function handleSearchInput() {
+    if (!searchInput) {
+      return;
+    }
+    if (searchComposing) {
+      return;
+    }
+    if (state.view !== "browse") {
+      // 홈·유틸리티 화면에서는 입력 중 화면이나 검색어 상태를 바꾸지 않습니다.
+      return;
+    }
+    state.query = searchInput.value;
+    // 주 검색어를 바꾸면 결과 내 재검색어는 초기화합니다(검색어와 재검색어를 섞지 않음).
+    if (state.refineQuery !== "") {
+      state.refineQuery = "";
+      if (refineSearchInput) {
+        refineSearchInput.value = "";
+      }
+    }
+    if (state.query === "") {
+      // 통합 검색을 비우면 홈으로 돌아갑니다(중립 상태).
+      var wasCross = state.searchCross;
+      state.searchCross = false;
+      if (wasCross && state.view === "browse") {
+        state.view = "home";
+      }
+      syncHashFromState(false);
+      applyView();
+    }
+    scheduleSearchRender();
+  }
   if (searchInput) {
-    searchInput.addEventListener("input", function () {
-      state.query = searchInput.value;
-      // 주 검색어를 바꾸면 결과 내 재검색어는 초기화합니다(검색어와 재검색어를 섞지 않음).
-      if (state.refineQuery !== "") {
-        state.refineQuery = "";
-        if (refineSearchInput) {
-          refineSearchInput.value = "";
-        }
+    searchInput.addEventListener("compositionstart", function () {
+      searchComposing = true;
+    });
+    searchInput.addEventListener("compositionend", function () {
+      searchComposing = false;
+      handleSearchInput();
+    });
+    searchInput.addEventListener("input", function (ev) {
+      if (ev && ev.isComposing) {
+        return;
       }
-      // 홈에서 입력을 시작하면 추천이 보이는 분류 뷰로 이동하되,
-      // 추천은 분류를 넘나들도록 cross 검색을 켭니다(삼→삼성전자 등).
-      if (state.query === "") {
-        // 홈 통합 검색을 비우면 홈으로 돌아갑니다(중립 상태).
-        var wasCross = state.searchCross;
-        state.searchCross = false;
-        if (wasCross && state.view === "browse") {
-          state.view = "home";
-        }
-        syncHashFromState(false);
-        applyView();
-      } else if (state.view === "home") {
-        state.view = "browse";
-        state.searchCross = true;
-        syncHashFromState(false);
-        applyView();
-      }
-      // 2026-11-21 회귀 수정: 공연/팬미팅에서 장르가 선택되어 사이드바 '가수·작품/인물' 목록이
-      // 떠 있는 상태라면, 검색어가 바뀔 때 그 출연자 목록도 같은 검색 조건으로 다시 만들어야 합니다.
-      // (그러지 않으면 결과는 0건이어도 옛 출연자 이름 버튼이 그대로 남습니다.)
-      scheduleSearchRender();
+      handleSearchInput();
     });
     // 입력창을 벗어나거나 곧바로 찾기를 누르면 기다리지 않고 한 번에 그립니다.
     searchInput.addEventListener("blur", flushSearchRender);
@@ -23359,84 +23192,28 @@
     });
   }
 
-  // 배너 안 검색 — 상단 검색과 같은 검색 상태를 씁니다.
-  // 홈에서 입력하는 동안에는 화면을 바꾸지 않고, 제출할 때만 같은 결과 화면으로 이동합니다.
-  // (분류 화면에서는 입력 즉시 기존 추천·결과 갱신을 그대로 사용합니다.)
-  function syncHeroSearchInputs() {
-    var value = searchInput ? searchInput.value : "";
-    Array.prototype.forEach.call(
-      document.querySelectorAll("[data-hero-search-input]"),
-      function (input) {
-        if (input.value !== value) {
-          input.value = value;
-        }
-      }
-    );
-  }
-  Array.prototype.forEach.call(document.querySelectorAll("[data-hero-search]"), function (form) {
-    var input = form.querySelector("[data-hero-search-input]");
-    if (!input) {
-      return;
-    }
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var value = input.value;
-      if (searchInput) {
-        searchInput.value = value;
-        searchInput.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-      syncHeroSearchInputs();
-      if (topSearchForm) {
-        topSearchForm.requestSubmit();
-      }
-    });
-    input.addEventListener("input", function () {
-      if (searchInput) {
-        searchInput.value = input.value;
-        if (state.view === "browse") {
-          searchInput.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-      }
-      syncHeroSearchInputs();
-    });
-  });
-  if (searchInput) {
-    searchInput.addEventListener("input", syncHeroSearchInputs);
-  }
-
-  // 2026-11-21: 장르가 선택되어 사이드바 출연자 목록이 보이는 분류에서만 대분류/하위 패널을
-  // 다시 그립니다. 그 밖의 상태에서는 불필요한 재구성을 피합니다(홈/음악방송 등).
-  function refreshSidebarArtistListIfNeeded() {
-    var major = currentMajor();
-    if (state.view !== "browse" || !major || major.kind !== "events") {
-      return;
-    }
-    var cls = classificationForMajor(major.key);
-    if (!cls || cls.secondaryAxis) {
-      // 음악방송(secondaryAxis) 등은 출연자 블록이 없습니다.
-      return;
-    }
-    if (state.genre === "all") {
-      // 장르 미선택이면 출연자 블록 자체가 없습니다.
-      return;
-    }
-    buildMajorButtons();
-  }
-
   // 통합 검색 form 제출: 입력한 검색어로 결과를 보여줍니다.
   if (topSearchForm) {
     topSearchForm.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      // 홈뿐 아니라 알림·업데이트·이용 안내 탭에서도 검색하면 결과 화면으로 돌아갑니다.
+      var value = searchInput ? searchInput.value : state.query;
+      state.query = value;
+      // 홈뿐 아니라 알림·업데이트·내 목록 등에서도 검색하면 결과 화면으로 돌아갑니다.
       // (분류 화면에서는 기존처럼 현재 분류 안에서 검색합니다.)
       if (state.view !== "browse") {
         state.view = "browse";
         state.searchCross = true;
+        // 모든 분류에서 찾으므로, 앞서 다른 분류에서 골라 둔 하위 분류·상태·극장 조건은 풉니다.
+        state.genre = "all";
+        state.minor = "all";
+        state.browseStatus = "all";
+        state.scheduleTheater = "all";
+        buildMajorButtons();
         syncHashFromState(false);
         applyView();
       }
       // 2026-12-15: 제출한 검색어를 이 기기의 최근 검색어에 저장합니다(공백 제외).
-      recordRecentSearch(searchInput ? searchInput.value : state.query);
+      recordRecentSearch(value);
       state.refineQuery = "";
       if (refineSearchInput) {
         refineSearchInput.value = "";
@@ -23467,7 +23244,7 @@
   if (homeSortSelect) {
     homeSortSelect.addEventListener("change", function () {
       state.homeSort = homeSortSelect.value || "schedule";
-      state.homeLimit = 8;
+      state.homeLimit = moreEventsStep();
       renderHome();
       scrollScreenToTop();
     });
@@ -23536,9 +23313,9 @@
       refineSearchInput.value = "";
     }
     if (scope === "home") {
-      state.homeStatus = "active";
+      state.homeStatus = "all";
       state.homeSort = "schedule";
-      state.homeLimit = 8;
+      state.homeLimit = moreEventsStep();
       renderHome();
     } else {
       state.browseStatus = "all";

@@ -1984,7 +1984,6 @@ input[type="search"] {
 .filters-sub .filter-btn[data-genre="인기가요"] { --sub-accent: #D06A2C; --sub-bg: #FBEDE0; --sub-bg-strong: #F5DCC6; --sub-border: #EDD1B8; --sub-text: #A94F1C; }
 .filters-sub .filter-btn[data-genre="쇼챔피언"] { --sub-accent: #C29A3E; --sub-bg: #F6EFDC; --sub-bg-strong: #EEE2C2; --sub-border: #E7D6A6; --sub-text: #A97F1F; }
 .filters-sub .filter-btn[data-genre="더쇼"] { --sub-accent: #7A3FC2; --sub-bg: #F2E9FB; --sub-bg-strong: #E5D7F6; --sub-border: #D9C8EF; --sub-text: #5A2A96; }
-.filters-sub .filter-btn[data-genre="Simply K-Pop 등"] { --sub-accent: #2F7F7A; --sub-bg: #E6F3F2; --sub-bg-strong: #D2E9E7; --sub-border: #C2DEDB; --sub-text: #1F5F5A; }
 .filters-sub .filter-btn[data-genre="기타 음악 프로그램·특집"] { --sub-accent: #8A8A8A; --sub-bg: #F1F1F1; --sub-bg-strong: #E4E4E4; --sub-border: #DCDCDC; --sub-text: #5F5F5F; }
 
 /* 음악방송 참여방식 축 값 색. */

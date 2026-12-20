@@ -23,10 +23,12 @@
   <!-- 2026-12-18 A-3: 화면 스타일 11개를 bundle.css 한 파일로 묶어 한 번만 읽습니다.
        규칙 내용·순서는 그대로입니다. 원본은 event-guide-preview의 11개 CSS 파일입니다.
        되돌리려면 tools/unbundle_css.py 를 참고하세요. -->
-  <link rel="stylesheet" href="bundle.css?v=20261219-alert2" />
+  <link rel="stylesheet" href="bundle.css?v=20261220-fix8" />
   <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
-  <link rel="icon" href="push-icon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261220-fix8" />
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png?v=20261220-fix8" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/img/app-icon-192.png?v=20261220-fix8" />
 </head>
 <body>
   <a class="skip-link" id="skip-link" href="#main">본문으로 바로 가기</a>
@@ -48,18 +50,20 @@
           <img class="brand-logo brand-logo-dark" src="assets/img/brand/encorebell-dark-200.png" srcset="assets/img/brand/encorebell-dark-200.png 1x, assets/img/brand/encorebell-dark-400.png 2x, assets/img/brand/encorebell-dark-600.png 3x, assets/img/brand/encorebell-dark-800.png 4x" width="200" height="92" alt="" decoding="async" />
         </a>
 
-        <!-- 통합 검색: 한 글자부터 소분류·가수·회사명·행사명·종목코드를 찾습니다. -->
+        <!-- 통합 검색: 로고 바로 오른쪽에 모든 화면에서 보입니다. 한 글자부터 찾습니다. -->
         <form class="top-search" id="top-search" role="search" autocomplete="off">
-          <label class="sr-only" for="search-input">통합 찾기</label>
+          <label class="sr-only" for="search-input" data-i18n="searchHelp">통합 찾기</label>
           <svg class="top-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input
             id="search-input"
             type="search"
             autocomplete="off"
-            placeholder="공연·작품·공연장·날짜 찾기 (예: 육, 연극, 공연장, 12/5)"
+            placeholder="공연, 출연자, 장소, 날짜"
+            data-i18n-placeholder="searchPlaceholder"
+            data-i18n-aria="searchHelp"
             aria-describedby="search-help"
           />
-          <button type="submit" class="top-search-btn" aria-label="찾기">찾기</button>
+          <button type="submit" class="top-search-btn" aria-label="찾기" data-i18n="searchSubmit" data-i18n-aria="searchSubmit">찾기</button>
         </form>
 
         <nav class="utility-nav" id="utility-nav" aria-label="안내·설정">
@@ -227,14 +231,6 @@
       <section class="home-banner" id="home-banner" aria-labelledby="home-banner-title">
         <div class="home-banner-copy">
           <h1 class="home-banner-title" id="home-banner-title" data-i18n="homeHeading">공연·행사 일정과 방청 안내</h1>
-          <!-- 배너 왼쪽 검색: 상단 검색과 같은 검색 상태를 씁니다(별도 입력값 없음). -->
-          <form class="hero-search" role="search" autocomplete="off" data-hero-search>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <label class="sr-only" for="home-hero-search" data-i18n="searchHelp">통합 찾기</label>
-            <input id="home-hero-search" type="search" autocomplete="off" data-hero-search-input
-              data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchHelp" />
-            <button type="submit" class="hero-search-btn" data-i18n="searchSubmit">찾기</button>
-          </form>
         </div>
         <figure class="home-banner-art">
           <canvas id="home-stage-art" width="660" height="260" role="img"
@@ -275,6 +271,7 @@
       <section class="home-section home-section--plain" aria-labelledby="home-event-title">
         <div class="home-section-head">
           <h2 class="home-section-title" id="home-event-title" data-i18n="homeSectionTitle">다가오는 행사</h2>
+          <p class="result-count home-result-count" id="home-result-count" aria-live="polite"></p>
         </div>
         <!-- 2026-12-19: '주요 일정' 버튼(달력 그림·설명·오늘 오픈/마감 건수)을 이 자리에 둡니다. -->
         <div class="home-collections-cta-wrap" id="home-collections-cta"></div>
@@ -353,16 +350,9 @@
         <canvas id="browse-stage-art" width="660" height="260" role="img"
           aria-label="선택한 분류를 표현한 가벼운 일러스트"></canvas>
       </div>
-      <!-- 분류 제목·검색 패널: 선택한 분류 이름과 찾기만 둡니다. -->
+      <!-- 분류 제목 패널: 선택한 분류 이름만 둡니다. 찾기는 상단 로고 옆에 있습니다. -->
       <div class="hero-panel">
         <p class="hero-panel-label">공연</p>
-        <form class="hero-search" role="search" autocomplete="off" data-hero-search>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <label class="sr-only" for="browse-hero-search" data-i18n="searchHelp">통합 찾기</label>
-          <input id="browse-hero-search" type="search" autocomplete="off" data-hero-search-input
-            data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchHelp" />
-          <button type="submit" class="hero-search-btn" data-i18n="searchSubmit">찾기</button>
-        </form>
       </div>
     </header>
 
@@ -709,12 +699,12 @@
   <!-- 일반 script: 별도 설치·호스팅 없이 index.html을 파일로 열어도 작동합니다.
        로드 순서: events.js → updates.js → poster-local.js(포스터 로컬 자산) → fan-classifications.js(팬미팅 직업 분야 보정) → ratings.js(평점·리뷰) → app.js -->
   <script src="events.js?v=20261116-theme1"></script>
-  <script src="updates.js?v=20261219-new49b"></script>
+  <script src="updates.js?v=20261220-fix8"></script>
   <!-- 2026-12-15: 공식 예매처·공지에서 확인한 상세 보강 자료(행사 id별). -->
   <script src="event-details.js?v=20261215-detail2"></script>
   <!-- 2026-12-15: 공식 공연 상세 공통 보강 자료(관람 연령·러닝타임·출연진·공연 시간·소개).
        2026-12-18 A-2: 상세 화면에서만 쓰므로 미리 읽지 않고, 첫 상세를 열 때 app.js가 불러옵니다. -->
-  <script src="poster-local.js?v=20261219-new49"></script>
+  <script src="poster-local.js?v=20261220-fix8"></script>
   <!-- 팬미팅 직업 분야 보정 sidecar(공식 근거 확인분만). app.js보다 먼저 로드합니다. -->
   <script src="fan-classifications.js?v=20261117-fanclass1"></script>
   <!-- 평점·리뷰 수 sidecar(공식 예매처 확인분만). app.js보다 먼저 로드합니다. -->
@@ -727,14 +717,14 @@
       try {
         var lang = window.localStorage.getItem("guide-language");
         if (lang && lang !== "ko") {
-          document.write('<script src="i18n-data.js?v=20261219-new49b"><\/script>');
+          document.write('<script src="i18n-data.js?v=20261220-fix8"><\/script>');
         }
       } catch (e) { /* 저장값을 읽지 못하면 한국어 기본으로 둡니다. */ }
     })();
   </script>
   <!-- 2026-12-17 P0: 로딩이 길어질 때 안내·다시 시도·오류 배너를 앱 초기화와 별개로 처리합니다. -->
   <script src="boot-fallback.js?v=20261217-p0a"></script>
-  <script src="app.js?v=20261219-alert4"></script>
+  <script src="app.js?v=20261220-fix8"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
   <script src="push-client.js?v=20261218-a1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->

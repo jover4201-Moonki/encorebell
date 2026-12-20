@@ -44,7 +44,7 @@ self.addEventListener("push", function (event) {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.summary,
-      icon: "push-icon.svg",
+      icon: "assets/img/app-icon-192.png",
       badge: "push-icon.svg",
       data: { url: payload.url }
     })

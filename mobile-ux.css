@@ -650,32 +650,6 @@ html[data-color-mode="light"] #push-title .section-text {
     margin: 0 !important;
     font-size: clamp(16.5px, 4.5vw, 23px) !important;
     line-height: 1.2 !important;
-    white-space: nowrap;
-  }
-  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell) .hero-search {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 3px 4px 3px 9px !important;
-    gap: 4px !important;
-    border-radius: 10px !important;
-  }
-  html[data-hide-banner-images="false"][data-color-mode] .hero-search input {
-    height: 38px !important;
-    font-size: 13.5px !important;
-  }
-  html[data-hide-banner-images="false"][data-color-mode] .hero-search-btn {
-    height: 38px !important;
-    min-width: 48px;
-    padding: 0 11px !important;
-    font-size: 13px !important;
-    border-radius: 8px !important;
-  }
-  html[data-hide-banner-images="false"] :is(#home-banner, #browse-shell) .hero-search svg {
-    width: 15px;
-    height: 15px;
-  }
-  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) .hero-search svg {
-    flex: 0 0 auto;
   }
 
   /* 달력: 너무 작던 요일·날짜·+N건 글씨를 12px로 올리고 좁은 칸에서도 잘리지 않게 조정 */

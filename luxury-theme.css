@@ -2172,69 +2172,10 @@ select:focus-visible,
 }
 
 
-/* ---- 21. 사이드바 인라인 이름(2026-11-21 사용자 요청) ----
-   선택한 장르/직업분야 버튼 '바로 아래'에 가수·작품/인물 이름을 한 열로 넣습니다.
-   - .filters-sub 는 세로 한 열이므로, 이름 묶음(.minor-inline)도 세로 한 열로 두고
-     선택한 장르 버튼 바로 밑에서 시작합니다(다른 장르 아래로 밀리지 않음).
-   - 이름은 무테·무배경·아이콘 없는 텍스트 버튼입니다(한 줄에 하나, 긴 이름은 줄바꿈).
-   - 선택된 이름만 나눔바른고딕 굵게 16px · 밝은 샴페인 골드(#E7D3A8),
-     미선택 이름은 나눔바른고딕 13px 차분한 밝은 회색입니다.
-   - 다른 장르·유틸 버튼 모양은 그대로 두고, 이 이름 버튼에만 스타일을 줍니다. */
-
 /* 2026-12-14: 나눔바른고딕 OTF를 assets/fonts에 직접 넣어 씁니다.
    - 보통 400과 굵게 700 모두 로컬 파일이며, 정의는 styles.css 상단에 있습니다.
    - 외부 CDN 글꼴 요청을 없애기 위해 예전 네이버 웹폰트 @font-face는 제거했습니다.
    - 글꼴이 없는 글자(화살표·별 등)는 다음 순서의 시스템 글꼴로 대체됩니다. */
-.minor-inline {
-  /* 한 열: 이름 하나가 한 줄. 장르 버튼보다 안쪽으로 들여씁니다. */
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  flex-wrap: nowrap;
-  gap: 2px;
-  padding: 2px 0 4px 14px;
-  max-width: 100%;
-}
-.minor-inline-btn {
-  appearance: none;
-  background: none;
-  border: none;
-  margin: 0;
-  padding: 1px 2px;
-  /* 미선택: 나눔바른고딕 13px, 차분한 밝은 회색. */
-  font-family: var(--font-gothic);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #A8A59D;
-  cursor: pointer;
-  text-align: left;
-  border-radius: 3px;
-  text-decoration: none;
-  /* 긴 이름은 줄바꿈되도록 한 열 폭에 맞춥니다. */
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: keep-all;
-}
-.minor-inline-btn:hover {
-  color: #EDDCB4;
-  text-decoration: underline;
-}
-/* 선택된 이름만: 나눔바른고딕 굵게 700 16px · 밝은 샴페인 골드.
-   단일 가족명 "NanumBarunGothic" 안에서 weight 700이 실제 Bold 파일로 매핑됩니다(합성 아님). */
-.minor-inline-btn.is-active {
-  font-family: var(--font-gothic);
-  font-size: 16px;
-  font-weight: 700;
-  color: #E7D3A8;
-  text-decoration: none;
-}
-.minor-inline-btn:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-  border-radius: 3px;
-}
 
 /* ---- 22. 일정 그룹 헤더(2026-11-21 사용자 요청) ----
    요약·카드에 한국시각 날짜 기준 그룹(진행중/시작일)을 표시합니다. */
