@@ -1981,6 +1981,9 @@
   // 이 UI IIFE 에서는 그 전역 참조를 그대로 씁니다(카드·상세·검증기가 같은 함수를 사용).
   var isConfirmedOpenRun = window.guideIsConfirmedOpenRun;
 
+  // 2026-12-20: 홈 '다가오는 행사' 기본 정렬(추천순: 콘서트·방청·연극 먼저).
+  var HOME_SORT_DEFAULT = "featured";
+
   // 2026-12-11 사용자 요청: 기업 정보 화면을 완전히 제거했습니다.
   // 사용자 요청으로 분류영역의 '전체' 항목은 화면에서 제거했습니다.
   // 내부 all 값은 소분류 선택 해제 상태로만 유지합니다(화면에 표시하지 않음).
@@ -3625,7 +3628,18 @@
   // 히어로 큰 대표 그림과 안내 패널(선택 주제에 맞춰 갱신).
   var heroArtImg = document.querySelector(".hero-art img");
   var heroPanelLabel = document.querySelector(".hero-panel-label");
+  var heroPanelLead = document.querySelector(".hero-panel-lead");
   var heroPanelText = document.querySelector(".hero-panel-text");
+
+  // 2026-12-20: 분류 배너 제목 바로 위 1줄 안내. 분류 열쇠(state.major)에 맞는 문구가 없으면 빈 문자열입니다.
+  function heroLeadTextForState(s) {
+    if (!s || s.view !== "browse" || s.searchCross) {
+      return "";
+    }
+    var dict = I18N[currentLang()] || I18N.ko;
+    var map = dict && dict.text && dict.text.heroLead;
+    return map && map[s.major] ? String(map[s.major]) : "";
+  }
 
   // 현재 state에 맞춰 바탕 배경(색 + 이미지)과 히어로 큰 그림/패널 문구를 갱신합니다.
   // 배경 이미지 경로를 실제로 교체하므로 항목이 바뀔 때마다 그림이 달라집니다.
@@ -3669,6 +3683,16 @@
         state.view === "home"
           ? tr("navHome")
           : genreLabel(state.major) || localizeTerm(topic[0]);
+    }
+    if (heroPanelLead) {
+      var heroLead = heroLeadTextForState(state);
+      if (heroLead) {
+        heroPanelLead.textContent = heroLead;
+        heroPanelLead.hidden = false;
+      } else {
+        heroPanelLead.textContent = "";
+        heroPanelLead.hidden = true;
+      }
     }
     if (heroPanelText) {
       var panelText = topic[1];
@@ -3747,8 +3771,8 @@
     venueName: null,
     // 화면 언어: ko | en | ja | zh (선택은 localStorage에 저장).
     lang: "ko",
-    // 홈 행사 목록 정렬(2026-12-11).
-    homeSort: "schedule",
+    // 홈 행사 목록 정렬(2026-12-11). 2026-12-20: 기본값은 추천순(featured).
+    homeSort: HOME_SORT_DEFAULT,
     // 홈에서 한 번에 보여줄 행사 카드 수(‘더 보기’로 늘림). 분류 화면과 같은 기준(PC 24·휴대폰 12).
     homeLimit: moreEventsStep(),
     // 2026-12-19: 분류 화면도 카드가 너무 많으면 끊어 그립니다(‘더 보기’로 늘림).
@@ -9459,6 +9483,22 @@
         heroEyebrow: "오늘의 공연과 방청", homeHeading: "공연·행사 일정과 방청 안내",
         browseConcerts: "콘서트 보기", browseVenues: "공연장 찾기",
         heroPanelText: "공식 예매처·방송사·주최 공지에서 확인한 일정과 안내를 봅니다.",
+        homeLead1: "객석의 불이 꺼지면 마음이 켜져요",
+        homeLead2: "그 설레는 자리까지 함께 갈게요",
+        heroLead: {
+          "콘서트": "노래 한 곡이 밤하늘보다 넓어지는 시간",
+          "연극": "숨소리마저 대사가 되는 무대",
+          "뮤지컬": "말로 다 못 한 마음이 노래가 되는 곳",
+          "팬미팅": "멀리서 반짝이던 별과 눈을 맞추는 날",
+          "음악방송": "화면 너머의 웃음을 바로 곁에서",
+          "페스티벌": "바람도 박자를 맞추는 하루",
+          "클래식": "선율은 흐르고, 몸짓은 시가 되고",
+          "아동·가족": "작은 손을 잡고 떠나는 커다란 이야기",
+          "전시": "천천히 걸을수록 깊어지는 풍경",
+          "축제·레저": "계절이 가장 환하게 웃는 곳으로",
+          "공연장": "오늘의 이야기가 기다리는 문 앞",
+          "기타 행사·방송": "이름 붙이기 어려운 즐거움도 여기에"
+        },
         upcomingLabel: "다가오는 일정", upcomingTitle: "다음에 볼 행사",
         homeSectionLabel: "공연·팬미팅·방송·방청·기타 행사", homeSectionTitle: "다가오는 행사",
         allEvents: "공연 전체", serviceLabel: "앱 안내", serviceTitle: "서비스 안내",
@@ -9472,7 +9512,7 @@
         active: "진행 중·예정", ongoing: "진행 중", upcoming: "예정", ended: "최근 종료",
         unknown: "미확인", allStatuses: "전체",
         startUnknown: "시작일 미확인",
-        sortLabel: "정렬", sortSchedule: "일정순", sortLatest: "최신순", sortRating: "평점순",
+        sortLabel: "정렬", sortFeatured: "추천순", sortSchedule: "일정순", sortLatest: "최신순", sortRating: "평점순",
         sortReviews: "리뷰 많은 순", sortViews: "조회수 많은 순",
         resetFilters: "초기화",
         listView: "모아보기", calendarView: "달력", viewMode: "일정 보기 방식", listViewAria: "목록으로 보기",
@@ -9837,6 +9877,22 @@
         heroEyebrow: "Today's events", homeHeading: "Events & audience guide",
         browseConcerts: "Browse concerts", browseVenues: "Find venues",
         heroPanelText: "Dates and guides confirmed on official booking, broadcaster and organiser notices.",
+        homeLead1: "When the house lights dim, hearts light up",
+        homeLead2: "We'll walk you to that seat",
+        heroLead: {
+          "콘서트": "Where one song grows wider than the night sky",
+          "연극": "A stage where even a breath is a line",
+          "뮤지컬": "Where unspoken feelings turn into song",
+          "팬미팅": "The day you meet your star's eyes",
+          "음악방송": "The laughter behind the screen, right beside you",
+          "페스티벌": "A day when even the wind keeps the beat",
+          "클래식": "Melodies flow, and movement becomes poetry",
+          "아동·가족": "Big stories, hand in little hand",
+          "전시": "A view that deepens the slower you walk",
+          "축제·레저": "To where the season smiles brightest",
+          "공연장": "At the door where tonight's story waits",
+          "기타 행사·방송": "Joys too curious to name live here"
+        },
         upcomingLabel: "Coming up", upcomingTitle: "Next events",
         homeSectionLabel: "Concerts, fan meetings, broadcasts & more", homeSectionTitle: "Upcoming events",
         allEvents: "All concerts", serviceLabel: "App guide", serviceTitle: "Service guide",
@@ -9850,7 +9906,7 @@
         active: "Ongoing & upcoming", ongoing: "Ongoing", upcoming: "Upcoming", ended: "Recently ended",
         unknown: "Unconfirmed", allStatuses: "All",
         startUnknown: "Start date unconfirmed",
-        sortLabel: "Sort", sortSchedule: "By date", sortLatest: "Recently updated", sortRating: "Top rated",
+        sortLabel: "Sort", sortFeatured: "Recommended", sortSchedule: "By date", sortLatest: "Recently updated", sortRating: "Top rated",
         sortReviews: "Most reviewed", sortViews: "Most viewed",
         resetFilters: "Reset",
         listView: "All events", calendarView: "Calendar", viewMode: "Schedule view", listViewAria: "View as list",
@@ -10212,6 +10268,22 @@
         heroEyebrow: "今日の公演と観覧", homeHeading: "公演・イベント日程と観覧案内",
         browseConcerts: "コンサートを見る", browseVenues: "会場を探す",
         heroPanelText: "公式予約サイト・放送局・主催者の案内で確認した日程と情報です。",
+        homeLead1: "客席の灯りが消えると、心に灯がともる",
+        homeLead2: "ときめくその席まで、ご一緒します",
+        heroLead: {
+          "콘서트": "一曲が夜空より広がる時間",
+          "연극": "息づかいさえ台詞になる舞台",
+          "뮤지컬": "言葉にできない想いが歌になる場所",
+          "팬미팅": "遠くで輝く星と目が合う日",
+          "음악방송": "画面の向こうの笑顔を、すぐそばで",
+          "페스티벌": "風もリズムを刻む一日",
+          "클래식": "旋律は流れ、しぐさは詩になる",
+          "아동·가족": "小さな手をつないで出かける大きな物語",
+          "전시": "ゆっくり歩くほど深まる風景",
+          "축제·레저": "季節がいちばん明るく笑う場所へ",
+          "공연장": "今日の物語が待つ扉の前",
+          "기타 행사·방송": "名づけにくい楽しさも、ここに"
+        },
         upcomingLabel: "今後の予定", upcomingTitle: "次に見るイベント",
         homeSectionLabel: "公演・ファンミーティング・放送・観覧など", homeSectionTitle: "今後のイベント",
         allEvents: "公演一覧", serviceLabel: "アプリ案内", serviceTitle: "サービス案内",
@@ -10225,7 +10297,7 @@
         active: "開催中・予定", ongoing: "開催中", upcoming: "開催予定", ended: "最近終了",
         unknown: "未確認", allStatuses: "すべて",
         startUnknown: "開始日未確認",
-        sortLabel: "並び順", sortSchedule: "日程順", sortLatest: "更新順", sortRating: "評価順",
+        sortLabel: "並び順", sortFeatured: "おすすめ順", sortSchedule: "日程順", sortLatest: "更新順", sortRating: "評価順",
         sortReviews: "レビュー数順", sortViews: "閲覧数順",
         resetFilters: "リセット",
         listView: "一覧", calendarView: "カレンダー", viewMode: "日程の表示方法", listViewAria: "一覧で見る",
@@ -10587,6 +10659,22 @@
         heroEyebrow: "今日演出与观众指南", homeHeading: "演出活动日程与录制观众指南",
         browseConcerts: "查看演唱会", browseVenues: "查找场馆",
         heroPanelText: "查看官方票务、电视台和主办方公告确认的日程与指南。",
+        homeLead1: "当观众席的灯熄灭，心便亮了起来",
+        homeLead2: "陪你走到那个令人心动的座位",
+        heroLead: {
+          "콘서트": "一首歌比夜空更辽阔的时刻",
+          "연극": "连呼吸都成为台词的舞台",
+          "뮤지컬": "说不尽的心意化作歌声的地方",
+          "팬미팅": "与远方闪耀的星四目相对的日子",
+          "음악방송": "屏幕那端的笑声，就在你身旁",
+          "페스티벌": "连风也跟着打拍子的一天",
+          "클래식": "旋律流淌，舞姿成诗",
+          "아동·가족": "牵着小手，走进大大的故事",
+          "전시": "走得越慢，风景越深",
+          "축제·레저": "去季节笑得最灿烂的地方",
+          "공연장": "在等待着今日故事的门前",
+          "기타 행사·방송": "难以命名的快乐，也在这里"
+        },
         upcomingLabel: "近期日程", upcomingTitle: "接下来观看的活动",
         homeSectionLabel: "演出、粉丝见面会、广播观演等", homeSectionTitle: "近期活动",
         allEvents: "全部演出", serviceLabel: "应用指南", serviceTitle: "服务指南",
@@ -10600,7 +10688,7 @@
         active: "进行中与即将举行", ongoing: "进行中", upcoming: "即将举行", ended: "最近结束",
         unknown: "未确认", allStatuses: "全部",
         startUnknown: "开始日期未确认",
-        sortLabel: "排序", sortSchedule: "按日期", sortLatest: "最近更新", sortRating: "评分最高",
+        sortLabel: "排序", sortFeatured: "推荐", sortSchedule: "按日期", sortLatest: "最近更新", sortRating: "评分最高",
         sortReviews: "评论最多", sortViews: "浏览最多",
         resetFilters: "重置",
         listView: "一览", calendarView: "日历", viewMode: "日程视图", listViewAria: "以列表查看",
@@ -11467,6 +11555,7 @@
       return;
     }
     var map = {
+      featured: "sortFeatured",
       schedule: "sortSchedule",
       latest: "sortLatest",
       rating: "sortRating",
@@ -11540,6 +11629,10 @@
     state.lang = next;
     storeLanguage(next);
     applyStaticLanguage();
+    // 2026-12-20: 배너 제목·안내 문구도 바꾼 언어로 바로 갱신합니다.
+    if (typeof applyTheme === "function") {
+      applyTheme();
+    }
     buildUtilityButtons();
     buildMajorButtons();
     buildMajorSelect();
@@ -13145,6 +13238,7 @@
         state.topicFilter = "";
         state.refineQuery = "";
         state.homeStatus = "all";
+        state.homeSort = HOME_SORT_DEFAULT;
         state.homeLimit = moreEventsStep();
       }
       state.view = "home";
@@ -14033,25 +14127,60 @@
     //  - 시작일이 오늘 이후인 행사를 시작일 가까운 순으로 먼저, 이미 진행 중인 장기·오픈런은 그 뒤로.
     //  - 분류 화면의 '일정순'(진행중 맨 앞) 정의는 바꾸지 않습니다(홈에만 적용).
     // 2026-12-11: 홈 정렬 필터가 있으면 그 기준(최신·평점·리뷰·조회수)을 적용합니다.
-    if ((state.homeSort || "schedule") === "schedule") {
+    // 2026-12-20: 홈 기본은 추천순(featured), '일정순'은 예전 일정순을 그대로 씁니다.
+    var homeSort = state.homeSort || HOME_SORT_DEFAULT;
+    if (homeSort === HOME_SORT_DEFAULT) {
+      return sortEventsForHomeFeatured(list);
+    }
+    if (homeSort === "schedule") {
       return sortEventsForHomeSchedule(list);
     }
-    return sortEventsForDisplay(list, state.homeSort);
+    return sortEventsForDisplay(list, homeSort);
   }
 
-  // 홈 '다가오는 행사' 전용 일정순 정렬(원본 배열은 바꾸지 않음).
-  //  - 그룹 순서: ① 오늘 이후 시작(예정/오늘 시작) ② 진행 중(이미 시작된 장기·오픈런) ③ 시작일 미확인
-  //  - 같은 그룹에서는 시작일 가까운(오름차순) 순, 같은 날짜는 확인된 공연 시각 순, 그다음 자료 순서.
-  function sortEventsForHomeSchedule(events) {
+  // 2026-12-20: 새로고침할 때 사용자가 고른 홈 정렬을 이어서 씁니다(같은 탭의 새로고침만).
+  // 새 주소 이동·새 방문에서는 기본값(추천순)으로 시작합니다.
+  var HOME_SORT_STORAGE_KEY = "guide-home-sort-v1";
+  var HOME_SORT_VALUES = ["featured", "schedule", "latest", "rating", "reviews", "views"];
+  function restoreHomeSortOnReload() {
+    try {
+      var entries = window.performance && window.performance.getEntriesByType
+        ? window.performance.getEntriesByType("navigation")
+        : [];
+      var navType = entries && entries[0] ? entries[0].type : "";
+      if (navType !== "reload") {
+        return;
+      }
+      var saved = window.sessionStorage.getItem(HOME_SORT_STORAGE_KEY);
+      if (saved && HOME_SORT_VALUES.indexOf(saved) !== -1) {
+        state.homeSort = saved;
+      }
+    } catch (err) {
+      // 저장을 못 읽는 환경에서는 기본값을 씁니다.
+    }
+  }
+  function storeHomeSortPreference() {
+    try {
+      window.sessionStorage.setItem(HOME_SORT_STORAGE_KEY, state.homeSort || HOME_SORT_DEFAULT);
+    } catch (err) {
+      // 저장이 막힌 환경은 넘어갑니다.
+    }
+  }
+
+  // 홈 '다가오는 행사' 정렬의 공통 비교(원본 배열은 바꾸지 않음).
+  //  - groupFor(event, timingGroup)가 묶음 번호를 정하고(작을수록 먼저),
+  //    같은 묶음에서는 시작일 가까운(오름차순) 순, 같은 날짜는 확인된 공연 시각 순, 그다음 자료 순서입니다.
+  //  - timingGroup: 0 = 오늘 이후 시작(예정/오늘 시작), 1 = 진행 중(이미 시작), 2 = 시작일 미확인.
+  function sortEventsForHomeByGroup(events, groupFor) {
     var today = todayKstIso();
     var decorated = (events || []).map(function (event, index) {
       var startIso = kstDate(event && event.startDate);
       var isUpcoming = isIsoDate(startIso) && startIso >= today;
       var isOngoing = isIsoDate(startIso) && startIso < today;
-      var groupOrder = isUpcoming ? 0 : isOngoing ? 1 : 2;
+      var timingGroup = isUpcoming ? 0 : isOngoing ? 1 : 2;
       return {
         event: event,
-        groupOrder: groupOrder,
+        groupOrder: groupFor ? groupFor(event, timingGroup) : timingGroup,
         startKey: startIso || "9999-99-99",
         time: eventTimeText(event),
         index: index
@@ -14073,6 +14202,47 @@
     });
     return decorated.map(function (item) {
       return item.event;
+    });
+  }
+
+  // 홈 '다가오는 행사' 전용 일정순 정렬.
+  //  - 그룹 순서: ① 오늘 이후 시작(예정/오늘 시작) ② 진행 중(이미 시작된 장기·오픈런) ③ 시작일 미확인
+  function sortEventsForHomeSchedule(events) {
+    return sortEventsForHomeByGroup(events, null);
+  }
+
+  // 2026-12-20 홈 추천순: 콘서트·방청·연극을 먼저 보여 줍니다.
+  //  - 방청: 음악방송 대분류이거나, '기타 행사·방송'이면서 제목에 '방청'이 있는 행사.
+  function isHomeFeaturedEvent(event) {
+    if (!event) {
+      return false;
+    }
+    if (
+      eventMatchesMajorCategory(event, "콘서트") ||
+      eventMatchesMajorCategory(event, "연극") ||
+      eventMatchesMajorCategory(event, "음악방송")
+    ) {
+      return true;
+    }
+    if (eventMatchesMajorCategory(event, "기타 행사·방송")) {
+      return String(event.title || "").indexOf("방청") !== -1;
+    }
+    return false;
+  }
+
+  // 홈 '다가오는 행사' 추천순 정렬.
+  //  - 묶음 순서: ① 예정 콘서트·방청·연극 ② 예정 나머지 ③ 진행 중 콘서트·방청·연극
+  //    ④ 진행 중 나머지 ⑤ 시작일 미확인
+  function sortEventsForHomeFeatured(events) {
+    return sortEventsForHomeByGroup(events, function (event, timingGroup) {
+      if (timingGroup === 2) {
+        return 4;
+      }
+      var featured = isHomeFeaturedEvent(event);
+      if (timingGroup === 0) {
+        return featured ? 0 : 1;
+      }
+      return featured ? 2 : 3;
     });
   }
 
@@ -14737,6 +14907,7 @@
     if (!homeView) {
       return;
     }
+    storeHomeSortPreference();
     // 0) 히어로 오른쪽 '다가오는 일정' 3건(있을 때만) + 상단 한 줄 공지.
     renderHomeAgenda();
     renderTopNotice();
@@ -14754,7 +14925,7 @@
       renderAppliedConditions("home");
 
       if (homeSortSelect) {
-        homeSortSelect.value = state.homeSort || "schedule";
+        homeSortSelect.value = state.homeSort || HOME_SORT_DEFAULT;
       }
       if (homeDateFilter) {
         homeDateFilter.value = state.scheduleDate;
@@ -16028,6 +16199,7 @@
 
   function sortLabelText(value) {
     var map = {
+      featured: "sortFeatured",
       schedule: "sortSchedule",
       latest: "sortLatest",
       rating: "sortRating",
@@ -16185,7 +16357,7 @@
       if (state.homeStatus !== "all") {
         items.push({ kind: "status", label: tr("conditionStatus") + ": " + statusLabelText(state.homeStatus) });
       }
-      if (state.homeSort && state.homeSort !== "schedule") {
+      if (state.homeSort && state.homeSort !== HOME_SORT_DEFAULT) {
         items.push({ kind: "sort", label: tr("sortLabel") + ": " + sortLabelText(state.homeSort) });
       }
       if (state.homeCategory && state.homeCategory !== "all") {
@@ -16317,7 +16489,7 @@
       }
     } else if (kind === "sort") {
       if (scope === "home") {
-        state.homeSort = "schedule";
+        state.homeSort = HOME_SORT_DEFAULT;
         state.homeLimit = moreEventsStep();
         renderHome();
       } else {
@@ -16372,7 +16544,7 @@
     clearRefineState();
     if (scope === "home") {
       state.homeStatus = "all";
-      state.homeSort = "schedule";
+      state.homeSort = HOME_SORT_DEFAULT;
       state.homeLimit = moreEventsStep();
       renderHome();
       renderList();
@@ -16733,7 +16905,7 @@
     state.selectedId = null;
     state.view = "home";
     state.homeStatus = "all";
-    state.homeSort = "schedule";
+    state.homeSort = HOME_SORT_DEFAULT;
     state.homeCategory = "all";
     state.homeLimit = moreEventsStep();
     if (searchInput) {
@@ -16764,7 +16936,7 @@
       state.quickFilter !== "" ||
       state.topicFilter !== "" ||
       state.homeStatus !== "all" ||
-      state.homeSort !== "schedule" ||
+      state.homeSort !== HOME_SORT_DEFAULT ||
       state.homeCategory !== "all";
     if (filtersActive) {
       var btn = document.createElement("button");
@@ -17499,7 +17671,7 @@
     state.calendarMonth = "";
     resetCalendarDaySelections();
     state.homeStatus = "all";
-    state.homeSort = "schedule";
+    state.homeSort = HOME_SORT_DEFAULT;
     state.homeCategory = "all";
     state.homeLimit = moreEventsStep();
     state.query = "";
@@ -23257,7 +23429,7 @@
   }
   if (homeSortSelect) {
     homeSortSelect.addEventListener("change", function () {
-      state.homeSort = homeSortSelect.value || "schedule";
+      state.homeSort = homeSortSelect.value || HOME_SORT_DEFAULT;
       state.homeLimit = moreEventsStep();
       renderHome();
       scrollScreenToTop();
@@ -23328,7 +23500,7 @@
     }
     if (scope === "home") {
       state.homeStatus = "all";
-      state.homeSort = "schedule";
+      state.homeSort = HOME_SORT_DEFAULT;
       state.homeLimit = moreEventsStep();
       renderHome();
     } else {
@@ -23488,6 +23660,10 @@
         syncFilterResetPlacement();
       }
     });
+  }
+  // 2026-12-20: 새로고침이면 사용자가 고른 홈 정렬을 되살립니다(새 방문은 기본 추천순).
+  if (typeof restoreHomeSortOnReload === "function") {
+    restoreHomeSortOnReload();
   }
   // 최초 해시(직접 접속/새로고침)를 해석해 시작 화면을 정합니다. 해시가 없으면 홈입니다.
   (function initFromHash() {

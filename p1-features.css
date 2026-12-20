@@ -667,12 +667,13 @@ html[data-color-mode] .home-collections-cta {
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 html[data-color-mode="light"] .home-collections-cta {
-  background: #0B6660;
-  color: #FFFFFF;
+  background: #DDF3EE;
+  color: #153F3A;
+  box-shadow: inset 0 0 0 1px #B9E0D7, var(--td-shadow);
 }
 html[data-color-mode="dark"] .home-collections-cta {
-  background: #5FD3C7;
-  color: #042B28;
+  background: #CFEDE6;
+  color: #153F3A;
 }
 html[data-color-mode] .home-collections-cta:hover,
 html[data-color-mode] .home-collections-cta:focus-visible {
@@ -681,13 +682,13 @@ html[data-color-mode] .home-collections-cta:focus-visible {
 }
 html[data-color-mode="light"] .home-collections-cta:hover,
 html[data-color-mode="light"] .home-collections-cta:focus-visible {
-  color: #FFFFFF;
-  filter: brightness(1.06);
+  color: #153F3A !important;
+  background: #CFEEE7;
 }
 html[data-color-mode="dark"] .home-collections-cta:hover,
 html[data-color-mode="dark"] .home-collections-cta:focus-visible {
-  color: #042B28;
-  filter: brightness(1.04);
+  color: #153F3A !important;
+  background: #C3E7DE;
 }
 html[data-color-mode] .home-collections-cta:focus-visible {
   outline: 2px solid var(--td-focus);
@@ -730,10 +731,10 @@ html[data-color-mode] .home-collections-desc {
   overflow-wrap: anywhere;
 }
 html[data-color-mode="light"] .home-collections-desc {
-  color: #DDF5F2;
+  color: #2F5A54;
 }
 html[data-color-mode="dark"] .home-collections-desc {
-  color: #0A3B37;
+  color: #2F5A54;
 }
 html[data-color-mode] .home-collections-counts {
   display: inline-flex;
@@ -2237,4 +2238,73 @@ html[data-color-mode] .home-event-more:focus-visible {
   border-color: var(--td-accent) !important;
   background: var(--td-accent-soft) !important;
   color: var(--td-accent-strong) !important;
+}
+
+/* ============================================================================
+   2026-12-20 홈·분류 배너 안내 문구 (제목 바로 위)
+   - 사진 위: 흰색에 가까운 따뜻한 색, 기존 글 그림자 이어받음
+   - 사진 숨김 설정: 바탕과 구분되는 본문 보조 색, 그림자 없음
+   ============================================================================ */
+html[data-color-mode] #home-banner .home-banner-lead,
+html[data-color-mode] #browse-shell .hero.hero-compact .hero-panel-lead {
+  display: block;
+  margin: 0 0 9px;
+  padding: 0;
+  color: rgba(255, 246, 228, 0.92);
+  font-family: var(--font-gothic);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-shadow: inherit;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] #home-banner .home-banner-lead span {
+  display: block;
+}
+/* 사진 배너(PC·넓은 화면): 글 묶음의 기본 간격 10px을 그대로 씁니다. */
+@media (min-width: 761px) {
+  html[data-hide-banner-images="false"][data-color-mode] #home-banner .home-banner-lead,
+  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel-lead {
+    margin-bottom: 0;
+  }
+}
+/* PC 분류 배너: 안내 문구가 한 줄에 들어가도록 글 칸을 조금 넓힙니다(배너 높이는 그대로). */
+@media (min-width: 1024px) {
+  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel {
+    width: min(62%, 560px) !important;
+  }
+}
+/* 사진 숨김 설정: 흰/어두운 바탕에서도 읽히는 색, 제목 위 한 줄로 배치 */
+html[data-hide-banner-images="true"][data-color-mode] #home-banner .home-banner-lead,
+html[data-hide-banner-images="true"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel-lead {
+  color: var(--td-ink-soft) !important;
+  text-shadow: none !important;
+}
+html[data-hide-banner-images="true"][data-color-mode] #browse-shell .hero.hero-compact .hero-panel {
+  flex-direction: column;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+@media (max-width: 760px) {
+  html[data-color-mode] #home-banner .home-banner-lead,
+  html[data-color-mode] #browse-shell .hero.hero-compact .hero-panel-lead {
+    margin: 0 0 4px !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+  }
+  /* 사진 배너 휴대폰: 글이 들어갈 만큼만 높아지도록 위아래 여백 8px */
+  html[data-hide-banner-images="false"][data-color-mode] :is(#home-banner, #browse-shell .hero.hero-compact) :is(.home-banner-copy, .hero-panel) {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+}
+/* '주요 일정' 막대는 링크 hover 공통 색(link-feedback 레이어)보다 파스텔 글자색을 우선합니다. */
+@layer link-feedback {
+  html[data-color-mode] .home-collections-cta:hover,
+  html[data-color-mode] .home-collections-cta:focus-visible {
+    color: #153F3A !important;
+  }
 }

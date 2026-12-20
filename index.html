@@ -23,7 +23,7 @@
   <!-- 2026-12-18 A-3: 화면 스타일 11개를 bundle.css 한 파일로 묶어 한 번만 읽습니다.
        규칙 내용·순서는 그대로입니다. 원본은 event-guide-preview의 11개 CSS 파일입니다.
        되돌리려면 tools/unbundle_css.py 를 참고하세요. -->
-  <link rel="stylesheet" href="bundle.css?v=20261220-top1" />
+  <link rel="stylesheet" href="bundle.css?v=20261220-mood1" />
   <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261220-fix8" />
@@ -230,6 +230,7 @@
       <!-- 홈과 분류 사진은 14-stage.js에서 화면 폭에 맞춰 불러옵니다. -->
       <section class="home-banner" id="home-banner" aria-labelledby="home-banner-title">
         <div class="home-banner-copy">
+          <p class="home-banner-lead" id="home-banner-lead"><span data-i18n="homeLead1">객석의 불이 꺼지면 마음이 켜져요</span><span data-i18n="homeLead2">그 설레는 자리까지 함께 갈게요</span></p>
           <h1 class="home-banner-title" id="home-banner-title" data-i18n="homeHeading">공연·행사 일정과 방청 안내</h1>
         </div>
         <figure class="home-banner-art">
@@ -315,6 +316,7 @@
             <div class="browse-sort-row home-sort-row" id="home-sort-row">
               <label class="browse-sort-label" for="home-sort-select">정렬</label>
               <select class="browse-sort-select" id="home-sort-select">
+                <option value="featured">추천순</option>
                 <option value="schedule">일정순</option>
                 <option value="latest">최신순</option>
                 <option value="rating">평점순</option>
@@ -355,6 +357,7 @@
       </div>
       <!-- 분류 제목 패널: 선택한 분류 이름만 둡니다. 찾기는 상단 로고 옆에 있습니다. -->
       <div class="hero-panel">
+        <p class="hero-panel-lead" hidden></p>
         <p class="hero-panel-label">공연</p>
       </div>
     </header>
@@ -727,7 +730,7 @@
   </script>
   <!-- 2026-12-17 P0: 로딩이 길어질 때 안내·다시 시도·오류 배너를 앱 초기화와 별개로 처리합니다. -->
   <script src="boot-fallback.js?v=20261217-p0a"></script>
-  <script src="app.js?v=20261220-top1"></script>
+  <script src="app.js?v=20261220-mood1"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
   <script src="push-client.js?v=20261218-a1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->
