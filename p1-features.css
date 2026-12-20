@@ -9,91 +9,8 @@ html[data-color-mode] [hidden] {
 }
 
 /* ---- ??鍮좊Ⅸ 移?以? 二쇱젣蹂?臾띠쓬 移?---- */
-html[data-color-mode] .quick-filter-divider {
-  flex: none;
-  width: 1px;
-  height: 24px;
-  margin: 0 2px;
-  background: var(--td-line);
-}
-html[data-color-mode] .quick-filter-chip.topic-chip {
-  background: var(--td-soft);
-}
-html[data-color-mode] .quick-filter-chip.topic-chip.is-active {
-  background: var(--td-accent);
-  border-color: var(--td-accent);
-  color: var(--td-on-accent);
-}
 
 /* ---- 二쇱슂 ?쇱젙 ?붾㈃: 二쇱젣蹂?臾띠쓬 移대뱶 ---- */
-html[data-color-mode] .topic-collections {
-  margin: 0 0 18px;
-  padding: 14px;
-  border: 1px solid var(--td-line);
-  border-radius: 16px;
-  background: var(--td-surface);
-}
-html[data-color-mode] .topic-collections-title {
-  margin: 0 0 10px;
-  color: var(--td-ink);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-html[data-color-mode] .topic-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
-  gap: 10px;
-}
-html[data-color-mode] .topic-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-  min-height: 88px;
-  padding: 11px 12px;
-  border: 1px solid var(--td-line);
-  border-radius: 13px;
-  background: var(--td-soft);
-  color: var(--td-ink);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-html[data-color-mode] .topic-card:hover,
-html[data-color-mode] .topic-card:focus-visible {
-  border-color: var(--td-accent);
-}
-html[data-color-mode] .topic-card.is-active {
-  border-color: var(--td-accent);
-  background: var(--td-accent-soft);
-}
-html[data-color-mode] .topic-card:focus-visible {
-  outline: 2px solid var(--td-focus);
-  outline-offset: 2px;
-}
-html[data-color-mode] .topic-card-title {
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--td-ink);
-}
-html[data-color-mode] .topic-card-desc {
-  flex: 1 1 auto;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--td-ink-soft);
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-html[data-color-mode] .topic-card-count {
-  margin-top: 2px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--td-accent-strong);
-}
 
 /* ---- ?뚮┝ ?ㅼ젙: ?뚮┝ 諛쏅뒗 ?댁슜 ?덈궡 ---- */
 html[data-color-mode] .push-guide {
@@ -125,25 +42,9 @@ html[data-color-mode] .push-guide-list li {
 }
 
 @media (max-width: 760px) {
-  html[data-color-mode] .topic-collections {
-    padding: 12px;
-  }
-  html[data-color-mode] .topic-card {
-    min-height: 92px;
-    padding: 12px;
-  }
   html[data-color-mode] .push-guide-list {
     font-size: 13px;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-color-mode] .topic-card {
-    transition: none !important;
-  }
-}
-html[data-color-mode][data-reduce-motion="true"] .topic-card {
-  transition: none !important;
 }
 
 /* ============================================================================
@@ -2307,4 +2208,118 @@ html[data-hide-banner-images="true"][data-color-mode] #browse-shell .hero.hero-c
   html[data-color-mode] .home-collections-cta:focus-visible {
     color: #153F3A !important;
   }
+}
+
+/* ============================================================================
+   2026-12-20 kbs1: 방청 신청 버튼 강조 · 가로 포스터 흐린 바탕 · 안내 카드 2:3 칸
+   ============================================================================ */
+
+/* 방청 신청하기(신청하는 곳) 버튼을 기존 강조색으로 눈에 띄게 표시합니다. */
+html[data-color-mode] .broadcast-guide-card .broadcast-guide-actions .broadcast-guide-btn.guide-apply-primary {
+  background: var(--td-accent, #ff7629) !important;
+  border-color: var(--td-accent, #ff7629) !important;
+  color: var(--td-on-accent, #ffffff) !important;
+  font-weight: 700;
+}
+html[data-color-mode] .broadcast-guide-card .broadcast-guide-actions .broadcast-guide-btn.guide-apply-primary:hover,
+html[data-color-mode] .broadcast-guide-card .broadcast-guide-actions .broadcast-guide-btn.guide-apply-primary:focus-visible {
+  filter: brightness(0.94);
+  color: var(--td-on-accent, #ffffff) !important;
+}
+
+/* 가로로 긴 포스터: 같은 그림을 크게 흐리게 깔고(cover) 그 위에 원래 그림 전체를 contain으로 둡니다. */
+html[data-color-mode] .event-poster {
+  position: relative;
+  overflow: hidden;
+}
+html[data-color-mode] .event-poster.has-wide-poster > .event-poster-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(20px) brightness(0.5);
+  transform: scale(1.15);
+  pointer-events: none;
+}
+html[data-color-mode] .event-poster.has-wide-poster > img:not(.event-poster-backdrop),
+html[data-color-mode] .event-poster.has-wide-poster > .booking-poster-link {
+  position: relative;
+  z-index: 1;
+}
+html[data-color-mode] .event-poster.has-wide-poster > .booking-poster-link {
+  height: 100%;
+}
+html[data-color-mode] .event-poster.has-wide-poster > img:not(.event-poster-backdrop),
+html[data-color-mode] .event-poster.has-wide-poster .booking-poster-link > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* 안내 카드 포스터 칸: 세로 그림이 와도 잘리거나 지나치게 커지지 않게 2:3 비율로 맞춥니다. */
+html[data-color-mode] .broadcast-guide-card > .event-poster-guide:not(.event-poster-fallback),
+html[data-color-mode] .detail-hero-media .event-poster-detail.has-wide-poster {
+  aspect-ratio: 2 / 3;
+  height: auto;
+}
+html[data-color-mode] .broadcast-guide-card > .event-poster-guide:not(.event-poster-fallback) > img:not(.event-poster-backdrop),
+html[data-color-mode] .detail-hero-media .event-poster-detail.has-wide-poster > img:not(.event-poster-backdrop),
+html[data-color-mode] .detail-hero-media .event-poster-detail.has-wide-poster .booking-poster-link > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+html[data-color-mode] .detail-hero-media .event-poster-detail.has-wide-poster .booking-poster-link {
+  height: 100%;
+}
+html[data-color-mode] .broadcast-guide-card > .event-poster-guide.has-wide-poster > img:not(.event-poster-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 행사 격자 카드·평점/관심 줄의 가로 포스터 흐린 바탕 */
+html[data-color-mode] .td-card-grid .td-card-media .card-poster-link.has-wide-poster > .td-card-poster-backdrop,
+html[data-color-mode] .top-rated-poster-link.has-wide-poster > .td-card-poster-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(20px) brightness(0.5);
+  transform: scale(1.15);
+  pointer-events: none;
+}
+html[data-color-mode] .td-card-grid .td-card-media .card-poster-link.has-wide-poster > .td-card-poster,
+html[data-color-mode] .top-rated-poster-link.has-wide-poster > .td-card-poster {
+  position: relative;
+  z-index: 1;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* 원래 그림의 빈 자리에 칠한 바탕색이 흐린 바탕을 가리지 않게 투명하게 둡니다. */
+html[data-color-mode] .has-wide-poster > .td-card-poster,
+html[data-color-mode] .event-poster.has-wide-poster img:not(.event-poster-backdrop) {
+  background: transparent !important;
 }

@@ -435,6 +435,210 @@
     );
   }
 
+  function bookingActualMs(dt) {
+    var parts = dt.iso.split("-");
+    return Date.UTC(
+      Number(parts[0]),
+      Number(parts[1]) - 1,
+      Number(parts[2]),
+      Math.floor(dt.minutes / 60) - 9,
+      dt.minutes % 60
+    );
+  }
+
+  function bookingDtFromActualMs(ms) {
+    var d = new Date(ms + 9 * 3600000);
+    return {
+      iso:
+        d.getUTCFullYear() +
+        "-" +
+        bookingTwo(d.getUTCMonth() + 1) +
+        "-" +
+        bookingTwo(d.getUTCDate()),
+      minutes: d.getUTCHours() * 60 + d.getUTCMinutes(),
+      local: false
+    };
+  }
+
+  // 신청 마감 값(applicationEnd: ISO 시각 또는 날짜만)을 실제 UTC 밀리초로 읽습니다.
+  // 날짜만 있으면 그날 한국 시각 23:59까지입니다. 해석할 수 없으면 null입니다.
+  function applicationEndToUtcMs(value) {
+    if (typeof value !== "string") {
+      return null;
+    }
+    var text = value.trim();
+    if (!text) {
+      return null;
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+      if (!isIsoDate(text)) {
+        return null;
+      }
+      var p = text.split("-");
+      return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 14, 59, 59, 999);
+    }
+    var plain = text.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/);
+    if (plain) {
+      var iso = plain[1] + "-" + plain[2] + "-" + plain[3];
+      if (!isIsoDate(iso)) {
+        return null;
+      }
+      return Date.UTC(
+        Number(plain[1]),
+        Number(plain[2]) - 1,
+        Number(plain[3]),
+        Number(plain[4]) - 9,
+        Number(plain[5]),
+        Number(plain[6] || 0)
+      );
+    }
+    var parsed = Date.parse(text);
+    if (isFinite(parsed)) {
+      return parsed;
+    }
+    var dotted = text.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})$/);
+    if (dotted) {
+      var dIso =
+        dotted[1] + "-" + bookingTwo(Number(dotted[2])) + "-" + bookingTwo(Number(dotted[3]));
+      if (isIsoDate(dIso)) {
+        return Date.UTC(Number(dotted[1]), Number(dotted[2]) - 1, Number(dotted[3]), 14, 59, 59, 999);
+      }
+    }
+    return null;
+  }
+
+  // 방청 행사 신청 상태 판정(순수 함수). 행사 카드·방청 회차·상세·중복 회차 선택이 함께 씁니다.
+  // 하나라도 해당하면 신청 마감입니다:
+  //  - applicationEnd가 지남 / 일정의 신청 기간이 끝남(둘 중 더 이른 쪽)
+  //  - 상태 글에 신청 마감 같은 종료 표현이 적힘
+  //  - 당첨 발표일이 오늘이거나 지남
+  //  - 녹화일(시작일)이 오늘이거나 지남
+  function eventApplicationInfo(event, nowInput) {
+    var now = nowInput instanceof Date ? nowInput : nowInput ? new Date(nowInput) : new Date();
+    if (isNaN(now.getTime())) {
+      now = new Date();
+    }
+    var nowMs = now.getTime();
+    var nowIso = kstIsoFromDate(now);
+    if (!event) {
+      return {
+        ended: false,
+        deadlineMs: null,
+        deadlineHasTime: false,
+        closedText: false,
+        openSignal: false,
+        announcementPassed: false,
+        recordingPassed: false,
+        reason: ""
+      };
+    }
+    var statusText = String(event.statusLabel || "");
+    var schedule = Array.isArray(event.schedule) ? event.schedule : [];
+    var appRows = [];
+    schedule.forEach(function (row) {
+      if (!row) {
+        return;
+      }
+      var label = String(row.label || "").trim();
+      var value = String(row.value || "").trim();
+      if (!label || !value || BOOKING_SKIP_LABEL.test(label)) {
+        return;
+      }
+      if (BOOKING_APPLY_LABEL.test(label)) {
+        appRows.push({ label: label, value: value });
+      }
+    });
+    var deadlineMs = null;
+    var deadlineHasTime = false;
+    appRows.forEach(function (row) {
+      var range = bookingParseRange(row.value);
+      if (!range) {
+        return;
+      }
+      var deadlineOnly = /마감|종료|까지/.test(row.label) && !/시작|오픈|기간/.test(row.label);
+      var endDt = deadlineOnly ? range.end || range.start : range.end;
+      if (!endDt) {
+        return;
+      }
+      var ms = bookingActualMs(endDt);
+      if (deadlineMs === null || ms < deadlineMs) {
+        deadlineMs = ms;
+        deadlineHasTime = /:\d{2}|\d{1,2}\s*시/.test(row.value);
+      }
+    });
+    var appEndMs = applicationEndToUtcMs(event.applicationEnd);
+    if (appEndMs !== null && (deadlineMs === null || appEndMs < deadlineMs)) {
+      deadlineMs = appEndMs;
+      deadlineHasTime = /T|:\d{2}/.test(String(event.applicationEnd || ""));
+    }
+    var cleanedStatus = [statusText]
+      .concat(
+        appRows.map(function (row) {
+          return row.value;
+        })
+      )
+      .join(" \n ")
+      .replace(/정확한\s*마감\s*시각\s*미확인/g, " ")
+      .replace(/마감\s*시각\s*미확인/g, " ")
+      .replace(/마감\s*일\s*(?:미확인|미표기)/g, " ")
+      .replace(/정확한\s*신청\s*기간\s*미확인/g, " ")
+      .replace(/마감\s*\d{1,2}\s*[-./]\s*\d{1,2}(?:\s+\d{1,2}:\d{2})?/g, " ");
+    var closedText =
+      /(?:신청|접수|모집|응모|예매|판매)\s*마감(?!\s*(?:시각|일))|(?:신청|예매|접수|판매)\s*종료|공개녹화\s*종료|종영/.test(
+        cleanedStatus
+      );
+    var openSignal =
+      /(?:신청|접수|모집|응모|예매|판매)\s*(?:가능|중)(?!\s*여부)|공식\s*목록\s*신청가능/.test(
+        cleanedStatus
+      );
+    var announcementPassed = false;
+    schedule.forEach(function (row) {
+      if (!row) {
+        return;
+      }
+      var label = String(row.label || "").trim();
+      if (!/당첨|발표/.test(label)) {
+        return;
+      }
+      var valueText = String(row.value || "").trim();
+      var tok = bookingParseDateToken(valueText, null);
+      if (!tok) {
+        var anyDate = valueText.match(/(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?/);
+        if (anyDate) {
+          var anyIso =
+            anyDate[1] + "-" + bookingTwo(Number(anyDate[2])) + "-" + bookingTwo(Number(anyDate[3]));
+          if (isIsoDate(anyIso)) {
+            tok = { iso: anyIso, minutes: null };
+          }
+        }
+      }
+      if (tok && tok.iso <= nowIso) {
+        announcementPassed = true;
+      }
+    });
+    var recordingPassed = isIsoDate(event.startDate) && event.startDate <= nowIso;
+    var endedByDeadline = deadlineMs !== null && nowMs > deadlineMs;
+    var ended = closedText || endedByDeadline || announcementPassed || recordingPassed;
+    return {
+      ended: ended,
+      deadlineMs: deadlineMs,
+      deadlineHasTime: deadlineHasTime,
+      closedText: closedText,
+      openSignal: openSignal,
+      announcementPassed: announcementPassed,
+      recordingPassed: recordingPassed,
+      reason: closedText
+        ? "closed-text"
+        : endedByDeadline
+        ? "deadline"
+        : announcementPassed
+        ? "announcement"
+        : recordingPassed
+        ? "recording"
+        : ""
+    };
+  }
+
   // 반환: null(예매·신청 근거 없음) 또는
   // { kind: "open"|"upcoming"|"closing_soon"|"today"|"closed"|"check", type: "booking"|"application", date?: "YYYY-MM-DD" }
   function bookingStatusInfo(event, nowInput) {
@@ -484,6 +688,10 @@
     } else {
       return null;
     }
+    var appInfo = type === "application" ? eventApplicationInfo(event, now) : null;
+    if (appInfo && appInfo.ended) {
+      return { kind: "closed", type: type };
+    }
     var rows = type === "application" ? appRows : bookRows;
     if (type === "booking" && rows.length) {
       var general = rows.filter(function (row) {
@@ -526,6 +734,15 @@
           ends.push(range.end);
         }
       }
+    });
+    if (appInfo && appInfo.deadlineMs !== null) {
+      ends.push(bookingDtFromActualMs(appInfo.deadlineMs));
+    }
+    starts.sort(function (a, b) {
+      return bookingPseudoMs(a) - bookingPseudoMs(b);
+    });
+    ends.sort(function (a, b) {
+      return bookingPseudoMs(a) - bookingPseudoMs(b);
     });
     if (!starts.length && !ends.length) {
       if (BOOKING_URGENT_TEXT.test(combined)) {
@@ -1951,6 +2168,8 @@
   window.isEventVisibleOnDate = isEventVisibleOnDate;
   window.guideEventStatusKind = eventStatusKind;
   window.guideBookingStatusInfo = bookingStatusInfo;
+  window.guideEventApplicationInfo = eventApplicationInfo;
+  window.guideApplicationEndToUtcMs = applicationEndToUtcMs;
   window.guideScheduleCollectionItems = scheduleCollectionItems;
   window.guideCollectionWeekEndIso = collectionWeekEndIso;
   // 2026-11-21 QA: isConfirmedOpenRun 은 첫 번째(날짜) IIFE 에 정의되지만 카드/상세(두 번째 UI IIFE)와
@@ -3124,7 +3343,91 @@
     return merged;
   }
 
-  var ALL_EVENTS = mergeEvents();
+  // 2026-12-20: 같은 방송(broadcaster + program)의 방청·녹화 회차는 화면에 하나만 남깁니다.
+  // 자료는 지우지 않고, 전체 목록(ALL_EVENTS_FULL)은 찜·가는 날·상세 주소용으로 따로 보관합니다.
+  function broadcastRoundGroupKey(event) {
+    if (!event) {
+      return "";
+    }
+    var broadcaster = normalize(event.broadcaster).replace(/\s+/g, " ");
+    var program = normalize(event.program).replace(/\s+/g, " ");
+    if (!broadcaster || !program) {
+      return "";
+    }
+    return broadcaster + "|" + program;
+  }
+
+  function broadcastRoundSortDate(event) {
+    return kstDate(event && event.startDate) || kstDate(event && event.endDate) || "9999-99-99";
+  }
+
+  function selectBroadcastRounds(fullList, nowInput) {
+    var now = nowInput instanceof Date ? nowInput : nowInput ? new Date(nowInput) : new Date();
+    if (isNaN(now.getTime())) {
+      now = new Date();
+    }
+    var today =
+      typeof window.guideKstIsoFromInstant === "function"
+        ? window.guideKstIsoFromInstant(now)
+        : todayKstIso();
+    var groups = {};
+    var order = [];
+    (fullList || []).forEach(function (event, index) {
+      var key = broadcastRoundGroupKey(event);
+      if (!key) {
+        return;
+      }
+      if (!groups[key]) {
+        groups[key] = [];
+        order.push(key);
+      }
+      groups[key].push({ event: event, index: index, date: broadcastRoundSortDate(event) });
+    });
+    var drop = {};
+    order.forEach(function (key) {
+      var all = groups[key];
+      var remaining = all.filter(function (item) {
+        return !item.date || item.date === "9999-99-99" || !today || item.date >= today;
+      });
+      if (!remaining.length) {
+        // 지나지 않은 회차가 없으면 화면 목록에는 아무 회차도 남기지 않습니다(전체 보관 목록에는 그대로).
+        all.forEach(function (item) {
+          drop[item.index] = true;
+        });
+        return;
+      }
+      var open = remaining.filter(function (item) {
+        if (typeof window.guideEventApplicationInfo !== "function") {
+          return false;
+        }
+        var info = window.guideEventApplicationInfo(item.event, now);
+        return !!(info && !info.ended);
+      });
+      var pool = open.length ? open : remaining;
+      pool.sort(function (a, b) {
+        if (a.date !== b.date) {
+          return a.date < b.date ? -1 : 1;
+        }
+        return a.index - b.index;
+      });
+      var chosen = pool[0];
+      all.forEach(function (item) {
+        if (item.index !== chosen.index) {
+          drop[item.index] = true;
+        }
+      });
+    });
+    return (fullList || []).filter(function (event, index) {
+      return !drop[index];
+    });
+  }
+
+  var ALL_EVENTS_FULL = mergeEvents();
+  var ALL_EVENTS = selectBroadcastRounds(ALL_EVENTS_FULL, new Date());
+  if (typeof window !== "undefined") {
+    window.guideAllEventsFull = ALL_EVENTS_FULL;
+    window.guideAllEvents = ALL_EVENTS;
+  }
 
   function buildTextElement(tag, className, text) {
     var el = document.createElement(tag);
@@ -3724,7 +4027,7 @@
 
   function buildLink(label, url) {
     var a = document.createElement("a");
-    a.href = url;
+    a.href = typeof officialApplyUrl === "function" ? officialApplyUrl(url) : url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.textContent = label;
@@ -3762,8 +4065,6 @@
     // 2026-12-17 P0: 상황별 빠른 조건(오픈 예정/마감 임박)과 결과 내 재검색어.
     quickFilter: "",       // "" | openSoon | closingSoon
     refineQuery: "",       // 현재 검색 결과 안에서 AND로 더 좁히는 검색어
-    // 2026-12-17 P1: 주제별 묶음 전용 조건(아이와 함께/클래식·무용).
-    topicFilter: "",       // "" | kids | classical
     // 읽기 편한 화면 설정(이 기기에 저장).
     fontSize: "normal",    // normal | large | xlarge
     reduceMotion: false,
@@ -3863,7 +4164,6 @@
   var homeEventMore = document.getElementById("home-event-more");
   // 2026-12-15: 오픈·마감·당첨 발표 모아보기 요소.
   var collectionsView = document.getElementById("collections-view");
-  var topicCollections = document.getElementById("topic-collections");
   var collectionTabs = document.getElementById("collection-tabs");
   var collectionCount = document.getElementById("collection-count");
   var collectionList = document.getElementById("collection-list");
@@ -4304,13 +4604,260 @@
     return typeof url === "string" && /^https?:\/\//i.test(url.trim());
   }
 
+  // 2026-12-20: KBS 방청 신청 주소(m_seq)를 실제 신청 화면(프로그램 게시판)으로 바꿉니다.
+  // kbsticket.kbs.co.kr/requestnew/list.do?m_seq=N 조각은 혼자 열면 신청 버튼이 반응하지 않습니다.
+  var KBS_APPLY_URL_BY_MSEQ = {
+    "8": "https://program.kbs.co.kr/2tv/enter/gagcon/pc/board.html?smenu=3b7ca1&m_seq=8",
+    "172": "https://program.kbs.co.kr/2tv/enter/gagcon/pc/board.html?smenu=2a6be9&m_seq=172",
+    "9": "https://program.kbs.co.kr/2tv/enter/musicbank/pc/board.html?smenu=3b7ca1&m_seq=9",
+    "7": "https://program.kbs.co.kr/1tv/enter/gayo/pc/board.html?smenu=3b7ca1&m_seq=7",
+    "24": "https://program.kbs.co.kr/1tv/enter/openconcert/pc/board.html?smenu=3b7ca1&m_seq=24",
+    "139": "https://program.kbs.co.kr/2tv/enter/theseasons/pc/board.html?smenu=8c80ee&m_seq=139",
+    "114": "https://program.kbs.co.kr/2tv/enter/satfreedom/pc/board.html?smenu=9c116f&m_seq=114",
+    "180": "https://program.kbs.co.kr/2tv/enter/globalfestival2026/pc/board.html?smenu=fb128e&m_seq=180",
+    "124": "https://program.kbs.co.kr/special/office/2026thanksconcert/pc/board.html?smenu=3b7ca1&m_seq=124",
+    "162": "https://program.kbs.co.kr/2tv/drama/2026dramaawards/pc/board.html?smenu=3b7ca1&m_seq=162",
+    "17": "https://program.kbs.co.kr/1tv/enter/kookakawards2019/pc/board.html?smenu=3b7ca1&m_seq=17",
+    "182": "https://program.kbs.co.kr/2tv/enter/2026kbsentawards/pc/board.html?smenu=46ffde&m_seq=182",
+    "178": "https://program.kbs.co.kr/1tv/enter/tourconcert/pc/board.html?smenu=724efa&m_seq=178",
+    "181": "https://program.kbs.co.kr/1tv/local/2026fromjeju/pc/board.html?smenu=986b69&m_seq=181"
+  };
+  var KBS_APPLY_FALLBACK_URL = "https://fun.kbs.co.kr/";
+
+  function officialApplyUrl(url) {
+    if (typeof url !== "string") {
+      return url;
+    }
+    var text = url.trim();
+    if (!text) {
+      return url;
+    }
+    if (!/^https?:\/\/(?:www\.)?kbsticket\.kbs\.co\.kr\/requestnew(?:\/|$|\?)/i.test(text)) {
+      return url;
+    }
+    var seq = "";
+    var q = text.indexOf("?");
+    if (q !== -1) {
+      var query = text.slice(q + 1).split("#")[0];
+      query.split("&").forEach(function (pair) {
+        var eq = pair.indexOf("=");
+        var key = eq === -1 ? pair : pair.slice(0, eq);
+        var val = eq === -1 ? "" : pair.slice(eq + 1);
+        try {
+          key = decodeURIComponent(key);
+          val = decodeURIComponent(val.replace(/\+/g, " "));
+        } catch (err) {
+          // 인코딩이 깨진 값은 그대로 씁니다.
+        }
+        if (key.trim() === "m_seq") {
+          seq = val.trim();
+        }
+      });
+    }
+    if (seq && Object.prototype.hasOwnProperty.call(KBS_APPLY_URL_BY_MSEQ, seq)) {
+      return KBS_APPLY_URL_BY_MSEQ[seq];
+    }
+    return KBS_APPLY_FALLBACK_URL;
+  }
+  if (typeof window !== "undefined") {
+    window.officialApplyUrl = officialApplyUrl;
+    window.guideOfficialApplyUrl = officialApplyUrl;
+  }
+
+  var GUIDE_URL_DEFAULT_LABELS = {
+    programHome: "프로그램 홈",
+    recruitBoard: "공식 방청 게시판",
+    storyBoard: "공식 사연 게시판",
+    noticeBoard: "공식 공지",
+    board: "공식 게시판",
+    guide: "방청신청 가이드"
+  };
+
+  function guideUrlPriority(key) {
+    if (/^applyForm/i.test(key)) {
+      return 0;
+    }
+    if (key === "notice") {
+      return 1;
+    }
+    if (key === "recruitBoard") {
+      return 2;
+    }
+    if (key === "programHome") {
+      return 4;
+    }
+    if (key === "guide") {
+      return 5;
+    }
+    return 3;
+  }
+
+  function guideRawLinks(guide) {
+    var list = [];
+    if (!guide) {
+      return list;
+    }
+    if (guide.officialUrls && typeof guide.officialUrls === "object") {
+      var overrides = guide.officialUrlLabels || {};
+      Object.keys(guide.officialUrls).forEach(function (key) {
+        var url = guide.officialUrls[key];
+        if (typeof url !== "string" || !url.trim()) {
+          return;
+        }
+        list.push({
+          key: key,
+          label: overrides[key] || GUIDE_URL_DEFAULT_LABELS[key] || "공식 안내",
+          url: url
+        });
+      });
+    } else {
+      if (typeof guide.officialGuideUrl === "string" && guide.officialGuideUrl) {
+        list.push({
+          key: "guide",
+          label: guide.officialGuideLabel || "공식 안내",
+          url: guide.officialGuideUrl
+        });
+      }
+      if (typeof guide.boardUrl === "string" && guide.boardUrl) {
+        list.push({
+          key: "recruitBoard",
+          label: guide.boardLabel || "공식 게시판",
+          url: guide.boardUrl
+        });
+      }
+      var homeUrl = guide.programPageUrl || guide.programHomeUrl;
+      if (typeof homeUrl === "string" && homeUrl) {
+        list.push({ key: "programHome", label: "프로그램 홈", url: homeUrl });
+      }
+    }
+    list.sort(function (a, b) {
+      return guideUrlPriority(a.key) - guideUrlPriority(b.key);
+    });
+    return list;
+  }
+
+  function isKbsGuide(guide) {
+    if (!guide) {
+      return false;
+    }
+    var text = String(
+      (guide.broadcasterLabel || "") +
+        " " +
+        (guide.broadcaster || "") +
+        " " +
+        (guide.broadcastName || "") +
+        " " +
+        (guide.id || "")
+    );
+    if (/KBS/i.test(text)) {
+      return true;
+    }
+    return guideRawLinks(guide).some(function (item) {
+      return /^https?:\/\/(?:www\.)?kbsticket\.kbs\.co\.kr\//i.test(String(item.url || "").trim());
+    });
+  }
+
+  // 안내 카드 버튼 순서와 이름을 한곳에서 정합니다.
+  // KBS: 방청 신청하기(또는 끝난 모집은 신청 화면 보기) → 프로그램 홈 → 방청 안내 보기.
+  // 그 밖: 신청 폼 → 모집 안내 → 신청 게시판 → 그 밖 → 프로그램 홈 → 안내.
+  function guideActionLinkModels(guide) {
+    var raw = guideRawLinks(guide);
+    var out = [];
+    if (isKbsGuide(guide)) {
+      var ended = guideRecruitInfo(guide, new Date()).state === "ended";
+      var applyEntry = raw.filter(function (item) {
+        // 자료가 이미 실제 신청 화면(프로그램 게시판의 m_seq) 주소로 바뀐 경우도 신청 버튼으로 봅니다.
+        return (
+          /kbsticket\.kbs\.co\.kr\/requestnew/i.test(item.url) ||
+          /^https:\/\/program\.kbs\.co\.kr\/.+\/board\.html\?(?:.*&)?m_seq=\d+/i.test(String(item.url).trim())
+        );
+      })[0];
+      if (!applyEntry) {
+        applyEntry = raw.filter(function (item) {
+          return /^applyForm/i.test(item.key);
+        })[0];
+      }
+      if (!applyEntry) {
+        applyEntry = raw.filter(function (item) {
+          return /kbsticket\.kbs\.co\.kr\//i.test(item.url);
+        })[0];
+      }
+      if (applyEntry) {
+        out.push({
+          key: "apply",
+          label: ended ? tr("guideApplyViewPage") : tr("guideApplyGo"),
+          url: officialApplyUrl(applyEntry.url),
+          className: "broadcast-guide-btn guide-apply-btn" + (ended ? "" : " guide-apply-primary")
+        });
+      }
+      var homeEntry = raw.filter(function (item) {
+        return item.key === "programHome";
+      })[0];
+      if (homeEntry) {
+        out.push({
+          key: "programHome",
+          label: "프로그램 홈",
+          url: officialApplyUrl(homeEntry.url),
+          className: "broadcast-guide-btn"
+        });
+      }
+      var guideEntry = raw.filter(function (item) {
+        return item !== applyEntry && (item.key === "guide" || /\/popupnew\/guide\.do/i.test(item.url));
+      })[0];
+      if (guideEntry) {
+        out.push({
+          key: "guide",
+          label: tr("guideAttendanceGuide"),
+          url: officialApplyUrl(guideEntry.url),
+          className: "broadcast-guide-btn"
+        });
+      }
+      raw.forEach(function (item) {
+        if (item === applyEntry || item === homeEntry || item === guideEntry) {
+          return;
+        }
+        out.push({
+          key: item.key,
+          label: item.label,
+          url: officialApplyUrl(item.url),
+          className: "broadcast-guide-btn"
+        });
+      });
+    } else {
+      raw.forEach(function (item) {
+        out.push({
+          key: item.key,
+          label: item.label,
+          url: officialApplyUrl(item.url),
+          className: "broadcast-guide-btn"
+        });
+      });
+    }
+    var seen = {};
+    var deduped = [];
+    out.forEach(function (item) {
+      if (!isSafeHttpUrl(item.url)) {
+        return;
+      }
+      var finalUrl = String(item.url).trim();
+      if (seen[finalUrl]) {
+        return;
+      }
+      seen[finalUrl] = true;
+      item.url = finalUrl;
+      deduped.push(item);
+    });
+    return deduped;
+  }
+
   // 안전한 외부 링크(새 탭, noopener noreferrer). http(s)가 아니면 null.
   function buildSafeExternalLink(label, url, className) {
-    if (!isSafeHttpUrl(url)) {
+    var targetUrl = typeof officialApplyUrl === "function" ? officialApplyUrl(url) : url;
+    if (!isSafeHttpUrl(targetUrl)) {
       return null;
     }
     var a = document.createElement("a");
-    a.href = url.trim();
+    a.href = targetUrl.trim();
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.textContent = label;
@@ -4663,6 +5210,10 @@
         if (/^\s*신청\s*마감/.test(after)) {
           return;
         }
+        // "2026.12.22 19:30 녹화는 신청 마감입니다"의 날짜는 녹화·공연 시각이지 신청 마감 시각이 아닙니다.
+        if (/^\s*(?:\([일월화수목금토]\)\s*)?(?:공개\s*)?(?:녹화|방청|공연|방송|회차)/.test(after)) {
+          return;
+        }
         var immediate = /^\s*(?:까지\s*)?마감/.test(after);
         if (!(tok.hasTime || immediate)) {
           return;
@@ -4698,6 +5249,10 @@
     var hasClosedMarker = /신청\s*마감|접수\s*마감|모집\s*마감|마감\s*(?:되었|됐|입니다)|마감\s*표시|끝났|종료|종영/.test(cleaned);
     var hasActiveConflict = /언제나\s*방청\s*가능|상시\s*(?:접수|모집)|접수\s*중|모집\s*중|진행\s*중/.test(cleaned);
     var explicitEnded = g.officiallyEnded === true || g.guideEnded === true;
+    var closedCheckedDate = String(g.recruitClosedCheckedAt || "").trim();
+    var recruitClosedChecked =
+      !!closedCheckedDate &&
+      (isIsoDate(closedCheckedDate) || /^\d{4}-\d{2}-\d{2}[T ]/.test(closedCheckedDate));
     var programEnded = /종영/.test(cleaned) || explicitEnded;
 
     var openPeriods = periods.filter(function (p) {
@@ -4721,6 +5276,8 @@
       });
       deadlineMs = openSorted[0].endMs;
       deadlineHasTime = openSorted[0].hasEndTime === true;
+    } else if (recruitClosedChecked) {
+      state = "ended";
     } else if (futurePeriods.length) {
       state = "soon";
       var futureSorted = futurePeriods.slice().sort(function (p1, p2) {
@@ -4931,6 +5488,19 @@
 
   function eventRecruitDeadlineInfo(event, nowMs) {
     var now = isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+    if (typeof window.guideEventApplicationInfo === "function") {
+      var shared = window.guideEventApplicationInfo(event, new Date(now));
+      var sharedDeadline =
+        shared.deadlineMs === null || shared.deadlineMs === undefined ? null : shared.deadlineMs;
+      var sharedOpen = !shared.ended && (shared.openSignal || (sharedDeadline !== null && sharedDeadline >= now));
+      return {
+        ended: !!shared.ended,
+        deadlineMs: sharedDeadline,
+        deadlineHasTime: !!shared.deadlineHasTime,
+        closedText: !!shared.closedText,
+        openSignal: sharedOpen
+      };
+    }
     var deadlineMs = null;
     var deadlineHasTime = false;
     if (event && typeof window.guideScheduleCollectionItems === "function") {
@@ -4989,8 +5559,9 @@
     var info = eventRecruitDeadlineInfo(event, nowMs);
     var statusText = String((event && event.statusLabel) || "");
     var open =
-      info.openSignal ||
-      /신청\s*가능|접수\s*가능|공식\s*목록\s*신청가능/.test(statusText);
+      !info.ended &&
+      (info.openSignal ||
+        /신청\s*가능|접수\s*가능|공식\s*목록\s*신청가능/.test(statusText));
     var rank = 2;
     if (open && info.deadlineMs !== null && info.deadlineMs >= nowMs) {
       rank = 0;
@@ -5337,30 +5908,12 @@
 
     var actions = document.createElement("div");
     actions.className = "broadcast-guide-actions";
-    var guideLink = buildSafeExternalLink(
-      guide.officialGuideLabel || "공식 안내",
-      guide.officialGuideUrl,
-      "broadcast-guide-btn"
-    );
-    if (guideLink) {
-      actions.appendChild(guideLink);
-    }
-    var boardLink = buildSafeExternalLink(
-      guide.boardLabel || "공식 게시판",
-      guide.boardUrl,
-      "broadcast-guide-btn"
-    );
-    if (boardLink) {
-      actions.appendChild(boardLink);
-    }
-    var homeLink = buildSafeExternalLink(
-      "프로그램 홈",
-      guide.programPageUrl || guide.programHomeUrl,
-      "broadcast-guide-btn"
-    );
-    if (homeLink) {
-      actions.appendChild(homeLink);
-    }
+    guideActionLinkModels(guide).forEach(function (item) {
+      var link = buildSafeExternalLink(item.label, item.url, item.className);
+      if (link) {
+        actions.appendChild(link);
+      }
+    });
     var guideFavoriteBtn =
       typeof buildGuideFavoriteButton === "function"
         ? buildGuideFavoriteButton(guide, "guide-favorite-btn")
@@ -5399,24 +5952,10 @@
       );
     }
 
-    var urlLabels = {
-      programHome: "프로그램 홈",
-      recruitBoard: "공식 방청 게시판",
-      storyBoard: "공식 사연 게시판",
-      noticeBoard: "공식 공지",
-      board: "공식 게시판",
-      guide: "방청신청 가이드"
-    };
-    var urlLabelOverrides = guide.officialUrlLabels || {};
     var actions = document.createElement("div");
     actions.className = "broadcast-guide-actions";
-    var urls = guide.officialUrls || {};
-    Object.keys(urls).forEach(function (key) {
-      var link = buildSafeExternalLink(
-        urlLabelOverrides[key] || urlLabels[key] || "공식 안내",
-        urls[key],
-        "broadcast-guide-btn"
-      );
+    guideActionLinkModels(guide).forEach(function (item) {
+      var link = buildSafeExternalLink(item.label, item.url, item.className);
       if (link) {
         actions.appendChild(link);
       }
@@ -6609,7 +7148,8 @@
 
   function displayStatusLabel(text) {
     if (/오픈런/.test(text)) return "오픈런";
-    if (/목록 신청가능 표시/.test(text)) return "신청 마감 시각 미확인";
+    // 접수 중·마감은 배지(bookingStatusInfoFor)가 알려 주므로 여기서 "신청 마감"이라고 쓰지 않습니다.
+    if (/목록 신청가능 표시/.test(text)) return "공개방청";
     return String(text || "").replace(" (상세 추후 공지)", "").replace(/^확인된 공연$/, "공연").replace(" (예매 전)", "").replace(/ · .+예매 오픈$/, "");
   }
 
@@ -6680,6 +7220,37 @@
     return link;
   }
 
+  function stripBroadcastSummarySuffix(value) {
+    return String(value || "")
+      .replace(/\s*·\s*한국\s*시각\s*$/g, "")
+      .trim();
+  }
+
+  function addKoreanWeekdayToDates(value) {
+    var text = String(value || "");
+    function weekdayFor(iso) {
+      if (!isIsoDate(iso)) {
+        return "";
+      }
+      var parts = iso.split("-");
+      var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+      return ["일", "월", "화", "수", "목", "금", "토"][date.getUTCDay()] || "";
+    }
+    text = text.replace(/(\d{4})\.(\d{2})\.(\d{2})(?!\s*\()/g, function (match, y, m, d) {
+      var weekday = weekdayFor(y + "-" + m + "-" + d);
+      return weekday ? match + "(" + weekday + ")" : match;
+    });
+    text = text.replace(
+      /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일(?!\s*\()/g,
+      function (match, y, m, d) {
+        var iso = y + "-" + ("0" + m).slice(-2) + "-" + ("0" + d).slice(-2);
+        var weekday = weekdayFor(iso);
+        return weekday ? match + "(" + weekday + ")" : match;
+      }
+    );
+    return text.replace(/\s+/g, " ").trim();
+  }
+
   function buildEventSummaryRow(event, extraClass) {
     var li = document.createElement("li");
     li.className = "summary-item" + (extraClass ? " " + extraClass : "");
@@ -6706,18 +7277,22 @@
     appendEventMetrics(li, event, "summary-meta", false);
 
     if (isBroadcastAudienceEvent(event)) {
-      var audience = broadcastAudienceDateText(event);
-      var airDate = broadcastAirDateText(event);
+      var audience = stripBroadcastSummarySuffix(broadcastAudienceDateText(event));
+      var airDate = stripBroadcastSummarySuffix(broadcastAirDateText(event));
       if (currentLang() === "ko") {
-        audience = formatKoreanDateTextFull(audience, event.startDate);
+        audience = addKoreanWeekdayToDates(
+          formatKoreanDateTextFull(audience, event.startDate),
+          null
+        );
         airDate = formatKoreanDateTextFull(airDate, event.startDate);
       }
       li.appendChild(
         buildTextElement("span", "summary-meta", "방청일: " + (audience || "미확인"))
       );
-      li.appendChild(
-        buildTextElement("span", "summary-meta", "방송일: " + (airDate || "미확인"))
-      );
+      var airText = String(airDate || "").trim();
+      if (airText && airText !== "미확인" && airText !== tr("unknown")) {
+        li.appendChild(buildTextElement("span", "summary-meta", "방송일: " + airText));
+      }
     } else {
       var period = formatLocalizedDateRange(event);
       if (period === tr("unknownDate")) {
@@ -6870,13 +7445,67 @@
     return sources;
   }
 
+  // 2026-12-20: 가로로 긴 포스터(naturalWidth > naturalHeight * 1.1)만 같은 그림을
+  // 흐리게 깔아(cover) 빈 공간을 채우고, 원래 그림 전체를 contain으로 그 위에 보여 줍니다.
+  function isWidePosterImage(img) {
+    return !!(
+      img &&
+      img.naturalWidth > 0 &&
+      img.naturalHeight > 0 &&
+      img.naturalWidth > img.naturalHeight * 1.1
+    );
+  }
+
+  function setupWidePosterBackdrop(container, img, backdropClass) {
+    if (!container || !img) {
+      return;
+    }
+    function removeBackdrop() {
+      var old = container.querySelector(":scope > ." + backdropClass);
+      if (old && old.parentNode) {
+        old.parentNode.removeChild(old);
+      }
+      container.classList.remove("has-wide-poster");
+    }
+    function update() {
+      if (!isWidePosterImage(img)) {
+        removeBackdrop();
+        return;
+      }
+      var src = img.currentSrc || img.src || "";
+      if (!src) {
+        return;
+      }
+      var backdrop = container.querySelector(":scope > ." + backdropClass);
+      if (!backdrop) {
+        backdrop = document.createElement("img");
+        backdrop.className = backdropClass;
+        backdrop.alt = "";
+        backdrop.setAttribute("aria-hidden", "true");
+        backdrop.decoding = "async";
+        container.insertBefore(backdrop, container.firstChild);
+      }
+      if (backdrop.getAttribute("src") !== src) {
+        backdrop.src = src;
+      }
+      container.classList.add("has-wide-poster");
+    }
+    if (!img.__widePosterBackdropBound) {
+      img.addEventListener("load", update);
+      img.addEventListener("error", removeBackdrop);
+      img.__widePosterBackdropBound = true;
+    }
+    img.__widePosterBackdropUpdate = update;
+    update();
+  }
+
   // 행사/안내 카드의 시각 요소(그림)를 만듭니다.
   //  - posterLocal(같은 출처 자산) 또는 확인된 공식 포스터(event.posterUrl, HTTPS)를 그립니다.
   //  - 없으면 그 항목의 '분류'(대분류/장르)에 맞는 기존 테마 자산·내장 벡터를 사용하고,
   //    '분류 이미지 · 공식 포스터 미확인'이라는 사실 그대로의 캡션을 함께 표시합니다.
   //  - 포스터 URL은 있는데 로드가 실패하면 '미확인'이 아니라 '불러오지 못했습니다'로 구분합니다.
   //  - 다른 행사 사진·가짜 공식 이미지·3자 이미지는 절대 쓰지 않습니다.
-  //  - 실패 시 분류 대체 그림으로 바꾸고, 그마저 없으면 상자를 조용히 숨깁니다.
+  //  - 실패 시 분류 대체 그림을 바꾸고, 그마저 없으면 상자를 조용히 숨깁니다.
   //  - alt는 장식(카드 옆)이면 빈 값, 상세(meaningfulAlt)면 제목 기반으로 둡니다.
   function buildMediaFigure(item, className, meaningfulAlt, fallbackMajorKey, bookingUrl) {
     var fig = document.createElement("figure");
@@ -6885,7 +7514,7 @@
     // 실제 포스터를 그리는 내부 함수. 실패하면 다음 후보(원격)를 시도하고,
     // 모든 후보가 실패하면 분류 대체 그림으로 바꿉니다(빈 상자 방지).
     function applyPoster(source, index) {
-      fig.classList.remove("event-poster-fallback");
+      fig.classList.remove("event-poster-fallback", "has-wide-poster");
       fig.innerHTML = "";
       var img = document.createElement("img");
       // 2026-12-12: 이미지를 받는 동안 자리 표시(스켈레톤)를 보여 줍니다.
@@ -6921,12 +7550,12 @@
       } else {
         fig.appendChild(img);
       }
-
+      setupWidePosterBackdrop(fig, img, "event-poster-backdrop");
     }
 
     // 분류 대체 그림을 그리는 내부 함수(내장 SVG/테마 자산 + 진실 캡션).
     function applyFallback(reason) {
-      fig.classList.remove("is-loading");
+      fig.classList.remove("is-loading", "has-wide-poster");
       var majorKey = fallbackMajorKey || mediaFigureMajorKey(item);
       var uri = mediaFigureFallbackUri(majorKey);
       fig.innerHTML = "";
@@ -7139,6 +7768,9 @@
     for (var i = 0; i < sources.length; i++) {
       var source = sources[i];
       if (source && source.label && isSafeHttpsUrl(source.url)) {
+        if (typeof officialApplyUrl === "function") {
+          return { label: source.label, url: officialApplyUrl(source.url) };
+        }
         return source;
       }
     }
@@ -7228,7 +7860,7 @@
 
     function showFallback(stateName) {
       link.innerHTML = "";
-      link.classList.remove("is-loading");
+      link.classList.remove("is-loading", "has-wide-poster");
       link.appendChild(buildCardPosterFallback(event));
       media.setAttribute("data-poster-state", stateName || "fallback");
     }
@@ -7265,6 +7897,7 @@
         link.classList.remove("is-loading");
       }
       link.appendChild(img);
+      setupWidePosterBackdrop(link, img, "td-card-poster-backdrop");
     }
     return media;
   }
@@ -7478,8 +8111,7 @@
       state.scheduleDate !== "all" ||
       state.scheduleRegion !== "all" ||
       state.scheduleTheater !== "all" ||
-      state.quickFilter !== "" ||
-      state.topicFilter !== "";
+      state.quickFilter !== "";
 
     // 요약 목록: 전체 카드보다 위에 간단한 제목 + 메타 행을 먼저 보여 줍니다.
     // 현재 검색·분류·정렬 결과(list)와 같은 목록을 쓰므로 건수·순서가 일치합니다.
@@ -7581,6 +8213,10 @@
       var stillVisible = list.some(function (event) {
         return event.id === state.selectedId;
       });
+      // 같은 방송의 다른 회차로 화면에서 숨겨진 행사도 찜·상세 주소로 열었을 때는 유지합니다.
+      if (!stillVisible && typeof findSavedEventRecord === "function" && findSavedEventRecord(state.selectedId)) {
+        stillVisible = true;
+      }
       if (!stillVisible) {
         state.selectedId = null;
         renderDetailPlaceholder();
@@ -8450,7 +9086,9 @@
         /^https:\/\/(?:nol\.yanolja\.com\/ticket\/products\/|ticket\.yes24\.com\/Perf\/|booking\.naver\.com\/booking\/|ticket\.melon\.com\/|(?:www\.)?ticketlink\.co\.kr\/product\/)/i.test(source.url.trim()) &&
         !/판매 종료|판매 취소/.test(source.label);
     });
-    return (seller && seller.url) || verifiedBookingByEvent[event.id] || (primary && primary.url);
+    var destinationUrl =
+      (seller && seller.url) || verifiedBookingByEvent[event.id] || (primary && primary.url);
+    return typeof officialApplyUrl === "function" ? officialApplyUrl(destinationUrl) : destinationUrl;
   }
 
   // 원본 레코드는 그대로 두고 화면에서는 반복되는 수집·검토 문구만 제외합니다.
@@ -9027,11 +9665,16 @@
     // 2026-11-21: 별칭(병합된 옛 id)으로 호출돼도 대표 이벤트 상세를 그립니다.
     var resolvedId = resolveEventAlias(id);
     var event = null;
-    ALL_EVENTS.forEach(function (item) {
-      if (item.id === resolvedId) {
-        event = item;
-      }
-    });
+    if (typeof findSavedEventRecord === "function") {
+      event = findSavedEventRecord(resolvedId);
+    }
+    if (!event) {
+      (typeof ALL_EVENTS_FULL !== "undefined" ? ALL_EVENTS_FULL : ALL_EVENTS).forEach(function (item) {
+        if (item.id === resolvedId) {
+          event = item;
+        }
+      });
+    }
     if (!event) {
       renderDetailPlaceholder();
       return;
@@ -9276,12 +9919,15 @@
     links.setAttribute("aria-label", tr("sources"));
     var seen = new Set();
     function addSource(source) {
-      if (!source || !isSafeHttpUrl(source.url) || seen.has(source.url)) return;
+      if (!source) return;
+      var finalUrl =
+        typeof officialApplyUrl === "function" ? officialApplyUrl(source.url) : source.url;
+      if (!isSafeHttpUrl(finalUrl) || seen.has(finalUrl)) return;
       if (/나무위키|위키백과|활동 분야 참고/.test(source.label)) return;
       var li = document.createElement("li");
-      li.appendChild(buildLink(sourceTitle(source), source.url));
+      li.appendChild(buildLink(sourceTitle(source), finalUrl));
       links.appendChild(li);
-      seen.add(source.url);
+      seen.add(finalUrl);
     }
     if (verifiedBookingByEvent[event.id]) addSource({label: tr("bookingLink"), url: verifiedBookingByEvent[event.id]});
     (event.sources || []).forEach(addSource);
@@ -9760,17 +10406,6 @@
         retry: "다시 시도",
         loadingSlow: "잠시만 기다려 주세요. 창을 닫지 않아도 됩니다.",
         officialSourcesTitle: "공식 출처 보기",
-        topicSectionTitle: "주제별 묶음",
-        topicWeekendSeoul: "이번 주말 서울",
-        topicWeekendSeoulDesc: "이번 주말 서울에서 열리는 공연",
-        topicMonthSeoul: "이번 달 서울",
-        topicMonthSeoulDesc: "이번 달 서울에서 열리는 공연",
-        topicKids: "아이와 함께",
-        topicKidsDesc: "공식 관람 연령이 전체 관람가 또는 12세 이하인 공연",
-        topicClosingSoonDesc: "공식 예매·신청 마감일이 7일 안으로 확인된 공연",
-        topicClassical: "클래식·무용",
-        topicClassicalDesc: "공식 분류가 클래식·발레·무용인 공연",
-        topicChipPrefix: "주제",
         homeTopRatedTitle: "관람객 평점 높은 공연",
         homeTopRatedNote: "공식 예매처와 네이버 공연에서 관람객 평점과 리뷰가 확인된 공연을 평점 순서로 보여줍니다.",
         // 2026-12-18 E묶음: 관심 설정·관심 공연 줄·다녀온 공연 기록.
@@ -9839,6 +10474,9 @@
         recruitCheckStatus: "모집 확인 필요",
         recruitRecheck: "공식 화면에서 다시 확인하세요",
         recruitVerifiedOn: "{value}에 확인한 내용",
+        guideApplyGo: "방청 신청하기",
+        guideApplyViewPage: "신청 화면 보기",
+        guideAttendanceGuide: "방청 안내 보기",
         aboutItems: [
           "모든 시각은 한국 시각으로 표시합니다.",
           "지난 행사는 종료일 다음날부터 목록에서 내려갑니다. 종료 당일은 표시합니다.",
@@ -10153,17 +10791,6 @@
         retry: "Try again",
         loadingSlow: "Just a moment, please. You can keep this window open.",
         officialSourcesTitle: "View official sources",
-        topicSectionTitle: "Topic collections",
-        topicWeekendSeoul: "This weekend in Seoul",
-        topicWeekendSeoulDesc: "Events in Seoul this weekend",
-        topicMonthSeoul: "This month in Seoul",
-        topicMonthSeoulDesc: "Events in Seoul this month",
-        topicKids: "With kids",
-        topicKidsDesc: "Events rated for all ages or ages 12 and under",
-        topicClosingSoonDesc: "Events with an official booking or application deadline within 7 days",
-        topicClassical: "Classical & dance",
-        topicClassicalDesc: "Events officially classified as classical, ballet or dance",
-        topicChipPrefix: "Topic",
         homeTopRatedTitle: "Top-rated by audiences",
         homeTopRatedNote: "Shows with audience ratings and reviews confirmed on official booking sites and Naver, listed by rating.",
         interestRowTitle: "Shows you follow",
@@ -10231,6 +10858,9 @@
         recruitCheckStatus: "Check recruitment status",
         recruitRecheck: "Please check the official page again",
         recruitVerifiedOn: "Checked {value}",
+        guideApplyGo: "Apply to attend",
+        guideApplyViewPage: "View application page",
+        guideAttendanceGuide: "Attendance guide",
         aboutItems: [
           "All times are shown in Korea Standard Time.",
           "Past events leave the list the day after they end; the end date itself is included.",
@@ -10544,17 +11174,6 @@
         retry: "再試行",
         loadingSlow: "しばらくお待ちください。この画面は閉じなくて大丈夫です。",
         officialSourcesTitle: "公式出典を見る",
-        topicSectionTitle: "テーマ別まとめ",
-        topicWeekendSeoul: "今週末のソウル",
-        topicWeekendSeoulDesc: "今週末ソウルで開催される公演",
-        topicMonthSeoul: "今月のソウル",
-        topicMonthSeoulDesc: "今月ソウルで開催される公演",
-        topicKids: "子どもと一緒に",
-        topicKidsDesc: "公式の観覧年齢が全年齢または12歳以下の公演",
-        topicClosingSoonDesc: "公式の予約・申込締切が7日以内に確認された公演",
-        topicClassical: "クラシック・舞踊",
-        topicClassicalDesc: "公式分類がクラシック・バレエ・舞踊の公演",
-        topicChipPrefix: "テーマ",
         homeTopRatedTitle: "観覧者の評価が高い公演",
         homeTopRatedNote: "公式チケットサイトとNAVER公演で観覧者の評価とレビューが確認された公演を評価順に表示します。",
         interestRowTitle: "気になる公演",
@@ -10622,6 +11241,9 @@
         recruitCheckStatus: "募集状況を確認",
         recruitRecheck: "公式ページでもう一度確認してください",
         recruitVerifiedOn: "{value}に確認した内容",
+        guideApplyGo: "観覧を申し込む",
+        guideApplyViewPage: "申込ページを見る",
+        guideAttendanceGuide: "観覧案内を見る",
         aboutItems: [
           "すべての時刻は韓国時間で表示します。",
           "過去のイベントは終了日の翌日から一覧から外れます。終了当日は表示します。",
@@ -10935,17 +11557,6 @@
         retry: "重试",
         loadingSlow: "请稍候，无需关闭此窗口。",
         officialSourcesTitle: "查看官方来源",
-        topicSectionTitle: "主题合集",
-        topicWeekendSeoul: "本周末首尔",
-        topicWeekendSeoulDesc: "本周末在首尔举行的演出",
-        topicMonthSeoul: "本月首尔",
-        topicMonthSeoulDesc: "本月在首尔举行的演出",
-        topicKids: "亲子同看",
-        topicKidsDesc: "官方观看年龄为全年龄或12岁以下的演出",
-        topicClosingSoonDesc: "已确认官方购票或申请截止日在7天内的演出",
-        topicClassical: "古典音乐与舞蹈",
-        topicClassicalDesc: "官方分类为古典音乐、芭蕾或舞蹈的演出",
-        topicChipPrefix: "主题",
         homeTopRatedTitle: "观众评分高的演出",
         homeTopRatedNote: "在官方票务网站和Naver演出上已确认观众评分与评价的演出，按评分顺序显示。",
         interestRowTitle: "我关注的演出",
@@ -11013,6 +11624,9 @@
         recruitCheckStatus: "需确认招募",
         recruitRecheck: "请在官方页面再次确认",
         recruitVerifiedOn: "{value}确认的内容",
+        guideApplyGo: "申请观看录制",
+        guideApplyViewPage: "查看申请页面",
+        guideAttendanceGuide: "查看观看说明",
         aboutItems: [
           "所有时间均按韩国时间显示。",
           "过去的活动从结束日的次日起从列表移除；结束当天仍会显示。",
@@ -11990,9 +12604,6 @@
       return false;
     }
     if (!quickFilterMatches(event)) {
-      return false;
-    }
-    if (!topicFilterMatches(event)) {
       return false;
     }
     if (!eventMatchesScheduleTheater(event)) {
@@ -13235,7 +13846,6 @@
         state.scheduleRegion = "all";
         state.scheduleTheater = "all";
         state.quickFilter = "";
-        state.topicFilter = "";
         state.refineQuery = "";
         state.homeStatus = "all";
         state.homeSort = HOME_SORT_DEFAULT;
@@ -13320,7 +13930,7 @@
     // 옛 북마크(#/event/naver-play-XXXX)는 대표 이벤트를 엽니다.
     var wanted = resolveEventAlias(id);
     var found = null;
-    ALL_EVENTS.forEach(function (event) {
+    ALL_EVENTS_FULL.forEach(function (event) {
       if (event.id === wanted) {
         found = event;
       }
@@ -13338,7 +13948,7 @@
       return id;
     }
     var map = {};
-    ALL_EVENTS.forEach(function (event) {
+    ALL_EVENTS_FULL.forEach(function (event) {
       (event.aliases || []).forEach(function (a) {
         if (a) {
           map[a] = event.id;
@@ -13401,7 +14011,6 @@
       state.scheduleRegion = "all";
       state.scheduleTheater = "all";
       state.quickFilter = "";
-      state.topicFilter = "";
       state.calendarMonth = "";
       resetCalendarDaySelections();
     }
@@ -13411,7 +14020,6 @@
     clearListStateForRestore();
     if (isVenueMajorKey(majorKey) && !keepConditions) {
       state.quickFilter = "";
-      state.topicFilter = "";
     }
     if (searchInput) {
       searchInput.value = "";
@@ -14016,10 +14624,6 @@
   function renderCollections(focusKey) {
     if (!collectionsView) {
       return;
-    }
-    // 2026-12-17 P1: 주요 일정 화면 상단에 공식 속성 기반 주제별 묶음 카드.
-    if (typeof renderTopicCollections === "function") {
-      renderTopicCollections();
     }
     var todayIso = todayKstIso();
     var tabKey = state.collectionsTab || "all";
@@ -15133,6 +15737,7 @@
     var poster = buildCardPoster(event);
     if (poster) {
       posterLink.appendChild(poster);
+      setupWidePosterBackdrop(posterLink, poster, "td-card-poster-backdrop");
     } else {
       posterLink.classList.add("is-empty");
     }
@@ -15453,6 +16058,7 @@
     var poster = buildCardPoster(event);
     if (poster) {
       posterLink.appendChild(poster);
+      setupWidePosterBackdrop(posterLink, poster, "td-card-poster-backdrop");
     } else {
       posterLink.classList.add("is-empty");
     }
@@ -16326,8 +16932,6 @@
       });
       scroller.appendChild(btn);
     });
-    // 2026-12-17 P1: 같은 줄에 주제별 묶음 칩을 이어 붙입니다(세로 높이를 늘리지 않음).
-    appendTopicQuickFilters(scroller);
     target.appendChild(scroller);
   }
 
@@ -16346,12 +16950,6 @@
     }
     if (state.quickFilter) {
       items.push({ kind: "quick", label: quickFilterLabelText(state.quickFilter) });
-    }
-    if (state.topicFilter) {
-      items.push({
-        kind: "topic",
-        label: tr("topicChipPrefix") + ": " + topicFilterLabelText(state.topicFilter)
-      });
     }
     if (scope === "home") {
       if (state.homeStatus !== "all") {
@@ -16469,9 +17067,6 @@
     } else if (kind === "quick") {
       state.quickFilter = "";
       refreshFiltersNow();
-    } else if (kind === "topic") {
-      state.topicFilter = "";
-      refreshFiltersNow();
     } else if (kind === "category") {
       state.homeCategory = "all";
       state.homeLimit = moreEventsStep();
@@ -16537,7 +17132,6 @@
     state.scheduleTheater = "all";
     state.browseLimit = 24;
     state.quickFilter = "";
-    state.topicFilter = "";
     state.calendarMonth = "";
     resetCalendarDaySelections();
     clearMainSearchInputs();
@@ -16727,24 +17321,6 @@
     }
     var actions = document.createElement("div");
     actions.className = "empty-action-buttons";
-    if (mode === "category") {
-      // 2026-12-18 D-3: 자료가 아직 없는 분류에는 관련 주제·전체 일정 바로가기를 함께 둡니다.
-      //  - 공식 자료가 확인되지 않은 분류를 메뉴에서 숨기지 않고, 대신 찾아볼 곳을 안내합니다.
-      //  - 근거 없는 행사를 만들어 넣지 않고, 이미 있는 공식 주제 묶음·전체 일정으로만 이어 줍니다.
-      categoryEmptyShortcutTopicDefs().forEach(function (def) {
-        var topicBtn = document.createElement("button");
-        topicBtn.type = "button";
-        topicBtn.className = "empty-action-btn";
-        topicBtn.setAttribute("data-empty-topic", def.key);
-        topicBtn.textContent = tr(def.titleKey);
-        topicBtn.addEventListener("click", function () {
-          if (typeof applyTopic === "function") {
-            applyTopic(def);
-          }
-        });
-        actions.appendChild(topicBtn);
-      });
-    }
     if (mode === "filters" || mode === "search") {
       var resetBtn = document.createElement("button");
       resetBtn.type = "button";
@@ -16770,32 +17346,6 @@
     emptyActions.appendChild(actions);
   }
 
-  // 자료가 없는 분류에서 함께 보여 줄 관련 주제 묶음(공식 근거가 있는 주제만).
-  //  - 아동·가족 → '아이와 함께'(공식 관람 연령 근거)
-  //  - 그 밖 → '이번 달 서울' 등 넓은 공식 일정 묶음
-  //  - 항상 마지막에 '전체 일정' 버튼이 따로 붙습니다(setupEmptyActions).
-  var CATEGORY_EMPTY_TOPIC_KEYS = {
-    "아동·가족": ["kids"],
-    "전시": ["month-seoul", "classical"],
-    "축제·레저": ["weekend-seoul", "month-seoul"]
-  };
-
-  function categoryEmptyShortcutTopicDefs() {
-    var keys = CATEGORY_EMPTY_TOPIC_KEYS[state.major] || [];
-    if (typeof TOPIC_DEFS === "undefined" || !TOPIC_DEFS) {
-      return [];
-    }
-    var out = [];
-    keys.forEach(function (key) {
-      TOPIC_DEFS.forEach(function (def) {
-        if (def.key === key) {
-          out.push(def);
-        }
-      });
-    });
-    return out;
-  }
-
   function runExampleSearch(term) {
     var value = String(term || "").trim();
     if (!value) {
@@ -16813,7 +17363,6 @@
     state.scheduleRegion = "all";
     state.scheduleTheater = "all";
     state.quickFilter = "";
-    state.topicFilter = "";
     state.calendarMonth = "";
     resetCalendarDaySelections();
     state.selectedId = null;
@@ -16873,7 +17422,6 @@
     state.scheduleRegion = "all";
     state.scheduleTheater = "all";
     state.quickFilter = "";
-    state.topicFilter = "";
     state.calendarMonth = "";
     resetCalendarDaySelections();
     if (searchInput) {
@@ -16898,7 +17446,6 @@
     state.scheduleRegion = "all";
     state.scheduleTheater = "all";
     state.quickFilter = "";
-    state.topicFilter = "";
     state.calendarMonth = "";
     resetCalendarDaySelections();
     state.searchCross = false;
@@ -16934,7 +17481,6 @@
       state.scheduleDate !== "all" ||
       state.scheduleRegion !== "all" ||
       state.quickFilter !== "" ||
-      state.topicFilter !== "" ||
       state.homeStatus !== "all" ||
       state.homeSort !== HOME_SORT_DEFAULT ||
       state.homeCategory !== "all";
@@ -17333,6 +17879,9 @@
     });
     var bookingUrl = (seller && seller.url) || verifiedBookingByEvent[event.id] || "";
     var url = bookingUrl || destination || "";
+    if (typeof officialApplyUrl === "function") {
+      url = officialApplyUrl(url);
+    }
     if (!isSafeHttpUrl(url)) {
       url = "";
     }
@@ -17466,325 +18015,7 @@
     }
   }
 
-  // ---- 2026-12-17 P1 주제별 묶음 ----
 
-  var TOPIC_DEFS = [
-    {
-      key: "weekend-seoul",
-      titleKey: "topicWeekendSeoul",
-      descKey: "topicWeekendSeoulDesc",
-      datePreset: "weekend",
-      region: "서울",
-      apply: { scheduleDate: "weekend", scheduleRegion: "서울", quickFilter: "", topicFilter: "" },
-      quickRow: true
-    },
-    {
-      key: "month-seoul",
-      titleKey: "topicMonthSeoul",
-      descKey: "topicMonthSeoulDesc",
-      datePreset: "month",
-      region: "서울",
-      apply: { scheduleDate: "month", scheduleRegion: "서울", quickFilter: "", topicFilter: "" },
-      quickRow: true
-    },
-    {
-      key: "kids",
-      titleKey: "topicKids",
-      descKey: "topicKidsDesc",
-      topicFilter: "kids",
-      apply: { scheduleDate: "all", scheduleRegion: "all", quickFilter: "", topicFilter: "kids" },
-      quickRow: true
-    },
-    {
-      key: "closing-soon",
-      titleKey: "quickClosingSoon",
-      descKey: "topicClosingSoonDesc",
-      quickFilter: "closingSoon",
-      apply: { scheduleDate: "all", scheduleRegion: "all", quickFilter: "closingSoon", topicFilter: "" },
-      quickRow: false
-    },
-    {
-      key: "classical",
-      titleKey: "topicClassical",
-      descKey: "topicClassicalDesc",
-      topicFilter: "classical",
-      apply: { scheduleDate: "all", scheduleRegion: "all", quickFilter: "", topicFilter: "classical" },
-      quickRow: true
-    }
-  ];
-
-  // 공식 관람 연령 기준으로 '아이와 함께' 묶음에 넣을 수 있는지 판정합니다.
-  // 전체 관람가·초등학생 이하·12세 이하(공식 연령 표기)만 인정하고 추정하지 않습니다.
-  function eventIsKidFriendly(event) {
-    if (!event) {
-      return false;
-    }
-    if (event.category === "아동·가족") {
-      return true;
-    }
-    if (Array.isArray(event.concertTypes) && event.concertTypes.indexOf("아동·가족") !== -1) {
-      return true;
-    }
-    var extra = null;
-    try {
-      if (typeof eventDetailExtra === "function") {
-        extra = eventDetailExtra(event);
-      }
-    } catch (err) {
-      extra = null;
-    }
-    var age = "";
-    try {
-      if (typeof eventAgeLabel === "function") {
-        age = eventAgeLabel(event, extra);
-      }
-    } catch (err2) {
-      age = "";
-    }
-    if (!age) {
-      age = String(event.ageText || "");
-    }
-    if (!age) {
-      return false;
-    }
-    if (/전체\s*관람가|전체관람가|초등학생|유아|어린이|미취학|아동|가족/.test(age)) {
-      return true;
-    }
-    var match = age.match(/(\d{1,2})\s*세/);
-    if (match && Number(match[1]) <= 12) {
-      return true;
-    }
-    return false;
-  }
-
-  // 주제 전용 조건(아이와 함께/클래식·무용). 빈 값이면 모든 행사를 통과시킵니다.
-  function topicFilterMatchesEvent(event, topicFilter) {
-    if (!topicFilter) {
-      return true;
-    }
-    if (topicFilter === "kids") {
-      return eventIsKidFriendly(event);
-    }
-    if (topicFilter === "classical") {
-      return eventMatchesMajorCategory(event, "클래식");
-    }
-    return true;
-  }
-
-  function topicFilterMatches(event) {
-    return topicFilterMatchesEvent(event, state.topicFilter);
-  }
-
-  // 주제 묶음의 공식 속성(지역·날짜·마감·분류/관람연령) 일치 여부.
-  function eventMatchesTopicAttributes(def, event, todayIso) {
-    if (!def || !event) {
-      return false;
-    }
-    if (def.region && eventRegionInfo(event).key !== def.region) {
-      return false;
-    }
-    if (def.datePreset) {
-      var bounds = scheduleDateBoundsFor(def.datePreset, todayIso || todayKstIso());
-      if (!bounds || !eventMatchesDateBounds(event, bounds)) {
-        return false;
-      }
-    }
-    if (def.quickFilter === "closingSoon" && !eventHasImminentClose(event, todayIso)) {
-      return false;
-    }
-    if (def.topicFilter && !topicFilterMatchesEvent(event, def.topicFilter)) {
-      return false;
-    }
-    return true;
-  }
-
-  function topicCount(def) {
-    if (!def) {
-      return 0;
-    }
-    var today = todayKstIso();
-    var count = 0;
-    ALL_EVENTS.forEach(function (event) {
-      if (!event) {
-        return;
-      }
-      if (isIsoDate(event.endDate) && !isEventVisible(event)) {
-        return;
-      }
-      if (eventStatus(event) === "ended") {
-        return;
-      }
-      if (!statusFilterMatches(event, "active")) {
-        return;
-      }
-      if (eventMatchesTopicAttributes(def, event, today)) {
-        count += 1;
-      }
-    });
-    return count;
-  }
-
-  // 자료가 있는 주제만 화면에 보여 줍니다(근거 없는 주제·빈 주제를 만들지 않음).
-  function availableTopicDefs(onlyQuickRow) {
-    return TOPIC_DEFS.filter(function (def) {
-      if (onlyQuickRow && !def.quickRow) {
-        return false;
-      }
-      return topicCount(def) > 0;
-    });
-  }
-
-  function topicScopeActive(def) {
-    if (!def || !def.apply) {
-      return false;
-    }
-    return (
-      state.scheduleDate === def.apply.scheduleDate &&
-      state.scheduleRegion === def.apply.scheduleRegion &&
-      state.quickFilter === def.apply.quickFilter &&
-      state.topicFilter === def.apply.topicFilter
-    );
-  }
-
-  function topicFilterLabelText(value) {
-    if (value === "kids") {
-      return tr("topicKids");
-    }
-    if (value === "classical") {
-      return tr("topicClassical");
-    }
-    return "";
-  }
-
-  // 주제 묶음을 홈 결과에 적용합니다. 다른 검색·분류 조건은 기본값으로 정리한 뒤
-  // 해당 묶음의 공식 조건만 적용하고 홈 목록으로 이동합니다.
-  function applyTopic(def) {
-    if (!def || !def.apply) {
-      return;
-    }
-    var apply = def.apply;
-    state.scheduleDate = apply.scheduleDate;
-    state.scheduleRegion = apply.scheduleRegion;
-    state.scheduleTheater = "all";
-    state.quickFilter = apply.quickFilter;
-    state.topicFilter = apply.topicFilter;
-    state.calendarMonth = "";
-    resetCalendarDaySelections();
-    state.homeStatus = "all";
-    state.homeSort = HOME_SORT_DEFAULT;
-    state.homeCategory = "all";
-    state.homeLimit = moreEventsStep();
-    state.query = "";
-    state.refineQuery = "";
-    state.searchCross = false;
-    state.genre = "all";
-    state.minor = "all";
-    state.browseStatus = "all";
-    state.sort = "schedule";
-    state.selectedId = null;
-    state.view = "home";
-    if (searchInput) {
-      searchInput.value = "";
-    }
-    if (refineSearchInput) {
-      refineSearchInput.value = "";
-    }
-    pendingFocus = null;
-    buildMajorButtons();
-    syncUtilityButtons();
-    applyView();
-    renderTitlesAndAreas();
-    renderAllResults();
-    renderHome();
-    if (typeof syncHashFromState === "function") {
-      syncHashFromState(false);
-    }
-    var heading = document.getElementById("home-event-title");
-    var sectionEl = heading && heading.closest ? heading.closest(".home-section") : null;
-    if (heading && typeof heading.focus === "function") {
-      heading.setAttribute("tabindex", "-1");
-      if (sectionEl && typeof headerOffset === "function" && sectionEl.style) {
-        sectionEl.style.scrollMarginTop = (headerOffset() + 8) + "px";
-      }
-      try {
-        heading.focus({ preventScroll: true });
-      } catch (err) {
-        heading.focus();
-      }
-    }
-    if (sectionEl && typeof sectionEl.scrollIntoView === "function") {
-      sectionEl.scrollIntoView({ block: "start" });
-    } else if (typeof scrollScreenToTop === "function") {
-      scrollScreenToTop();
-    }
-  }
-
-  // 홈 빠른 칩 줄에 주제별 묶음 칩을 덧붙입니다(높이를 늘리지 않고 가로 스크롤).
-  function appendTopicQuickFilters(scroller) {
-    if (!scroller) {
-      return;
-    }
-    var defs = availableTopicDefs(true);
-    if (!defs.length) {
-      return;
-    }
-    var divider = document.createElement("span");
-    divider.className = "quick-filter-divider";
-    divider.setAttribute("aria-hidden", "true");
-    scroller.appendChild(divider);
-    defs.forEach(function (def) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      var active = topicScopeActive(def);
-      btn.className = "quick-filter-chip topic-chip" + (active ? " is-active" : "");
-      btn.setAttribute("data-topic-key", def.key);
-      btn.setAttribute("aria-pressed", active ? "true" : "false");
-      btn.textContent = tr(def.titleKey);
-      btn.addEventListener("click", function () {
-        applyTopic(def);
-      });
-      scroller.appendChild(btn);
-    });
-  }
-
-  // 주요 일정 화면 상단의 주제별 묶음 카드.
-  function renderTopicCollections() {
-    if (!topicCollections) {
-      return;
-    }
-    topicCollections.innerHTML = "";
-    var defs = availableTopicDefs(false);
-    if (!defs.length) {
-      topicCollections.hidden = true;
-      return;
-    }
-    topicCollections.hidden = false;
-    topicCollections.setAttribute("aria-label", tr("topicSectionTitle"));
-    topicCollections.appendChild(
-      buildTextElement("h3", "topic-collections-title", tr("topicSectionTitle"))
-    );
-    var grid = document.createElement("div");
-    grid.className = "topic-grid";
-    defs.forEach(function (def) {
-      var count = topicCount(def);
-      var active = topicScopeActive(def);
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "topic-card" + (active ? " is-active" : "");
-      btn.setAttribute("data-topic-key", def.key);
-      btn.setAttribute("aria-pressed", active ? "true" : "false");
-      btn.appendChild(buildTextElement("span", "topic-card-title", tr(def.titleKey)));
-      btn.appendChild(buildTextElement("span", "topic-card-desc", tr(def.descKey)));
-      btn.appendChild(
-        buildTextElement("span", "topic-card-count", countText("eventsCount", count))
-      );
-      btn.addEventListener("click", function () {
-        applyTopic(def);
-      });
-      grid.appendChild(btn);
-    });
-    topicCollections.appendChild(grid);
-  }
 
   // ---- 평점·리뷰·조회수 ----
   var EVENT_VIEWS_KEY = "guide-event-views-v1";
@@ -21253,9 +21484,10 @@
     if (!wanted) {
       return null;
     }
-    for (var i = 0; i < ALL_EVENTS.length; i += 1) {
-      if (ALL_EVENTS[i] && ALL_EVENTS[i].id === wanted) {
-        return ALL_EVENTS[i];
+    var pool = typeof ALL_EVENTS_FULL !== "undefined" ? ALL_EVENTS_FULL : ALL_EVENTS;
+    for (var i = 0; i < pool.length; i += 1) {
+      if (pool[i] && pool[i].id === wanted) {
+        return pool[i];
       }
     }
     return null;
@@ -21849,7 +22081,6 @@
     state.scheduleRegion = "all";
     state.scheduleTheater = "all";
     state.quickFilter = "";
-    state.topicFilter = "";
     state.refineQuery = "";
     if (refineSearchInput) {
       refineSearchInput.value = "";
@@ -22537,29 +22768,20 @@
     if (!guide) {
       return "";
     }
+    if (typeof guideActionLinkModels === "function") {
+      var models = guideActionLinkModels(guide);
+      if (models.length > 0 && models[0].url) {
+        return models[0].url;
+      }
+    }
     if (typeof guide.officialGuideUrl === "string" && guide.officialGuideUrl) {
-      return guide.officialGuideUrl;
+      return typeof officialApplyUrl === "function" ? officialApplyUrl(guide.officialGuideUrl) : guide.officialGuideUrl;
     }
     if (typeof guide.programPageUrl === "string" && guide.programPageUrl) {
       return guide.programPageUrl;
     }
     if (typeof guide.programHomeUrl === "string" && guide.programHomeUrl) {
       return guide.programHomeUrl;
-    }
-    if (guide.officialUrls && typeof guide.officialUrls === "object") {
-      var preferred = ["programHome", "recruitBoard", "guide", "noticeBoard", "board", "storyBoard"];
-      for (var i = 0; i < preferred.length; i += 1) {
-        var picked = guide.officialUrls[preferred[i]];
-        if (typeof picked === "string" && picked) {
-          return picked;
-        }
-      }
-      var keys = Object.keys(guide.officialUrls);
-      for (var j = 0; j < keys.length; j += 1) {
-        if (typeof guide.officialUrls[keys[j]] === "string" && guide.officialUrls[keys[j]]) {
-          return guide.officialUrls[keys[j]];
-        }
-      }
     }
     if (typeof guide.boardUrl === "string" && guide.boardUrl) {
       return guide.boardUrl;
@@ -23487,7 +23709,6 @@
     state.scheduleTheater = "all";
     state.browseLimit = 24;
     state.quickFilter = "";
-    state.topicFilter = "";
     state.refineQuery = "";
     state.calendarMonth = "";
     resetCalendarDaySelections();
