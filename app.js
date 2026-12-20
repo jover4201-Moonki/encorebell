@@ -14741,6 +14741,7 @@
     renderHomeAgenda();
     renderTopNotice();
     renderHomeCollectionsCta();
+    renderHomeTopRated();
     var updates =
       typeof window.GUIDE_UPDATES !== "undefined" && window.GUIDE_UPDATES
         ? window.GUIDE_UPDATES
@@ -14826,11 +14827,9 @@
         // 정렬된 카드가 페이지 폭을 빈틈없이 채우도록 이어서 그립니다.
         //  - 표시 한도(더 보기)는 정렬된 순서 기준으로 잘라 적용합니다.
         //  - 날짜는 각 카드의 '일정' 줄에 그대로 표시됩니다.
-        // 2026-12-18 D-4: '관람객 평점 높은 공연' 줄은 목록 위가 아니라 첫 8장 뒤에 넣어
-        //   휴대폰 첫 화면의 행사 카드를 밀지 않게 합니다(평점 자료가 있을 때만).
-        // 2026-12-18 E-1: '관심 공연' 줄(설정이 있을 때만)은 '다가오는 행사' 8장 뒤,
-        //   평점 높은 공연 줄 바로 앞에 넣습니다. 설정이 없으면 줄도 빈 자리도 없습니다.
-        var topRatedRow = buildHomeTopRatedRow();
+        // 2026-12-18 E-1: '관심 공연' 줄(설정이 있을 때만)은 '다가오는 행사' 8장 뒤에 넣습니다.
+        //   설정이 없으면 줄도 빈 자리도 없습니다.
+        // 2026-12-20: '관람객 평점 높은 공연' 줄은 홈 맨 위로 옮겼습니다(renderHomeTopRated).
         var interestRow = typeof buildInterestRow === "function" ? buildInterestRow() : null;
         // 현재 카드 열 수에 맞춰 '카드가 꽉 찬 첫 줄' 뒤에 넣습니다(5열=10장, 4열·2열=8장, 3열=9장).
         // 줄이 덜 찬 자리에서 끼어들어 오른쪽에 빈칸이 생기지 않게 합니다.
@@ -14842,18 +14841,12 @@
             if (interestRow) {
               homeEventList.appendChild(interestRow);
             }
-            if (topRatedRow) {
-              homeEventList.appendChild(topRatedRow);
-            }
           }
         });
-        // 보여 준 카드가 그 자리보다 적으면 마지막에 붙입니다(관심 공연 줄 → 평점 줄 순서).
+        // 보여 준 카드가 그 자리보다 적으면 마지막에 붙입니다.
         if (shown.length < rowsInsertAfter) {
           if (interestRow) {
             homeEventList.appendChild(interestRow);
-          }
-          if (topRatedRow) {
-            homeEventList.appendChild(topRatedRow);
           }
         }
         // 음악방송 분류에서 행사 카드가 있어도 방송별 공식 신청 안내는 함께 보여줍니다.
@@ -14994,8 +14987,29 @@
     return card;
   }
 
-  // 홈 '다가오는 행사' 첫 묶음 뒤에 넣는 평점 높은 공연 줄. 자료가 없으면 null.
-  //  - 목록 맨 위(첫 화면)를 밀지 않도록, 첫 묶음 카드 뒤에 전체 폭으로 들어갑니다.
+  // 홈 맨 위(배너 바로 아래) 자리에 평점 높은 공연 줄을 그립니다(2026-12-20 사용자 요청).
+  //  - 아래 목록의 조건(기간·지역·상태)과 상관없이 늘 같은 자리에 둡니다.
+  //  - 별을 누르거나 조건을 바꿔 다시 그려도 옆으로 넘긴 위치를 지킵니다.
+  function renderHomeTopRated() {
+    var slot = document.getElementById("home-top-rated-slot");
+    if (!slot) {
+      return;
+    }
+    var oldRow = slot.querySelector(".home-top-rated-row");
+    var scrollLeft = oldRow ? oldRow.scrollLeft : 0;
+    slot.innerHTML = "";
+    var section = buildHomeTopRatedRow();
+    slot.hidden = !section;
+    if (!section) {
+      return;
+    }
+    slot.appendChild(section);
+    if (scrollLeft > 0) {
+      section.querySelector(".home-top-rated-row").scrollLeft = scrollLeft;
+    }
+  }
+
+  // 평점 높은 공연 줄. 자료가 없으면 null.
   function buildHomeTopRatedRow() {
     var events = homeTopRatedEvents();
     if (!events.length) {
@@ -15006,7 +15020,7 @@
     wrap.setAttribute("aria-labelledby", "home-top-rated-title");
     var head = document.createElement("div");
     head.className = "home-top-rated-head";
-    var title = buildTextElement("h3", "home-top-rated-title", tr("homeTopRatedTitle"));
+    var title = buildTextElement("h2", "home-top-rated-title", tr("homeTopRatedTitle"));
     title.id = "home-top-rated-title";
     head.appendChild(title);
     wrap.appendChild(head);

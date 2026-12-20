@@ -14930,12 +14930,11 @@ html[data-color-mode] .detail-map-copy:focus-visible {
 
 /* ============================================================================
    2026-12-18 D-4: 홈 '관람객 평점 높은 공연' 가로 넘김 줄
-   - 홈 목록(#home-event-list)은 그리드이므로 이 블록은 전체 폭을 차지합니다.
+   - 2026-12-20: 홈 맨 위(배너 바로 아래 #home-top-rated-slot)에 둡니다.
    - 카드 클릭은 상세로 이동하고, 찜 별은 목록 카드와 같은 방식으로 동작합니다.
    ============================================================================ */
 html[data-color-mode] .home-top-rated {
-  grid-column: 1 / -1;
-  margin: 4px 0 2px;
+  margin: 14px 0 18px;
   min-width: 0;
 }
 html[data-color-mode] .home-top-rated-head {
