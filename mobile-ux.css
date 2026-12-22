@@ -99,7 +99,7 @@ html[data-color-mode="light"] #push-title .section-text {
    C. 휴대폰 폭(≤760px) 공통
    --------------------------------------------------------------------------- */
 @media (max-width: 760px) {
-  /* --- 1) 헤더: 본문과 함께 스크롤 + 컴팩트(첫 줄 로고·색 모드·업데이트 / 둘째 줄 알림·내 목록·언어) --- */
+  /* --- 1) 헤더: 본문과 함께 스크롤 + 컴팩트(첫 줄 로고·색 모드 / 둘째 줄 알림·내 목록·언어) --- */
   html[data-color-mode] .topbar {
     position: static !important;
     top: auto !important;
@@ -128,18 +128,6 @@ html[data-color-mode="light"] #push-title .section-text {
     margin-left: auto !important;
   }
   html[data-color-mode] .topbar .color-mode-btn {
-    height: 42px !important;
-    min-height: 42px !important;
-    padding: 0 11px !important;
-    font-size: 12.5px !important;
-    border-radius: 999px !important;
-  }
-  html[data-color-mode] .topbar .top-update-slot {
-    order: 0 !important;
-    flex: 0 0 auto !important;
-    margin-left: 0 !important;
-  }
-  html[data-color-mode] .topbar .top-update-btn {
     height: 42px !important;
     min-height: 42px !important;
     padding: 0 11px !important;
@@ -880,10 +868,6 @@ html[data-color-mode] .favorite-btn-icon.is-favorite {
     font-size: 12px !important;
   }
   html[data-color-mode] .topbar .color-mode-btn {
-    padding: 0 9px !important;
-    font-size: 12px !important;
-  }
-  html[data-color-mode] .topbar .top-update-btn {
     padding: 0 9px !important;
     font-size: 12px !important;
   }

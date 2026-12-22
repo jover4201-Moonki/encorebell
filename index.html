@@ -23,7 +23,7 @@
   <!-- 2026-12-18 A-3: 화면 스타일 11개를 bundle.css 한 파일로 묶어 한 번만 읽습니다.
        규칙 내용·순서는 그대로입니다. 원본은 event-guide-preview의 11개 CSS 파일입니다.
        되돌리려면 tools/unbundle_css.py 를 참고하세요. -->
-  <link rel="stylesheet" href="bundle.css?v=20261222-app2" />
+  <link rel="stylesheet" href="bundle.css?v=20261222-notice1" />
   <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261220-fix8" />
@@ -68,7 +68,7 @@
 
         <nav class="utility-nav" id="utility-nav" aria-label="안내·설정">
           <div class="filters utility-filters" id="utility-filters" role="group" aria-label="안내·설정">
-            <!-- app.js가 알림 설정 / 업데이트 상태 2개를 채웁니다. -->
+            <!-- app.js가 알림 설정 / 내 목록 2개를 채웁니다. -->
           </div>
         </nav>
 
@@ -88,12 +88,10 @@
         <div class="color-mode-switch" id="color-mode-switch">
           <button type="button" class="color-mode-btn" id="color-mode-toggle" data-color-mode="light" aria-pressed="false" aria-label="다크 모드로 전환">
             <span class="color-mode-icon" aria-hidden="true">☀️</span>
-            <span class="color-mode-label">화이트</span>
+            <span class="color-mode-label" data-other-label="다크">화이트</span>
           </button>
         </div>
-        <!-- 2026-12-19: '업데이트' 버튼을 색 모드 버튼 바로 오른쪽으로 옮깁니다(app.js가 채움). -->
-        <div class="top-update-slot" id="top-update-slot"></div>
-        <!-- 휴대폰에서 첫 줄(로고·색 모드·업데이트)과 둘째 줄(알림·내 목록·언어)을 나누는 줄바꿈 자리 -->
+        <!-- 휴대폰에서 첫 줄(로고·색 모드)과 둘째 줄(알림·내 목록·언어)을 나누는 줄바꿈 자리 -->
         <span class="topbar-break" id="topbar-break" aria-hidden="true"></span>
       </div>
 
@@ -686,6 +684,13 @@
         <a href="#/collections" data-i18n="collections">모아보기</a>
         <a href="#/saved" data-i18n="saved">내 목록</a>
       </nav>
+      <!-- 2026-12-22: 비공식 안내·권리·문의 문구(사용자 요청). -->
+      <div class="footer-notice" role="note" aria-label="이용 안내와 문의" data-i18n-aria="footerNoticeLabel">
+        <p data-i18n="footerNotice1">보러갈래(EncoreBell)는 개인이 운영하는 비공식 공연·방청 정보 안내 사이트이며, 각 방송사·예매처·주최사와 관련이 없습니다.</p>
+        <p data-i18n="footerNotice2">일정과 신청 조건은 바뀔 수 있으니 반드시 공식 페이지에서 확인해 주세요.</p>
+        <p data-i18n="footerNotice3">포스터와 상표의 권리는 각 권리자에게 있습니다.</p>
+        <p><span data-i18n="footerContact">정보 수정·이미지 삭제 요청:</span> <a href="mailto:jover4201@gmail.com">jover4201@gmail.com</a></p>
+      </div>
     </footer>
   </div>
 
@@ -729,7 +734,7 @@
   </script>
   <!-- 2026-12-17 P0: 로딩이 길어질 때 안내·다시 시도·오류 배너를 앱 초기화와 별개로 처리합니다. -->
   <script src="boot-fallback.js?v=20261217-p0a"></script>
-  <script src="app.js?v=20261222-app2"></script>
+  <script src="app.js?v=20261222-notice1"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
   <script src="push-client.js?v=20261218-a1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->

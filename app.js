@@ -2095,76 +2095,6 @@
     return value >= a && value <= b;
   }
 
-  // 가는 날 고르기에 쓸 수 있는 그 공연의 날짜 목록(공연 기간 안, 오늘 이후).
-  // 공식 일정 칸에 "공연일:" 로 실제 공연 날짜가 날짜로 적혀 있으면 그 날짜들만 돌려줍니다.
-  // 없으면 빈 배열(기간 전체를 날짜로 봅니다).
-  function readEventListedShowDates(event) {
-    if (!event) {
-      return [];
-    }
-    var schedule = Array.isArray(event.schedule) ? event.schedule : [];
-    var fallbackYear =
-      (isIsoDate(event.startDate) && Number(event.startDate.slice(0, 4))) || new Date().getUTCFullYear();
-    var out = [];
-    schedule.forEach(function (row) {
-      if (!row) {
-        return;
-      }
-      var value = String(row.value || "");
-      if (!/공연일|공연\s*날짜|공연\s*일자/.test(value)) {
-        return;
-      }
-      var tokens = readDateTokenMatches(value, fallbackYear, event.startDate, event.endDate);
-      var marker = value.search(/공연일|공연\s*날짜|공연\s*일자/);
-      tokens.forEach(function (tok) {
-        if (tok.index > marker && out.indexOf(tok.iso) === -1) {
-          out.push(tok.iso);
-        }
-      });
-    });
-    out.sort();
-    return out;
-  }
-
-  function eventVisitDateOptions(event, todayIso) {
-    if (!event || !isIsoDate(event.startDate)) {
-      return [];
-    }
-    var start = event.startDate;
-    var end = isIsoDate(event.endDate) && event.endDate >= start ? event.endDate : start;
-    var floor = isIsoDate(todayIso) ? todayIso : todayKstIsoFromNow();
-    var first = start > floor ? start : floor;
-    if (first > end) {
-      return [];
-    }
-    // "공연일:" 로 날짜가 적혀 있으면 그 날짜만 고를 수 있게 합니다.
-    var listed = readEventListedShowDates(event);
-    if (listed.length) {
-      return listed.filter(function (iso) {
-        return iso >= first && iso <= end;
-      });
-    }
-    var out = [];
-    var day = isoToUtcDayNumber(first);
-    var last = isoToUtcDayNumber(end);
-    // 아주 긴 공연이라도 목록이 너무 길어지지 않게 하루 단위로 모두 넣되 400일까지만 둡니다.
-    for (var i = 0; day <= last && i < 400; i += 1, day += 1) {
-      out.push(kstIsoFromUtcDayNumber(day));
-    }
-    return out;
-  }
-
-  function kstIsoFromUtcDayNumber(dayNum) {
-    var d = new Date(dayNum * 86400000);
-    return (
-      d.getUTCFullYear() +
-      "-" +
-      bookingTwo(d.getUTCMonth() + 1) +
-      "-" +
-      bookingTwo(d.getUTCDate())
-    );
-  }
-
   window.isEventVisibleOnDate = isEventVisibleOnDate;
   window.guideEventStatusKind = eventStatusKind;
   window.guideBookingStatusInfo = bookingStatusInfo;
@@ -2184,7 +2114,6 @@
   window.guideKstDateTime = kstDateTime;
   window.guideBuildCalendarIcs = buildCalendarIcs;
   window.guideEventShowTimeInfo = eventShowTimeInfo;
-  window.guideEventVisitDateOptions = eventVisitDateOptions;
   window.guideReadClockTimes = readClockTimes;
   window.guideReadDateScopedTimes = readDateScopedTimes;
 })();
@@ -4113,8 +4042,6 @@
   var broadcastGuideArea = document.getElementById("broadcast-guide-area");
   // 2026-12-19: 검색 결과에서 방송·방청 안내(가이드)를 행사 목록 위에 보여 주는 영역.
   var searchGuideArea = document.getElementById("search-guide-area");
-  // 2026-12-19: 상단 색 모드 버튼 오른쪽 '업데이트' 버튼 자리.
-  var topUpdateSlot = document.getElementById("top-update-slot");
   var eventList = document.getElementById("event-list");
   // 2026-12-19: 분류 목록의 '더 보기'(카드가 많을 때 끊어 그림).
   var browseMoreBtn = document.getElementById("browse-more-btn");
@@ -6246,11 +6173,7 @@
       button.appendChild(buildIconSpan("utility-icon", tab.glyph));
     }
     button.appendChild(
-      buildTextElement(
-        "span",
-        "filter-label",
-        tab.view === "updates" ? tr("updateButton") : utilityTabLabel(tab.view)
-      )
+      buildTextElement("span", "filter-label", utilityTabLabel(tab.view))
     );
     button.addEventListener("click", function () {
       setView(tab.view);
@@ -6259,8 +6182,8 @@
   }
 
   // 2026-12-20: 상단 버튼 순서를 화면 폭에 맞춥니다.
-  //  - PC: 로고 · 찾기 · 알림 설정 · 내 목록 · 언어 · 색 모드 · 업데이트
-  //  - 휴대폰(760px 이하): 첫 줄 로고 · 색 모드 · 업데이트, 둘째 줄 찾기(전체 폭),
+  //  - PC: 로고 · 찾기 · 알림 설정 · 내 목록 · 언어 · 색 모드
+  //  - 휴대폰(760px 이하): 첫 줄 로고 · 색 모드, 둘째 줄 찾기(전체 폭),
   //    셋째 줄 알림 설정 · 내 목록 · 언어
   // 보이는 순서와 Tab 이동 순서가 같도록 실제 DOM 순서를 바꿉니다.
   function syncTopbarOrder() {
@@ -6274,7 +6197,6 @@
     var langSwitch = inner.querySelector(".language-switch");
     var colorSwitch =
       inner.querySelector("#color-mode-switch") || inner.querySelector(".color-mode-switch");
-    var updateSlot = inner.querySelector("#top-update-slot");
     var breakEl = inner.querySelector("#topbar-break");
     if (!breakEl) {
       breakEl = document.createElement("span");
@@ -6284,8 +6206,8 @@
     }
     var compact = typeof window !== "undefined" && window.innerWidth <= 760;
     var order = compact
-      ? [brand, colorSwitch, updateSlot, breakEl, topSearch, utilNav, langSwitch]
-      : [brand, topSearch, utilNav, langSwitch, colorSwitch, updateSlot, breakEl];
+      ? [brand, colorSwitch, breakEl, topSearch, utilNav, langSwitch]
+      : [brand, topSearch, utilNav, langSwitch, colorSwitch, breakEl];
     order.forEach(function (node) {
       if (node) {
         inner.appendChild(node);
@@ -6294,33 +6216,17 @@
   }
 
   function buildUtilityButtons() {
-    if (utilityFilters) {
-      utilityFilters.innerHTML = "";
-    }
-    var updateSlot = topUpdateSlot || document.getElementById("top-update-slot");
-    if (updateSlot) {
-      updateSlot.innerHTML = "";
-    }
-    if (!utilityFilters && !updateSlot) {
+    if (!utilityFilters) {
       return;
     }
+    utilityFilters.innerHTML = "";
     UTILITY_TABS.forEach(function (tab) {
-      // 2026-12-19: '주요 일정'은 홈의 '다가오는 행사' 아래 버튼으로 옮겼고,
-      // '업데이트'는 색 모드 버튼 오른쪽으로 옮겨 따로 그립니다.
-      if (tab.view === "collections") {
+      // 2026-12-19: '주요 일정'은 홈의 '다가오는 행사' 아래 버튼으로 옮겼습니다.
+      // 2026-12-22: '업데이트'는 상단에서 빼고 맨 아래 메뉴에서만 엽니다.
+      if (tab.view === "collections" || tab.view === "updates") {
         return;
       }
-      var button = buildUtilityButtonNode(tab);
-      if (tab.view === "updates") {
-        if (updateSlot) {
-          button.classList.add("top-update-btn");
-          updateSlot.appendChild(button);
-        }
-        return;
-      }
-      if (utilityFilters) {
-        utilityFilters.appendChild(button);
-      }
+      utilityFilters.appendChild(buildUtilityButtonNode(tab));
     });
     syncTopbarOrder();
   }
@@ -6384,6 +6290,8 @@
     }
     if (label) {
       label.textContent = isDark ? tr("dark") : tr("light");
+      // 반대쪽 글자의 폭도 미리 잡아, 전환해도 옆 버튼이 밀리지 않게 합니다(CSS ::after).
+      label.setAttribute("data-other-label", isDark ? tr("light") : tr("dark"));
     }
   }
 
@@ -9754,7 +9662,11 @@
       detailFavoriteRow.appendChild(buildReminderEditSlot("event", event));
     }
     // 2026-12-15: 확인된 공식 일정·예매 일정을 기기 달력 파일(.ics)로 내려받습니다.
-    // 2026-12-18 A: 공연 당일 하루만 넣고, 가는 날이 없는 여러 날 공연은 먼저 고르게 합니다.
+    // 2026-12-22: '가는 날 고르기'를 뺐습니다. 공연 당일 하루만 넣으므로, 갈 날을 알 수 없는
+    // 여러 날 공연에는 달력 저장 버튼을 두지 않습니다(전에 골라 둔 날이 있으면 그대로 씁니다).
+    var detailMultiDay =
+      isIsoDate(event.startDate) && isIsoDate(event.endDate) && event.endDate > event.startDate;
+    var detailVisitPlan = typeof visitPlanFor === "function" ? visitPlanFor(event) : null;
     var detailCalendarStatus = buildTextElement("p", "calendar-status detail-calendar-status", "");
     detailCalendarStatus.setAttribute("role", "status");
     detailCalendarStatus.setAttribute("aria-live", "polite");
@@ -9762,39 +9674,19 @@
       tr("calendarSave"),
       tr("calendarSaveLabel", { value: titleText }),
       function () {
-        var eventMultiDay =
-          isIsoDate(event.startDate) && isIsoDate(event.endDate) && event.endDate > event.startDate;
-        var plan = typeof visitPlanFor === "function" ? visitPlanFor(event) : null;
-        // 가는 날이 필요한 경우(여러 날)는 날짜를, 시각이 둘 이상인 날은 시각을 고르게 합니다.
-        var needDay = eventMultiDay && !(plan && plan.date);
-        var checkDate = plan && plan.date ? plan.date : (isIsoDate(event.startDate) ? event.startDate : "");
-        var times = [];
-        if (checkDate && typeof visitTimeOptions === "function") {
-          times = visitTimeOptions(event, checkDate).times || [];
-        }
-        var needTime = times.length > 1 && !(plan && plan.time);
-        if (needDay || needTime) {
-          if (typeof beginCalendarPending === "function") {
-            beginCalendarPending(event, detailCalendarStatus);
-          }          detailCalendarStatus.textContent = needDay ? tr("calendarPickVisitDay") : tr("calendarPickVisitTime");
-          var sel = detail.querySelector(needDay ? ".detail-visit-select" : ".detail-visit-time-select");
-          if (sel && typeof sel.focus === "function") {
-            sel.focus();
-          }
-          return;
-        }
         if (typeof saveEventToCalendar === "function") {
-          saveEventToCalendar(event, plan, detailCalendarStatus);
+          saveEventToCalendar(event, detailVisitPlan, detailCalendarStatus);
         } else {
           downloadEventCalendar(event, detailCalendarStatus);
         }
       },
       "detail-calendar-btn"
     );
-    detailFavoriteRow.appendChild(detailCalendarBtn);
-    detailFavoriteRow.appendChild(detailCalendarStatus);
+    if (!detailMultiDay || detailVisitPlan) {
+      detailFavoriteRow.appendChild(detailCalendarBtn);
+      detailFavoriteRow.appendChild(detailCalendarStatus);
+    }
     heroBody.appendChild(detailFavoriteRow);
-    heroBody.appendChild(buildVisitDayRow(event));
     var facts = document.createElement("ul");
     facts.className = "fact-list";
     // 팬미팅(명시적 팬사인회 포함)은 배우·가수 등 직업이 섞이므로 '출연자'로 표기합니다.
@@ -10043,19 +9935,7 @@
 
     renderDetailExtraSections(event, detailExtra);
 
-    // 2026-12-15 전체 행사 공통 보강: 공식 결과 확인 방법을 모든 상세에 표시합니다.
-    var resultNoteText = event.resultNote ? String(event.resultNote).trim() : "";
-    if (resultNoteText) {
-      var resultTitleText = "";
-      if (currentLang() === "ko" && event.resultTitle) {
-        resultTitleText = String(event.resultTitle).trim();
-      }
-      var resultSection = section(resultTitleText || tr("result"));
-      resultSection.appendChild(
-        buildTextElement("p", "detail-overview-text detail-result-note", displayDetailText(resultNoteText))
-      );
-      detail.appendChild(resultSection);
-    }
+    // 2026-12-22: '예매 내역 확인'·'공식 당첨 결과 확인' 구역은 앱에서 조회되지 않아 뺐습니다(자료의 resultTitle·resultNote는 그대로).
 
     // 2026-12-18 C-3: 지금까지 그린 구역을 모아 상단 이동 탭을 만듭니다(제목 아래).
     buildDetailSectionNav();
@@ -10208,7 +10088,6 @@
         collectionsEmptyAnnouncement: "확인된 당첨 발표 일정이 없습니다.",
         collectionsCount: "{value}건", collectionsCountOne: "{value}건",
         collectionsCtaDesc: "예매 오픈 · 신청 마감 · 당첨 발표",
-        updateButton: "업데이트",
         backToHome: "홈으로",
         openRun: "오픈런",
         openRunNoEnd: "오픈런 (종료일 미정)",
@@ -10245,25 +10124,15 @@
         calendarFileDesc: "보러갈래에서 저장한 개인 일정입니다. 공식 예매·신청은 공식 출처에서 확인하세요.",
         calendarDoorsDesc: "입장 시각 {value}을(를) 기준으로 입장 3시간 전에 알립니다.",
         calendarShowTimeDesc: "입장 시각이 확인되지 않아 공연 시작 4시간 전에 알립니다.",
-        calendarShowTimeListDesc: "공연 시각이 {value}입니다. 고른 시각이 없어 가장 이른 시각을 기준으로 공연 시작 4시간 전에 알립니다.",
+        calendarShowTimeListDesc: "공연 시각이 {value}입니다. 가장 이른 시각을 기준으로 공연 시작 4시간 전에 알립니다.",
         calendarManualTimeDesc: "직접 입력한 시각 {value}을(를) 기준으로 공연 시작 4시간 전에 알립니다.",
         calendarTimeUnknownDesc: "시각 미확인. 당일 오전 9시에 알립니다.",
-        calendarPickVisitDay: "여러 날 하는 공연입니다. 위에서 가는 날을 먼저 골라 주세요.",
-        calendarPickVisitTime: "시각이 여러 개인 공연입니다. 위에서 시각을 골라 주세요.",
-        calendarSkipped: "가는 날이 정해지지 않아 {value}건은 넣지 않았습니다.",
-        calendarSkippedDayTime: "가는 날이나 시각을 고르지 않아 {value}건은 넣지 않았습니다.",
+        calendarSkippedMultiDay: "여러 날 하는 공연 {value}건은 넣지 않았습니다.",
         calendarAddedApp: "기기 달력에 저장했습니다.",
         calendarOpenedApp: "기기 달력 앱에서 저장을 마쳐 주세요.",
         calendarFailedApp: "달력 저장을 마치지 못했습니다. 다시 시도해 주세요.",
         calendarNoReminder: "일정은 넣었지만 알림은 달력에서 직접 정해 주세요.",
         calendarPermissionDenied: "달력 권한이 없어 저장하지 못했습니다. 설정에서 달력 접근을 허용해 주세요.",
-        visitDayLabel: "가는 날",
-        visitDayPlaceholder: "가는 날 고르기",
-        visitDayNoDate: "날짜 미확인",
-        visitTimeLabel: "가는 날 시각",
-        visitTimePlaceholder: "시각 미확인",
-        visitManualTimeLabel: "시각 직접 입력",
-        visitManualTimeNote: "직접 입력한 시각",
         reminderSectionTitle: "알림",
         reminderSectionNote: "찜한 공연과 찜한 방청 안내만 알려 드립니다. 설정은 이 기기에만 저장됩니다.",
         reminderMaster: "알림 받기",
@@ -10322,7 +10191,12 @@
         openRunChecked: "오픈런 기준일: ", openRunBasis: "오픈런 근거: ",
         posterSource: "포스터 출처", profileSources: "직업 분야 확인 출처(공식 프로필):",
         steps: "해야 할 순서", timetable: "세부 일정", conditions: "관람 안내",
-        result: "공식 결과 확인 방법", memory: "개인 준비 메모",
+        footerNotice1: "보러갈래(EncoreBell)는 개인이 운영하는 비공식 공연·방청 정보 안내 사이트이며, 각 방송사·예매처·주최사와 관련이 없습니다.",
+        footerNotice2: "일정과 신청 조건은 바뀔 수 있으니 반드시 공식 페이지에서 확인해 주세요.",
+        footerNotice3: "포스터와 상표의 권리는 각 권리자에게 있습니다.",
+        footerContact: "정보 수정·이미지 삭제 요청:",
+        footerNoticeLabel: "이용 안내와 문의",
+        memory: "개인 준비 메모",
         memoryWarning: "이 칸은 개인 준비 메모입니다. 표시해도 신청·당첨 처리되지 않으며, 새로고침하면 초기화됩니다.",
         sources: "공식 출처", recentEnded: "최근 종료",
         venueTitle: "공연장", venueLead: "실제 행사 자료의 공연장을 지역과 장소로 묶어 보여 줍니다.",
@@ -10461,9 +10335,6 @@
         alertPickNoOpenDate: "예매 시작 날짜는 아직 확인하지 못했어요. 확인되면 알림",
         alertPickShowEve: "공연 전날 · {value}",
         alertPickShowDay: "공연 당일 아침 · {value}",
-        alertPickShowNeedsDay: "가는 날을 고르면 알려 드려요",
-        alertPickShowEveNeedsDay: "공연 전날 저녁 7시 · 가는 날을 먼저 골라 주세요",
-        alertPickShowDayNeedsDay: "공연 당일 아침 · 가는 날을 먼저 골라 주세요",
         alertPickNewInfo: "찜한 행사의 정보가 바뀌면 알림 (모든 찜에 적용)",
         alertPickSave: "알림 받기",
         alertPickSaveOnly: "알림 없이 찜만",
@@ -10594,7 +10465,6 @@
         collectionsEmptyAnnouncement: "No confirmed announcement dates.",
         collectionsCount: "{value} items", collectionsCountOne: "{value} item",
         collectionsCtaDesc: "Ticket opens · deadlines · results",
-        updateButton: "Update",
         backToHome: "Back to home",
         openRun: "Open run",
         openRunNoEnd: "Open run (end date not set)",
@@ -10631,25 +10501,15 @@
         calendarFileDesc: "Personal schedule saved from EncoreBell. Check official sources for booking or applications.",
         calendarDoorsDesc: "Reminder 3 hours before doors open ({value}).",
         calendarShowTimeDesc: "Doors time is not confirmed, so this reminds you 4 hours before the show starts.",
-        calendarShowTimeListDesc: "Show times are {value}. No time was chosen, so this uses the earliest time and reminds you 4 hours before the show starts.",
+        calendarShowTimeListDesc: "Show times are {value}. This uses the earliest time and reminds you 4 hours before the show starts.",
         calendarManualTimeDesc: "Reminder 4 hours before the show starts, based on the time you entered ({value}).",
         calendarTimeUnknownDesc: "Show time not confirmed. Reminder at 9:00 AM on the day.",
-        calendarPickVisitDay: "This is a multi-day event. Choose your visit day above first.",
-        calendarPickVisitTime: "This show has several times. Choose a time above.",
-        calendarSkipped: "{value} event(s) were not added because no visit day was set.",
-        calendarSkippedDayTime: "{value} event(s) were not added because no visit day or time was set.",
+        calendarSkippedMultiDay: "{value} multi-day event(s) were not added.",
         calendarAddedApp: "Saved to your device calendar.",
         calendarOpenedApp: "Please finish saving in your calendar app.",
         calendarFailedApp: "Could not finish saving to the calendar. Please try again.",
         calendarNoReminder: "The event was added, but please set the reminder in your calendar.",
         calendarPermissionDenied: "Calendar access is not allowed, so nothing was saved. Please allow calendar access in settings.",
-        visitDayLabel: "Visit day",
-        visitDayPlaceholder: "Choose a visit day",
-        visitDayNoDate: "Date not confirmed",
-        visitTimeLabel: "Visit time",
-        visitTimePlaceholder: "Time not confirmed",
-        visitManualTimeLabel: "Enter time manually",
-        visitManualTimeNote: "Time you entered",
         reminderSectionTitle: "Reminders",
         reminderSectionNote: "Only saved events and saved audience guides are announced. Settings are stored on this device only.",
         reminderMaster: "Allow reminders",
@@ -10708,7 +10568,12 @@
         openRunChecked: "Open-run checked: ", openRunBasis: "Open-run basis: ",
         posterSource: "Poster source", profileSources: "Profession sources (official profiles):",
         steps: "What to do", timetable: "Schedule", conditions: "Admission",
-        result: "How to check official results", memory: "Personal preparation notes",
+        footerNotice1: "EncoreBell is an unofficial, individually run guide to shows and audience applications. It is not affiliated with any broadcaster, ticket seller or organizer.",
+        footerNotice2: "Schedules and application terms may change, so please always check the official page.",
+        footerNotice3: "Rights to posters and trademarks belong to their respective owners.",
+        footerContact: "To request a correction or image removal:",
+        footerNoticeLabel: "Notice and contact",
+        memory: "Personal preparation notes",
         memoryWarning: "These are personal notes only. They do not submit an application or affect results, and they reset when you reload.",
         sources: "Official sources", recentEnded: "Recently ended",
         venueTitle: "Venues", venueLead: "Real events grouped by venue and region.",
@@ -10845,9 +10710,6 @@
         alertPickNoOpenDate: "Booking start date hasn't been confirmed yet. I'll remind you when it is",
         alertPickShowEve: "Day before the show · {value}",
         alertPickShowDay: "Morning of the show · {value}",
-        alertPickShowNeedsDay: "Choose a visit day to get reminders",
-        alertPickShowEveNeedsDay: "Evening before the show (7 PM) · Choose a visit day first",
-        alertPickShowDayNeedsDay: "Morning of the show · Choose a visit day first",
         alertPickNewInfo: "Notify me when saved event information changes (applies to all saved items)",
         alertPickSave: "Get reminders",
         alertPickSaveOnly: "Save without reminders",
@@ -10977,7 +10839,6 @@
         collectionsEmptyAnnouncement: "確認された当選発表日程はありません。",
         collectionsCount: "{value}件", collectionsCountOne: "{value}件",
         collectionsCtaDesc: "販売開始・申込締切・当選発表",
-        updateButton: "更新",
         backToHome: "ホームへ",
         openRun: "オープンラン",
         openRunNoEnd: "オープンラン（終了日未定）",
@@ -11014,25 +10875,15 @@
         calendarFileDesc: "EncoreBellから保存した個人予定です。公式の予約・申込は公式ソースで確認してください。",
         calendarDoorsDesc: "入場時刻{value}を基準に、入場3時間前にお知らせします。",
         calendarShowTimeDesc: "入場時刻が確認できないため、公演開始4時間前にお知らせします。",
-        calendarShowTimeListDesc: "公演時刻は {value} です。時刻を選んでいないため、最も早い時刻を基準に公演開始4時間前にお知らせします。",
+        calendarShowTimeListDesc: "公演時刻は {value} です。最も早い時刻を基準に公演開始4時間前にお知らせします。",
         calendarManualTimeDesc: "手入力した時刻 {value} を基準に、公演開始4時間前にお知らせします。",
         calendarTimeUnknownDesc: "時刻未確認。当日午前9時にお知らせします。",
-        calendarPickVisitDay: "複数日公演です。上で行く日を先に選んでください。",
-        calendarPickVisitTime: "時刻が複数ある公演です。上で時刻を選んでください。",
-        calendarSkipped: "行く日が決まっていないため{value}件は追加しませんでした。",
-        calendarSkippedDayTime: "行く日や時刻を選んでいないため{value}件は追加しませんでした。",
+        calendarSkippedMultiDay: "複数日公演{value}件は追加しませんでした。",
         calendarAddedApp: "端末のカレンダーに保存しました。",
         calendarOpenedApp: "カレンダーアプリで保存を完了してください。",
         calendarFailedApp: "カレンダーへの保存を完了できませんでした。もう一度お試しください。",
         calendarNoReminder: "予定は追加しましたが、通知はカレンダーで直接設定してください。",
         calendarPermissionDenied: "カレンダーの権限がないため保存できませんでした。設定でカレンダーへのアクセスを許可してください。",
-        visitDayLabel: "行く日",
-        visitDayPlaceholder: "行く日を選ぶ",
-        visitDayNoDate: "日付未確認",
-        visitTimeLabel: "行く日の時刻",
-        visitTimePlaceholder: "時刻未確認",
-        visitManualTimeLabel: "時刻を手入力",
-        visitManualTimeNote: "手入力した時刻",
         reminderSectionTitle: "通知",
         reminderSectionNote: "お気に入りの公演と観覧案内のみお知らせします。設定はこの端末にのみ保存されます。",
         reminderMaster: "通知を受け取る",
@@ -11091,7 +10942,12 @@
         openRunChecked: "オープンラン基準日：", openRunBasis: "オープンラン根拠：",
         posterSource: "ポスター出典", profileSources: "職業分野の確認出典（公式プロフィール）：",
         steps: "やること", timetable: "詳細日程", conditions: "観覧案内",
-        result: "公式結果の確認方法", memory: "個人の準備メモ",
+        footerNotice1: "EncoreBell は個人が運営する非公式の公演・観覧情報案内サイトで、各放送局・チケット販売元・主催者とは関係ありません。",
+        footerNotice2: "日程や申込条件は変わることがあるため、必ず公式ページでご確認ください。",
+        footerNotice3: "ポスターと商標の権利は各権利者に帰属します。",
+        footerContact: "情報の修正・画像の削除のご依頼:",
+        footerNoticeLabel: "ご利用案内とお問い合わせ",
+        memory: "個人の準備メモ",
         memoryWarning: "この欄は個人の準備メモです。チェックしても申込・当選処理はされず、再読み込みすると初期化されます。",
         sources: "公式ソース", recentEnded: "最近終了",
         venueTitle: "会場", venueLead: "実際のイベント資料の会場を地域と場所でまとめて表示します。",
@@ -11228,9 +11084,6 @@
         alertPickNoOpenDate: "予約開始日はまだ確認できていません。確認できたらお知らせします",
         alertPickShowEve: "公演の前日 · {value}",
         alertPickShowDay: "公演当日の朝 · {value}",
-        alertPickShowNeedsDay: "観覧日を選ぶとお知らせします",
-        alertPickShowEveNeedsDay: "公演前日の夜7時 · 先に観覧日を選んでください",
-        alertPickShowDayNeedsDay: "公演当日の朝 · 先に観覧日を選んでください",
         alertPickNewInfo: "お気に入り公演の情報が変わったら通知（すべてのお気に入りに適用）",
         alertPickSave: "通知を受け取る",
         alertPickSaveOnly: "通知なしで保存だけ",
@@ -11360,7 +11213,6 @@
         collectionsEmptyAnnouncement: "没有已确认的结果公布日程。",
         collectionsCount: "{value}条", collectionsCountOne: "{value}条",
         collectionsCtaDesc: "开售 · 申请截止 · 结果公布",
-        updateButton: "更新",
         backToHome: "返回首页",
         openRun: "常设演出",
         openRunNoEnd: "常设演出（结束日期未定）",
@@ -11397,25 +11249,15 @@
         calendarFileDesc: "从 EncoreBell 保存的个人日程。购票或申请请查看官方来源。",
         calendarDoorsDesc: "以入场时间 {value} 为基准，在入场 3 小时前提醒。",
         calendarShowTimeDesc: "入场时间未确认，因此在演出开始 4 小时前提醒。",
-        calendarShowTimeListDesc: "演出时间为 {value}。由于未选择时间，将以最早的时间为准，在演出开始 4 小时前提醒。",
+        calendarShowTimeListDesc: "演出时间为 {value}。将以最早的时间为准，在演出开始 4 小时前提醒。",
         calendarManualTimeDesc: "以您手动输入的时间 {value} 为准，在演出开始 4 小时前提醒。",
         calendarTimeUnknownDesc: "时间未确认。当天上午 9 点提醒。",
-        calendarPickVisitDay: "这是多日演出。请先在上方选择前往的日期。",
-        calendarPickVisitTime: "该演出有多个时间。请在上方选择时间。",
-        calendarSkipped: "因未设置前往的日期，{value} 条未添加。",
-        calendarSkippedDayTime: "因未选择前往的日期或时间，{value} 条未添加。",
+        calendarSkippedMultiDay: "{value} 条多日演出未添加。",
         calendarAddedApp: "已保存到设备日历。",
         calendarOpenedApp: "请在日历应用中完成保存。",
         calendarFailedApp: "未能完成日历保存。请重试。",
         calendarNoReminder: "已添加日程，但请在日历中直接设置提醒。",
         calendarPermissionDenied: "没有日历权限，未能保存。请在设置中允许日历访问。",
-        visitDayLabel: "前往的日期",
-        visitDayPlaceholder: "选择前往的日期",
-        visitDayNoDate: "日期未确认",
-        visitTimeLabel: "前往的时间",
-        visitTimePlaceholder: "时间未确认",
-        visitManualTimeLabel: "手动输入时间",
-        visitManualTimeNote: "手动输入的时间",
         reminderSectionTitle: "提醒",
         reminderSectionNote: "仅会通知收藏的演出和收藏的观演指南。设置仅保存在本设备。",
         reminderMaster: "接收提醒",
@@ -11474,7 +11316,12 @@
         openRunChecked: "常设演出基准日：", openRunBasis: "常设演出依据：",
         posterSource: "海报来源", profileSources: "职业领域确认来源（官方简介）：",
         steps: "需要做的事", timetable: "详细日程", conditions: "入场须知",
-        result: "官方结果确认方法", memory: "个人准备备注",
+        footerNotice1: "EncoreBell 是由个人运营的非官方演出·观演信息指南网站，与各电视台、售票平台及主办方无关。",
+        footerNotice2: "日程和申请条件可能会变更，请务必在官方页面确认。",
+        footerNotice3: "海报和商标的权利归各权利人所有。",
+        footerContact: "信息更正·图片删除请求：",
+        footerNoticeLabel: "使用说明与联系方式",
+        memory: "个人准备备注",
         memoryWarning: "这里是个人准备备注。勾选不会提交申请或影响结果，刷新页面后会重置。",
         sources: "官方来源", recentEnded: "最近结束",
         venueTitle: "演出场馆", venueLead: "按地区和场所汇总实际活动资料中的场馆。",
@@ -11611,9 +11458,6 @@
         alertPickNoOpenDate: "还没有确认预约开始日期。确认后会提醒你",
         alertPickShowEve: "演出前一天 · {value}",
         alertPickShowDay: "演出当天早上 · {value}",
-        alertPickShowNeedsDay: "选择观演日期后会提醒你",
-        alertPickShowEveNeedsDay: "演出前一天晚上7点 · 请先选择观演日期",
-        alertPickShowDayNeedsDay: "演出当天早上 · 请先选择观演日期",
         alertPickNewInfo: "收藏的演出信息变化时提醒（适用于所有收藏）",
         alertPickSave: "接收提醒",
         alertPickSaveOnly: "只收藏不提醒",
@@ -17790,7 +17634,7 @@
     return section;
   }
 
-  // ---- 찜한 공연 일괄 캘린더 저장(공연 당일 하루만, 가는 날 없는 여러 날 공연은 제외) ----
+  // ---- 찜한 공연 일괄 캘린더 저장(공연 당일 하루만, 여러 날 공연은 제외) ----
   function downloadFavoriteCalendar(events, statusEl) {
     var result =
       typeof favoriteCalendarEntries === "function"
@@ -17839,7 +17683,7 @@
           if (savedCount > 0) {
             statusEl.textContent =
               tr("calendarSaveAllDone", { value: savedCount }) +
-              (skipped ? " " + tr("calendarSkippedDayTime", { value: skipped }) : "") +
+              (skipped ? " " + tr("calendarSkippedMultiDay", { value: skipped }) : "") +
               (noReminderCount ? " " + tr("calendarNoReminder") : "");
           } else if (noReminderCount > 0) {
             statusEl.textContent = tr("calendarNoReminder");
@@ -17856,7 +17700,7 @@
         : "";
     if (!ics) {
       if (statusEl) {
-        statusEl.textContent = tr("calendarNoDates");
+        statusEl.textContent = skipped ? tr("calendarSkippedMultiDay", { value: skipped }) : tr("calendarNoDates");
       }
       return false;
     }
@@ -17864,7 +17708,7 @@
     var ok = downloadIcsText(ics, safeCalendarFilename("favorites-" + todayKstIso()));
     if (statusEl) {
       statusEl.textContent = ok
-        ? tr("calendarSaveAllDone", { value: count }) + (skipped ? " " + tr("calendarSkippedDayTime", { value: skipped }) : "")
+        ? tr("calendarSaveAllDone", { value: count }) + (skipped ? " " + tr("calendarSkippedMultiDay", { value: skipped }) : "")
         : tr("calendarNoDates");
     }
     return ok;
@@ -18388,18 +18232,6 @@
     return map;
   }
 
-  function writeVisitPlans(map) {
-    visitPlansMemory = map && typeof map === "object" ? map : {};
-    try {
-      if (window.localStorage) {
-        window.localStorage.setItem(VISIT_PLANS_KEY, JSON.stringify(visitPlansMemory));
-      }
-    } catch (err) {
-      // 저장에 실패해도 화면은 그대로 동작합니다(이 기기 저장 실패만 알림 없이 무시).
-    }
-    refreshReminderPlan();
-  }
-
   // 그 행사에서 실제로 가는 날(날짜·시각). 날짜는 공연 기간 안, 오늘 이후여야 합니다.
   function visitPlanFor(event) {
     if (!event || !isIsoDate(event.startDate)) {
@@ -18424,70 +18256,6 @@
       return null;
     }
     return { date: entry.date, time: entry.time || "", manual: entry.manual === true };
-  }
-
-  function setVisitPlan(eventId, date, time, manual) {
-    if (!eventId) {
-      return;
-    }
-    var plans = readVisitPlans();
-    if (!isIsoDate(date)) {
-      delete plans[eventId];
-    } else {
-      var clock = /^\d{2}:\d{2}$/.test(String(time || "")) ? String(time) : "";
-      plans[eventId] = {
-        date: date,
-        time: clock,
-        manual: !!manual && !!clock
-      };
-    }
-    writeVisitPlans(plans);
-  }
-
-  // 시각을 자료에서 못 찾은 공연은 직접 입력한 시각을 씁니다(이 기기에만 저장).
-  function setManualVisitTime(eventId, date, clock) {
-    setVisitPlan(eventId, date, clock, true);
-  }
-
-  // 달력 저장 버튼 때문에 "가는 날(과 시각)을 고르는 중"인 행사를 기억합니다.
-  // 이 상태일 때만 날짜·시각을 고르면 곧바로 달력에 저장합니다.
-  var calendarPendingEventId = "";
-  var calendarPendingStatusEl = null;
-
-  // 달력 저장에 가는 날·시각이 더 필요할 때 "고르는 중" 상태로 둡니다.
-  function beginCalendarPending(event, statusEl) {
-    calendarPendingEventId = event && event.id ? event.id : "";
-    calendarPendingStatusEl = statusEl || null;
-  }
-
-  // 가는 날(과 시각)을 고른 뒤 호출합니다. 고르는 중이던 행사면 결과 문구로 바꾸고 저장합니다.
-  function tryCompletePendingCalendar(event) {
-    if (!event || !event.id || calendarPendingEventId !== event.id) {
-      return false;
-    }
-    var plan = typeof visitPlanFor === "function" ? visitPlanFor(event) : null;
-    var info = plan && plan.date ? visitTimeOptions(event, plan.date) : { times: [] };
-    // 시각이 둘 이상이면 시각을 고른 뒤에 저장합니다.
-    if (info.times.length > 1 && !(plan && plan.time)) {
-      return false;
-    }
-    var planToUse = plan;
-    if (!planToUse || !planToUse.date) {
-      return false;
-    }
-    if (!planToUse.time && info.times.length === 1) {
-      planToUse = { date: planToUse.date, time: info.times[0], manual: false };
-    }
-    var statusEl = calendarPendingStatusEl;
-    var eventForSave = event;
-    calendarPendingEventId = "";
-    calendarPendingStatusEl = null;
-    if (typeof saveEventToCalendar === "function") {
-      saveEventToCalendar(eventForSave, planToUse, statusEl || null, function (state) {
-        applyCalendarResult(statusEl, state);
-      });
-    }
-    return true;
   }
 
   // 공연 시각 후보(자료에서 확인된 것만). 여러 날 공연이면 가는 날의 시각만 씁니다.
@@ -18612,7 +18380,7 @@
     return entry ? [entry] : [];
   }
 
-  // 찜한 공연 일괄 달력 저장: 가는 날·시각이 정해지지 않은 공연은 빼고, 몇 건을 뺐는지 셉니다.
+  // 찜한 공연 일괄 달력 저장: 갈 날을 알 수 없는 여러 날 공연은 빼고, 몇 건을 뺐는지 셉니다.
   function favoriteCalendarEntries(events) {
     var entries = [];
     var skipped = 0;
@@ -18628,15 +18396,6 @@
       if (multiDay && !plan) {
         skipped += 1;
         return;
-      }
-      // 시각이 여러 개인 날은 시각을 고른 뒤에만 넣습니다(시각 미확인으로 저장하지 않음).
-      var dateIso = plan && plan.date ? plan.date : (isIsoDate(event.startDate) ? event.startDate : "");
-      if (dateIso && !(plan && plan.time)) {
-        var times = (visitTimeOptions(event, dateIso).times || []);
-        if (times.length > 1) {
-          skipped += 1;
-          return;
-        }
       }
       eventCalendarEntries(event).forEach(function (item) {
         entries.push(item);
@@ -19301,49 +19060,6 @@
     if (kind === "event") {
       result.showEve = groups.showEve.length > 0;
       result.showDay = groups.showDay.length > 0;
-      var multiDay =
-        isIsoDate(record.startDate) && isIsoDate(record.endDate) && record.endDate > record.startDate;
-      if (multiDay && !visitPlanFor(record) && (!result.showEve || !result.showDay)) {
-        var options =
-          typeof window.guideEventVisitDateOptions === "function"
-            ? window.guideEventVisitDateOptions(
-                record,
-                typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : ""
-              )
-            : [];
-        var basePlans = readVisitPlans();
-        options.forEach(function (iso) {
-          if (result.showEve && result.showDay) {
-            return;
-          }
-          var trial = {};
-          Object.keys(basePlans).forEach(function (key) {
-            trial[key] = basePlans[key];
-          });
-          var info = visitTimeOptions(record, iso);
-          var time = info && info.times && info.times.length === 1 ? info.times[0] : "";
-          trial[record.id] = { date: iso, time: time, manual: false };
-          var trialPlan = guideBuildReminderPlan(
-            {
-              events: [record],
-              guides: [],
-              favoriteEventIds: [reminderSettingKey("event", id)],
-              favoriteGuideIds: [],
-              visitPlans: trial,
-              newChanges: [],
-              t: tr
-            },
-            new Date()
-          );
-          var trialGroups = pickerPlanGroups(trialPlan);
-          if (trialGroups.showEve.length) {
-            result.showEve = true;
-          }
-          if (trialGroups.showDay.length) {
-            result.showDay = true;
-          }
-        });
-      }
     }
     return result;
   }
@@ -20101,10 +19817,6 @@
       hasOpenSoon: items.openSoon.length > 0,
       hasShowEve: false,
       hasShowDay: false,
-      multiDay: false,
-      needsDay: false,
-      visitSelect: false,
-      visitOptions: [],
       hasChoice: false
     };
     if (st.kind === "guide") {
@@ -20116,31 +19828,10 @@
     var blocked = eventBookingStateExplicit(event) || eventStartedForPicker(event, new Date());
     avail.noOpenDate = noOpenRows && !blocked;
     avail.noOpenDateBlocked = noOpenRows && blocked;
-    avail.multiDay =
-      isIsoDate(event.startDate) && isIsoDate(event.endDate) && event.endDate > event.startDate;
-    if (avail.multiDay) {
-      avail.visitOptions =
-        typeof window.guideEventVisitDateOptions === "function"
-          ? window.guideEventVisitDateOptions(
-              event,
-              typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : ""
-            )
-          : [];
-      avail.visitSelect = avail.visitOptions.length > 0;
-      avail.needsDay = avail.visitSelect && !visitPlanFor(event);
-      if (avail.needsDay) {
-        avail.hasShowEve = true;
-        avail.hasShowDay = true;
-      } else {
-        avail.hasShowEve = items.showEve.length > 0;
-        avail.hasShowDay = items.showDay.length > 0;
-      }
-    } else {
-      avail.hasShowEve = items.showEve.length > 0;
-      avail.hasShowDay = items.showDay.length > 0;
-    }
+    // 여러 날 공연은 갈 날을 알 수 없어 공연 전날·당일 칸이 나오지 않습니다.
+    avail.hasShowEve = items.showEve.length > 0;
+    avail.hasShowDay = items.showDay.length > 0;
     avail.hasChoice = !!(
-      avail.visitSelect ||
       avail.noOpenDate ||
       avail.hasOpenEve ||
       avail.hasOpenSoon ||
@@ -20335,38 +20026,6 @@
     var body = document.createElement("div");
     body.className = "alert-pick-body";
 
-    // 여러 날 공연: 가는 날 고르기
-    if (st.kind === "event" && avail.multiDay && avail.visitOptions.length) {
-      var dayRow = document.createElement("label");
-      dayRow.className = "alert-pick-visit";
-      dayRow.appendChild(buildTextElement("span", "alert-pick-visit-label", tr("visitDayLabel")));
-      var select = document.createElement("select");
-      select.className = "alert-pick-visit-select";
-      select.setAttribute("aria-label", tr("visitDayLabel"));
-      var blank = document.createElement("option");
-      blank.value = "";
-      blank.textContent = tr("visitDayPlaceholder");
-      select.appendChild(blank);
-      avail.visitOptions.forEach(function (iso) {
-        var opt = document.createElement("option");
-        opt.value = iso;
-        opt.textContent = formatReminderDay(iso);
-        select.appendChild(opt);
-      });
-      var currentVisit = visitPlanFor(st.record);
-      if (currentVisit && currentVisit.date) {
-        select.value = currentVisit.date;
-      }
-      select.addEventListener("change", function () {
-        var info = visitTimeOptions(st.record, select.value);
-        var chosenTime = info.times && info.times.length === 1 ? info.times[0] : "";
-        setVisitPlan(st.record.id, select.value, chosenTime);
-        renderAlertPicker(".alert-pick-visit-select");
-      });
-      dayRow.appendChild(select);
-      body.appendChild(dayRow);
-    }
-
     // 예매·신청 시작 알림 칸
     if (st.kind === "guide" || !avail.noOpenDate) {
       if (avail.hasOpenEve) {
@@ -20396,40 +20055,19 @@
 
     // 공연 전날·당일 알림 칸
     if (st.kind === "event") {
-      if (avail.multiDay && avail.needsDay) {
+      if (avail.hasShowEve) {
         body.appendChild(
-          buildAlertPickRow(
-            "showEve",
-            st.draft.showEve,
-            tr("alertPickShowEveNeedsDay"),
-            true,
-            null
-          )
+          buildAlertPickRow("showEve", st.draft.showEve, pickerShowEveText(items.showEve[0]), false, function (checked) {
+            st.draft.showEve = checked;
+          })
         );
+      }
+      if (avail.hasShowDay) {
         body.appendChild(
-          buildAlertPickRow(
-            "showDay",
-            st.draft.showDay,
-            tr("alertPickShowDayNeedsDay"),
-            true,
-            null
-          )
+          buildAlertPickRow("showDay", st.draft.showDay, pickerShowDayText(items.showDay[0]), false, function (checked) {
+            st.draft.showDay = checked;
+          })
         );
-      } else {
-        if (avail.hasShowEve) {
-          body.appendChild(
-            buildAlertPickRow("showEve", st.draft.showEve, pickerShowEveText(items.showEve[0]), false, function (checked) {
-              st.draft.showEve = checked;
-            })
-          );
-        }
-        if (avail.hasShowDay) {
-          body.appendChild(
-            buildAlertPickRow("showDay", st.draft.showDay, pickerShowDayText(items.showDay[0]), false, function (checked) {
-              st.draft.showDay = checked;
-            })
-          );
-        }
       }
     }
 
@@ -20814,143 +20452,6 @@
       var record = kind === "guide" ? (typeof findGuideRecord === "function" ? findGuideRecord(id) : null) : (typeof findSavedEventRecord === "function" ? findSavedEventRecord(id) : null);
       fillReminderEditSlot(slot, kind, record);
     });
-  }
-
-  // ---------- 5) 상세 화면의 '가는 날' 줄 ----------
-  // 시각을 못 찾은 공연은 직접 입력할 수 있게 합니다(이 기기에만 저장, 설명에 "직접 입력한 시각").
-  function buildManualTimeInput(event, dateIso, currentTime, onSaved) {
-    var wrap = document.createElement("span");
-    wrap.className = "detail-visit-manual";
-    var input = document.createElement("input");
-    input.type = "time";
-    input.className = "detail-visit-time-input";
-    input.setAttribute("aria-label", tr("visitManualTimeLabel"));
-    if (/^\d{2}:\d{2}$/.test(String(currentTime || ""))) {
-      input.value = currentTime;
-    }
-    input.addEventListener("change", function () {
-      var value = /^\d{2}:\d{2}$/.test(input.value) ? input.value : "";
-      setManualVisitTime(event.id, dateIso, value);
-      tryCompletePendingCalendar(event);
-      if (onSaved) {
-        onSaved();
-      }
-    });
-    wrap.appendChild(input);
-    wrap.appendChild(buildTextElement("span", "detail-visit-note", tr("visitManualTimeNote")));
-    return wrap;
-  }
-
-  function buildVisitDayRow(event) {
-    var row = document.createElement("div");
-    row.className = "detail-visit-row";
-    var multiDay =
-      isIsoDate(event.startDate) && isIsoDate(event.endDate) && event.endDate > event.startDate;
-    var plan = visitPlanFor(event);
-
-    row.appendChild(buildTextElement("span", "detail-visit-label", tr("visitDayLabel")));
-
-    if (!isIsoDate(event.startDate)) {
-      // 날짜 미확인이면 가는 날을 정할 수 없습니다(추정하지 않음).
-      row.appendChild(buildTextElement("span", "detail-visit-note", tr("visitDayNoDate")));
-      return row;
-    }
-
-    if (!multiDay) {
-      // 하루짜리 공연은 그날로 정해 두고 시각만 고르게 합니다.
-      var info = visitTimeOptions(event, event.startDate);
-      row.appendChild(buildTextElement("span", "detail-visit-note", formatReminderDay(event.startDate)));
-      if (info.times.length > 1) {
-        row.appendChild(buildVisitTimeSelect(event, event.startDate, plan ? plan.time : "", info.times));
-      } else if (info.times.length === 1) {
-        row.appendChild(buildTextElement("span", "detail-visit-note", info.times[0]));
-      } else {
-        // 시각을 못 찾은 공연: 직접 입력할 수 있게 합니다.
-        row.appendChild(buildManualTimeInput(event, event.startDate, plan ? plan.time : ""));
-      }
-      return row;
-    }
-
-    var options = typeof window.guideEventVisitDateOptions === "function"
-      ? window.guideEventVisitDateOptions(event, typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : "")
-      : [];
-    if (!options.length) {
-      row.appendChild(buildTextElement("span", "detail-visit-note", tr("visitDayNoDate")));
-      return row;
-    }
-    var select = document.createElement("select");
-    select.className = "detail-visit-select";
-    select.setAttribute("aria-label", tr("visitDayLabel"));
-    var placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = tr("visitDayPlaceholder");
-    select.appendChild(placeholder);
-    options.forEach(function (iso) {
-      var opt = document.createElement("option");
-      opt.value = iso;
-      opt.textContent = formatReminderDay(iso);
-      select.appendChild(opt);
-    });
-    if (plan && plan.date) {
-      select.value = plan.date;
-    }
-    var timeWrap = document.createElement("span");
-    timeWrap.className = "detail-visit-time";
-    function refreshTime() {
-      timeWrap.innerHTML = "";
-      if (!select.value) {
-        return;
-      }
-      var info2 = visitTimeOptions(event, select.value);
-      var saved = visitPlanFor(event);
-      var savedTime = saved && saved.date === select.value ? saved.time : "";
-      if (info2.times.length > 1) {
-        timeWrap.appendChild(buildVisitTimeSelect(event, select.value, savedTime, info2.times));
-      } else if (info2.times.length === 1) {
-        timeWrap.appendChild(buildTextElement("span", "detail-visit-note", info2.times[0]));
-      } else {
-        // 시각을 못 찾은 공연: 직접 입력할 수 있게 합니다.
-        timeWrap.appendChild(buildManualTimeInput(event, select.value, savedTime, refreshTime));
-      }
-    }
-    // 날짜를 고르면 저장합니다. 시각이 여러 개인 날은 시각까지 고른 뒤 저장합니다.
-    select.addEventListener("change", function () {
-      var info3 = visitTimeOptions(event, select.value);
-      var time = info3.times.length === 1 ? info3.times[0] : "";
-      setVisitPlan(event.id, select.value, time);
-      refreshTime();
-      tryCompletePendingCalendar(event);
-    });
-    refreshTime();
-    row.appendChild(select);
-    row.appendChild(timeWrap);
-    return row;
-  }
-
-  function buildVisitTimeSelect(event, dateIso, currentTime, times) {
-    var select = document.createElement("select");
-    select.className = "detail-visit-time-select";
-    select.setAttribute("aria-label", tr("visitTimeLabel"));
-    var blank = document.createElement("option");
-    blank.value = "";
-    blank.textContent = tr("visitTimePlaceholder");
-    select.appendChild(blank);
-    times.forEach(function (t) {
-      var opt = document.createElement("option");
-      opt.value = t;
-      opt.textContent = t;
-      select.appendChild(opt);
-    });
-    if (currentTime && times.indexOf(currentTime) !== -1) {
-      select.value = currentTime;
-    } else if (times.length === 1) {
-      select.value = times[0];
-    }
-    select.addEventListener("change", function () {
-      setVisitPlan(event.id, dateIso, select.value);
-      tryCompletePendingCalendar(event);
-    });
-    return select;
   }
 
   // ---------- 6) 내 목록의 '알림' 구역(앱에서만 보임) ----------
@@ -21407,13 +20908,9 @@
   window.guideCompareForReminders = guideCompareForReminders;
   window.guideBuildReminderPlan = guideBuildReminderPlan;
   window.guideReadGuideOpenDate = readGuideOpenDate;
-  window.guideBeginCalendarPending = beginCalendarPending;
-  window.guideTryCompletePendingCalendar = tryCompletePendingCalendar;
   window.guideEventCalendarEntries = eventCalendarEntries;
   window.guideFavoriteCalendarEntries = favoriteCalendarEntries;
-  window.guideSetVisitPlan = setVisitPlan;
   window.guideBuildEventDayCalendarEntry = buildEventDayCalendarEntry;
-  window.guideBuildVisitDayRow = buildVisitDayRow;
   window.guideReminderPlanPure = guideBuildReminderPlan;
   // 2026-12-18 B-2(3,12): 시험과 일괄 저장이 같은 함수를 쓰도록 공개합니다.
   window.guideRequestCalendarPermission = requestCalendarPermission;
@@ -22466,56 +21963,6 @@
       var meta = savedEventMetaText(event);
       if (meta) {
         main.appendChild(buildTextElement("p", "saved-item-meta", meta));
-      }
-      // 2026-12-18 A: 찜한 공연에 정한 가는 날을 보여 주고 바꿀 수 있게 합니다.
-      if (isFavorite && isIsoDate(event.startDate)) {
-        var multiDay =
-          isIsoDate(event.endDate) && event.endDate > event.startDate;
-        var plan = typeof visitPlanFor === "function" ? visitPlanFor(event) : null;
-        var visitLine = document.createElement("div");
-        visitLine.className = "saved-visit-row";
-        visitLine.appendChild(
-          buildTextElement(
-            "span",
-            "saved-visit-text",
-            tr("visitDayLabel") + " " +
-              (plan && plan.date
-                ? formatReminderDay(plan.date) + (plan.time ? " " + plan.time : "")
-                : (multiDay ? tr("visitDayPlaceholder") : tr("visitDayNoDate")))
-          )
-        );
-        if (multiDay && typeof window.guideEventVisitDateOptions === "function") {
-          var options = window.guideEventVisitDateOptions(
-            event,
-            typeof window.guideTodayKstIso === "function" ? window.guideTodayKstIso() : ""
-          );
-          if (options.length) {
-            var pick = document.createElement("select");
-            pick.className = "saved-visit-select";
-            pick.setAttribute("aria-label", tr("visitDayLabel"));
-            var blank = document.createElement("option");
-            blank.value = "";
-            blank.textContent = tr("visitDayPlaceholder");
-            pick.appendChild(blank);
-            options.forEach(function (iso) {
-              var opt = document.createElement("option");
-              opt.value = iso;
-              opt.textContent = formatReminderDay(iso);
-              pick.appendChild(opt);
-            });
-            if (plan && plan.date) {
-              pick.value = plan.date;
-            }
-            pick.addEventListener("change", function () {
-              var info = typeof visitTimeOptions === "function" ? visitTimeOptions(event, pick.value) : { times: [] };
-              var chosen = info.times.length === 1 ? info.times[0] : "";
-              setVisitPlan(event.id, pick.value, chosen);
-              renderSavedView({ group: groupKey });
-            });
-            visitLine.appendChild(pick);
-          }
-        }
-        main.appendChild(visitLine);
       }
       li.appendChild(main);
 

@@ -862,9 +862,6 @@ html[data-color-mode] .detail-step-list {
 html[data-color-mode] .detail-step-list li {
   margin: 3px 0;
 }
-html[data-color-mode] .detail-result-note {
-  margin-bottom: 0;
-}
 /* 2026-12-15: 전체 행사 공식 상세 보강(출연진·공연 시간) */
 html[data-color-mode] .detail-cast-list {
   display: grid;
