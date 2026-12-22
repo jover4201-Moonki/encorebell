@@ -8843,7 +8843,8 @@
       return;
     }
     var stripBottom = detailSectionNav.getBoundingClientRect().bottom;
-    var probe = stripBottom + 1;
+    // 탭 띠가 화면 위로 지나간 좁은 화면에서는 화면 맨 위를 기준으로 봅니다.
+    var probe = Math.max(stripBottom, 0) + 1;
     var activeKey = detailSectionEntries[0].key;
     detailSectionEntries.forEach(function (item) {
       if (item.node.getBoundingClientRect().top <= probe) {
@@ -8858,12 +8859,19 @@
     var buttons = detailSectionNav.querySelectorAll(".detail-section-tab");
     Array.prototype.forEach.call(buttons, function (btn) {
       var on = btn.getAttribute("data-detail-jump") === activeKey;
+      // 2026-12-21: 이미 강조된 탭이면 아무것도 하지 않습니다(스크롤마다 반복 방지).
+      if (btn.getAttribute("aria-current") === (on ? "true" : "false")) {
+        return;
+      }
       btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-current", on ? "true" : "false");
-      if (on && typeof btn.scrollIntoView === "function") {
-        try {
-          btn.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-        } catch (e) { /* 무시 */ }
+      // scrollIntoView는 화면 전체까지 끌어당겨 맨 위·맨 아래에서 떨림을 만들었습니다.
+      // 탭 띠만 가로로 움직입니다.
+      var strip = btn.parentNode;
+      if (on && strip && strip.scrollWidth > strip.clientWidth + 1) {
+        var stripRect = strip.getBoundingClientRect();
+        var btnRect = btn.getBoundingClientRect();
+        strip.scrollLeft += btnRect.left + btnRect.width / 2 - (stripRect.left + stripRect.width / 2);
       }
     });
   }
@@ -10388,7 +10396,7 @@
         shareActionLabel: "공유하기",
         shareLinkCopied: "공연 주소를 복사했습니다.",
         shareLinkCopyFailed: "주소를 복사하지 못했습니다. 주소를 길게 눌러 복사하세요.",
-        mapNaver: "네이버 지도에서 보기", mapKakao: "카카오맵에서 보기",
+        mapNaver: "네이버 지도 보기", mapKakao: "카카오맵 보기",
         copyAddress: "주소 복사", addressCopied: "주소를 복사했습니다.", addressCopyFailed: "주소를 복사하지 못했습니다.",
         settingsTitle: "화면 설정",
         fontSizeLabel: "글씨 크기",
