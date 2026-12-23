@@ -9011,6 +9011,16 @@
     return displayTextWithKoreanDates(value);
   }
 
+  // 타임티켓 주소는 다른 예매처가 하나도 없을 때만 예매처로 씁니다.
+  function timeticketBookingUrl(event) {
+    var source = (event.sources || []).find(function (item) {
+      return item && isSafeHttpsUrl(item.url) &&
+        /^https:\/\/(?:www\.)?timeticket\.co\.kr\/product\/\d+/i.test(item.url.trim()) &&
+        !/판매 종료|판매 취소/.test(item.label);
+    });
+    return (source && source.url) || "";
+  }
+
   // 개별 판매처가 없으면 해당 공연의 원문 또는 공식 신청 안내로 연결합니다.
   function detailDestination(event) {
     var primary = firstSafeSource(event);
@@ -9020,7 +9030,7 @@
         !/판매 종료|판매 취소/.test(source.label);
     });
     var destinationUrl =
-      (seller && seller.url) || verifiedBookingByEvent[event.id] || (primary && primary.url);
+      (seller && seller.url) || verifiedBookingByEvent[event.id] || timeticketBookingUrl(event) || (primary && primary.url);
     return typeof officialApplyUrl === "function" ? officialApplyUrl(destinationUrl) : destinationUrl;
   }
 
@@ -17746,7 +17756,7 @@
         !/판매 종료|판매 취소/.test(source.label)
       );
     });
-    var bookingUrl = (seller && seller.url) || verifiedBookingByEvent[event.id] || "";
+    var bookingUrl = (seller && seller.url) || verifiedBookingByEvent[event.id] || timeticketBookingUrl(event) || "";
     var url = bookingUrl || destination || "";
     if (typeof officialApplyUrl === "function") {
       url = officialApplyUrl(url);
