@@ -709,12 +709,12 @@
   <!-- 일반 script: 별도 설치·호스팅 없이 index.html을 파일로 열어도 작동합니다.
        로드 순서: events.js → updates.js → poster-local.js(포스터 로컬 자산) → fan-classifications.js(팬미팅 직업 분야 보정) → ratings.js(평점·리뷰) → app.js -->
   <script src="events.js?v=20261116-theme1"></script>
-  <script src="updates.js?v=20261222-poster1"></script>
+  <script src="updates.js?v=2026-12-23-daily"></script>
   <!-- 2026-12-15: 공식 예매처·공지에서 확인한 상세 보강 자료(행사 id별). -->
   <script src="event-details.js?v=20261215-detail2"></script>
   <!-- 2026-12-15: 공식 공연 상세 공통 보강 자료(관람 연령·러닝타임·출연진·공연 시간·소개).
        2026-12-18 A-2: 상세 화면에서만 쓰므로 미리 읽지 않고, 첫 상세를 열 때 app.js가 불러옵니다. -->
-  <script src="poster-local.js?v=20261222-poster1"></script>
+  <script src="poster-local.js?v=2026-12-23-daily"></script>
   <!-- 팬미팅 직업 분야 보정 sidecar(공식 근거 확인분만). app.js보다 먼저 로드합니다. -->
   <script src="fan-classifications.js?v=20261117-fanclass1"></script>
   <!-- 평점·리뷰 수 sidecar(공식 예매처 확인분만). app.js보다 먼저 로드합니다. -->
@@ -727,7 +727,7 @@
       try {
         var lang = window.localStorage.getItem("guide-language");
         if (lang && lang !== "ko") {
-          document.write('<script src="i18n-data.js?v=20261222-app2"><\/script>');
+          document.write('<script src="i18n-data.js?v=2026-12-23-daily"><\/script>');
         }
       } catch (e) { /* 저장값을 읽지 못하면 한국어 기본으로 둡니다. */ }
     })();
