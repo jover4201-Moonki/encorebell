@@ -8744,15 +8744,31 @@
     detailSectionEntries = [];
   }
 
+  // 2026-12-22: 탭 띠가 붙는 자리. PC처럼 상단바가 화면에 붙어 있으면 그 바로 아래, 아니면 화면 맨 위입니다.
+  // 글씨 크기(body zoom)에 맞도록 실제 화면 값이 아닌 offsetHeight를 씁니다.
+  function detailNavTop() {
+    return topbar && headerOffset() > 0 ? topbar.offsetHeight : 0;
+  }
+
+  // 상단바 높이가 바뀐 때에만 위치를 다시 씁니다.
+  function syncDetailNavTop() {
+    var value = detailNavTop() + "px";
+    if (detailSectionNav && detailSectionNav.style.top !== value) {
+      detailSectionNav.style.top = value;
+    }
+  }
+
   // 탭 띠 바로 아래(화면 맨 위)에 있는 구역을 현재 구역으로 봅니다.
   // 탭 띠 높이만큼 떨어진 지점보다 위에서 시작한 마지막 구역이 현재 구역입니다.
   function updateActiveDetailSection() {
     if (!detailSectionNav || !detailSectionEntries.length) {
       return;
     }
+    syncDetailNavTop();
     var stripBottom = detailSectionNav.getBoundingClientRect().bottom;
     // 탭 띠가 화면 위로 지나간 좁은 화면에서는 화면 맨 위를 기준으로 봅니다.
-    var probe = Math.max(stripBottom, 0) + 1;
+    // 탭을 눌러 옮기면 제목을 탭 띠에서 8px 아래에 두므로 그만큼 여유를 둡니다.
+    var probe = Math.max(stripBottom, 0) + 16;
     var activeKey = detailSectionEntries[0].key;
     detailSectionEntries.forEach(function (item) {
       if (item.node.getBoundingClientRect().top <= probe) {
@@ -8972,7 +8988,8 @@
     var heading = target.querySelector(".detail-block-title") || target;
     heading.setAttribute("tabindex", "-1");
     if (typeof focusBelowHeader === "function") {
-      focusBelowHeader(heading);
+      // 제목이 상단바와 탭 띠에 가리지 않게 둘의 높이만큼 띄웁니다.
+      focusBelowHeader(heading, detailNavTop() + (detailSectionNav ? detailSectionNav.offsetHeight : 0));
     } else {
       heading.focus();
     }
@@ -13247,7 +13264,7 @@
           artistSeen[event.artist] = true;
           if (normalizeQuery(event.artist).indexOf(query) !== -1) {
             addItem({
-              type: "가수·주체",
+              type: "공연·인물",
               label: event.artist,
               value: event.artist,
               action: "minor-artist",
@@ -16500,7 +16517,7 @@
       delBtn.className = "saved-remove-btn";
       delBtn.setAttribute("data-saved-action", "remove-visited");
       delBtn.setAttribute("data-saved-id", record.id);
-      delBtn.textContent = tr("savedRemove");
+      fillRemoveIcon(delBtn);
       delBtn.setAttribute("aria-label", tr("savedRemoveLabel", { value: titleText }));
       delBtn.addEventListener("click", function () {
         var sameButtons = section.querySelectorAll(".saved-remove-btn");
@@ -21971,7 +21988,7 @@
       removeBtn.className = "saved-remove-btn";
       removeBtn.setAttribute("data-saved-action", action);
       removeBtn.setAttribute("data-saved-id", event.id);
-      removeBtn.textContent = tr("savedRemove");
+      fillRemoveIcon(removeBtn);
       removeBtn.setAttribute("aria-label", tr("savedRemoveLabel", { value: eventTitle }));
       removeBtn.addEventListener("click", function () {
         var sameButtons = section.querySelectorAll(".saved-remove-btn");
@@ -22001,6 +22018,15 @@
     });
     section.appendChild(ul);
     return section;
+  }
+
+  // 2026-12-23: 내 목록의 삭제 버튼은 카드 오른쪽 위 휴지통 아이콘으로 보입니다(이름은 aria-label로 읽힘).
+  function fillRemoveIcon(button) {
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"' +
+      ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+    button.title = tr("savedRemove");
   }
 
   function buildSavedSearchGroup(terms) {
@@ -22036,7 +22062,7 @@
       removeBtn.className = "saved-remove-btn";
       removeBtn.setAttribute("data-saved-action", "remove-search");
       removeBtn.setAttribute("data-saved-index", String(index));
-      removeBtn.textContent = tr("savedRemove");
+      fillRemoveIcon(removeBtn);
       removeBtn.setAttribute("aria-label", tr("savedRemoveLabel", { value: term }));
       removeBtn.addEventListener("click", function () {
         var sameButtons = section.querySelectorAll(".saved-remove-btn");
@@ -22175,7 +22201,7 @@
       removeBtn.className = "saved-remove-btn";
       removeBtn.setAttribute("data-saved-action", "remove-schedule");
       removeBtn.setAttribute("data-saved-id", item.id);
-      removeBtn.textContent = tr("savedRemove");
+      fillRemoveIcon(removeBtn);
       removeBtn.setAttribute("aria-label", tr("savedRemoveLabel", { value: item.title }));
       removeBtn.addEventListener("click", function () {
         var sameButtons = section.querySelectorAll(".saved-remove-btn");
@@ -22293,7 +22319,7 @@
       removeBtn.className = "saved-remove-btn";
       removeBtn.setAttribute("data-saved-action", "remove-guide-favorite");
       removeBtn.setAttribute("data-saved-id", String(guide.id));
-      removeBtn.textContent = tr("savedRemove");
+      fillRemoveIcon(removeBtn);
       removeBtn.setAttribute("aria-label", tr("savedRemoveLabel", { value: titleText }));
       removeBtn.addEventListener("click", function () {
         var sameButtons = section.querySelectorAll(".saved-remove-btn");
@@ -23270,11 +23296,12 @@
 
   // 대상 요소로 초점을 옮기되, sticky 헤더에 가리지 않게 스크롤합니다.
   // focus는 preventScroll로 두고 scrollIntoView(block:"start") + scroll-margin-top으로 맞춥니다.
-  function focusBelowHeader(target) {
+  // customOffset을 넘기면 헤더 높이 대신 그 값을 씁니다(상세 구역 이동).
+  function focusBelowHeader(target, customOffset) {
     if (!target) {
       return;
     }
-    var offset = headerOffset();
+    var offset = typeof customOffset === "number" ? customOffset : headerOffset();
     if (typeof target.style !== "undefined") {
       target.style.scrollMarginTop = (offset + 8) + "px";
     }

@@ -876,8 +876,9 @@ html[data-color-mode] .detail-price-jump:focus-visible {
 /* ---- C-3 상세 구역 이동 탭 ---- */
 html[data-color-mode] .detail-section-nav {
   position: sticky;
+  /* PC에서는 app.js가 상단바 높이만큼 내려 둡니다. 상단바(30)보다 뒤에 둡니다. */
   top: 0;
-  z-index: 30;
+  z-index: 20;
   margin: 0 0 14px;
   background: var(--td-bg, var(--td-surface));
   border-bottom: 1px solid var(--td-line);
