@@ -7765,6 +7765,142 @@ html[data-color-mode="light"] .sk-card {
     transition: none;
   }
 }
+
+/* ---- 2026-12-24: 찜·기록 옮기기(내 목록 맨 아래 작은 구역) ---- */
+html[data-color-mode] .saved-backup-group {
+  min-width: 0;
+}
+html[data-color-mode] .saved-backup-note {
+  margin: 0 0 12px;
+  color: var(--td-ink-soft);
+  font-family: var(--font-gothic);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] .saved-backup-block {
+  min-width: 0;
+  margin: 0 0 14px;
+}
+html[data-color-mode] .saved-backup-block:last-of-type {
+  margin-bottom: 0;
+}
+html[data-color-mode] .saved-backup-label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--td-ink);
+  font-family: var(--font-gothic);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+html[data-color-mode] .saved-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+html[data-color-mode] .saved-backup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  color: var(--td-ink);
+  font-family: var(--font-gothic);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  word-break: keep-all;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+html[data-color-mode] .saved-backup-btn:hover {
+  border-color: var(--td-accent);
+}
+html[data-color-mode] .saved-backup-btn:focus-visible {
+  outline: 2px solid var(--link-hover);
+  outline-offset: 2px;
+}
+html[data-color-mode] .saved-backup-paste-label,
+html[data-color-mode] .saved-backup-manual-label {
+  display: block;
+  min-width: 0;
+  margin: 10px 0 0;
+}
+html[data-color-mode] .saved-backup-input,
+html[data-color-mode] .saved-backup-output {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 84px;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  background: var(--td-surface);
+  border: 1px solid var(--td-line);
+  border-radius: 12px;
+  color: var(--td-ink);
+  font-family: var(--font-gothic);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  box-sizing: border-box;
+  resize: vertical;
+}
+html[data-color-mode] .saved-backup-input::placeholder {
+  color: var(--td-ink-soft);
+  opacity: 1;
+}
+html[data-color-mode] .saved-backup-input:focus-visible,
+html[data-color-mode] .saved-backup-output:focus-visible {
+  outline: 2px solid var(--link-hover);
+  outline-offset: 2px;
+}
+html[data-color-mode] .saved-backup-output {
+  user-select: text;
+  -webkit-user-select: text;
+}
+html[data-color-mode] .saved-backup-paste-actions {
+  margin-top: 8px;
+}
+html[data-color-mode] .saved-backup-manual {
+  min-width: 0;
+  margin-top: 10px;
+}
+html[data-color-mode] .saved-backup-manual[hidden] {
+  display: none;
+}
+html[data-color-mode] .saved-backup-status {
+  margin: 10px 0 0;
+  color: var(--td-ink);
+  font-family: var(--font-gothic);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] .saved-backup-status:empty {
+  margin: 0;
+}
+html[data-color-mode] .saved-backup-status:focus {
+  outline: none;
+}
+html[data-color-mode] .saved-backup-status.is-error {
+  color: #B42318;
+}
+html[data-color-mode="dark"] .saved-backup-status.is-error {
+  color: #FF9E8A;
+}
 /* ==== ticket-theme.css ==== */
 /* ============================================================================
    보러갈래 — 예매처 디자인 참조안 최종 화면 (ticket-theme.css)

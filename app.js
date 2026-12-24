@@ -23,6 +23,7 @@
 //   src/app/11-suggestions.js
 //   src/app/12-results-status.js
 //   src/app/13-router.js
+//   src/app/14-backup.js
 //   src/app/14-collections.js
 //   src/app/14-home.js
 //   src/app/14-interest-visited.js
@@ -3151,10 +3152,27 @@
     return { kind: "text" };
   }
 
+  // 날짜 형식 검색어(연도 포함/미포함)와 행사의 시작·종료일을 비교합니다.
+  function eventMatchesDateQuery(event, parsed) {
+    var startIso = kstDate(event.startDate);
+    var endIso = kstDate(event.endDate);
+    if (parsed.year === null) {
+      return (
+        isoMonthDayEquals(startIso, parsed.month, parsed.day) ||
+        isoMonthDayEquals(endIso, parsed.month, parsed.day)
+      );
+    }
+    return (
+      isoFullDateEquals(startIso, parsed.year, parsed.month, parsed.day) ||
+      isoFullDateEquals(endIso, parsed.year, parsed.month, parsed.day)
+    );
+  }
+
   // 행사 검색 판정(순수 함수). 목록·실제 회차 건수·행사 추천이 공유합니다.
   // - 날짜 형식 검색어: 저장된 startDate/endDate 와만 비교(기간 중간 날짜·회차 추정 없음).
-  // - 일반 문자열: 기존 필드 + 표시 일시(dateText)·저장 날짜에서 부분검색(예: "19:00").
-  // query 는 normalizeQuery 를 거친 값(소문자·trim·재약→제약)이어야 합니다.
+  // - 일반 문자열: 빈칸으로 나눈 모든 낱말이 검색용 글자에 있어야 합니다(순서 무관).
+  //   낱말 중 날짜 모양('12/25')은 그 낱말만 날짜로 비교하고, 달력에 없는 날짜면 결과 없음.
+  // query 는 normalizeQuery 를 거친 값(소문자·trim)이어야 합니다.
   function eventMatchesQuery(event, query) {
     if (!event) {
       return false;
@@ -3169,51 +3187,114 @@
       return false;
     }
     if (parsed.kind === "date") {
-      var startIso = kstDate(event.startDate);
-      var endIso = kstDate(event.endDate);
-      if (parsed.year === null) {
-        return (
-          isoMonthDayEquals(startIso, parsed.month, parsed.day) ||
-          isoMonthDayEquals(endIso, parsed.month, parsed.day)
-        );
-      }
-      return (
-        isoFullDateEquals(startIso, parsed.year, parsed.month, parsed.day) ||
-        isoFullDateEquals(endIso, parsed.year, parsed.month, parsed.day)
-      );
+      return eventMatchesDateQuery(event, parsed);
     }
-    // 일반 문자열: 기존 필드 + 표시 일시(dateText) + 저장 날짜(ISO) 부분검색.
-    // 2026-12-18 A-4: 입력마다 같은 문자열을 다시 합치지 않도록 소문자·공백 제거 검색용
-    // 문자열을 한 번만 만들어 재사용합니다(지연 캐시, 자료 값은 그대로).
+    var tokens = q.split(/\s+/).filter(function (token) {
+      return token !== "";
+    });
+    if (tokens.length === 0) {
+      return true;
+    }
     var haystack = eventSearchHaystack(event);
-    return haystack.indexOf(q) !== -1;
+    for (var i = 0; i < tokens.length; i += 1) {
+      var token = tokens[i];
+      var tokenDate = parseDateQuery(token);
+      if (tokenDate.kind === "date-invalid") {
+        return false;
+      }
+      if (tokenDate.kind === "date") {
+        if (!eventMatchesDateQuery(event, tokenDate)) {
+          return false;
+        }
+      } else if (haystack.indexOf(token) === -1) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // 검색용 글자에 안전하게 넣을 수 있는 값만 펼칩니다(배열·null·객체 방어).
+  function appendSearchText(parts, value) {
+    if (value === undefined || value === null) {
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach(function (item) {
+        appendSearchText(parts, item);
+      });
+      return;
+    }
+    if (typeof value === "object") {
+      return;
+    }
+    var text = String(value);
+    if (text !== "") {
+      parts.push(text);
+    }
+  }
+
+  // 전체 자료(지역 근거 포함)가 준비되기 전에는 검색용 글자를 굳혀 두지 않습니다.
+  function eventSearchCacheReady() {
+    if (typeof ALL_EVENTS_FULL === "undefined" || !Array.isArray(ALL_EVENTS_FULL)) {
+      return false;
+    }
+    if (typeof window === "undefined" || !window) {
+      return false;
+    }
+    if (typeof window.GUIDE_EVENT_OFFICIAL_DETAILS === "undefined") {
+      return false;
+    }
+    if (typeof window.GUIDE_EVENT_DETAILS === "undefined") {
+      return false;
+    }
+    return true;
   }
 
   // 행사 하나의 검색용 문자열(소문자·trim)을 처음 한 번만 만들어 붙여 둡니다.
   function eventSearchHaystack(event) {
-    if (event.__guideSearchHaystack !== undefined) {
+    var cacheReady = eventSearchCacheReady();
+    if (cacheReady && event.__guideSearchHaystack !== undefined) {
       return event.__guideSearchHaystack;
     }
-    var hay = normalizeQuery(
-      [
-        event.artist,
-        event.title,
-        event.category,
-        event.placeText,
-        event.dateText,
-        event.startDate,
-        event.endDate
-      ]
-        .filter(function (v) {
-          return v !== undefined && v !== null;
-        })
-        .join(" ")
-    );
+    var parts = [];
+    [
+      event.artist,
+      event.title,
+      event.category,
+      event.placeText,
+      event.dateText,
+      event.startDate,
+      event.endDate,
+      event.region,
+      event.performanceType,
+      event.concertTypes
+    ].forEach(function (value) {
+      appendSearchText(parts, value);
+    });
+    // 2026-12-24: 찾은 지역 이름(unknown 제외)과 표기 원문도 검색에 포함합니다.
+    try {
+      if (typeof eventRegionInfo === "function") {
+        var regionInfo = eventRegionInfo(event);
+        if (regionInfo && regionInfo.key && regionInfo.key !== "unknown") {
+          appendSearchText(parts, regionInfo.key);
+          if (regionInfo.text && regionInfo.text !== regionInfo.key) {
+            appendSearchText(parts, regionInfo.text);
+          }
+        }
+      }
+    } catch (err) {
+      // 지역 정보를 못 읽어도 기존 필드 검색은 그대로 동작합니다.
+    }
+    var hay = normalizeQuery(parts.join(" "));
+    if (!cacheReady) {
+      return hay;
+    }
     try {
       Object.defineProperty(event, "__guideSearchHaystack", {
         value: hay,
         enumerable: false,
-        configurable: true
+        configurable: true,
+        writable: true
       });
     } catch (e) {
       event.__guideSearchHaystack = hay;
@@ -10136,6 +10217,33 @@
         savedEmptyFavoriteGuides: "찜한 방청 안내가 없습니다.",
         savedEmptyRecentEvents: "최근 본 공연이 없습니다.",
         savedEmptyRecentSearches: "최근 검색어가 없습니다.",
+        backupTitle: "찜과 기록 옮기기",
+        backupPrivacyNote: "파일에는 내 메모도 들어 있으니 다른 사람에게 보내지 마세요.",
+        backupExportLabel: "내보내기",
+        backupSaveFile: "파일로 저장",
+        backupCopyText: "글자로 복사",
+        backupImportLabel: "가져오기",
+        backupChooseFile: "파일 고르기",
+        backupPasteLabel: "글자 붙여넣기",
+        backupPastePlaceholder: "여기에 붙여넣어 주세요",
+        backupImportButton: "가져오기",
+        backupCopyManualLabel: "내보낸 글자",
+        backupCountFavorites: "찜 {value}개",
+        backupCountRecords: "기록 {value}개",
+        backupCountInterest: "관심 설정 {value}개",
+        backupCountVisitPlans: "가는 날 계획 {value}개",
+        backupImported: "{value}를 가져왔어요",
+        backupNothingNew: "이미 모두 있어요",
+        backupTooLarge: "파일이 너무 커서 가져올 수 없어요.",
+        backupInvalidText: "내용을 읽지 못했어요. 파일이 망가졌는지 확인해 주세요.",
+        backupWrongFile: "보러갈래에서 내보낸 파일이 아니에요.",
+        backupSaveFailed: "저장하지 못했어요. 기기 저장 공간을 확인해 주세요.",
+        backupEmptyText: "붙여넣은 글자가 없어요.",
+        backupReadFailed: "파일을 읽지 못했어요.",
+        backupFileSaved: "파일로 저장했어요.",
+        backupFileFailed: "파일로 저장하지 못했어요. 글자로 복사를 써 보세요.",
+        backupCopied: "글자로 복사했어요.",
+        backupCopyFailed: "복사가 막혀 있어요. 아래 글자를 길게 눌러 직접 복사해 주세요.",
         favoriteAdd: "☆ 찜하기", favoriteAdded: "★ 찜함",
         favoriteAddLabel: "찜하기: {value}", favoriteRemoveLabel: "찜 해제: {value}",
         favoriteIconAdd: "찜하기", favoriteIconRemove: "찜 해제",
@@ -10513,6 +10621,33 @@
         savedEmptyFavoriteGuides: "No saved broadcast guides.",
         savedEmptyRecentEvents: "No recently viewed events.",
         savedEmptyRecentSearches: "No recent searches.",
+        backupTitle: "Move saved items and records",
+        backupPrivacyNote: "The file includes your notes, so please don't send it to anyone else.",
+        backupExportLabel: "Export",
+        backupSaveFile: "Save as file",
+        backupCopyText: "Copy text",
+        backupImportLabel: "Import",
+        backupChooseFile: "Choose file",
+        backupPasteLabel: "Paste text",
+        backupPastePlaceholder: "Paste here",
+        backupImportButton: "Import",
+        backupCopyManualLabel: "Exported text",
+        backupCountFavorites: "{value} saved",
+        backupCountRecords: "{value} records",
+        backupCountInterest: "{value} interest settings",
+        backupCountVisitPlans: "{value} visit plans",
+        backupImported: "Imported {value}.",
+        backupNothingNew: "Everything is already here.",
+        backupTooLarge: "The file is too large to import.",
+        backupInvalidText: "Couldn't read the contents. Please check the file.",
+        backupWrongFile: "This file wasn't exported from EncoreBell.",
+        backupSaveFailed: "Couldn't save. Please check your device storage.",
+        backupEmptyText: "There's no text to import.",
+        backupReadFailed: "Couldn't read the file.",
+        backupFileSaved: "Saved as a file.",
+        backupFileFailed: "Couldn't save the file. Try copying the text instead.",
+        backupCopied: "Copied the text.",
+        backupCopyFailed: "Copy is blocked. Press and hold the text below to copy it yourself.",
         favoriteAdd: "☆ Save", favoriteAdded: "★ Saved",
         favoriteAddLabel: "Save: {value}", favoriteRemoveLabel: "Remove from saved: {value}",
         favoriteIconAdd: "Save", favoriteIconRemove: "Remove from saved",
@@ -10887,6 +11022,33 @@
         savedEmptyFavoriteGuides: "お気に入りの観覧案内はありません。",
         savedEmptyRecentEvents: "最近見たイベントはありません。",
         savedEmptyRecentSearches: "最近の検索はありません。",
+        backupTitle: "お気に入りと記録を移す",
+        backupPrivacyNote: "ファイルにはメモも入っているので、他の人に送らないでください。",
+        backupExportLabel: "書き出し",
+        backupSaveFile: "ファイルに保存",
+        backupCopyText: "文字をコピー",
+        backupImportLabel: "読み込み",
+        backupChooseFile: "ファイルを選ぶ",
+        backupPasteLabel: "文字を貼り付け",
+        backupPastePlaceholder: "ここに貼り付けてください",
+        backupImportButton: "読み込む",
+        backupCopyManualLabel: "書き出した文字",
+        backupCountFavorites: "お気に入り{value}件",
+        backupCountRecords: "記録{value}件",
+        backupCountInterest: "関心設定{value}件",
+        backupCountVisitPlans: "観覧日計画{value}件",
+        backupImported: "{value}を読み込みました",
+        backupNothingNew: "すでにすべてあります",
+        backupTooLarge: "ファイルが大きすぎて読み込めません。",
+        backupInvalidText: "内容を読めませんでした。ファイルが壊れていないか確認してください。",
+        backupWrongFile: "EncoreBellから書き出したファイルではありません。",
+        backupSaveFailed: "保存できませんでした。端末の空き容量を確認してください。",
+        backupEmptyText: "貼り付けた文字がありません。",
+        backupReadFailed: "ファイルを読めませんでした。",
+        backupFileSaved: "ファイルに保存しました。",
+        backupFileFailed: "ファイルに保存できませんでした。文字コピーをお試しください。",
+        backupCopied: "文字をコピーしました。",
+        backupCopyFailed: "コピーできません。下の文字を長押ししてコピーしてください。",
         favoriteAdd: "☆ お気に入り", favoriteAdded: "★ お気に入り済み",
         favoriteAddLabel: "お気に入りに追加：{value}", favoriteRemoveLabel: "お気に入りから削除：{value}",
         favoriteIconAdd: "お気に入りに追加", favoriteIconRemove: "お気に入りから削除",
@@ -11261,6 +11423,33 @@
         savedEmptyFavoriteGuides: "没有收藏的观演指南。",
         savedEmptyRecentEvents: "没有最近查看的活动。",
         savedEmptyRecentSearches: "没有最近搜索。",
+        backupTitle: "搬迁收藏与记录",
+        backupPrivacyNote: "文件里也有你的备注，请不要发给别人。",
+        backupExportLabel: "导出",
+        backupSaveFile: "保存为文件",
+        backupCopyText: "复制文字",
+        backupImportLabel: "导入",
+        backupChooseFile: "选择文件",
+        backupPasteLabel: "粘贴文字",
+        backupPastePlaceholder: "请在这里粘贴",
+        backupImportButton: "导入",
+        backupCopyManualLabel: "导出的文字",
+        backupCountFavorites: "收藏{value}个",
+        backupCountRecords: "记录{value}个",
+        backupCountInterest: "关注设置{value}个",
+        backupCountVisitPlans: "观演日期计划{value}个",
+        backupImported: "已导入{value}。",
+        backupNothingNew: "已经全部都有了",
+        backupTooLarge: "文件太大，无法导入。",
+        backupInvalidText: "读不了内容。请检查文件是否损坏。",
+        backupWrongFile: "这不是 EncoreBell 导出的文件。",
+        backupSaveFailed: "保存失败。请检查设备存储空间。",
+        backupEmptyText: "没有粘贴文字。",
+        backupReadFailed: "读不了文件。",
+        backupFileSaved: "已保存为文件。",
+        backupFileFailed: "文件保存失败。请试试复制文字。",
+        backupCopied: "已复制文字。",
+        backupCopyFailed: "复制被拦截了。请长按下方文字手动复制。",
         favoriteAdd: "☆ 收藏", favoriteAdded: "★ 已收藏",
         favoriteAddLabel: "收藏：{value}", favoriteRemoveLabel: "取消收藏：{value}",
         favoriteIconAdd: "收藏", favoriteIconRemove: "取消收藏",
@@ -12195,62 +12384,440 @@
     "베이징": "해외", "상하이": "해외", "하노이": "해외", "자카르타": "해외"
   };
 
-  function baseRegionKey(text) {
-    var t = String(text || "").trim();
-    if (t === "") {
-      return "";
+  // 2026-12-24: 지역 판정은 이름의 부분 글자 대신 확인된 근거 순서로만 정합니다.
+  //  - 긴 공식 이름(서울특별시·경기도·충청남도·전북특별자치도 등)을 먼저 읽고,
+  //    행정 접미사 뒤나 글자 경계에서만 지역 이름을 인정합니다.
+  //  - '세종문화회관'·'세종대'·'충남대'·'런던스테이지'처럼 지역이 아닌 이름은 걸리지 않습니다.
+  var REGION_OVERSEAS_KEY = "해외";
+  var REGION_FULL_NAME_PREFIXES = [
+    ["서울특별시", "서울"],
+    ["부산광역시", "부산"],
+    ["대구광역시", "대구"],
+    ["인천광역시", "인천"],
+    ["광주광역시", "광주"],
+    ["대전광역시", "대전"],
+    ["울산광역시", "울산"],
+    ["세종특별자치시", "세종"],
+    ["강원특별자치도", "강원"],
+    ["제주특별자치도", "제주"],
+    ["전북특별자치도", "전북"],
+    ["충청북도", "충북"],
+    ["충청남도", "충남"],
+    ["전라북도", "전북"],
+    ["전라남도", "전남"],
+    ["경상북도", "경북"],
+    ["경상남도", "경남"],
+    ["경기도", "경기"],
+    ["강원도", "강원"],
+    ["제주도", "제주"],
+    ["서울시", "서울"]
+  ];
+  var REGION_ADMIN_SUFFIXES = [
+    "특별자치도",
+    "특별자치시",
+    "광역시",
+    "특별시",
+    "도",
+    "시",
+    "군",
+    "구"
+  ];
+
+  function regionIsHangul(ch) {
+    return /[가-힣]/.test(ch);
+  }
+
+  // 지역 이름 뒤에 행정 접미사가 붙었거나 글자 경계이면 그 끝 위치를, 아니면 -1을 돌려줍니다.
+  function regionWordEnd(text, endIndex) {
+    if (endIndex >= text.length) {
+      return endIndex;
     }
-    for (var i = 0; i < REGION_BASE_KEYS.length; i += 1) {
-      if (t.indexOf(REGION_BASE_KEYS[i]) !== -1) {
-        return REGION_BASE_KEYS[i];
+    var rest = text.slice(endIndex);
+    for (var i = 0; i < REGION_ADMIN_SUFFIXES.length; i += 1) {
+      var suffix = REGION_ADMIN_SUFFIXES[i];
+      if (rest.indexOf(suffix) === 0) {
+        var after = endIndex + suffix.length;
+        if (after >= text.length || !regionIsHangul(text.charAt(after))) {
+          return after;
+        }
       }
     }
-    var keys = Object.keys(REGION_CITY_ALIASES);
-    for (var j = 0; j < keys.length; j += 1) {
-      if (t.indexOf(keys[j]) !== -1) {
-        return REGION_CITY_ALIASES[keys[j]];
+    return regionIsHangul(text.charAt(endIndex)) ? -1 : endIndex;
+  }
+
+  // '전남광주통합특별시'는 뒤의 시·군·구 이름으로 광주/전남을 나눕니다(공식 주소 기준).
+  function combinedRegionKey(text, endIndex) {
+    var rest = text.slice(endIndex).trim();
+    if (/^(동구|서구|남구|북구|광산구)(?:\s|$)/.test(rest)) {
+      return "광주";
+    }
+    if (/^[가-힣]+(?:시|군)(?:\s|$)/.test(rest)) {
+      return "전남";
+    }
+    return "광주";
+  }
+
+  // 글자 맨 앞에서 시작하는 지역 표기만 찾습니다(부분 글자 판정 금지).
+  function regionMatchAtStart(text, options) {
+    var opts = options || {};
+    var t = String(text == null ? "" : text).trim();
+    if (t === "") {
+      return null;
+    }
+    var combined = "전남광주통합특별시";
+    if (t.indexOf(combined) === 0) {
+      var combinedEnd = regionWordEnd(t, combined.length);
+      if (combinedEnd >= 0) {
+        return { key: combinedRegionKey(t, combinedEnd), end: combinedEnd };
+      }
+    }
+    for (var i = 0; i < REGION_FULL_NAME_PREFIXES.length; i += 1) {
+      var prefix = REGION_FULL_NAME_PREFIXES[i][0];
+      if (t.indexOf(prefix) === 0) {
+        var fullEnd = regionWordEnd(t, prefix.length);
+        if (fullEnd >= 0) {
+          return { key: REGION_FULL_NAME_PREFIXES[i][1], end: fullEnd };
+        }
+      }
+    }
+    for (var j = 0; j < REGION_BASE_KEYS.length; j += 1) {
+      var baseKey = REGION_BASE_KEYS[j];
+      if (t.indexOf(baseKey) === 0) {
+        var baseEnd = regionWordEnd(t, baseKey.length);
+        if (baseEnd >= 0) {
+          return { key: baseKey, end: baseEnd };
+        }
+      }
+    }
+    if (t.indexOf(REGION_OVERSEAS_KEY) === 0) {
+      var overseasEnd = regionWordEnd(t, REGION_OVERSEAS_KEY.length);
+      if (overseasEnd >= 0) {
+        return { key: REGION_OVERSEAS_KEY, end: overseasEnd };
+      }
+    }
+    if (!opts.skipCityAliases) {
+      var aliases = Object.keys(REGION_CITY_ALIASES);
+      for (var k = 0; k < aliases.length; k += 1) {
+        var alias = aliases[k];
+        var aliasKey = REGION_CITY_ALIASES[alias];
+        if (opts.skipOverseasAliases && aliasKey === REGION_OVERSEAS_KEY) {
+          continue;
+        }
+        if (t.indexOf(alias) === 0) {
+          var aliasEnd = regionWordEnd(t, alias.length);
+          if (aliasEnd >= 0) {
+            return { key: aliasKey, end: aliasEnd };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function baseRegionKey(text) {
+    var hit = regionMatchAtStart(text, {});
+    return hit ? hit.key : "";
+  }
+
+  // 한 칸 전체가 지역 이름만 적힌 표기인지 봅니다(예: '서울', '경기', '서울특별시').
+  function isPureRegionCell(text) {
+    var t = String(text == null ? "" : text).trim();
+    if (t === "") {
+      return false;
+    }
+    var hit = regionMatchAtStart(t, {});
+    return !!(hit && hit.end >= t.length);
+  }
+
+  // 장소 표기("공연장 · 지역")에서 지역 칸만 읽습니다.
+  function regionCellFromPlaceText(placeText) {
+    var raw = String(placeText == null ? "" : placeText).trim();
+    if (raw === "") {
+      return null;
+    }
+    var parts = raw.split(" · ");
+    if (parts.length > 1) {
+      for (var i = 0; i < parts.length; i += 1) {
+        var cell = parts[i].trim();
+        var hit = regionMatchAtStart(cell, {});
+        if (hit) {
+          return { key: hit.key, text: cell };
+        }
+      }
+      return null;
+    }
+    // ' · '가 없어도 쉼표 뒤에 지역 이름만 따로 적힌 경우(예: '..., 마카오')는 지역 칸으로 봅니다.
+    if (raw.indexOf(", ") !== -1) {
+      var commaParts = raw.split(", ");
+      var tail = commaParts[commaParts.length - 1].trim();
+      if (isPureRegionCell(tail)) {
+        var tailHit = regionMatchAtStart(tail, {});
+        if (tailHit) {
+          return { key: tailHit.key, text: tail };
+        }
+      }
+    }
+    return null;
+  }
+
+  // 공연장 이름은 ' · ' 앞의 장소 칸입니다. 첫 칸이 지역 이름뿐일 때만 다음 칸을 씁니다.
+  function venueNameFromPlaceText(placeText) {
+    var raw = String(placeText == null ? "" : placeText);
+    if (raw.trim() === "") {
+      return "";
+    }
+    var parts = raw
+      .split(" · ")
+      .map(function (part) {
+        return part.trim();
+      })
+      .filter(function (part) {
+        return part !== "";
+      });
+    if (parts.length === 0) {
+      return "";
+    }
+    var venue = parts[0];
+    if (parts.length > 1 && isPureRegionCell(parts[0])) {
+      venue = parts[1];
+    }
+    if (venue === "장소 미확인" || venue.indexOf("미확인") !== -1) {
+      return "";
+    }
+    return venue;
+  }
+
+  // ③ 공식 상세·공통 상세의 공연장 주소 맨 앞 시·도.
+  function eventAddressRegionKey(eventId) {
+    if (!eventId || typeof window === "undefined" || !window) {
+      return "";
+    }
+    var tables = [window.GUIDE_EVENT_OFFICIAL_DETAILS, window.GUIDE_EVENT_DETAILS];
+    for (var i = 0; i < tables.length; i += 1) {
+      var table = tables[i];
+      if (!table || typeof table !== "object") {
+        continue;
+      }
+      var row = table[eventId];
+      var venue = row && row.venue;
+      var address = venue && venue.address;
+      if (Array.isArray(address)) {
+        address = address.join(" ");
+      }
+      if (!address) {
+        continue;
+      }
+      var hit = regionMatchAtStart(String(address).trim(), {});
+      if (hit) {
+        return hit.key;
       }
     }
     return "";
   }
 
-  // 행사의 지역·장소를 자료 표기에서만 도출합니다(추정 생성 금지).
-  //  - region 필드가 있으면 우선하고, 없으면 placeText의 지역 표기를 봅니다.
-  //  - 장소는 placeText의 첫 부분(예: '코엑스아티움 우리은행홀 · 서울' → '코엑스아티움 우리은행홀').
-  function eventRegionInfo(event) {
-    var placeText = String((event && event.placeText) || "");
-    var parts = placeText.split(" · ").map(function (part) {
-      return part.trim();
-    });
-    var regionText = String((event && event.region) || "");
-    var base = baseRegionKey(regionText);
-    if (!base) {
-      for (var i = 0; i < parts.length; i += 1) {
-        var found = baseRegionKey(parts[i]);
-        if (found) {
-          base = found;
-          if (!regionText) {
-            regionText = parts[i];
-          }
-          break;
-        }
+  // ① region 값 -> ② 장소 표기의 지역 칸 -> ③ 공식 주소 앞 시·도.
+  function eventDirectRegionInfo(event) {
+    if (!event) {
+      return null;
+    }
+    var regionText = String(event.region == null ? "" : event.region).trim();
+    if (regionText) {
+      var regionHit = regionMatchAtStart(regionText, {});
+      if (regionHit) {
+        return { key: regionHit.key, text: regionText };
       }
     }
-    if (!base) {
-      base = "unknown";
+    var placeCell = regionCellFromPlaceText(event.placeText);
+    if (placeCell) {
+      return { key: placeCell.key, text: placeCell.text };
     }
-    var venue = parts.length > 0 ? parts[0] : placeText;
-    if (baseRegionKey(venue) && parts.length > 1) {
-      venue = parts[1];
+    var addressKey = eventAddressRegionKey(event.id);
+    if (addressKey) {
+      return { key: addressKey, text: regionLabel(addressKey) };
     }
-    if (venue === "장소 미확인" || venue.indexOf("미확인") !== -1) {
-      venue = "";
+    return null;
+  }
+
+  // ④ 같은 공연장 이름의 다른 행사에서 ①~③으로 확인된 지역(서로 다르면 쓰지 않음).
+  var regionVenueIndex = null;
+  var regionVenueIndexSource = null;
+  var regionVenueIndexLength = -1;
+
+  function regionVenueRegionMap() {
+    if (typeof ALL_EVENTS_FULL === "undefined" || !Array.isArray(ALL_EVENTS_FULL)) {
+      return null;
     }
-    return {
-      key: base,
-      text: regionText || (base === "unknown" ? regionLabel("unknown") : regionLabel(base)),
-      venue: venue
+    if (
+      regionVenueIndex &&
+      regionVenueIndexSource === ALL_EVENTS_FULL &&
+      regionVenueIndexLength === ALL_EVENTS_FULL.length
+    ) {
+      return regionVenueIndex;
+    }
+    var sets = {};
+    ALL_EVENTS_FULL.forEach(function (event) {
+      if (!event) {
+        return;
+      }
+      var venue = venueNameFromPlaceText(event.placeText);
+      if (!venue || venue.indexOf("미확인") !== -1) {
+        return;
+      }
+      var direct = eventDirectRegionInfo(event);
+      if (!direct || !direct.key || direct.key === "unknown") {
+        return;
+      }
+      if (!sets[venue]) {
+        sets[venue] = {};
+      }
+      sets[venue][direct.key] = true;
+    });
+    var map = {};
+    Object.keys(sets).forEach(function (venue) {
+      var keys = Object.keys(sets[venue]);
+      if (keys.length === 1) {
+        map[venue] = keys[0];
+      }
+    });
+    regionVenueIndex = map;
+    regionVenueIndexSource = ALL_EVENTS_FULL;
+    regionVenueIndexLength = ALL_EVENTS_FULL.length;
+    return map;
+  }
+
+  // ⑤ 제목에 따로 적힌 지역 표시: '[서울]', ' - 대전', 제목 맨 끝 낱말 '대전'.
+  function titleRegionKey(title) {
+    var text = String(title == null ? "" : title);
+    if (text.trim() === "") {
+      return "";
+    }
+    var bracket = /\[([^\]]+)\]/g;
+    var match;
+    while ((match = bracket.exec(text)) !== null) {
+      var bracketHit = regionMatchAtStart(match[1], { skipOverseasAliases: true });
+      if (bracketHit) {
+        return bracketHit.key;
+      }
+    }
+    var dash = /(?:^|\s)[-–—]\s+([^\s]+)/g;
+    while ((match = dash.exec(text)) !== null) {
+      var dashToken = match[1].replace(/^[\[(]+|[\]).,。]+$/g, "");
+      var dashHit = regionMatchAtStart(dashToken, { skipOverseasAliases: true });
+      if (dashHit) {
+        return dashHit.key;
+      }
+    }
+    var tokens = text.trim().split(/\s+/);
+    var lastToken = tokens.length ? tokens[tokens.length - 1] : "";
+    lastToken = lastToken.replace(/^[\[(]+|[\]).,。]+$/g, "");
+    // '크리스마스 파리'·'인어 공주'처럼 작품 이름의 끝말일 수 있어 시·도 이름만 인정합니다.
+    var endHit = regionMatchAtStart(lastToken, { skipCityAliases: true });
+    if (endHit && endHit.end >= lastToken.length) {
+      return endHit.key;
+    }
+    return "";
+  }
+
+  // ⑥ 마지막으로 공연장 이름 속 지역 낱말. 외국 도시 이름은 부분 글자로 판정하지 않습니다.
+  function venueNameRegionKey(venueName) {
+    var text = String(venueName == null ? "" : venueName).trim();
+    if (text === "") {
+      return "";
+    }
+    var words = text.split(/[\s,./()[\]{}·:;|&+~'"“”‘’\-–—]+/);
+    for (var i = 0; i < words.length; i += 1) {
+      var word = words[i];
+      if (!word) {
+        continue;
+      }
+      var hit = regionMatchAtStart(word, { skipOverseasAliases: true });
+      if (hit && hit.end >= word.length) {
+        return hit.key;
+      }
+    }
+    return "";
+  }
+
+  // 지역 근거 자료가 모두 준비됐을 때만 행사별 결과를 굳혀 둡니다.
+  function regionInfoCacheReady() {
+    if (typeof ALL_EVENTS_FULL === "undefined" || !Array.isArray(ALL_EVENTS_FULL)) {
+      return false;
+    }
+    if (typeof window === "undefined" || !window) {
+      return false;
+    }
+    if (typeof window.GUIDE_EVENT_OFFICIAL_DETAILS === "undefined") {
+      return false;
+    }
+    if (typeof window.GUIDE_EVENT_DETAILS === "undefined") {
+      return false;
+    }
+    return true;
+  }
+
+  function computeEventRegionInfo(event) {
+    var info = {
+      key: "unknown",
+      text: regionLabel("unknown"),
+      venue: venueNameFromPlaceText(event && event.placeText)
     };
+    if (!event) {
+      return info;
+    }
+    var direct = eventDirectRegionInfo(event);
+    if (direct && direct.key) {
+      info.key = direct.key;
+      info.text = direct.text || regionLabel(direct.key);
+      return info;
+    }
+    var venue = info.venue;
+    if (venue) {
+      var venueMap = regionVenueRegionMap();
+      if (venueMap && venueMap[venue]) {
+        info.key = venueMap[venue];
+        info.text = regionLabel(info.key);
+        return info;
+      }
+    }
+    var titleKey = titleRegionKey(event.title);
+    if (titleKey) {
+      info.key = titleKey;
+      info.text = regionLabel(titleKey);
+      return info;
+    }
+    var venueKey = venueNameRegionKey(venue);
+    if (venueKey) {
+      info.key = venueKey;
+      info.text = regionLabel(venueKey);
+      return info;
+    }
+    return info;
+  }
+
+  // 행사의 지역·장소를 자료 표기에서만 도출합니다(추정 생성 금지).
+  // 결과는 행사별로 한 번만 계산해 재사용합니다(자료가 준비되기 전에는 굳혀 두지 않음).
+  function eventRegionInfo(event) {
+    if (!event) {
+      return { key: "unknown", text: regionLabel("unknown"), venue: "" };
+    }
+    if (event.__guideRegionInfo !== undefined) {
+      return event.__guideRegionInfo;
+    }
+    var info = computeEventRegionInfo(event);
+    if (!regionInfoCacheReady()) {
+      return info;
+    }
+    try {
+      Object.defineProperty(event, "__guideRegionInfo", {
+        value: info,
+        enumerable: false,
+        configurable: true,
+        writable: true
+      });
+    } catch (e) {
+      event.__guideRegionInfo = info;
+    }
+    return info;
   }
 
   function eventVenueName(event) {
@@ -13845,13 +14412,43 @@
 
   // state를 해시에 반영합니다(주소창 동기화). 같은 값이면 아무 일도 하지 않아 history가 늘지 않습니다.
   var lastSyncedHash = null;
+  // '바로 전 목록 주소'를 기억해 맨 아래 메뉴 등 주소 이동에서 다른 분류로 갔는지 판정합니다.
+  // 상세(#/event/...)는 목록 주소가 아니므로 이 값을 덮지 않습니다.
+  var lastListRouteHash = null;
+
+  function hashListRoute(hashValue) {
+    var h = String(hashValue == null ? "" : hashValue).replace(/^#/, "");
+    if (h === "" || h === "/" || h === "/home") {
+      return "#/home";
+    }
+    if (h === "/venues") {
+      return "#/venues";
+    }
+    if (h === "/search") {
+      return "#/search";
+    }
+    var m = h.match(/^\/events\/([a-z]+)$/);
+    if (m && MAJOR_BY_HASH_SEGMENT[m[1]]) {
+      var majorKey = MAJOR_BY_HASH_SEGMENT[m[1]];
+      return NAV_HASH_BY_MAJOR[majorKey] || "#/events/" + m[1];
+    }
+    return "";
+  }
+
   function syncHashFromState(replace) {
     var target = currentHashPath();
+    var targetListRoute = hashListRoute(target);
     if (window.location.hash === target) {
+      if (targetListRoute) {
+        lastListRouteHash = targetListRoute;
+      }
       return;
     }
     suppressHash = true;
     lastSyncedHash = target;
+    if (targetListRoute) {
+      lastListRouteHash = targetListRoute;
+    }
     if (replace && window.history && window.history.replaceState) {
       window.history.replaceState(null, "", target);
     } else {
@@ -13920,6 +14517,31 @@
     // 이전 상세가 남지 않도록 안내문으로 되돌립니다.
     renderDetailPlaceholder();
     syncPrimaryNav();
+  }
+
+  // 맨 아래 메뉴 등 주소로 다른 분류 목록에 들어갈 때 상단 메뉴 resetNavBrowseState와 같은 결과를 냅니다.
+  function resetBrowseConditionsForRouteMove() {
+    state.genre = "all";
+    state.minor = "all";
+    state.query = "";
+    state.venueName = null;
+    state.browseStatus = "all";
+    state.sort = "schedule";
+    state.refineQuery = "";
+    state.scheduleDate = "all";
+    state.scheduleRegion = "all";
+    state.scheduleTheater = "all";
+    state.quickFilter = "";
+    state.calendarMonth = "";
+    resetCalendarDaySelections();
+    state.browseLimit = 24;
+    clearListStateForRestore();
+    if (searchInput) {
+      searchInput.value = "";
+    }
+    if (refineSearchInput) {
+      refineSearchInput.value = "";
+    }
   }
 
   // 대분류를 직접 엽니다(드롭다운 없음). 탭 클릭/같은 탭 재클릭 모두 이 경로를 씁니다.
@@ -14105,6 +14727,10 @@
       homeSort: state.homeSort,
       scheduleDate: state.scheduleDate,
       scheduleRegion: state.scheduleRegion,
+      scheduleTheater: state.scheduleTheater,
+      quickFilter: state.quickFilter,
+      refineQuery: state.refineQuery,
+      query: state.query,
       major: state.major,
       scrollY: typeof window.scrollY === "number" ? window.scrollY : 0
     };
@@ -14160,6 +14786,58 @@
     if (payload.homeSort) {
       state.homeSort = payload.homeSort;
     }
+    // 2026-12-24: 뒤로 가기에서 지역·기간·극장·상황별 조건과 결과 내 재검색어도 저장 전 값으로 되돌립니다.
+    if (typeof payload.scheduleDate === "string" && payload.scheduleDate !== "") {
+      state.scheduleDate = payload.scheduleDate;
+    }
+    if (typeof payload.scheduleRegion === "string" && payload.scheduleRegion !== "") {
+      state.scheduleRegion = payload.scheduleRegion;
+    }
+    if (typeof payload.scheduleTheater === "string") {
+      state.scheduleTheater = payload.scheduleTheater;
+    }
+    if (typeof payload.quickFilter === "string") {
+      state.quickFilter = payload.quickFilter;
+    }
+    if (typeof payload.refineQuery === "string") {
+      state.refineQuery = payload.refineQuery;
+      if (
+        typeof refineSearchInput !== "undefined" &&
+        refineSearchInput &&
+        (typeof document === "undefined" || document.activeElement !== refineSearchInput)
+      ) {
+        refineSearchInput.value = payload.refineQuery;
+      }
+    }
+    if (typeof payload.query === "string") {
+      state.query = payload.query;
+      if (
+        typeof searchInput !== "undefined" &&
+        searchInput &&
+        (typeof document === "undefined" || document.activeElement !== searchInput)
+      ) {
+        searchInput.value = payload.query;
+      }
+    }
+    if (typeof payload.major === "string" && payload.major) {
+      state.major = payload.major;
+    }
+    // 그리는 함수가 다시 호출되기 전에도 고르는 칸 표시를 되돌린 값과 맞춥니다.
+    if (typeof homeDateFilter !== "undefined" && homeDateFilter && typeof state.scheduleDate === "string") {
+      homeDateFilter.value = state.scheduleDate;
+    }
+    if (typeof browseDateFilter !== "undefined" && browseDateFilter && typeof state.scheduleDate === "string") {
+      browseDateFilter.value = state.scheduleDate;
+    }
+    if (typeof homeRegionFilter !== "undefined" && homeRegionFilter && typeof state.scheduleRegion === "string") {
+      homeRegionFilter.value = state.scheduleRegion;
+    }
+    if (typeof browseRegionFilter !== "undefined" && browseRegionFilter && typeof state.scheduleRegion === "string") {
+      browseRegionFilter.value = state.scheduleRegion;
+    }
+    if (typeof browseTheaterFilter !== "undefined" && browseTheaterFilter) {
+      browseTheaterFilter.value = state.scheduleTheater === "small" ? "small" : "all";
+    }
     // 스크롤은 렌더가 끝난 뒤에 옮깁니다(레이아웃이 잡힌 다음).
     var targetY = typeof payload.scrollY === "number" ? payload.scrollY : 0;
     if (typeof window.requestAnimationFrame === "function") {
@@ -14190,6 +14868,10 @@
     // state를 다시 해석하지 않습니다(선택/필터 초기화 방지).
     if (lastSyncedHash !== null && window.location.hash === lastSyncedHash) {
       lastSyncedHash = null;
+      var syncedListRoute = hashListRoute(window.location.hash);
+      if (syncedListRoute) {
+        lastListRouteHash = syncedListRoute;
+      }
       return;
     }
     lastSyncedHash = null;
@@ -14197,6 +14879,18 @@
     var routeChanged = prevHash !== window.location.hash;
     var prevMajor = state.major;
     var prevView = state.view;
+    var incomingListRoute = hashListRoute(window.location.hash);
+    var prevListRoute = lastListRouteHash;
+    if (prevListRoute === null && prevHash !== null) {
+      var prevHashListRoute = hashListRoute(prevHash);
+      if (prevHashListRoute) {
+        prevListRoute = prevHashListRoute;
+      }
+    }
+    if (!incomingListRoute && prevListRoute) {
+      // 상세·유틸리티로 갈 때도 직전 목록 주소는 기억합니다.
+      lastListRouteHash = prevListRoute;
+    }
     // B-2: 상세(#/event/...)로 이동하기 직전이면, 지금(직전) 목록 화면 상태를 저장합니다.
     // prevHash가 아니라 지금 state가 직전(=아직 새 해시를 해석하기 전) 화면입니다.
     var goingToDetail = /^#\/event\//.test(window.location.hash || "");
@@ -14208,11 +14902,37 @@
     if (!recognized) {
       syncHashFromState(true);
     }
+    // 맨 아래 메뉴 등 주소로 '다른 분류 목록'에 들어오면 이전 분류의 검색어·지역·기간·
+    // 극장·상황별 조건을 지웁니다(상단 메뉴 resetNavBrowseState와 같은 결과).
+    //  - 상세를 열었다가 같은 목록으로 뒤로 가기(incomingListRoute === prevListRoute),
+    //    홈에서 검색해 #/search로 가기, 상단 펼침 목록에서 고른 조건 유지(프로그램 동기화)는 제외합니다.
+    //  - 상세가 열릴 때 state.major가 그 행사의 분류로 바뀌므로 '바로 전 분류' 대신
+    //    '바로 전 목록 주소'와 비교합니다.
+    var returningToSameList = !!(
+      incomingListRoute &&
+      prevListRoute &&
+      incomingListRoute === prevListRoute
+    );
+    if (
+      recognized &&
+      incomingListRoute &&
+      incomingListRoute !== "#/home" &&
+      incomingListRoute !== "#/search" &&
+      prevListRoute &&
+      incomingListRoute !== prevListRoute &&
+      !goingToDetail
+    ) {
+      resetBrowseConditionsForRouteMove();
+    }
+    if (incomingListRoute) {
+      lastListRouteHash = incomingListRoute;
+    }
     // 새 분류로 '진입'할 때(다른 대분류)만 기존 초기화 규칙을 적용합니다.
-    // 같은 대분류로 돌아오거나 유틸리티에서 복귀할 때는 소분류를 유지합니다.
+    // 같은 대분류로 돌아오거나 유틸리티에서 복귀할 때, 같은 목록 주소로 뒤로 올 때는
+    // 소분류를 유지합니다.
     // 해시 상세 라우트(#/event/<id>)로 들어온 경우는 그 선택을 덮지 않습니다.
     var clearedDetail = false;
-    if (state.view === "browse" && prevMajor !== state.major) {
+    if (state.view === "browse" && prevMajor !== state.major && !returningToSameList) {
       state.genre = "all";
       state.minor = "all";
       state.venueName = null;
@@ -14224,6 +14944,19 @@
       //  단, 상세(#/event/...)로 들어가는 경우는 목록 복원값을 지우지 않습니다(뒤로 가기 복원용).
       if (!goingToDetail) {
         clearListStateForRestore();
+      }
+    }
+    // B-2: 뒤로 가기로 같은 목록 화면에 돌아오면 펼친 개수·조건·스크롤 위치를
+    // 그리기 전에 먼저 되돌립니다(지역·기간 고르는 칸과 목록·건수가 같은 값이 되도록).
+    var restoredListState = false;
+    if (!goingToDetail && state.view !== "push" && state.view !== "updates" && state.view !== "collections" && state.view !== "saved") {
+      var listKey = listRouteKey();
+      var savedListState = readListStateForRestore(listKey);
+      if (savedListState) {
+        restoreListState(savedListState);
+        // 한 번 되돌린 값은 지웁니다(이후에 바꾼 검색어·조건을 옛값으로 덮지 않도록).
+        clearListStateForRestore();
+        restoredListState = true;
       }
     }
     buildMajorButtons();
@@ -14238,22 +14971,6 @@
       renderAllResults();
     }
     renderHome();
-    // B-2: 뒤로 가기로 같은 목록 화면에 돌아오면 펼친 개수와 스크롤 위치를 되돌립니다.
-    //  (분류 이동·필터 변경·초기화로 달라진 목록은 저장값을 지워 복원하지 않습니다.)
-    var restoredListState = false;
-    if (!goingToDetail && state.view !== "push" && state.view !== "updates" && state.view !== "collections" && state.view !== "saved") {
-      var listKey = listRouteKey();
-      var savedListState = readListStateForRestore(listKey);
-      if (savedListState) {
-        restoreListState(savedListState);
-        restoredListState = true;
-        if (state.view === "home") {
-          renderHome();
-        } else if (state.view === "browse") {
-          renderList();
-        }
-      }
-    }
     // 해시 상세 라우트로 들어온 경우, 목록 렌더 뒤에 해당 행사 상세를 실제로 그립니다.
     var openedDetail = false;
     if (state.view === "browse" && state.routeDetailId) {
@@ -14274,6 +14991,1220 @@
       window.scrollTo(0, 0);
     }
     void prevView;
+  }
+
+  // ---- 2026-12-24: 찜·기록 옮기기(내보내기·가져오기) ----
+
+  var BACKUP_APP_ID = "encorebell";
+  var BACKUP_TYPE = "backup";
+  var BACKUP_VERSION = 1;
+  var BACKUP_MAX_BYTES = 2 * 1024 * 1024;
+  var BACKUP_MAX_ID_LENGTH = 120;
+  var BACKUP_MAX_ITEMS = 2000;
+  var BACKUP_MAX_META = 2000;
+  var BACKUP_MAX_PLANS = 2000;
+  var BACKUP_INTEREST_LIMIT = 100;
+
+  function backupIsBadKey(key) {
+    return key === "__proto__" || key === "prototype" || key === "constructor";
+  }
+
+  function backupHas(map, key) {
+    return !!map && Object.prototype.hasOwnProperty.call(map, key);
+  }
+
+  function backupIsPlainObject(value) {
+    return !!value && typeof value === "object" && !Array.isArray(value);
+  }
+
+  // 입력 글자(UTF-8) 크기를 Blob/TextEncoder 없이 셉니다.
+  function backupByteLength(text) {
+    var value = String(text == null ? "" : text);
+    var bytes = 0;
+    for (var i = 0; i < value.length; i += 1) {
+      var code = value.charCodeAt(i);
+      if (code < 0x80) {
+        bytes += 1;
+      } else if (code < 0x800) {
+        bytes += 2;
+      } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < value.length) {
+        bytes += 4;
+        i += 1;
+      } else {
+        bytes += 3;
+      }
+    }
+    return bytes;
+  }
+
+  function backupCleanStringId(value) {
+    if (typeof value !== "string") {
+      return "";
+    }
+    var text = value.trim();
+    if (!text || text.length > BACKUP_MAX_ID_LENGTH) {
+      return "";
+    }
+    if (/[\u0000-\u001f\u007f]/.test(text)) {
+      return "";
+    }
+    return text;
+  }
+
+  function backupCleanClock(value) {
+    if (typeof value !== "string" || !/^\d{2}:\d{2}$/.test(value)) {
+      return "";
+    }
+    var hour = Number(value.slice(0, 2));
+    var minute = Number(value.slice(3, 5));
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+      return "";
+    }
+    return value;
+  }
+
+  function backupCanonicalEventId(value) {
+    var id = backupCleanStringId(value);
+    if (!id) {
+      return "";
+    }
+    try {
+      var canon = typeof canonicalSavedEventId === "function" ? canonicalSavedEventId(id) : id;
+      return backupCleanStringId(canon) || id;
+    } catch (err) {
+      return id;
+    }
+  }
+
+  function backupAllowedInterestKeys(kind) {
+    try {
+      var list =
+        kind === "region"
+          ? typeof interestRegionKeys === "function"
+            ? interestRegionKeys()
+            : []
+          : typeof interestCategoryKeys === "function"
+          ? interestCategoryKeys()
+          : [];
+      return Array.isArray(list) ? list.map(String) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function backupSafeMetaFrom(value) {
+    var out = {};
+    if (!backupIsPlainObject(value)) {
+      return out;
+    }
+    Object.keys(value).forEach(function (rawKey) {
+      if (backupIsBadKey(rawKey)) {
+        return;
+      }
+      var key = backupCanonicalEventId(rawKey);
+      if (!key || backupIsBadKey(key) || backupHas(out, key)) {
+        return;
+      }
+      if (typeof value[rawKey] !== "string") {
+        return;
+      }
+      var clean = value[rawKey].trim().slice(0, 120);
+      if (clean) {
+        out[key] = clean;
+      }
+    });
+    return out;
+  }
+
+  function backupSanitizeVisitPlans(value) {
+    var out = {};
+    if (!backupIsPlainObject(value)) {
+      return out;
+    }
+    var keys = Object.keys(value);
+    var count = 0;
+    for (var i = 0; i < keys.length && count < BACKUP_MAX_PLANS; i += 1) {
+      var rawKey = keys[i];
+      if (backupIsBadKey(rawKey)) {
+        continue;
+      }
+      var id = backupCleanStringId(rawKey);
+      if (!id || backupIsBadKey(id) || backupHas(out, id)) {
+        continue;
+      }
+      var entry = value[rawKey];
+      if (!backupIsPlainObject(entry)) {
+        continue;
+      }
+      var date = typeof entry.date === "string" ? entry.date.trim() : "";
+      if (!isIsoDate(date)) {
+        continue;
+      }
+      var time = backupCleanClock(entry.time);
+      out[id] = { date: date, time: time, manual: entry.manual === true };
+      count += 1;
+    }
+    return out;
+  }
+
+  function backupReadCurrentVisitPlans() {
+    var raw = null;
+    try {
+      raw = window.localStorage ? window.localStorage.getItem(VISIT_PLANS_KEY) : null;
+    } catch (err) {
+      raw = null;
+    }
+    if (!raw) {
+      return {};
+    }
+    try {
+      return backupSanitizeVisitPlans(JSON.parse(raw));
+    } catch (err) {
+      return {};
+    }
+  }
+
+  // 들어온 data의 각 항목을 형식·자료형·길이·개수에 맞게 다듬습니다(모르는 항목·위험한 이름은 버림).
+  function backupNormalizeData(raw) {
+    var out = {
+      favorites: [],
+      favoriteEventMeta: {},
+      favoriteGuides: [],
+      personalSchedules: [],
+      visitedRecords: [],
+      visitPlans: {},
+      interestSettings: { categories: [], regions: [] }
+    };
+    var i;
+    var item;
+    var id;
+    var seen = Object.create(null);
+
+    if (Array.isArray(raw.favorites)) {
+      for (i = 0; i < raw.favorites.length && out.favorites.length < BACKUP_MAX_ITEMS; i += 1) {
+        id = backupCanonicalEventId(raw.favorites[i]);
+        if (!id || backupHas(seen, id)) {
+          continue;
+        }
+        seen[id] = true;
+        out.favorites.push(id);
+      }
+    }
+
+    if (backupIsPlainObject(raw.favoriteEventMeta)) {
+      var metaKeys = Object.keys(raw.favoriteEventMeta);
+      var metaCount = 0;
+      for (i = 0; i < metaKeys.length && metaCount < BACKUP_MAX_META; i += 1) {
+        var rawMetaKey = metaKeys[i];
+        if (backupIsBadKey(rawMetaKey)) {
+          continue;
+        }
+        var metaId = backupCanonicalEventId(rawMetaKey);
+        if (!metaId || backupIsBadKey(metaId) || !backupHas(seen, metaId)) {
+          continue;
+        }
+        var metaValue = raw.favoriteEventMeta[rawMetaKey];
+        if (typeof metaValue !== "string") {
+          continue;
+        }
+        var cleanMeta = metaValue.trim().slice(0, 120);
+        if (!cleanMeta || backupHas(out.favoriteEventMeta, metaId)) {
+          continue;
+        }
+        out.favoriteEventMeta[metaId] = cleanMeta;
+        metaCount += 1;
+      }
+    }
+
+    if (Array.isArray(raw.favoriteGuides)) {
+      seen = Object.create(null);
+      for (i = 0; i < raw.favoriteGuides.length && out.favoriteGuides.length < BACKUP_MAX_ITEMS; i += 1) {
+        id = backupCleanStringId(raw.favoriteGuides[i]);
+        if (!id || backupHas(seen, id)) {
+          continue;
+        }
+        seen[id] = true;
+        out.favoriteGuides.push(id);
+      }
+    }
+
+    if (Array.isArray(raw.personalSchedules)) {
+      seen = Object.create(null);
+      for (i = 0; i < raw.personalSchedules.length && out.personalSchedules.length < PERSONAL_SCHEDULES_LIMIT; i += 1) {
+        item = raw.personalSchedules[i];
+        if (!backupIsPlainObject(item)) {
+          continue;
+        }
+        id = backupCleanStringId(item.id);
+        var schedDate = typeof item.date === "string" ? item.date.trim() : "";
+        var schedTitle = typeof item.title === "string" ? item.title.trim().slice(0, 80) : "";
+        if (!id || backupHas(seen, id) || !isIsoDate(schedDate) || !schedTitle) {
+          continue;
+        }
+        seen[id] = true;
+        var schedTime = backupCleanClock(item.time);
+        out.personalSchedules.push({ id: id, date: schedDate, time: schedTime, title: schedTitle });
+      }
+    }
+
+    if (Array.isArray(raw.visitedRecords)) {
+      seen = Object.create(null);
+      for (i = 0; i < raw.visitedRecords.length && out.visitedRecords.length < BACKUP_MAX_ITEMS; i += 1) {
+        item = raw.visitedRecords[i];
+        if (!backupIsPlainObject(item)) {
+          continue;
+        }
+        id = backupCanonicalEventId(item.id);
+        var visitDate = typeof item.date === "string" ? item.date.trim() : "";
+        if (!id || backupHas(seen, id) || !isIsoDate(visitDate)) {
+          continue;
+        }
+        var visitRating =
+          typeof item.rating === "number" && isFinite(item.rating) && item.rating >= 1 && item.rating <= 5
+            ? Math.round(item.rating)
+            : 0;
+        var visitNote = typeof item.note === "string" ? item.note.trim().slice(0, VISITED_NOTE_LIMIT) : "";
+        seen[id] = true;
+        out.visitedRecords.push({ id: id, date: visitDate, rating: visitRating, note: visitNote });
+      }
+    }
+
+    out.visitPlans = backupSanitizeVisitPlans(raw.visitPlans);
+
+    if (backupIsPlainObject(raw.interestSettings)) {
+      var validCats = backupAllowedInterestKeys("category");
+      var validRegs = backupAllowedInterestKeys("region");
+      var catSet = Object.create(null);
+      var regSet = Object.create(null);
+      validCats.forEach(function (key) {
+        catSet[key] = true;
+      });
+      validRegs.forEach(function (key) {
+        regSet[key] = true;
+      });
+      var cats = Array.isArray(raw.interestSettings.categories) ? raw.interestSettings.categories : [];
+      var regs = Array.isArray(raw.interestSettings.regions) ? raw.interestSettings.regions : [];
+      var seenCats = Object.create(null);
+      var seenRegs = Object.create(null);
+      for (i = 0; i < cats.length && out.interestSettings.categories.length < BACKUP_INTEREST_LIMIT; i += 1) {
+        if (typeof cats[i] !== "string") {
+          continue;
+        }
+        var catKey = cats[i];
+        if (!backupHas(catSet, catKey) || backupHas(seenCats, catKey)) {
+          continue;
+        }
+        seenCats[catKey] = true;
+        out.interestSettings.categories.push(catKey);
+      }
+      for (i = 0; i < regs.length && out.interestSettings.regions.length < BACKUP_INTEREST_LIMIT; i += 1) {
+        if (typeof regs[i] !== "string") {
+          continue;
+        }
+        var regKey = regs[i];
+        if (!backupHas(regSet, regKey) || backupHas(seenRegs, regKey)) {
+          continue;
+        }
+        seenRegs[regKey] = true;
+        out.interestSettings.regions.push(regKey);
+      }
+    }
+
+    return out;
+  }
+
+  function buildBackupPayload() {
+    var raw = {
+      favorites: typeof favoriteIds === "function" ? favoriteIds() : [],
+      favoriteEventMeta: typeof readFavoriteEventMeta === "function" ? readFavoriteEventMeta() : {},
+      favoriteGuides: typeof favoriteGuideIds === "function" ? favoriteGuideIds() : [],
+      personalSchedules: typeof readPersonalSchedules === "function" ? readPersonalSchedules() : [],
+      visitedRecords: typeof readVisitedRecords === "function" ? readVisitedRecords() : [],
+      visitPlans: backupReadCurrentVisitPlans(),
+      interestSettings:
+        typeof readInterestSettings === "function" ? readInterestSettings() : { categories: [], regions: [] }
+    };
+    return {
+      app: BACKUP_APP_ID,
+      type: BACKUP_TYPE,
+      version: BACKUP_VERSION,
+      createdAt: new Date().toISOString(),
+      data: backupNormalizeData(raw)
+    };
+  }
+
+  function buildBackupText() {
+    return JSON.stringify(buildBackupPayload());
+  }
+
+  function parseBackupText(text) {
+    if (typeof text !== "string") {
+      return { ok: false, code: "invalid" };
+    }
+    if (backupByteLength(text) > BACKUP_MAX_BYTES) {
+      return { ok: false, code: "too_large" };
+    }
+    var source = text.replace(/^\uFEFF/, "");
+    if (source.trim() === "") {
+      return { ok: false, code: "empty" };
+    }
+    var root;
+    try {
+      root = JSON.parse(source);
+    } catch (err) {
+      return { ok: false, code: "invalid" };
+    }
+    if (!backupIsPlainObject(root)) {
+      return { ok: false, code: "invalid" };
+    }
+    if (typeof root.app !== "string" || typeof root.type !== "string") {
+      return { ok: false, code: "invalid" };
+    }
+    if (root.app !== BACKUP_APP_ID || root.type !== BACKUP_TYPE) {
+      return { ok: false, code: "wrong_app" };
+    }
+    if (root.version !== BACKUP_VERSION) {
+      return { ok: false, code: "unsupported_version" };
+    }
+    if (typeof root.createdAt !== "string" || root.createdAt.trim() === "" || root.createdAt.length > 64) {
+      return { ok: false, code: "invalid" };
+    }
+    if (!backupIsPlainObject(root.data)) {
+      return { ok: false, code: "invalid" };
+    }
+    return { ok: true, data: backupNormalizeData(root.data), createdAt: root.createdAt };
+  }
+
+  function backupManagedKeys() {
+    return [
+      FAVORITE_EVENTS_KEY,
+      FAVORITE_EVENT_META_KEY,
+      FAVORITE_GUIDES_KEY,
+      PERSONAL_SCHEDULES_KEY,
+      VISITED_RECORDS_KEY,
+      VISIT_PLANS_KEY,
+      INTEREST_SETTINGS_KEY
+    ];
+  }
+
+  function backupSnapshotStorage() {
+    var snapshot = {};
+    var keys = backupManagedKeys();
+    for (var i = 0; i < keys.length; i += 1) {
+      try {
+        snapshot[keys[i]] = window.localStorage.getItem(keys[i]);
+      } catch (err) {
+        return null;
+      }
+    }
+    return snapshot;
+  }
+
+  function backupVerifyStored(key, expected) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      if (typeof raw !== "string") {
+        return false;
+      }
+      var parsed = JSON.parse(raw);
+      return JSON.stringify(parsed) === JSON.stringify(expected);
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function backupRollbackAndRefresh(snapshot, syncAgain) {
+    var keys = Object.keys(snapshot || {});
+    for (var i = 0; i < keys.length; i += 1) {
+      var key = keys[i];
+      var original = snapshot[key];
+      var current = null;
+      var readable = true;
+      try {
+        current = window.localStorage.getItem(key);
+      } catch (err) {
+        readable = false;
+      }
+      if (readable && current === original) {
+        continue;
+      }
+      try {
+        if (original === null || original === undefined) {
+          window.localStorage.removeItem(key);
+        } else {
+          window.localStorage.setItem(key, original);
+        }
+      } catch (err) {
+        // 되돌리기가 막힌 환경에서도 아래에서 다시 읽어 현재 상태를 맞춥니다.
+      }
+    }
+    if (typeof favoriteIdsCache !== "undefined") {
+      favoriteIdsCache = null;
+    }
+    if (typeof favoriteGuideIdsCache !== "undefined") {
+      favoriteGuideIdsCache = null;
+    }
+    if (typeof visitPlansMemory !== "undefined") {
+      visitPlansMemory = null;
+    }
+    try {
+      if (typeof refreshFavoriteIds === "function") {
+        refreshFavoriteIds();
+      }
+    } catch (err) {}
+    try {
+      if (typeof refreshFavoriteGuideIds === "function") {
+        refreshFavoriteGuideIds();
+      }
+    } catch (err) {}
+    try {
+      if (typeof readPersonalSchedules === "function") {
+        readPersonalSchedules();
+      }
+    } catch (err) {}
+    try {
+      if (typeof readVisitedRecords === "function") {
+        readVisitedRecords();
+      }
+    } catch (err) {}
+    try {
+      if (typeof readInterestSettings === "function") {
+        readInterestSettings();
+      }
+    } catch (err) {}
+    try {
+      if (typeof updateAllFavoriteButtons === "function") {
+        updateAllFavoriteButtons();
+      }
+    } catch (err) {}
+    try {
+      if (typeof updateAllGuideFavoriteButtons === "function") {
+        updateAllGuideFavoriteButtons();
+      }
+    } catch (err) {}
+    try {
+      if (typeof refreshReminderPlan === "function") {
+        refreshReminderPlan();
+      }
+    } catch (err) {}
+    try {
+      if (typeof syncReminderEditSlots === "function") {
+        syncReminderEditSlots();
+      }
+    } catch (err) {}
+    if (syncAgain && typeof notifyFavoriteSync === "function") {
+      try {
+        notifyFavoriteSync();
+      } catch (err) {}
+    }
+  }
+
+  function importBackupText(text) {
+    var parsed = parseBackupText(text);
+    if (!parsed.ok) {
+      return { ok: false, code: parsed.code };
+    }
+    var incoming = parsed.data;
+    var snapshot = backupSnapshotStorage();
+    if (!snapshot) {
+      return { ok: false, code: "save_failed" };
+    }
+
+    // ---- 찜한 공연 + 부가 정보 ----
+    var curFav = [];
+    var seenFav = Object.create(null);
+    (typeof favoriteIds === "function" ? favoriteIds() : []).forEach(function (rawId) {
+      var id = backupCanonicalEventId(rawId);
+      if (id && !backupHas(seenFav, id)) {
+        seenFav[id] = true;
+        curFav.push(id);
+      }
+    });
+    var mergedFav = curFav.slice();
+    var addedFav = 0;
+    incoming.favorites.forEach(function (rawId) {
+      var id = backupCanonicalEventId(rawId);
+      if (!id || backupHas(seenFav, id) || mergedFav.length >= BACKUP_MAX_ITEMS) {
+        return;
+      }
+      seenFav[id] = true;
+      mergedFav.push(id);
+      addedFav += 1;
+    });
+
+    var curMeta = backupSafeMetaFrom(typeof readFavoriteEventMeta === "function" ? readFavoriteEventMeta() : {});
+    var mergedMeta = {};
+    Object.keys(curMeta).forEach(function (id) {
+      if (backupHas(seenFav, id) && !backupIsBadKey(id)) {
+        mergedMeta[id] = curMeta[id];
+      }
+    });
+    var addedMeta = 0;
+    Object.keys(incoming.favoriteEventMeta).forEach(function (id) {
+      if (!backupHas(seenFav, id) || backupIsBadKey(id) || backupHas(mergedMeta, id)) {
+        return;
+      }
+      mergedMeta[id] = incoming.favoriteEventMeta[id];
+      addedMeta += 1;
+    });
+
+    // ---- 찜한 방청 안내 ----
+    var curGuides = [];
+    var seenGuides = Object.create(null);
+    (typeof favoriteGuideIds === "function" ? favoriteGuideIds() : []).forEach(function (rawId) {
+      var id = backupCleanStringId(rawId);
+      if (id && !backupHas(seenGuides, id)) {
+        seenGuides[id] = true;
+        curGuides.push(id);
+      }
+    });
+    var mergedGuides = curGuides.slice();
+    var addedGuides = 0;
+    incoming.favoriteGuides.forEach(function (rawId) {
+      var id = backupCleanStringId(rawId);
+      if (!id || backupHas(seenGuides, id) || mergedGuides.length >= BACKUP_MAX_ITEMS) {
+        return;
+      }
+      seenGuides[id] = true;
+      mergedGuides.push(id);
+      addedGuides += 1;
+    });
+
+    // ---- 내 일정 ----
+    var curSchedules = typeof readPersonalSchedules === "function" ? readPersonalSchedules() : [];
+    var mergedSchedules = [];
+    var addedSchedules = 0;
+    var seenSchedIds = Object.create(null);
+    var seenSchedKeys = Object.create(null);
+    curSchedules.forEach(function (item) {
+      if (!item) {
+        return;
+      }
+      var id = backupCleanStringId(item.id);
+      var date = typeof item.date === "string" ? item.date.trim() : "";
+      var title = typeof item.title === "string" ? item.title.trim().slice(0, 80) : "";
+      if (!id || backupHas(seenSchedIds, id) || !isIsoDate(date) || !title) {
+        return;
+      }
+      var time = typeof item.time === "string" && /^\d{2}:\d{2}$/.test(item.time) ? item.time : "";
+      seenSchedIds[id] = true;
+      seenSchedKeys[date + "|" + time + "|" + title] = true;
+      mergedSchedules.push({ id: id, date: date, time: time, title: title });
+    });
+    incoming.personalSchedules.forEach(function (item) {
+      if (mergedSchedules.length >= PERSONAL_SCHEDULES_LIMIT) {
+        return;
+      }
+      var id = backupCleanStringId(item.id);
+      var contentKey = item.date + "|" + (item.time || "") + "|" + item.title;
+      if (!id || backupHas(seenSchedIds, id) || backupHas(seenSchedKeys, contentKey)) {
+        return;
+      }
+      seenSchedIds[id] = true;
+      seenSchedKeys[contentKey] = true;
+      mergedSchedules.push({ id: id, date: item.date, time: item.time || "", title: item.title });
+      addedSchedules += 1;
+    });
+
+    // ---- 다녀온 기록(같은 공연은 지금 기기 기록을 남김) ----
+    var curVisited = typeof readVisitedRecords === "function" ? readVisitedRecords() : [];
+    var mergedVisited = [];
+    var seenVisited = Object.create(null);
+    curVisited.forEach(function (item) {
+      if (!item) {
+        return;
+      }
+      var canon = backupCanonicalEventId(item.id);
+      var date = typeof item.date === "string" ? item.date.trim() : "";
+      if (!canon || backupHas(seenVisited, canon) || !isIsoDate(date)) {
+        return;
+      }
+      var rating =
+        typeof item.rating === "number" && isFinite(item.rating) && item.rating >= 1 && item.rating <= 5
+          ? Math.round(item.rating)
+          : 0;
+      var note = typeof item.note === "string" ? item.note.trim().slice(0, VISITED_NOTE_LIMIT) : "";
+      var rawId = typeof item.id === "string" && item.id.trim() ? item.id.trim().slice(0, BACKUP_MAX_ID_LENGTH) : canon;
+      seenVisited[canon] = true;
+      mergedVisited.push({ id: rawId, date: date, rating: rating, note: note });
+    });
+    var addedVisited = 0;
+    incoming.visitedRecords.forEach(function (item) {
+      var canon = backupCanonicalEventId(item.id);
+      if (!canon || backupHas(seenVisited, canon) || mergedVisited.length >= BACKUP_MAX_ITEMS) {
+        return;
+      }
+      seenVisited[canon] = true;
+      mergedVisited.push({ id: canon, date: item.date, rating: item.rating, note: item.note });
+      addedVisited += 1;
+    });
+
+    // ---- 관심 설정(지금 고른 것에 합침) ----
+    var curInterest =
+      typeof readInterestSettings === "function"
+        ? readInterestSettings()
+        : { categories: [], regions: [] };
+    var mergedInterest = {
+      categories: Array.isArray(curInterest.categories) ? curInterest.categories.slice() : [],
+      regions: Array.isArray(curInterest.regions) ? curInterest.regions.slice() : []
+    };
+    var addedInterest = 0;
+    incoming.interestSettings.categories.forEach(function (key) {
+      if (mergedInterest.categories.indexOf(key) === -1) {
+        mergedInterest.categories.push(key);
+        addedInterest += 1;
+      }
+    });
+    incoming.interestSettings.regions.forEach(function (key) {
+      if (mergedInterest.regions.indexOf(key) === -1) {
+        mergedInterest.regions.push(key);
+        addedInterest += 1;
+      }
+    });
+
+    // ---- 가는 날 계획(있으면 보존, 지금 값 우선) ----
+    var curPlans = backupReadCurrentVisitPlans();
+    var mergedPlans = {};
+    var planCount = 0;
+    Object.keys(curPlans).forEach(function (id) {
+      if (backupIsBadKey(id) || backupHas(mergedPlans, id)) {
+        return;
+      }
+      mergedPlans[id] = curPlans[id];
+      planCount += 1;
+    });
+    var addedPlans = 0;
+    Object.keys(incoming.visitPlans).forEach(function (id) {
+      if (backupIsBadKey(id) || backupHas(mergedPlans, id) || planCount >= BACKUP_MAX_PLANS) {
+        return;
+      }
+      mergedPlans[id] = incoming.visitPlans[id];
+      planCount += 1;
+      addedPlans += 1;
+    });
+
+    var favoritesAdded = addedFav + addedGuides;
+    var recordsAdded = addedVisited + addedSchedules;
+    var totalAdded = favoritesAdded + recordsAdded + addedInterest + addedPlans;
+    var added = {
+      favorites: favoritesAdded,
+      favoriteEvents: addedFav,
+      favoriteGuides: addedGuides,
+      records: recordsAdded,
+      visitedRecords: addedVisited,
+      personalSchedules: addedSchedules,
+      interestSettings: addedInterest,
+      visitPlans: addedPlans
+    };
+
+    if (totalAdded === 0 && addedMeta === 0) {
+      return { ok: true, total: 0, added: added };
+    }
+
+    var written = {};
+    try {
+      if (addedFav > 0) {
+        var savedFav = saveFavoriteIds(mergedFav);
+        written[FAVORITE_EVENTS_KEY] = savedFav || mergedFav;
+      }
+      if (addedFav > 0 || addedMeta > 0) {
+        writeFavoriteEventMeta(mergedMeta);
+        written[FAVORITE_EVENT_META_KEY] = mergedMeta;
+      }
+      if (addedGuides > 0) {
+        var savedGuides = saveFavoriteGuideIds(mergedGuides);
+        written[FAVORITE_GUIDES_KEY] = savedGuides || mergedGuides;
+      }
+      if (addedSchedules > 0) {
+        var savedSchedules = writePersonalSchedules(mergedSchedules);
+        written[PERSONAL_SCHEDULES_KEY] = savedSchedules || mergedSchedules;
+      }
+      if (addedVisited > 0) {
+        var savedVisited = writeVisitedRecords(mergedVisited);
+        written[VISITED_RECORDS_KEY] = savedVisited || mergedVisited;
+      }
+      if (addedInterest > 0) {
+        var savedInterest = writeInterestSettings(mergedInterest);
+        written[INTEREST_SETTINGS_KEY] = savedInterest || mergedInterest;
+      }
+      if (addedPlans > 0) {
+        window.localStorage.setItem(VISIT_PLANS_KEY, JSON.stringify(mergedPlans));
+        written[VISIT_PLANS_KEY] = mergedPlans;
+        if (typeof visitPlansMemory !== "undefined") {
+          visitPlansMemory = null;
+        }
+      }
+    } catch (err) {
+      backupRollbackAndRefresh(snapshot, addedFav > 0 || addedGuides > 0);
+      return { ok: false, code: "save_failed" };
+    }
+
+    var writtenKeys = Object.keys(written);
+    for (var k = 0; k < writtenKeys.length; k += 1) {
+      var checkKey = writtenKeys[k];
+      if (!backupVerifyStored(checkKey, written[checkKey])) {
+        backupRollbackAndRefresh(snapshot, addedFav > 0 || addedGuides > 0);
+        return { ok: false, code: "save_failed" };
+      }
+    }
+
+    try {
+      if (typeof updateAllFavoriteButtons === "function" && (addedFav > 0 || addedMeta > 0)) {
+        updateAllFavoriteButtons();
+      }
+      if (typeof updateAllGuideFavoriteButtons === "function" && addedGuides > 0) {
+        updateAllGuideFavoriteButtons();
+      }
+      if (typeof refreshReminderPlan === "function") {
+        refreshReminderPlan();
+      }
+      if (typeof syncReminderEditSlots === "function") {
+        syncReminderEditSlots();
+      }
+      if (typeof renderHome === "function" && addedInterest > 0) {
+        renderHome();
+      }
+    } catch (err) {
+      // 저장은 끝났으므로 화면 갱신 실패로 가져오기를 실패로 바꾸지 않습니다.
+    }
+
+    return { ok: true, total: totalAdded, added: added };
+  }
+
+  function backupImportResultMessage(result) {
+    var added = result && result.added ? result.added : {};
+    var parts = [];
+    if (added.favorites > 0) {
+      parts.push(tr("backupCountFavorites", { value: added.favorites }));
+    }
+    if (added.records > 0) {
+      parts.push(tr("backupCountRecords", { value: added.records }));
+    }
+    if (added.interestSettings > 0) {
+      parts.push(tr("backupCountInterest", { value: added.interestSettings }));
+    }
+    if (added.visitPlans > 0) {
+      parts.push(tr("backupCountVisitPlans", { value: added.visitPlans }));
+    }
+    if (parts.length === 0) {
+      return tr("backupNothingNew");
+    }
+    var lang = typeof currentLang === "function" ? currentLang() : "ko";
+    var separator = lang === "ja" || lang === "zh" ? "、" : ", ";
+    return tr("backupImported", { value: parts.join(separator) });
+  }
+
+  function backupErrorMessage(code) {
+    if (code === "too_large") {
+      return tr("backupTooLarge");
+    }
+    if (code === "empty") {
+      return tr("backupEmptyText");
+    }
+    if (code === "wrong_app" || code === "unsupported_version") {
+      return tr("backupWrongFile");
+    }
+    if (code === "save_failed") {
+      return tr("backupSaveFailed");
+    }
+    if (code === "read_failed") {
+      return tr("backupReadFailed");
+    }
+    return tr("backupInvalidText");
+  }
+
+  // 안드로이드·아이폰 앱 화면(WebView)인지: 기존 연결(encorebell-native.js)과 업데이트 연결을 확인합니다.
+  function backupIsNativeApp() {
+    if (typeof window === "undefined") {
+      return false;
+    }
+    try {
+      if (window.EncoreBellReminders && typeof window.EncoreBellReminders === "object") {
+        return true;
+      }
+      if (window.EncoreBellNative) {
+        return true;
+      }
+      if (window.EncoreBellUpdater) {
+        return true;
+      }
+    } catch (err) {
+      return false;
+    }
+    return false;
+  }
+
+  function backupFileName() {
+    var date = "";
+    try {
+      date = typeof todayKstIso === "function" ? todayKstIso() : "";
+    } catch (err) {
+      date = "";
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      try {
+        date = new Date().toISOString().slice(0, 10);
+      } catch (err2) {
+        date = "backup";
+      }
+    }
+    return "encorebell-backup-" + date + ".json";
+  }
+
+  function backupDownloadText(text, filename) {
+    if (
+      typeof Blob === "undefined" ||
+      typeof URL === "undefined" ||
+      typeof URL.createObjectURL !== "function" ||
+      typeof document === "undefined"
+    ) {
+      return false;
+    }
+    try {
+      var blob = new Blob([text], { type: "application/json;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      if (typeof URL.revokeObjectURL === "function") {
+        window.setTimeout(function () {
+          try {
+            URL.revokeObjectURL(url);
+          } catch (err) {
+            // 정리 실패는 무시합니다.
+          }
+        }, 1000);
+      }
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function backupLegacyCopyText(text) {
+    if (
+      typeof document === "undefined" ||
+      typeof document.createElement !== "function" ||
+      typeof document.execCommand !== "function"
+    ) {
+      return false;
+    }
+    var area = null;
+    try {
+      area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "0";
+      area.style.left = "0";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      return document.execCommand("copy") === true;
+    } catch (err) {
+      return false;
+    } finally {
+      try {
+        if (area && area.parentNode) {
+          area.parentNode.removeChild(area);
+        }
+      } catch (err2) {
+        // 정리 실패는 무시합니다.
+      }
+    }
+  }
+
+  function backupCopyTextToClipboard(text, done) {
+    var finished = false;
+    function finish(ok) {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      if (typeof done === "function") {
+        done(!!ok);
+      }
+    }
+    try {
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      ) {
+        var pending = navigator.clipboard.writeText(text);
+        if (pending && typeof pending.then === "function") {
+          pending.then(
+            function () {
+              finish(true);
+            },
+            function () {
+              finish(backupLegacyCopyText(text));
+            }
+          );
+          return;
+        }
+      }
+    } catch (err) {
+      // 아래 기존 복사 방식으로 이어서 시도합니다.
+    }
+    finish(backupLegacyCopyText(text));
+  }
+
+  function backupCreateButton(label, action, onClick, extraClass) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "saved-backup-btn" + (extraClass ? " " + extraClass : "");
+    btn.setAttribute("data-backup-action", action);
+    btn.textContent = label;
+    btn.addEventListener("click", function (ev) {
+      if (ev && typeof ev.preventDefault === "function") {
+        ev.preventDefault();
+      }
+      onClick(btn, ev);
+    });
+    return btn;
+  }
+
+  function buildBackupSection() {
+    var section = document.createElement("section");
+    section.className = "saved-group saved-backup-group";
+    section.setAttribute("data-saved-group", "backup");
+    section.setAttribute("aria-labelledby", "saved-backup-heading");
+
+    var head = document.createElement("div");
+    head.className = "saved-group-head";
+    var heading = document.createElement("h3");
+    heading.className = "saved-group-title";
+    heading.id = "saved-backup-heading";
+    heading.tabIndex = -1;
+    heading.textContent = tr("backupTitle");
+    head.appendChild(heading);
+    section.appendChild(head);
+
+    section.appendChild(buildTextElement("p", "saved-backup-note", tr("backupPrivacyNote")));
+
+    var statusEl = buildTextElement("p", "saved-backup-status", "");
+    statusEl.setAttribute("role", "status");
+    statusEl.setAttribute("aria-live", "polite");
+    statusEl.tabIndex = -1;
+
+    function setStatus(text, isError) {
+      statusEl.textContent = text || "";
+      statusEl.classList.toggle("is-error", !!isError);
+    }
+
+    function runBackupImport(text) {
+      var result;
+      try {
+        result = importBackupText(text);
+      } catch (err) {
+        setStatus(tr("backupSaveFailed"), true);
+        return;
+      }
+      if (!result.ok) {
+        setStatus(backupErrorMessage(result.code), true);
+        return;
+      }
+      if (!result.total) {
+        setStatus(tr("backupNothingNew"), false);
+        return;
+      }
+      var message = backupImportResultMessage(result);
+      if (typeof state !== "undefined" && state && state.view === "saved" && typeof renderSavedView === "function") {
+        renderSavedView({ group: "backup", heading: true });
+        var freshStatus = savedContent ? savedContent.querySelector(".saved-backup-status") : null;
+        if (freshStatus) {
+          freshStatus.textContent = message;
+          freshStatus.classList.remove("is-error");
+        } else {
+          setStatus(message, false);
+        }
+      } else {
+        setStatus(message, false);
+      }
+    }
+
+    // ---- 내보내기 ----
+    var manualBox = document.createElement("div");
+    manualBox.className = "saved-backup-manual";
+    manualBox.hidden = true;
+    var manualLabel = document.createElement("label");
+    manualLabel.className = "saved-backup-manual-label";
+    manualLabel.appendChild(buildTextElement("span", "saved-backup-label", tr("backupCopyManualLabel")));
+    var manualArea = document.createElement("textarea");
+    manualArea.className = "saved-backup-output";
+    manualArea.readOnly = true;
+    manualArea.rows = 4;
+    manualArea.spellcheck = false;
+    manualArea.setAttribute("aria-label", tr("backupCopyManualLabel"));
+    manualLabel.appendChild(manualArea);
+    manualBox.appendChild(manualLabel);
+
+    var exportBox = document.createElement("div");
+    exportBox.className = "saved-backup-block";
+    exportBox.appendChild(buildTextElement("p", "saved-backup-label", tr("backupExportLabel")));
+    var exportActions = document.createElement("div");
+    exportActions.className = "saved-backup-actions";
+    if (!backupIsNativeApp()) {
+      exportActions.appendChild(
+        backupCreateButton(tr("backupSaveFile"), "save-file", function () {
+          var text = buildBackupText();
+          if (backupDownloadText(text, backupFileName())) {
+            setStatus(tr("backupFileSaved"), false);
+          } else {
+            setStatus(tr("backupFileFailed"), true);
+          }
+        })
+      );
+    }
+    exportActions.appendChild(
+      backupCreateButton(tr("backupCopyText"), "copy-text", function () {
+        var text = buildBackupText();
+        backupCopyTextToClipboard(text, function (ok) {
+          if (ok) {
+            manualBox.hidden = true;
+            manualArea.value = "";
+            setStatus(tr("backupCopied"), false);
+            return;
+          }
+          manualArea.value = text;
+          manualBox.hidden = false;
+          setStatus(tr("backupCopyFailed"), true);
+          try {
+            manualArea.focus();
+            manualArea.select();
+          } catch (err) {
+            // 직접 고를 수 있게 글자는 그대로 보여 줍니다.
+          }
+        });
+      })
+    );
+    exportBox.appendChild(exportActions);
+    exportBox.appendChild(manualBox);
+    section.appendChild(exportBox);
+
+    // ---- 가져오기 ----
+    var fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.className = "saved-backup-file-input";
+    fileInput.accept = ".json,application/json,text/plain";
+    fileInput.hidden = true;
+    fileInput.tabIndex = -1;
+    fileInput.setAttribute("aria-hidden", "true");
+
+    function readBackupFile(file) {
+      if (!file) {
+        return;
+      }
+      if (typeof file.size === "number" && file.size > BACKUP_MAX_BYTES) {
+        setStatus(tr("backupTooLarge"), true);
+        return;
+      }
+      function handleText(value) {
+        runBackupImport(typeof value === "string" ? value : "");
+      }
+      try {
+        if (typeof FileReader !== "undefined") {
+          var reader = new FileReader();
+          reader.onload = function () {
+            handleText(reader.result);
+          };
+          reader.onerror = function () {
+            setStatus(tr("backupReadFailed"), true);
+          };
+          reader.readAsText(file);
+          return;
+        }
+        if (file && typeof file.text === "function") {
+          file.text().then(handleText, function () {
+            setStatus(tr("backupReadFailed"), true);
+          });
+          return;
+        }
+      } catch (err) {
+        // 아래 실패 문구로 안내합니다.
+      }
+      setStatus(tr("backupReadFailed"), true);
+    }
+
+    fileInput.addEventListener("change", function () {
+      var files = fileInput.files;
+      var file = files && files.length ? files[0] : null;
+      try {
+        if (file) {
+          readBackupFile(file);
+        }
+      } finally {
+        fileInput.value = "";
+      }
+    });
+
+    var importBox = document.createElement("div");
+    importBox.className = "saved-backup-block";
+    importBox.appendChild(buildTextElement("p", "saved-backup-label", tr("backupImportLabel")));
+
+    var importActions = document.createElement("div");
+    importActions.className = "saved-backup-actions";
+    importActions.appendChild(
+      backupCreateButton(tr("backupChooseFile"), "choose-file", function () {
+        try {
+          fileInput.click();
+        } catch (err) {
+          setStatus(tr("backupReadFailed"), true);
+        }
+      })
+    );
+    importActions.appendChild(fileInput);
+    importBox.appendChild(importActions);
+
+    var pasteLabel = document.createElement("label");
+    pasteLabel.className = "saved-backup-paste-label";
+    pasteLabel.appendChild(buildTextElement("span", "saved-backup-label", tr("backupPasteLabel")));
+    var pasteInput = document.createElement("textarea");
+    pasteInput.className = "saved-backup-input";
+    pasteInput.rows = 3;
+    pasteInput.spellcheck = false;
+    pasteInput.autocomplete = "off";
+    pasteInput.placeholder = tr("backupPastePlaceholder");
+    pasteInput.setAttribute("aria-label", tr("backupPasteLabel"));
+    pasteLabel.appendChild(pasteInput);
+    importBox.appendChild(pasteLabel);
+
+    var pasteActions = document.createElement("div");
+    pasteActions.className = "saved-backup-actions saved-backup-paste-actions";
+    pasteActions.appendChild(
+      backupCreateButton(tr("backupImportButton"), "import-text", function () {
+        var value = String(pasteInput.value || "");
+        if (value.trim() === "") {
+          setStatus(tr("backupEmptyText"), true);
+          try {
+            pasteInput.focus();
+          } catch (err) {}
+          return;
+        }
+        runBackupImport(value);
+      })
+    );
+    importBox.appendChild(pasteActions);
+    section.appendChild(importBox);
+    section.appendChild(statusEl);
+    return section;
+  }
+
+  // 검증기·시험에서 실제 함수를 그대로 부를 수 있게 최소한만 공개합니다(화면에는 그리지 않음).
+  if (typeof window !== "undefined") {
+    window.guideBuildBackupPayload = buildBackupPayload;
+    window.guideExportBackupText = buildBackupText;
+    window.guideParseBackupText = parseBackupText;
+    window.guideImportBackupText = importBackupText;
+    window.guideBackupImportMessage = backupImportResultMessage;
+    window.guideBackupErrorMessage = backupErrorMessage;
+    window.guideBackupIsNativeApp = backupIsNativeApp;
   }
 
   // ---- 오픈·마감·당첨 발표 모아보기 ----
@@ -22418,6 +24349,10 @@
     // 2026-12-18 A: 알림 구역은 휴대폰 앱에서만 보입니다(window.EncoreBellReminders).
     if (typeof remindersAvailable === "function" && remindersAvailable()) {
       savedContent.appendChild(buildReminderSection());
+    }
+    // 2026-12-24: 내 목록 맨 아래에 찜·기록 옮기기(내보내기·가져오기) 구역을 둡니다.
+    if (typeof buildBackupSection === "function") {
+      savedContent.appendChild(buildBackupSection());
     }
     if (focusAfter) {
       restoreSavedFocus(focusAfter);
