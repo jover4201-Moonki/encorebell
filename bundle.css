@@ -11905,7 +11905,9 @@ html[data-color-mode="dark"] {
 }
 html[data-hide-banner-images="false"] :is(#home-banner,#browse-shell .hero.hero-compact)::before { display:none !important; }
 html[data-hide-banner-images="false"] :is(#home-banner,#browse-shell .hero.hero-compact) :is(.hero-panel,.home-banner-copy) {
-  align-items:flex-start !important; text-align:left; background:transparent !important; border:none !important; box-shadow:none !important; transform:none !important; inset:auto !important;
+  align-items:flex-start !important; text-align:left; background:transparent !important; border:none !important; box-shadow:none !important;
+  /* 2026-12-25: 글 상자의 흐림 효과가 배너 사진을 가리지 않게 합니다. */
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important; transform:none !important; inset:auto !important;
 }
 html[data-hide-banner-images="false"] #home-banner .home-lead-accent { color:var(--stage-highlight) !important; }
 @media (max-width:900px) {

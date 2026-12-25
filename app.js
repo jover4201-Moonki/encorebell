@@ -1275,11 +1275,12 @@
     // 앞뒤가 숫자·콜론이면 날짜로 보지 않습니다("18:00 / 26"에서 "00 / 26"을 막음).
     // 2026-12-19 수정 1: '일간·일부·일정·일시·일요일'처럼 날짜가 아닌 '일'도 날짜로 보지 않습니다.
     var re =
-      /(?<![\d:])(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*일?|(?<![\d:])(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\s*(?:\(([일월화수목금토])\))?|(?<![\d:])(\d{1,2})\s*일(?!\s*[:;\d])(?!반|간|부|정|시|요|째)(?!\s*요일)/g;
+      /(?<![\d:])(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*일?|(?<![\d:])(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\s*(?:\(([일월화수목금토])\))?|(?<![\d:])(\d{1,2})\s*일(?!반|간|부|정|시|요|째)(?!\s*요일)/g;
     var m;
     var ctxYear = Number(defaultYear) || 0;
     var ctxMonth = 0;
     var ctxDay = 0;
+    var ctxEnd = 0;
     while ((m = re.exec(value)) !== null) {
       var year;
       var month;
@@ -1312,11 +1313,20 @@
         day = swap;
       }
       if (kind === "dayonly" && ctxMonth) {
-        // "20일"처럼 앞 날짜의 연·월을 그대로 이어받습니다.
+        // "20일"처럼 앞 날짜의 연·월을 이어받습니다.
         year = ctxYear;
-        // 앞 날짜보다 날짜 숫자가 작으면 해가 바뀐 것으로 봅니다(12/31 → 1/1 은 월도 바뀜).
-        if (ctxDay && day < ctxDay && ctxMonth === 12) {
-          year = ctxYear + 1;
+        if (ctxDay && day < ctxDay) {
+          // 범위 표시로 이어진 날짜에서 숫자가 앞 날짜보다 작으면 다음 달로 봅니다.
+          // "12월 31일 ~ 1일" → 다음 해 1월 1일, "11월 30일 ~ 1일" → 12월 1일.
+          // 쉼표 등으로 나열한 날짜("12월 25일, 24일")는 같은 달·같은 해로 둡니다.
+          var betweenDates = value.slice(ctxEnd, m.index);
+          if (/[~～∼–—\-]\s*$/.test(betweenDates)) {
+            month += 1;
+            if (month > 12) {
+              month = 1;
+              year += 1;
+            }
+          }
         }
       } else if (kind !== "full") {
         year = resolveShortDateYear(month, day, ctxYear || defaultYear, eventStartIso, eventEndIso, statedWeekday);
@@ -1328,10 +1338,11 @@
       if (!isIsoDate(iso)) {
         continue;
       }
-      if (kind === "full" || kind === "short") {
+      if (kind === "full" || kind === "short" || kind === "dayonly") {
         ctxYear = year;
         ctxMonth = month;
         ctxDay = day;
+        ctxEnd = m.index + m[0].length;
       }
       out.push({
         iso: iso,
@@ -10238,6 +10249,7 @@
         backupInvalidText: "내용을 읽지 못했어요. 파일이 망가졌는지 확인해 주세요.",
         backupWrongFile: "보러갈래에서 내보낸 파일이 아니에요.",
         backupSaveFailed: "저장하지 못했어요. 기기 저장 공간을 확인해 주세요.",
+        saveFailedNotice: "저장하지 못했어요. 화면을 닫으면 사라질 수 있으니 저장 공간을 확인해 주세요.",
         backupEmptyText: "붙여넣은 글자가 없어요.",
         backupReadFailed: "파일을 읽지 못했어요.",
         backupFileSaved: "파일로 저장했어요.",
@@ -10642,6 +10654,7 @@
         backupInvalidText: "Couldn't read the contents. Please check the file.",
         backupWrongFile: "This file wasn't exported from EncoreBell.",
         backupSaveFailed: "Couldn't save. Please check your device storage.",
+        saveFailedNotice: "Couldn't save. It may disappear if you close this screen, so please check your storage space.",
         backupEmptyText: "There's no text to import.",
         backupReadFailed: "Couldn't read the file.",
         backupFileSaved: "Saved as a file.",
@@ -11043,6 +11056,7 @@
         backupInvalidText: "内容を読めませんでした。ファイルが壊れていないか確認してください。",
         backupWrongFile: "EncoreBellから書き出したファイルではありません。",
         backupSaveFailed: "保存できませんでした。端末の空き容量を確認してください。",
+        saveFailedNotice: "保存できませんでした。画面を閉じると消える場合がありますので、空き容量を確認してください。",
         backupEmptyText: "貼り付けた文字がありません。",
         backupReadFailed: "ファイルを読めませんでした。",
         backupFileSaved: "ファイルに保存しました。",
@@ -11444,6 +11458,7 @@
         backupInvalidText: "读不了内容。请检查文件是否损坏。",
         backupWrongFile: "这不是 EncoreBell 导出的文件。",
         backupSaveFailed: "保存失败。请检查设备存储空间。",
+        saveFailedNotice: "保存失败。关闭画面后可能会消失，请检查存储空间。",
         backupEmptyText: "没有粘贴文字。",
         backupReadFailed: "读不了文件。",
         backupFileSaved: "已保存为文件。",
@@ -11757,9 +11772,11 @@
     return LANGUAGE_TAGS[currentLang()] || "ko-KR";
   }
 
+  // 2026-12-25 사용자 요청: 앱을 새로 열면 항상 한국어로 시작합니다. 고른 언어는 켜 둔 동안만
+  // 유지하려고 sessionStorage에 둡니다(전에 localStorage에 저장된 값은 읽지 않습니다).
   function readStoredLanguage() {
     try {
-      var v = window.localStorage.getItem(LANGUAGE_KEY);
+      var v = window.sessionStorage.getItem(LANGUAGE_KEY);
       return I18N[v] ? v : null;
     } catch (e) {
       return null;
@@ -11810,7 +11827,7 @@
 
   function storeLanguage(lang) {
     try {
-      window.localStorage.setItem(LANGUAGE_KEY, lang);
+      window.sessionStorage.setItem(LANGUAGE_KEY, lang);
     } catch (e) {
       // 저장 실패는 무시합니다.
     }
@@ -15702,41 +15719,51 @@
     }
 
     var written = {};
+    // 가져오기 실패는 아래에서 한 번만 알리므로, 그 안의 저장 함수들이 화면 아래 안내를 또 띄우지 않게 합니다.
+    if (typeof beginSaveFailureSuppression === "function") {
+      beginSaveFailureSuppression();
+    }
     try {
-      if (addedFav > 0) {
-        var savedFav = saveFavoriteIds(mergedFav);
-        written[FAVORITE_EVENTS_KEY] = savedFav || mergedFav;
-      }
-      if (addedFav > 0 || addedMeta > 0) {
-        writeFavoriteEventMeta(mergedMeta);
-        written[FAVORITE_EVENT_META_KEY] = mergedMeta;
-      }
-      if (addedGuides > 0) {
-        var savedGuides = saveFavoriteGuideIds(mergedGuides);
-        written[FAVORITE_GUIDES_KEY] = savedGuides || mergedGuides;
-      }
-      if (addedSchedules > 0) {
-        var savedSchedules = writePersonalSchedules(mergedSchedules);
-        written[PERSONAL_SCHEDULES_KEY] = savedSchedules || mergedSchedules;
-      }
-      if (addedVisited > 0) {
-        var savedVisited = writeVisitedRecords(mergedVisited);
-        written[VISITED_RECORDS_KEY] = savedVisited || mergedVisited;
-      }
-      if (addedInterest > 0) {
-        var savedInterest = writeInterestSettings(mergedInterest);
-        written[INTEREST_SETTINGS_KEY] = savedInterest || mergedInterest;
-      }
-      if (addedPlans > 0) {
-        window.localStorage.setItem(VISIT_PLANS_KEY, JSON.stringify(mergedPlans));
-        written[VISIT_PLANS_KEY] = mergedPlans;
-        if (typeof visitPlansMemory !== "undefined") {
-          visitPlansMemory = null;
+      try {
+        if (addedFav > 0) {
+          var savedFav = saveFavoriteIds(mergedFav);
+          written[FAVORITE_EVENTS_KEY] = savedFav || mergedFav;
         }
+        if (addedFav > 0 || addedMeta > 0) {
+          writeFavoriteEventMeta(mergedMeta);
+          written[FAVORITE_EVENT_META_KEY] = mergedMeta;
+        }
+        if (addedGuides > 0) {
+          var savedGuides = saveFavoriteGuideIds(mergedGuides);
+          written[FAVORITE_GUIDES_KEY] = savedGuides || mergedGuides;
+        }
+        if (addedSchedules > 0) {
+          var savedSchedules = writePersonalSchedules(mergedSchedules);
+          written[PERSONAL_SCHEDULES_KEY] = savedSchedules || mergedSchedules;
+        }
+        if (addedVisited > 0) {
+          var savedVisited = writeVisitedRecords(mergedVisited);
+          written[VISITED_RECORDS_KEY] = savedVisited || mergedVisited;
+        }
+        if (addedInterest > 0) {
+          var savedInterest = writeInterestSettings(mergedInterest);
+          written[INTEREST_SETTINGS_KEY] = savedInterest || mergedInterest;
+        }
+        if (addedPlans > 0) {
+          window.localStorage.setItem(VISIT_PLANS_KEY, JSON.stringify(mergedPlans));
+          written[VISIT_PLANS_KEY] = mergedPlans;
+          if (typeof visitPlansMemory !== "undefined") {
+            visitPlansMemory = null;
+          }
+        }
+      } catch (err) {
+        backupRollbackAndRefresh(snapshot, addedFav > 0 || addedGuides > 0);
+        return { ok: false, code: "save_failed" };
       }
-    } catch (err) {
-      backupRollbackAndRefresh(snapshot, addedFav > 0 || addedGuides > 0);
-      return { ok: false, code: "save_failed" };
+    } finally {
+      if (typeof endSaveFailureSuppression === "function") {
+        endSaveFailureSuppression();
+      }
     }
 
     var writtenKeys = Object.keys(written);
@@ -17770,7 +17797,10 @@
     try {
       window.localStorage.setItem(INTEREST_SETTINGS_KEY, JSON.stringify(clean));
     } catch (err) {
-      // 저장이 막힌 환경에서도 현재 화면에는 메모리 값으로 반영합니다.
+      // 저장이 막힌 환경에서도 현재 화면에는 메모리 값으로 반영하고, 저장되지 못했음을 알립니다.
+      if (typeof notifySaveFailure === "function") {
+        notifySaveFailure();
+      }
     }
     return clean;
   }
@@ -18114,7 +18144,10 @@
     try {
       window.localStorage.setItem(VISITED_RECORDS_KEY, JSON.stringify(clean));
     } catch (err) {
-      // 저장 실패는 무시합니다.
+      // 저장 실패는 현재 화면 동작을 막지 않고, 기록이 저장되지 못했음을 알립니다.
+      if (typeof notifySaveFailure === "function") {
+        notifySaveFailure();
+      }
     }
     return clean;
   }
@@ -20274,6 +20307,7 @@
     var doors = info.doors || "";
     var description = note + (sourceUrl ? "\n" + sourceUrl : "");
     var entry = {
+      eventId: event.id !== undefined && event.id !== null ? String(event.id) : "",
       uid: "event-day-" + event.id + "-" + dateIso,
       date: dateIso,
       summary: title,
@@ -20511,7 +20545,7 @@
       if (!text) {
         return;
       }
-      var start = readGuideOpenDate(text, today);
+      var start = readGuideOpenDate(text, today, guide.verifiedAt);
       if (!start) {
         return;
       }
@@ -20652,22 +20686,45 @@
     };
   }
 
+  // 해가 없는 날짜의 해를 기준 시각에 가장 가까운 해로 고릅니다(06-guides.js의 recruitClosestYear와 같은 규칙).
+  function readGuideClosestYear(month, day, baseYear, baseMs) {
+    var best = null;
+    for (var y = baseYear - 1; y <= baseYear + 1; y += 1) {
+      var ms = Date.UTC(y, month - 1, day, -9, 0, 0);
+      var diff = Math.abs(ms - baseMs);
+      if (!best || diff < best.diff) {
+        best = { year: y, diff: diff };
+      }
+    }
+    return best ? best.year : baseYear;
+  }
+
   // 안내 글에서 "신청 시작" 날짜를 읽습니다.
   //  - 신청·접수·모집·응모 글자 가까이에 있는 날짜만 씁니다(조회일·녹화일을 신청 시작으로 쓰지 않음).
   //  - 시각이 함께 적혀 있으면 그 시각까지 돌려줍니다(없으면 시각 없음).
-  function readGuideOpenDate(text, todayIso) {
+  //  - 해가 없는 날짜는 안내의 verifiedAt(없으면 오늘)에 가장 가까운 해로 정합니다.
+  function readGuideOpenDate(text, todayIso, verifiedAt) {
     var value = String(text || "");
     if (!/신청|접수|모집|응모/.test(value)) {
       return null;
     }
-    var year = todayIso ? Number(todayIso.slice(0, 4)) : new Date().getUTCFullYear();
+    var todayDate = todayIso && isIsoDate(String(todayIso)) ? String(todayIso) : kstIsoFromDateLocal(new Date());
+    var todayParts = todayDate.split("-");
+    var baseMs = Date.UTC(Number(todayParts[0]), Number(todayParts[1]) - 1, Number(todayParts[2]), -9, 0, 0);
+    if (typeof verifiedAt === "string" && verifiedAt.trim() !== "") {
+      var verifiedMs = Date.parse(verifiedAt);
+      if (isFinite(verifiedMs)) {
+        baseMs = verifiedMs;
+      }
+    }
+    var baseYear = Number(kstIsoFromDateLocal(new Date(baseMs)).slice(0, 4)) || Number(todayParts[0]);
     var keyRe = /신청|접수|모집|응모/g;
     var best = null;
     var km;
     while ((km = keyRe.exec(value)) !== null) {
       // 신청 글자 바로 뒤 24자 안에서 가장 가까운 날짜를 찾습니다.
       var windowText = value.slice(km.index, km.index + 24);
-      var tokens = readGuideDateTokens(windowText, year, true);
+      var tokens = readGuideDateTokens(windowText, baseYear, true, baseMs);
       if (!tokens.length) {
         continue;
       }
@@ -20698,10 +20755,12 @@
     return hour * 60 + minute;
   }
 
-  function readGuideDateTokens(text, defaultYear, withIndex) {
+  function readGuideDateTokens(text, defaultYear, withIndex, baseMs) {
     var out = [];
     var re = /(\d{4})[.\-년]\s*(\d{1,2})[.\-월]\s*(\d{1,2})|(\d{1,2})\s*[./]\s*(\d{1,2})/g;
     var m;
+    var hasBase = typeof baseMs === "number" && isFinite(baseMs);
+    var baseYear = hasBase ? Number(kstIsoFromDateLocal(new Date(baseMs)).slice(0, 4)) : 0;
     while ((m = re.exec(text)) !== null) {
       var year;
       var month;
@@ -20711,9 +20770,10 @@
         month = Number(m[2]);
         day = Number(m[3]);
       } else {
-        year = defaultYear || 0;
         month = Number(m[4]);
         day = Number(m[5]);
+        // baseMs가 있을 때만 가장 가까운 해를 고릅니다(두 값만 주는 기존 호출은 그대로 둡니다).
+        year = hasBase ? readGuideClosestYear(month, day, baseYear, baseMs) : defaultYear || 0;
       }
       if (!year) {
         continue;
@@ -20836,7 +20896,10 @@
         window.localStorage.setItem(REMINDER_SETTINGS_KEY, JSON.stringify(settings));
       }
     } catch (err) {
-      // 저장에 실패해도 화면은 그대로 동작합니다.
+      // 저장에 실패해도 화면은 그대로 동작하고, 사용자가 바꾼 설정이 저장되지 못했음을 알립니다.
+      if (typeof notifySaveFailure === "function") {
+        notifySaveFailure();
+      }
     }
   }
 
@@ -20871,13 +20934,16 @@
     return map;
   }
 
-  function writeReminderEventMap(map) {
+  function writeReminderEventMap(map, notifyFailure) {
     try {
       if (window.localStorage) {
         window.localStorage.setItem(REMINDER_EVENT_KEY, JSON.stringify(map || {}));
       }
     } catch (err) {
-      // 저장 실패는 무시합니다.
+      // 사용자가 고른 행사별 알림이 저장되지 못하면 알립니다. 찜 해제 정리 같은 자동 저장은 조용히 넘어갑니다.
+      if (notifyFailure === true && typeof notifySaveFailure === "function") {
+        notifySaveFailure();
+      }
     }
   }
 
@@ -20908,7 +20974,7 @@
     }
     var map = readReminderEventMap();
     map[key] = normalizeEventReminderEntry(values);
-    writeReminderEventMap(map);
+    writeReminderEventMap(map, true);
   }
 
   function deleteTargetReminderSetting(kind, id) {
@@ -21060,7 +21126,7 @@
           return lang;
         }
       }
-      var stored = window.localStorage ? window.localStorage.getItem("guide-language") : "";
+      var stored = window.sessionStorage ? window.sessionStorage.getItem("guide-language") : "";
       if (stored === "en" || stored === "ja" || stored === "zh") {
         return stored;
       }
@@ -22183,18 +22249,26 @@
     }
     var settings = readReminderSettings();
     function finishSave(enableMaster) {
-      if (enableMaster) {
-        var nextSettings = readReminderSettings();
-        // 전체 스위치를 켤 때도 전체 항목(openEve 등)은 그대로 둡니다(다른 찜 알림이 갑자기 켜지지 않게).
-        nextSettings.enabled = true;
-        nextSettings.newInfo = st.draft.newInfo === true;
-        writeReminderSettings(nextSettings);
-      } else if (settings.enabled) {
-        var cur = readReminderSettings();
-        cur.newInfo = st.draft.newInfo === true;
-        writeReminderSettings(cur);
+      // 전체 설정과 행사별 알림이 한 번에 함께 저장되므로, 둘 다 실패해도 안내는 한 번만 띄웁니다.
+      function applyPickerWrites() {
+        if (enableMaster) {
+          var nextSettings = readReminderSettings();
+          // 전체 스위치를 켤 때도 전체 항목(openEve 등)은 그대로 둡니다(다른 찜 알림이 갑자기 켜지지 않게).
+          nextSettings.enabled = true;
+          nextSettings.newInfo = st.draft.newInfo === true;
+          writeReminderSettings(nextSettings);
+        } else if (settings.enabled) {
+          var cur = readReminderSettings();
+          cur.newInfo = st.draft.newInfo === true;
+          writeReminderSettings(cur);
+        }
+        writeTargetReminderSetting(st.kind, st.id, values);
       }
-      writeTargetReminderSetting(st.kind, st.id, values);
+      if (typeof runWithSingleSaveFailureNotice === "function") {
+        runWithSingleSaveFailureNotice(applyPickerWrites);
+      } else {
+        applyPickerWrites();
+      }
       if (typeof refreshReminderPlan === "function") {
         refreshReminderPlan();
       }
@@ -22811,6 +22885,8 @@
       ? -Math.round(Number(entry.alarmAfterMinutes) || 9 * 60)
       : Math.round(Number(entry.alarmMinutes) || 0);
     var payload = {
+      // 앱 달력 연결(CalendarBridge)이 행사를 구분하는 값입니다(제목·날짜가 같은 다른 공연과 섞이지 않게).
+      eventId: entry.eventId !== undefined && entry.eventId !== null ? String(entry.eventId) : "",
       title: entry.summary,
       description: entry.description || "",
       location: entry.location || "",
@@ -22898,6 +22974,56 @@
   var favoriteGuideIdsCache = null;
   var personalScheduleSeq = 0;
 
+  // 2026-12-25: 사용자가 직접 저장한 값이 이 기기에 저장되지 못하면 화면 아래 안내로 알립니다.
+  //  - 여러 저장이 한 동작에서 함께 실패해도 안내는 한 번만 보입니다.
+  //  - 백업 가져오기는 실패를 스스로 알리므로 그동안은 이 안내를 끕니다.
+  //  - 최근 본 공연·최근 검색어·조회 수·알림 비교 기준처럼 저절로 저장되는 값은 부르지 않습니다.
+  var saveFailureNoticeSuppressCount = 0;
+  var saveFailureNoticeBatchDepth = 0;
+  var saveFailureNoticeBatchPending = false;
+
+  function showSaveFailureToast() {
+    if (typeof showDetailToast === "function" && typeof tr === "function") {
+      showDetailToast(tr("saveFailedNotice"));
+    }
+  }
+
+  function notifySaveFailure() {
+    if (saveFailureNoticeSuppressCount > 0) {
+      return;
+    }
+    if (saveFailureNoticeBatchDepth > 0) {
+      saveFailureNoticeBatchPending = true;
+      return;
+    }
+    showSaveFailureToast();
+  }
+
+  function beginSaveFailureSuppression() {
+    saveFailureNoticeSuppressCount += 1;
+  }
+
+  function endSaveFailureSuppression() {
+    if (saveFailureNoticeSuppressCount > 0) {
+      saveFailureNoticeSuppressCount -= 1;
+    }
+  }
+
+  function runWithSingleSaveFailureNotice(fn) {
+    saveFailureNoticeBatchDepth += 1;
+    try {
+      return fn();
+    } finally {
+      saveFailureNoticeBatchDepth -= 1;
+      if (saveFailureNoticeBatchDepth === 0 && saveFailureNoticeBatchPending) {
+        saveFailureNoticeBatchPending = false;
+        if (saveFailureNoticeSuppressCount === 0) {
+          showSaveFailureToast();
+        }
+      }
+    }
+  }
+
   function readSavedStringList(key, memKey) {
     var list = [];
     try {
@@ -22929,7 +23055,11 @@
     try {
       window.localStorage.setItem(key, JSON.stringify(clean));
     } catch (err) {
-      // 저장 실패는 무시합니다(현재 화면에는 메모리 값으로 계속 반영).
+      // 저장 실패는 현재 화면에 메모리 값으로 계속 반영합니다.
+      // 사용자가 직접 저장한 찜(행사·안내)만 안내합니다. 최근 본 공연·최근 검색어는 여기서 알리지 않습니다.
+      if (memKey === "favorites" || memKey === "favoriteGuides") {
+        notifySaveFailure();
+      }
     }
     return clean;
   }
@@ -23643,7 +23773,8 @@
     try {
       window.localStorage.setItem(PERSONAL_SCHEDULES_KEY, JSON.stringify(clean));
     } catch (err) {
-      // 저장 실패는 무시합니다(현재 화면에는 메모리 값으로 계속 반영).
+      // 저장 실패는 현재 화면에 메모리 값으로 계속 반영하고, 저장되지 못했음을 알립니다.
+      notifySaveFailure();
     }
     return clean;
   }
@@ -25285,7 +25416,7 @@
   // 접기/펼치기 토글이 제거되어 이 초기화가 필요 없습니다(모바일 포함 항상 표시). ----
 
   // ---- 최초 렌더 ----
-  // 저장한 화면 언어를 먼저 복원합니다(없으면 한국어). 정적 문구·메뉴·필터 라벨을 채운 뒤
+  // 앱을 새로 열면 한국어로 시작합니다(켜 둔 동안 고른 언어는 새로고침해도 유지). 정적 문구·메뉴·필터 라벨을 채운 뒤
   // 나머지 화면을 같은 언어로 그립니다.
   state.lang = readStoredLanguage() || "ko";
   applyStaticLanguage();

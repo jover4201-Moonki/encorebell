@@ -45,7 +45,7 @@
 
   function currentLang() {
     try {
-      var stored = window.localStorage.getItem("guide-language");
+      var stored = window.sessionStorage.getItem("guide-language");
       return stored && TEXT[stored] ? stored : "ko";
     } catch (err) {
       return "ko";
