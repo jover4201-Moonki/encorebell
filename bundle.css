@@ -17427,6 +17427,1345 @@ html[data-color-mode] .saved-items .saved-item .saved-remove-btn {
 html[data-color-mode] .saved-items .saved-item .saved-remove-btn:hover {
   background: var(--td-soft);
 }
+
+/* ============================================================================
+   2026-12-25 휴대폰 화면 12가지 (모양 쪽)
+   - 원칙: 따로 적지 않으면 휴대폰(≤760px)에만 적용하고 PC 모양은 그대로 둡니다.
+   - 4) 달력 보더리스와 8) 선택 칸 글자 가운데는 PC에도 적용합니다.
+   - 기존 !important 규칙을 덮어써야 하는 곳만 같은 선택자에 !important를 씁니다.
+   ============================================================================ */
+
+/* ---- 4) 모아보기|달력 전환·달력 보더리스 (PC·휴대폰 공통) ---- */
+html[data-color-mode] .filter-panel .filter-panel-top .view-toggle {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 6px !important;
+}
+html[data-color-mode] .filter-panel .filter-panel-top .view-toggle-btn,
+html[data-color-mode] .filter-panel .filter-panel-top .view-toggle-btn[data-view-mode="list"],
+html[data-color-mode] .filter-panel .filter-panel-top .view-toggle-btn[data-view-mode="calendar"] {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-color-mode] .filter-panel .filter-panel-top .view-toggle-btn[data-view-mode="calendar"] {
+  background: var(--td-accent-soft);
+  color: var(--td-accent-strong);
+}
+html[data-color-mode] .filter-panel .filter-panel-top .view-toggle-btn[data-view-mode="calendar"]:hover {
+  background: color-mix(in srgb, var(--td-accent) 16%, var(--td-surface));
+  color: var(--td-accent-strong);
+}
+html[data-color-mode] .filter-panel .filter-panel-top .view-toggle-btn[data-view-mode="calendar"].is-active,
+html[data-color-mode] .filter-panel .filter-panel-top .view-toggle-btn[data-view-mode="calendar"].is-active:hover {
+  background: var(--td-accent);
+  color: var(--td-on-accent);
+}
+html[data-color-mode] .schedule-calendar {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-color-mode] .schedule-calendar-cell {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--td-ink) 4%, transparent);
+}
+html[data-color-mode] .schedule-calendar-cell.is-empty {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-color-mode] .schedule-calendar-cell.is-today {
+  background: color-mix(in srgb, var(--td-accent) 13%, transparent) !important;
+  box-shadow: none !important;
+}
+html[data-color-mode] .schedule-calendar-cell.is-selected {
+  background: color-mix(in srgb, var(--td-accent) 27%, transparent) !important;
+  box-shadow: none !important;
+}
+html[data-color-mode] .schedule-calendar-cell.is-selected .schedule-calendar-day {
+  color: var(--td-accent-strong);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+html[data-color-mode] .schedule-calendar-day-panel,
+html[data-color-mode] .schedule-calendar-event {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ---- 8) 선택 칸 글자 가운데 (PC·휴대폰 공통) ---- */
+html[data-color-mode] .schedule-filter-select,
+html[data-color-mode] .browse-sort-select {
+  text-align: center !important;
+  text-align-last: center !important;
+}
+html[data-color-mode] .schedule-filter-select {
+  padding-left: 32px;
+  padding-right: 32px;
+}
+html[data-color-mode] .browse-sort-select {
+  padding-left: 36px;
+  padding-right: 36px;
+}
+
+/* ---- 9) 바깥 상자가 가로 스크롤 상자가 되지 않게 (sticky 유지) ---- */
+html[data-color-mode] .page {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+@media (max-width: 760px) {
+  /* ---- 1) 상단 첫 줄: 로고 · 알림(그림) · 내 목록(글자) · 언어(글자) · 색 모드(그림) / 둘째 줄: 찾기 ---- */
+  html[data-color-mode] .topbar {
+    padding: 7px var(--page-pad) 7px !important;
+    margin-bottom: 6px !important;
+  }
+  html[data-color-mode] .topbar-inner {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto auto !important;
+    align-items: center !important;
+    column-gap: 4px !important;
+    row-gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+  html[data-color-mode] .topbar-inner > * {
+    order: 0 !important;
+    min-width: 0;
+  }
+  html[data-color-mode] .topbar-inner > .brand {
+    order: 1 !important;
+    grid-column: 1;
+    grid-row: 1;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    justify-self: start;
+  }
+  html[data-color-mode] .topbar .brand .brand-logo {
+    width: clamp(86px, 24vw, 108px) !important;
+    max-width: 100%;
+    height: auto !important;
+  }
+  html[data-color-mode] .topbar-inner > .utility-nav {
+    order: 2 !important;
+    grid-column: 2;
+    grid-row: 1;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    justify-self: start;
+  }
+  html[data-color-mode] .topbar .utility-filters {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn {
+    position: relative !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 8px !important;
+    gap: 4px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+  }
+  html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn[data-view="push"] {
+    width: 30px !important;
+    min-width: 30px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  /* 알림 설정: 그림만 보이고 글자는 화면 낭독기용으로 남깁니다(display:none 금지). */
+  html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn[data-view="push"] .utility-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 18px !important;
+    height: 18px !important;
+    flex: 0 0 auto !important;
+    opacity: 1 !important;
+  }
+  html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn[data-view="push"] .utility-icon img {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 4px !important;
+  }
+  html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn[data-view="push"] .filter-label {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  /* 내 목록: 글자만 보이게 합니다. */
+  html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn[data-view="saved"] {
+    padding: 0 9px !important;
+  }
+  html[data-color-mode] .topbar #utility-filters.utility-filters .utility-btn[data-view="saved"] .utility-icon {
+    display: none !important;
+  }
+  html[data-color-mode] .topbar-inner > .language-switch {
+    order: 3 !important;
+    grid-column: 3;
+    grid-row: 1;
+    flex: 0 0 auto !important;
+    margin-left: 0 !important;
+    justify-self: end;
+  }
+  html[data-color-mode] .topbar .language-select {
+    box-sizing: border-box !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 20px 0 8px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    background-position: right 6px center !important;
+    background-size: 10px !important;
+    white-space: nowrap;
+  }
+  html[data-color-mode] .topbar-inner > .color-mode-switch {
+    order: 4 !important;
+    grid-column: 4;
+    grid-row: 1;
+    flex: 0 0 auto !important;
+    margin-left: 0 !important;
+    justify-self: end;
+  }
+  html[data-color-mode] .topbar .color-mode-btn {
+    position: relative !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+  }
+  html[data-color-mode] .topbar .color-mode-btn::after {
+    display: none !important;
+    content: none !important;
+  }
+  html[data-color-mode] .topbar .color-mode-btn .color-mode-icon {
+    width: 17px !important;
+    height: 17px !important;
+    font-size: 13px !important;
+  }
+  /* 색 모드: 그림만 보이고 글자는 화면 낭독기용으로 남깁니다. */
+  html[data-color-mode] .topbar .color-mode-btn .color-mode-label {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  html[data-color-mode] .topbar-inner > .topbar-break {
+    order: 5 !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2;
+    display: block !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html[data-color-mode] .topbar-inner > .top-search {
+    order: 6 !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 3;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 3px 4px 3px 10px !important;
+    gap: 6px !important;
+  }
+  html[data-color-mode] .topbar .top-search-icon {
+    width: 16px !important;
+    height: 16px !important;
+    flex: 0 0 auto;
+  }
+  html[data-color-mode] .topbar .top-search input {
+    height: 30px !important;
+    padding: 0 2px !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+  }
+  html[data-color-mode] .topbar .top-search-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+  }
+
+  /* ---- 2) 누르는 상자 줄이기 + 3) 대분류 13개·소분류·상황별 버튼 모두 줄바꿈 ---- */
+  html[data-color-mode] .topbar #primary-nav {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 6px 0 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    scroll-snap-type: none !important;
+  }
+  html[data-color-mode] .primary-nav .primary-link {
+    flex: 0 0 auto !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 9px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    scroll-snap-align: none !important;
+  }
+
+  html[data-color-mode] .quick-filter-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: 100%;
+    min-width: 0;
+    margin: 4px 0 5px !important;
+    overflow: visible !important;
+  }
+  html[data-color-mode] .quick-filter-row .quick-filter-scroll {
+    display: flex !important;
+    flex: 1 1 100% !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  html[data-color-mode] .quick-filter-row .quick-filter-chip {
+    flex: 0 0 auto !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 9px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* 소분류: 가로 넘김 대신 모두 줄바꿈해서 보여 주고, 아래 빈칸을 줄입니다. */
+  html[data-color-mode] .sidebar {
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  html[data-color-mode] .sidebar-details {
+    margin: 0 !important;
+    padding: 8px 9px !important;
+    border-radius: 12px !important;
+  }
+  html[data-color-mode] .sidebar .filter-nav {
+    margin: 0 !important;
+  }
+  html[data-color-mode] .sidebar #major-filters {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  html[data-color-mode] .sidebar .major-filter-group {
+    width: 100%;
+    min-width: 0;
+  }
+  html[data-color-mode] .sidebar .sub-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  html[data-color-mode] .sidebar .sub-panel + .sub-panel {
+    margin-top: 4px !important;
+  }
+  html[data-color-mode] .sidebar .filters-sub {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    scrollbar-width: auto !important;
+  }
+  html[data-color-mode] .sidebar .filters-sub::-webkit-scrollbar {
+    display: initial;
+  }
+  html[data-color-mode] .sidebar .filters-sub .filter-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 9px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  html[data-color-mode] .sidebar .filters-sub .filter-btn .filter-label {
+    font-size: inherit !important;
+    line-height: 1.2 !important;
+  }
+
+  /* 필터 카드: 6칸 그리드로 상태 줄 / 초기화·보기 전환 / 선택 칸 3개(또는 연극 2×2)를 또렷이 나눕니다. */
+  html[data-color-mode] .home-view .filter-panel,
+  html[data-color-mode] .browse-view .filter-panel {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 5px !important;
+    margin: 0 0 6px !important;
+    padding: 5px 7px !important;
+    border-radius: 14px !important;
+  }
+  html[data-color-mode] .filter-panel .filter-panel-top,
+  html[data-color-mode] .filter-panel .filter-panel-bottom,
+  html[data-color-mode] .filter-panel .schedule-filter-row {
+    display: contents !important;
+  }
+  html[data-color-mode] .filter-panel .filter-panel-top .home-status-filters,
+  html[data-color-mode] .filter-panel .filter-panel-top .browse-status-filters {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  html[data-color-mode] .filter-panel .home-status-filters[hidden],
+  html[data-color-mode] .filter-panel .browse-status-filters[hidden],
+  html[data-color-mode] .filter-panel .schedule-filter[hidden] {
+    display: none !important;
+  }
+  html[data-color-mode] .filter-panel .filter-panel-top .home-status-chip,
+  html[data-color-mode] .filter-panel .home-status-chip {
+    flex: 0 0 auto !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 9px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  html[data-color-mode] .filter-panel .filter-reset {
+    grid-column: 1 / span 2;
+    grid-row: 2;
+    justify-self: start;
+    align-self: center;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+  html[data-color-mode] .filter-panel .filter-panel-top .view-toggle {
+    grid-column: 5 / span 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: center;
+    flex: 0 0 auto !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    margin-left: 0 !important;
+    padding: 0 !important;
+    gap: 4px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  html[data-color-mode] .filter-panel .filter-panel-top .view-toggle-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 9px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  html[data-color-mode] .filter-panel .filter-panel-top .view-toggle-btn[data-view-mode="calendar"]::before {
+    width: 12px !important;
+    height: 12px !important;
+    margin-right: 3px !important;
+  }
+  html[data-color-mode] .filter-panel .schedule-filter {
+    display: block !important;
+    align-self: center;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html[data-color-mode] .filter-panel .schedule-filter-row > .schedule-filter:nth-of-type(1) {
+    grid-column: 1 / span 2;
+    grid-row: 3;
+  }
+  html[data-color-mode] .filter-panel .schedule-filter-row > .schedule-filter:nth-of-type(2) {
+    grid-column: 3 / span 2;
+    grid-row: 3;
+  }
+  html[data-color-mode] .filter-panel .browse-sort-row {
+    grid-column: 5 / span 2;
+    grid-row: 3;
+    display: block !important;
+    align-self: center;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html[data-color-mode] .filter-panel .schedule-filter-select,
+  html[data-color-mode] .filter-panel .browse-sort-select {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    text-align-last: center !important;
+    background-position: right 3px center !important;
+    background-size: 8px !important;
+    text-overflow: clip !important;
+  }
+  html[data-color-mode] .filter-panel .filter-panel-divider {
+    display: none !important;
+  }
+  /* 연극의 극장 조건까지 있으면 선택 칸 4개는 2×2로. */
+  html[data-color-mode] .filter-panel:has(#browse-theater-filter-label:not([hidden])) .schedule-filter-row > .schedule-filter:nth-of-type(1) {
+    grid-column: 1 / span 3;
+    grid-row: 3;
+  }
+  html[data-color-mode] .filter-panel:has(#browse-theater-filter-label:not([hidden])) .schedule-filter-row > .schedule-filter:nth-of-type(2) {
+    grid-column: 4 / span 3;
+    grid-row: 3;
+  }
+  html[data-color-mode] .filter-panel:has(#browse-theater-filter-label:not([hidden])) .schedule-filter-row > .schedule-filter:nth-of-type(3) {
+    grid-column: 1 / span 3;
+    grid-row: 4;
+  }
+  html[data-color-mode] .filter-panel:has(#browse-theater-filter-label:not([hidden])) .browse-sort-row {
+    grid-column: 4 / span 3;
+    grid-row: 4;
+  }
+  /* 글씨를 아주 크게 보는 설정에서는 선택 칸을 2열로. */
+  html[data-color-mode][data-font-size="xlarge"] .filter-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .filter-panel .filter-reset {
+    grid-column: 1 / 2;
+    grid-row: 2;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .filter-panel .filter-panel-top .view-toggle {
+    grid-column: 2 / 3;
+    grid-row: 2;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .filter-panel .schedule-filter-row > .schedule-filter:nth-of-type(1) {
+    grid-column: 1 / 2;
+    grid-row: 3;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .filter-panel .schedule-filter-row > .schedule-filter:nth-of-type(2) {
+    grid-column: 2 / 3;
+    grid-row: 3;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .filter-panel .browse-sort-row {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .filter-panel:has(#browse-theater-filter-label:not([hidden])) .schedule-filter-row > .schedule-filter:nth-of-type(3) {
+    grid-column: 1 / 2;
+    grid-row: 4;
+  }
+  html[data-color-mode][data-font-size="xlarge"] .filter-panel:has(#browse-theater-filter-label:not([hidden])) .browse-sort-row {
+    grid-column: 2 / 3;
+    grid-row: 4;
+  }
+
+  /* ---- 2) 주요 일정 버튼·더 보기: 32px 한 줄 ---- */
+  html[data-color-mode] .home-collections-cta-wrap {
+    margin: 0 0 5px !important;
+  }
+  html[data-color-mode] .home-collections-cta {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 9px !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+  }
+  html[data-color-mode] .home-collections-icon {
+    width: 18px !important;
+    height: 18px !important;
+    flex: 0 0 auto;
+  }
+  html[data-color-mode] .home-collections-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  html[data-color-mode] .home-collections-body {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+  }
+  html[data-color-mode] .home-collections-title {
+    flex: 0 0 auto !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  html[data-color-mode] .home-collections-desc {
+    min-width: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html[data-color-mode] .home-collections-desc::before,
+  html[data-color-mode] .home-collections-counts::before {
+    content: none !important;
+  }
+  html[data-color-mode] .home-collections-counts {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 3px !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  /* 오늘 오픈/마감 건수가 뜨는 날에는 설명 대신 건수를 보여 주고, 설명은 낭독기용으로 남깁니다. */
+  html[data-color-mode] .home-collections-body:has(.home-collections-counts) .home-collections-desc {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  html[data-color-mode] .home-collections-arrow {
+    flex: 0 0 auto;
+    font-size: 15px !important;
+    line-height: 1 !important;
+  }
+  html[data-color-mode] .home-event-more {
+    box-sizing: border-box !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    margin-top: 12px !important;
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* ---- 5) 카드 한 줄에 3개 (홈·분류·검색 목록) + 뼈대 ---- */
+  html[data-color-mode] #home-event-list,
+  html[data-color-mode] #event-list.card-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    /* 361px 이상에서 페이지 좌우 여백이 16px이어도 카드 목록 양옆은 12px로 맞춥니다. */
+    margin-left: calc(12px - var(--page-pad)) !important;
+    margin-right: calc(12px - var(--page-pad)) !important;
+    padding: 0 !important;
+  }
+  html[data-color-mode] .sk-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  html[data-color-mode] .sk-card-body {
+    padding: 6px 6px 8px !important;
+    gap: 5px !important;
+  }
+  html[data-color-mode] .td-card.td-card-grid {
+    border-radius: 12px !important;
+  }
+  html[data-color-mode] .td-card-grid .td-card-body .td-card-media {
+    aspect-ratio: 2 / 3 !important;
+  }
+  html[data-color-mode] .td-card-grid .td-card-body .td-card-poster,
+  html[data-color-mode] .td-card-grid .td-card-poster {
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+  html[data-color-mode] .td-card-grid .td-card-info {
+    gap: 4px !important;
+    padding: 6px 6px 7px !important;
+  }
+  html[data-color-mode] .td-card-grid .td-card-title {
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.2px;
+  }
+  html[data-color-mode] .td-card-grid .td-card-spec {
+    gap: 2px !important;
+  }
+  html[data-color-mode] .td-card-grid .td-card-spec .td-card-date {
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
+  }
+  html[data-color-mode] .td-card-grid .td-card-spec .td-card-place {
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere !important;
+  }
+  html[data-color-mode] .td-card-grid .td-card-badges {
+    gap: 2px !important;
+    row-gap: 2px !important;
+  }
+  html[data-color-mode] .td-card-grid .td-status,
+  html[data-color-mode] .td-card-grid .td-booking-status {
+    padding: 1px 2.5px !important;
+    font-size: 9.5px !important;
+    line-height: 1.35 !important;
+    border-radius: 999px !important;
+  }
+  html[data-color-mode] .td-card-grid .td-card-metrics {
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* 평점 높은 공연 줄: 한 화면에 3개가 보이는 폭, 같은 2:3 포스터·글자 크기 */
+  html[data-color-mode] .home-top-rated {
+    margin-left: calc(12px - var(--page-pad)) !important;
+    margin-right: calc(12px - var(--page-pad)) !important;
+  }
+  html[data-color-mode] .home-top-rated-head {
+    margin: 0 0 6px !important;
+  }
+  html[data-color-mode] .home-top-rated-row {
+    gap: 7px !important;
+    margin: 0 !important;
+    padding: 0 0 6px !important;
+    overflow-x: auto !important;
+  }
+  html[data-color-mode] .home-top-rated-item {
+    flex: 0 0 calc((100% - 14px) / 3) !important;
+    width: calc((100% - 14px) / 3) !important;
+    min-width: 0 !important;
+  }
+  html[data-color-mode] .top-rated-card {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+    background: var(--td-surface) !important;
+    box-shadow: none !important;
+  }
+  html[data-color-mode] .top-rated-poster-link {
+    display: block !important;
+    width: 100% !important;
+    aspect-ratio: 2 / 3 !important;
+    overflow: hidden !important;
+    background: var(--td-soft) !important;
+  }
+  html[data-color-mode] .top-rated-poster-link .td-card-poster,
+  html[data-color-mode] .top-rated-poster-link img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+  html[data-color-mode] .top-rated-card .top-rated-body {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    padding: 6px 6px 7px !important;
+  }
+  html[data-color-mode] .top-rated-card .top-rated-title {
+    margin: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.2px;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+  html[data-color-mode] .top-rated-card .top-rated-title a {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  html[data-color-mode] .top-rated-card .top-rated-metrics {
+    margin: 0 !important;
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html[data-color-mode] .top-rated-card .top-rated-side {
+    display: contents !important;
+  }
+
+  /* ---- 6) 찜 별: 보이는 원 28px, 누르는 영역 40px, 포스터 위쪽 안쪽에 온전히 보이게 ---- */
+  html[data-color-mode] .td-card-grid .card-favorite-btn,
+  html[data-color-mode] .top-rated-card .card-favorite-btn {
+    position: absolute !important;
+    top: 8px !important;
+    right: 6px !important;
+    left: auto !important;
+    bottom: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    background-clip: border-box !important;
+    color: #1F2328 !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24), inset 0 0 0 1px rgba(20, 20, 24, 0.14) !important;
+    z-index: 3 !important;
+  }
+  html[data-color-mode] .td-card-grid .card-favorite-btn::before,
+  html[data-color-mode] .top-rated-card .card-favorite-btn::before {
+    content: none !important;
+    display: none !important;
+  }
+  html[data-color-mode] .td-card-grid .card-favorite-btn::after,
+  html[data-color-mode] .top-rated-card .card-favorite-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+  }
+  html[data-color-mode] .top-rated-card .card-favorite-btn.is-favorite {
+    color: #5A2E00 !important;
+  }
+  html[data-color-mode] .td-card-grid .card-favorite-btn:focus-visible,
+  html[data-color-mode] .top-rated-card .card-favorite-btn:focus-visible {
+    outline: 2px solid #FFFFFF !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  /* ---- 7) 배너 글자 (분류 배너 최소 높이 82px 규칙은 그대로 둡니다) ---- */
+  html[data-color-mode][data-hide-banner-images] #home-banner .home-banner-title {
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+  }
+  html[data-color-mode][data-hide-banner-images] #home-banner .home-banner-lead {
+    margin-bottom: 3px !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+  html[data-color-mode][data-hide-banner-images] #browse-shell .hero.hero-compact .hero-panel-label {
+    font-size: 15px !important;
+    line-height: 1.15 !important;
+  }
+  html[data-color-mode][data-hide-banner-images] #browse-shell .hero.hero-compact .hero-panel-lead {
+    margin-bottom: 3px !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+  html[data-hide-banner-images="false"][data-color-mode] #browse-shell .hero.hero-compact {
+    min-height: 82px !important;
+  }
+
+  /* ---- 9) 손가락 밀기용: 세로 넘김은 본문이 맡고, 안쪽 가로 스크롤 줄만 가로 넘김 허용 ---- */
+  #home-view,
+  #browse-shell {
+    touch-action: pan-y pinch-zoom;
+  }
+  #home-view .home-top-rated-row,
+  #home-view .home-interest-row,
+  #home-view .applied-conditions-scroll,
+  #browse-shell .applied-conditions-scroll,
+  #browse-shell .detail-section-nav-scroll,
+  .top-notice-viewport.is-static,
+  html[data-color-mode][data-reduce-motion="true"] .top-notice-viewport {
+    touch-action: pan-x pan-y;
+  }
+
+  /* 분류 화면: 소분류 아래 본문 첫 줄이 너무 멀지 않게 위 여백을 줄입니다. */
+  html[data-color-mode] #browse-shell .content {
+    padding: 6px 0 12px !important;
+  }
+  html[data-color-mode] #browse-view .finder {
+    margin-bottom: 2px !important;
+  }
+  html[data-color-mode] #browse-view #result-count {
+    margin: 2px 0 8px !important;
+  }
+}
+
+/* 2026-12-25 사용자 요청: 휴대폰에서는 움직이는 '다음 일정' 줄을 보이지 않게 합니다(PC는 그대로). */
+@media (max-width: 760px) {
+  html[data-color-mode] #top-notice {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   2026-12-25 지시 D: 검수 보완 4가지 (휴대폰만)
+   1) 밀 때 옆에서 붙어 들어오는 다음/이전 분류 안내 판
+   2) 소분류 간격·높이 줄이기  3) 휴대폰 좌우 여백 12px 통일  4) 달력 이전·다음 단추 32px
+   ============================================================================ */
+
+/* 1) 밀기 안내 판: 화면 전체를 덮는 고정 레이어 안에서 패널만 가로로 움직입니다.
+   레이어가 overflow:hidden 이라 화면 밖에 있는 동안에도 문서 가로 넘침을 만들지 않습니다. */
+.swipe-peek-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  overflow: hidden;
+  pointer-events: none;
+}
+.swipe-peek-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 12px 16px;
+  overflow: hidden;
+  background-color: var(--td-bg, #fbf9f4);
+  color: var(--td-ink, #17202a);
+  pointer-events: none;
+}
+.swipe-peek-banner {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 82px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--td-soft, #f5f2ea);
+  color: var(--td-ink, #17202a);
+}
+.swipe-peek-title {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.swipe-peek-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 0 0 auto;
+  gap: 7px;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.swipe-peek-cards .sk-card {
+  min-width: 0;
+}
+html[data-color-mode] .swipe-peek-cards .sk-card-body {
+  gap: 4px !important;
+  padding: 5px 6px 6px !important;
+}
+.swipe-peek-cards .sk-line {
+  height: 10px;
+}
+.swipe-peek-cards .sk-line-title {
+  height: 14px;
+}
+
+@media (max-width: 760px) {
+  /* 3) 361~760px에서도 페이지 좌우 여백을 12px로 맞춰 머리말·배너·제목·카드·조건 상자의 왼쪽 선을 같게 합니다. */
+  :root {
+    --page-pad: 12px;
+  }
+
+  /* 2) 소분류: 버튼 사이 4px, 좌우 여백 8px, 높이 28px, 상자 안쪽 여백 8px. */
+  html[data-color-mode] .sidebar-details {
+    padding: 8px !important;
+  }
+  html[data-color-mode] .sidebar #major-filters {
+    gap: 4px !important;
+  }
+  html[data-color-mode] .sidebar .sub-panel + .sub-panel {
+    margin-top: 4px !important;
+  }
+  html[data-color-mode] .sidebar .filters-sub {
+    gap: 4px !important;
+  }
+  html[data-color-mode] .sidebar #major-filters .filter-btn {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 8px !important;
+  }
+
+  /* 4) 달력 이전/다음 달 단추 32px. */
+  html[data-color-mode] .schedule-calendar .calendar-nav-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    font-size: 19px !important;
+    line-height: 1 !important;
+  }
+}
+
+/* ============================================================================
+   2026-12-25 지시 F: 내 주변 공연 찾기
+   - 거리 고르기·안내 패널, 카드 거리, 출처 표시, 첫 안내 창
+   ============================================================================ */
+html[data-color-mode] .nearby-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--td-ink);
+}
+html[data-color-mode] .nearby-panel[hidden] {
+  display: none !important;
+}
+html[data-color-mode] .nearby-radius-row,
+html[data-color-mode] .nearby-message-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+html[data-color-mode] .nearby-radius-row {
+  flex-wrap: nowrap;
+}
+html[data-color-mode] .nearby-message-row {
+  flex-wrap: wrap;
+}
+html[data-color-mode] .nearby-radius-btn,
+html[data-color-mode] .nearby-action-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  background: var(--td-surface);
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+html[data-color-mode] .nearby-radius-btn:hover,
+html[data-color-mode] .nearby-action-btn:hover {
+  border-color: var(--td-gold);
+  background: var(--td-soft);
+}
+html[data-color-mode] .nearby-radius-btn.is-active,
+html[data-color-mode] .nearby-radius-btn[aria-pressed="true"] {
+  border-color: var(--td-ink);
+  background: var(--td-ink);
+  color: var(--td-bg);
+}
+html[data-color-mode="dark"] .nearby-radius-btn.is-active,
+html[data-color-mode="dark"] .nearby-radius-btn[aria-pressed="true"] {
+  border-color: var(--td-gold);
+  background: var(--td-gold);
+  color: var(--td-on-accent);
+}
+html[data-color-mode] .nearby-radius-btn:focus-visible,
+html[data-color-mode] .nearby-action-btn:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+/* 보이는 높이는 30px 안팎으로 두고, 누르는 영역만 사방으로 조금 넓힙니다(옆 버튼과 겹치지 않게). */
+html[data-color-mode] .nearby-radius-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px -3px;
+}
+html[data-color-mode] .nearby-message {
+  min-width: 0;
+  color: var(--td-ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-color-mode] .nearby-action-btn {
+  color: var(--td-accent-strong);
+  border-color: color-mix(in srgb, var(--td-accent) 45%, var(--td-line));
+  background: var(--td-surface);
+}
+html[data-color-mode] .nearby-attribution {
+  margin: 10px 0 0;
+  color: var(--td-ink-faint);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: right;
+}
+html[data-color-mode] .nearby-attribution[hidden] {
+  display: none !important;
+}
+html[data-color-mode] .nearby-attribution a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+html[data-color-mode] .nearby-attribution a:hover,
+html[data-color-mode] .nearby-attribution a:focus-visible {
+  color: var(--td-ink-soft);
+}
+html[data-color-mode] .td-card-grid .td-card-spec .td-card-distance {
+  margin: 1px 0 0;
+  padding: 0;
+  color: var(--td-accent-strong);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 첫 안내 창(키보드 Tab·Esc, 화면 읽기 프로그램) */
+html[data-color-mode] .nearby-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(8, 10, 14, 0.52);
+}
+html[data-color-mode] .nearby-dialog-backdrop[hidden] {
+  display: none !important;
+}
+html[data-color-mode] .nearby-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 18px 16px;
+  border: 1px solid var(--td-line);
+  border-radius: 20px;
+  background: var(--td-surface);
+  color: var(--td-ink);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+  font-family: var(--font-gothic, inherit);
+}
+html[data-color-mode] .nearby-dialog *,
+html[data-color-mode] .nearby-dialog *::before,
+html[data-color-mode] .nearby-dialog *::after {
+  box-sizing: border-box;
+}
+html[data-color-mode] .nearby-dialog-title {
+  margin: 0 0 8px;
+  color: var(--td-ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] .nearby-dialog-text {
+  margin: 0 0 16px;
+  color: var(--td-ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-color-mode] .nearby-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+html[data-color-mode] .nearby-dialog-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--td-line);
+  border-radius: 999px;
+  background: var(--td-surface);
+  color: var(--td-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+html[data-color-mode] .nearby-dialog-btn:hover {
+  border-color: var(--td-gold);
+  background: var(--td-soft);
+}
+html[data-color-mode] .nearby-dialog-btn-primary {
+  border-color: var(--td-accent);
+  background: var(--td-accent);
+  color: var(--td-on-accent);
+}
+html[data-color-mode] .nearby-dialog-btn-primary:hover {
+  border-color: var(--td-accent);
+  background: var(--td-accent);
+  filter: brightness(1.04);
+}
+html[data-color-mode] .nearby-dialog-btn:focus-visible {
+  outline: 2px solid var(--td-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  html[data-color-mode] .nearby-panel {
+    margin: 8px 0;
+    padding: 0;
+  }
+  html[data-color-mode] .nearby-radius-btn,
+  html[data-color-mode] .nearby-action-btn {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  html[data-color-mode] .td-card-grid .td-card-spec .td-card-distance {
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+}
+@media (max-width: 380px) {
+  html[data-color-mode] .nearby-dialog-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  html[data-color-mode] .nearby-dialog-btn {
+    width: 100%;
+  }
+}
 /* ==== app-update.css ==== */
 /* 2026-12-17 앱 파일 자동 업데이트 안내 창 (안드로이드 앱 전용) */
 .app-update-backdrop[hidden] {

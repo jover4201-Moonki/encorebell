@@ -19,6 +19,7 @@
 //   src/app/09-banner.js
 //   src/app/09-detail.js
 //   src/app/10-i18n.js
+//   src/app/11-nearby.js
 //   src/app/11-schedule.js
 //   src/app/11-suggestions.js
 //   src/app/12-results-status.js
@@ -3179,10 +3180,228 @@
     );
   }
 
+  // 2026-12-25: 검색어 해석(날짜·낱말·말로 찾기)은 같은 검색어에 대해 한 번만 합니다.
+  // 1,800건 목록·건수·추천이 eventMatchesQuery 를 반복 호출해도 느려지지 않게 작은 캐시를 씁니다.
+  var queryAnalysisCache = {};
+  var naturalSearchCache = {};
+  function cacheHas(cache, key) {
+    return Object.prototype.hasOwnProperty.call(cache, key);
+  }
+  function cachePut(cache, key, value, limit) {
+    if (!cacheHas(cache, key)) {
+      var keys = Object.keys(cache);
+      if (keys.length >= limit) {
+        delete cache[keys[0]];
+      }
+    }
+    cache[key] = value;
+  }
+
+  // 일반 문자열 검색어를 날짜/낱말 목록으로 한 번만 풀어 둡니다(기존 결과와 같음).
+  function analyzeSearchQuery(q) {
+    var key = "$" + q;
+    if (cacheHas(queryAnalysisCache, key)) {
+      return queryAnalysisCache[key];
+    }
+    var parsed = parseDateQuery(q);
+    var info;
+    if (parsed.kind === "date-invalid") {
+      info = { kind: "invalid" };
+    } else if (parsed.kind === "date") {
+      info = { kind: "date", parsed: parsed };
+    } else {
+      var rawTokens = q.split(/\s+/).filter(function (token) {
+        return token !== "";
+      });
+      if (rawTokens.length === 0) {
+        info = { kind: "all" };
+      } else {
+        info = {
+          kind: "tokens",
+          tokens: rawTokens.map(function (token) {
+            return { text: token, parsed: parseDateQuery(token) };
+          })
+        };
+      }
+    }
+    cachePut(queryAnalysisCache, key, info, 96);
+    return info;
+  }
+
+  // 기존 글자 그대로의 검색 판정(날짜 형식·AND 낱말). 결과 규칙은 그대로입니다.
+  function eventMatchesAnalyzedQuery(event, info) {
+    if (info.kind === "invalid") {
+      return false;
+    }
+    if (info.kind === "date") {
+      return eventMatchesDateQuery(event, info.parsed);
+    }
+    if (info.kind === "all") {
+      return true;
+    }
+    var haystack = eventSearchHaystack(event);
+    for (var i = 0; i < info.tokens.length; i += 1) {
+      var item = info.tokens[i];
+      if (item.parsed.kind === "date-invalid") {
+        return false;
+      }
+      if (item.parsed.kind === "date") {
+        if (!eventMatchesDateQuery(event, item.parsed)) {
+          return false;
+        }
+      } else if (haystack.indexOf(item.text) === -1) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // 2026-12-25 말로 찾기: '지역행사·지역 축제·주말에 뭐하지·오늘 뭐하지' 처럼
+  //   뜻이 있는 말이 붙은 검색어만 해석합니다. 그 밖의 검색어는 null(기존 검색 그대로).
+  //   - 주말 = 이번 주말, 오늘 = 오늘 (scheduleDateBoundsFor/eventMatchesDateBounds 재사용)
+  //   - 지역행사·지역축제 = 축제·레저 또는 페스티벌(eventMatchesMajorCategory 재사용)
+  //   - 뜻이 있는 말을 빼고 남은 낱말은 기존처럼 AND 글자 검색
+  function parseNaturalSearchQuery(rawQuery) {
+    var q = normalizeQuery(rawQuery);
+    if (!q) {
+      return null;
+    }
+    var cleaned = q.replace(/[\s.…?!~]+$/g, "").trim();
+    if (!cleaned) {
+      return null;
+    }
+    var hasSuffix = /(?:뭐하지|뭐할까|뭐\s*하지|행사|축제|놀거리|갈만한\s*곳|가볼만한\s*곳)/.test(cleaned);
+    var wholeSemantic =
+      /^(?:이번\s*)?주말(?:에는|에도|에서|에|은|는|도|엔)?$/.test(cleaned) ||
+      /^오늘(?:에는|에도|에서|에|은|는|도|엔)?$/.test(cleaned) ||
+      /^지역\s*(?:행사|축제)(?:에는|에도|에서|에|은|는|도|엔)?$/.test(cleaned);
+    if (!hasSuffix && !wholeSemantic) {
+      return null;
+    }
+    var work = cleaned;
+    var weekend = false;
+    var today = false;
+    var regional = false;
+    work = work.replace(
+      /(?:이번\s*)?주말(?:에는|에도|에서|에|은|는|도|엔)?(?!의)(?=\s|$|뭐|놀|갈|가볼|행사|축제|지역)/g,
+      function () {
+        weekend = true;
+        return " ";
+      }
+    );
+    work = work.replace(
+      /오늘(?:에는|에도|에서|에|은|는|도|엔)?(?!의)(?=\s|$|뭐|놀|갈|가볼|행사|축제|지역)/g,
+      function () {
+        today = true;
+        return " ";
+      }
+    );
+    work = work.replace(
+      /지역\s*(?:행사|축제)(?:에는|에도|에서|에|은|는|도|엔)?/g,
+      function () {
+        regional = true;
+        return " ";
+      }
+    );
+    work = work.replace(/뭐\s*하지|뭐할까(?:요)?|놀거리|갈만한\s*곳|가볼만한\s*곳/g, " ");
+
+    var tokens = [];
+    work.split(/\s+/).forEach(function (raw) {
+      var token = raw.replace(/^[.,…?!~·]+|[.,…?!~·]+$/g, "");
+      if (!token) {
+        return;
+      }
+      if (/^지역(?:에서는|에서|에는|에도|에|은|는|도|엔)?$/.test(token)) {
+        regional = true;
+        return;
+      }
+      if (/^(?:행사|축제|뭐하지|뭐할까|놀거리|갈만한곳|가볼만한곳)(?:은|는|이|가|을|를|에|에서|도|만|요)?$/.test(token)) {
+        return;
+      }
+      tokens.push(token);
+    });
+    // '서울 축제'처럼 때·지역행사 뜻이 없는 말은 기존 글자 찾기 그대로 둡니다.
+    //  다만 '부산 놀거리'처럼 묻는 말이 붙은 것은 남은 낱말로 찾습니다.
+    var asksWhatToDo = /뭐\s*하지|뭐할까|놀거리|갈만한\s*곳|가볼만한\s*곳/.test(cleaned);
+    if (!weekend && !today && !regional && !(asksWhatToDo && tokens.length > 0)) {
+      return null;
+    }
+    var todayIso = todayKstIso();
+    return {
+      weekend: weekend,
+      today: today,
+      regional: regional,
+      tokens: tokens,
+      todayBounds: today ? scheduleDateBoundsFor("today", todayIso) : null,
+      weekendBounds: weekend ? scheduleDateBoundsFor("weekend", todayIso) : null
+    };
+  }
+
+  function naturalSearchPlan(rawQuery) {
+    var raw = rawQuery == null ? "" : String(rawQuery);
+    var normalized = normalizeQuery(raw);
+    if (!normalized) {
+      return null;
+    }
+    var key = "$" + normalized;
+    if (cacheHas(naturalSearchCache, key)) {
+      return naturalSearchCache[key];
+    }
+    var plan = parseNaturalSearchQuery(normalized);
+    cachePut(naturalSearchCache, key, plan, 64);
+    return plan;
+  }
+
+  // 검색어가 말로 찾기(뜻풀이) 대상인지. 15-init 의 찾기 제출이 분류 화면에서도 통합 검색으로 보냅니다.
+  function isNaturalSearchQuery(value) {
+    return !!naturalSearchPlan(value);
+  }
+
+  function eventMatchesNaturalPlan(event, plan) {
+    if (!plan) {
+      return false;
+    }
+    if (plan.weekend && !eventMatchesDateBounds(event, plan.weekendBounds)) {
+      return false;
+    }
+    if (plan.today && !eventMatchesDateBounds(event, plan.todayBounds)) {
+      return false;
+    }
+    if (plan.regional) {
+      if (
+        typeof eventMatchesMajorCategory !== "function" ||
+        (!eventMatchesMajorCategory(event, "축제·레저") &&
+          !eventMatchesMajorCategory(event, "페스티벌"))
+      ) {
+        return false;
+      }
+    }
+    if (plan.tokens.length > 0) {
+      var haystack = eventSearchHaystack(event);
+      for (var i = 0; i < plan.tokens.length; i += 1) {
+        var token = plan.tokens[i];
+        var tokenDate = parseDateQuery(token);
+        if (tokenDate.kind === "date-invalid") {
+          return false;
+        }
+        if (tokenDate.kind === "date") {
+          if (!eventMatchesDateQuery(event, tokenDate)) {
+            return false;
+          }
+        } else if (haystack.indexOf(token) === -1) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   // 행사 검색 판정(순수 함수). 목록·실제 회차 건수·행사 추천이 공유합니다.
   // - 날짜 형식 검색어: 저장된 startDate/endDate 와만 비교(기간 중간 날짜·회차 추정 없음).
   // - 일반 문자열: 빈칸으로 나눈 모든 낱말이 검색용 글자에 있어야 합니다(순서 무관).
   //   낱말 중 날짜 모양('12/25')은 그 낱말만 날짜로 비교하고, 달력에 없는 날짜면 결과 없음.
+  // - 2026-12-25 말로 찾기: 뜻을 풀어 맞는 행사도 포함하되, 글자 그대로 맞는 행사(제목 일부 등)도
+  //   잃지 않도록 둘 중 하나라도 맞으면 통과입니다. 뜻풀이 대상이 아니면 기존 결과와 완전히 같습니다.
   // query 는 normalizeQuery 를 거친 값(소문자·trim)이어야 합니다.
   function eventMatchesQuery(event, query) {
     if (!event) {
@@ -3192,36 +3411,20 @@
     if (q === "") {
       return true;
     }
-    var parsed = parseDateQuery(q);
-    if (parsed.kind === "date-invalid") {
-      // 날짜 형식이지만 달력상 잘못된 값이면 결과 없음(일반 문자열로 되돌리지 않음).
-      return false;
-    }
-    if (parsed.kind === "date") {
-      return eventMatchesDateQuery(event, parsed);
-    }
-    var tokens = q.split(/\s+/).filter(function (token) {
-      return token !== "";
-    });
-    if (tokens.length === 0) {
+    var info = analyzeSearchQuery(q);
+    if (eventMatchesAnalyzedQuery(event, info)) {
       return true;
     }
-    var haystack = eventSearchHaystack(event);
-    for (var i = 0; i < tokens.length; i += 1) {
-      var token = tokens[i];
-      var tokenDate = parseDateQuery(token);
-      if (tokenDate.kind === "date-invalid") {
-        return false;
-      }
-      if (tokenDate.kind === "date") {
-        if (!eventMatchesDateQuery(event, tokenDate)) {
-          return false;
-        }
-      } else if (haystack.indexOf(token) === -1) {
-        return false;
-      }
+    if (info.kind !== "tokens") {
+      return false;
     }
-    return true;
+    if (!cacheHas(info, "naturalPlan")) {
+      info.naturalPlan = naturalSearchPlan(q);
+    }
+    if (!info.naturalPlan) {
+      return false;
+    }
+    return eventMatchesNaturalPlan(event, info.naturalPlan);
   }
 
   // 검색용 글자에 안전하게 넣을 수 있는 값만 펼칩니다(배열·null·객체 방어).
@@ -4095,7 +4298,7 @@
     lang: "ko",
     // 홈 행사 목록 정렬(2026-12-11). 2026-12-20: 기본값은 추천순(featured).
     homeSort: HOME_SORT_DEFAULT,
-    // 홈에서 한 번에 보여줄 행사 카드 수(‘더 보기’로 늘림). 분류 화면과 같은 기준(PC 24·휴대폰 12).
+    // 홈에서 한 번에 보여줄 행사 카드 수(‘더 보기’로 늘림). 분류 화면과 같은 기준(휴대폰 3열·PC 24건 묶음).
     homeLimit: moreEventsStep(),
     // 2026-12-19: 분류 화면도 카드가 너무 많으면 끊어 그립니다(‘더 보기’로 늘림).
     browseLimit: 24,
@@ -6253,6 +6456,7 @@
     button.type = "button";
     button.className = "filter-btn utility-btn" + (tab.view === state.view ? " is-active" : "");
     button.setAttribute("data-view", tab.view);
+    button.setAttribute("aria-label", utilityTabLabel(tab.view));
     button.setAttribute("aria-pressed", tab.view === state.view ? "true" : "false");
     button.setAttribute("aria-controls", tab.id);
     // 유틸리티 탭도 고정 글리프의 색 벡터(SVG data URI)를 우선 사용하고,
@@ -6273,10 +6477,9 @@
     return button;
   }
 
-  // 2026-12-20: 상단 버튼 순서를 화면 폭에 맞춥니다.
+  // 2026-12-25: 상단 버튼 순서를 화면 폭에 맞춥니다.
   //  - PC: 로고 · 찾기 · 알림 설정 · 내 목록 · 언어 · 색 모드
-  //  - 휴대폰(760px 이하): 첫 줄 로고 · 색 모드, 둘째 줄 찾기(전체 폭),
-  //    셋째 줄 알림 설정 · 내 목록 · 언어
+  //  - 휴대폰(760px 이하): 첫 줄 로고 · 알림 설정/내 목록 · 언어 · 색 모드, 둘째 줄 찾기
   // 보이는 순서와 Tab 이동 순서가 같도록 실제 DOM 순서를 바꿉니다.
   function syncTopbarOrder() {
     var inner = document.querySelector(".topbar-inner");
@@ -6298,13 +6501,27 @@
     }
     var compact = typeof window !== "undefined" && window.innerWidth <= 760;
     var order = compact
-      ? [brand, colorSwitch, breakEl, topSearch, utilNav, langSwitch]
+      ? [brand, utilNav, langSwitch, colorSwitch, breakEl, topSearch]
       : [brand, topSearch, utilNav, langSwitch, colorSwitch, breakEl];
     order.forEach(function (node) {
       if (node) {
         inner.appendChild(node);
       }
     });
+    // 2026-12-25: 휴대폰에서 글자를 CSS로 숨기고 그림만 보여도 이름이 읽히도록
+    // 유틸 버튼·색 모드 버튼에 현재 언어의 aria-label을 항상 둡니다.
+    if (utilNav) {
+      Array.prototype.forEach.call(utilNav.querySelectorAll(".utility-btn[data-view]"), function (btn) {
+        btn.setAttribute("aria-label", utilityTabLabel(btn.getAttribute("data-view")));
+      });
+    }
+    if (colorSwitch) {
+      var colorBtn = colorSwitch.querySelector("#color-mode-toggle");
+      if (colorBtn && !colorBtn.getAttribute("aria-label")) {
+        var isDark = document.documentElement.getAttribute("data-color-mode") === "dark";
+        colorBtn.setAttribute("aria-label", isDark ? tr("toLight") : tr("toDark"));
+      }
+    }
   }
 
   function buildUtilityButtons() {
@@ -6326,9 +6543,12 @@
   function syncUtilityButtons() {
     var buttons = document.querySelectorAll(".utility-btn[data-view]");
     Array.prototype.forEach.call(buttons, function (btn) {
-      var isActive = btn.getAttribute("data-view") === state.view;
+      var view = btn.getAttribute("data-view");
+      var isActive = view === state.view;
       btn.classList.toggle("is-active", isActive);
       btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+      // 언어가 바뀌어도 버튼 이름(aria-label)이 따라 바뀌게 합니다.
+      btn.setAttribute("aria-label", utilityTabLabel(view));
     });
   }
 
@@ -7948,6 +8168,11 @@
     dateRow.appendChild(
       buildTextElement("dd", "td-card-date", formatCardDateText(event))
     );
+    var distanceText =
+      typeof nearbyDistanceLabelForEvent === "function" ? nearbyDistanceLabelForEvent(event) : "";
+    if (distanceText) {
+      dateRow.appendChild(buildTextElement("dd", "td-card-distance", distanceText));
+    }
     spec.appendChild(dateRow);
     var placeRow = document.createElement("div");
     placeRow.className = "td-card-place-row";
@@ -7984,8 +8209,244 @@
     return li;
   }
 
+  // ---- 2026-12-25: '더 보기' 자동 이어 붙이기(홈·분류 공용) ----
+  //  - IntersectionObserver 하나만 만들어 두고 두 버튼을 관찰합니다(관찰자 중복 없음).
+  //  - 버튼이 화면 가까이(약 1200px) 오면 다음 묶음을 새 카드만 덧붙입니다.
+  //  - 달력 보기·숨은 화면에서는 붙이지 않습니다.
+  var MORE_AUTO_LOAD_MARGIN = 1200;
+  var moreListObserver = null;
+  var autoMoreFollowRaf = { home: 0, browse: 0 };
+
+  function moreTriggerNearViewport(el) {
+    if (!el || el.hidden || typeof el.getBoundingClientRect !== "function") {
+      return false;
+    }
+    var rect = el.getBoundingClientRect();
+    var vh =
+      typeof window !== "undefined"
+        ? window.innerHeight ||
+          (document.documentElement && document.documentElement.clientHeight) ||
+          0
+        : 0;
+    if (!(vh > 0)) {
+      return false;
+    }
+    var margin = MORE_AUTO_LOAD_MARGIN;
+    return rect.top <= vh + margin && rect.bottom >= -margin;
+  }
+
+  function autoLoadMoreIfNear(kind, depth, fromObserver) {
+    var d = depth || 0;
+    if (d > 80) {
+      return;
+    }
+    var btn = kind === "home" ? homeEventMore : browseMoreBtn;
+    if (!btn || btn.hidden) {
+      return;
+    }
+    // 관찰자 알림은 그 자체로 '화면 가까이'라는 뜻이므로 한 번은 그대로 붙입니다.
+    // 이어 붙인 뒤 더 붙일지(후속 rAF)는 실제 위치로 다시 확인합니다.
+    if (!fromObserver && !moreTriggerNearViewport(btn)) {
+      return;
+    }
+    var loaded = kind === "home" ? appendHomeEventsMore() : appendBrowseEventsMore();
+    if (!loaded) {
+      return;
+    }
+    if (!btn.hidden && moreTriggerNearViewport(btn)) {
+      if (typeof window.requestAnimationFrame === "function") {
+        if (autoMoreFollowRaf[kind] && typeof window.cancelAnimationFrame === "function") {
+          window.cancelAnimationFrame(autoMoreFollowRaf[kind]);
+        }
+        autoMoreFollowRaf[kind] = window.requestAnimationFrame(function () {
+          autoMoreFollowRaf[kind] = 0;
+          autoLoadMoreIfNear(kind, d + 1, false);
+        });
+      } else {
+        autoLoadMoreIfNear(kind, d + 1, false);
+      }
+    }
+  }
+
+  function scheduleAutoMoreLoad(kind) {
+    if (autoMoreFollowRaf[kind]) {
+      return;
+    }
+    if (typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") {
+      autoLoadMoreIfNear(kind, 0, true);
+      return;
+    }
+    autoMoreFollowRaf[kind] = window.requestAnimationFrame(function () {
+      autoMoreFollowRaf[kind] = 0;
+      autoLoadMoreIfNear(kind, 0, true);
+    });
+  }
+
+  function ensureMoreListObserver() {
+    if (moreListObserver) {
+      return moreListObserver;
+    }
+    if (typeof window === "undefined" || typeof window.IntersectionObserver !== "function") {
+      return null;
+    }
+    try {
+      moreListObserver = new window.IntersectionObserver(
+        function (entries) {
+          (entries || []).forEach(function (entry) {
+            if (!entry || !entry.isIntersecting) {
+              return;
+            }
+            if (entry.target === homeEventMore) {
+              scheduleAutoMoreLoad("home");
+            } else if (entry.target === browseMoreBtn) {
+              scheduleAutoMoreLoad("browse");
+            }
+          });
+        },
+        { root: null, rootMargin: MORE_AUTO_LOAD_MARGIN + "px 0px " + MORE_AUTO_LOAD_MARGIN + "px 0px", threshold: 0 }
+      );
+    } catch (err) {
+      moreListObserver = null;
+    }
+    return moreListObserver;
+  }
+
+  function observeMoreTrigger(btn) {
+    if (!btn) {
+      return;
+    }
+    var observer = ensureMoreListObserver();
+    if (!observer) {
+      return;
+    }
+    try {
+      // 이미 화면 가까이에 있던 버튼도 다시 알림을 받도록 관찰을 새로 시작합니다.
+      observer.unobserve(btn);
+      observer.observe(btn);
+    } catch (err) {
+      // 관찰을 못 해도 '더 보기' 버튼은 그대로 동작합니다.
+    }
+  }
+
+  function unobserveMoreTrigger(btn) {
+    if (!btn || !moreListObserver) {
+      return;
+    }
+    try {
+      moreListObserver.unobserve(btn);
+    } catch (err) {
+      // 무시
+    }
+  }
+
+  // 2026-12-25: 분류 목록도 조건이 바뀌면 처음 묶음부터 그리고, 이어 붙일 때 새 카드만 덧붙입니다.
+  var lastBrowseListSignature = null;
+  var browseListEventsCache = null;
+  var browseListShownCount = 0;
+
+  function browseListConditionSignature() {
+    return [
+      currentLang(),
+      state.major || "",
+      state.searchCross ? "cross" : "local",
+      state.genre || "all",
+      state.minor || "all",
+      browseStatusKey() || "all",
+      state.sort || "schedule",
+      normalizeQuery(state.query),
+      normalizeQuery(state.refineQuery),
+      state.scheduleDate || "all",
+      state.scheduleRegion || "all",
+      typeof nearbyRadiusKm === "function" ? nearbyRadiusKm() : 10,
+      state.scheduleTheater || "all",
+      state.quickFilter || ""
+    ].join("|");
+  }
+
+  // 말로 찾기 통합 검색 결과가 기본 정렬(일정순)일 때만 홈 추천 순서를 씁니다.
+  function shouldSortNaturalCrossFeatured(searchCross, sortValue, query) {
+    if (!searchCross) {
+      return false;
+    }
+    if ((sortValue || "schedule") !== "schedule") {
+      return false;
+    }
+    return !!naturalSearchPlan(query);
+  }
+
+  function updateBrowseMoreButtonUi() {
+    if (!browseMoreBtn) {
+      return;
+    }
+    var total = browseListEventsCache ? browseListEventsCache.length : 0;
+    var remaining = Math.max(0, total - browseListShownCount);
+    var show = remaining > 0 && state.scheduleView !== "calendar";
+    if (show) {
+      browseMoreBtn.hidden = false;
+      browseMoreBtn.textContent = tr("moreRemaining", { value: remaining });
+      browseMoreBtn.onclick = function () {
+        appendBrowseEventsMore();
+      };
+      observeMoreTrigger(browseMoreBtn);
+    } else {
+      browseMoreBtn.hidden = true;
+      browseMoreBtn.onclick = null;
+      unobserveMoreTrigger(browseMoreBtn);
+    }
+  }
+
+  function appendBrowseEventsMore() {
+    if (!eventList || !browseListEventsCache) {
+      return false;
+    }
+    if (state.view !== "browse" || state.scheduleView === "calendar") {
+      return false;
+    }
+    if (browseShell && browseShell.hidden) {
+      return false;
+    }
+    if (browseListConditionSignature() !== lastBrowseListSignature) {
+      renderList();
+      return false;
+    }
+    if (browseListShownCount >= browseListEventsCache.length) {
+      updateBrowseMoreButtonUi();
+      return false;
+    }
+    if (!browseMoreBtn || browseMoreBtn.hidden) {
+      return false;
+    }
+    var oldCount = browseListShownCount;
+    var nextLimit = oldCount + moreEventsStep();
+    state.browseLimit = nextLimit;
+    var nextSlice = browseListEventsCache.slice(oldCount, nextLimit);
+    if (nextSlice.length === 0) {
+      updateBrowseMoreButtonUi();
+      return false;
+    }
+    var frag = document.createDocumentFragment();
+    nextSlice.forEach(function (event) {
+      frag.appendChild(buildEventCard(event));
+    });
+    eventList.appendChild(frag);
+    browseListShownCount = oldCount + nextSlice.length;
+    updateBrowseMoreButtonUi();
+    return true;
+  }
+
   function renderList() {
+    // 앱을 밤새 켜 두어도 '오늘·주말'이 어제 날짜로 남지 않게 검색어 해석을 새로 합니다.
+    queryAnalysisCache = {};
+    naturalSearchCache = {};
     var major = currentMajor();
+    var browseSig = browseListConditionSignature();
+    if (browseSig !== lastBrowseListSignature) {
+      lastBrowseListSignature = browseSig;
+      state.browseLimit = moreEventsStep();
+    }
+    if (typeof syncNearbySortControls === "function") {
+      syncNearbySortControls();
+    }
     // 2026-12-17 P0: 상황별 바로가기·적용 조건 요약·결과 내 재검색 표시를 현재 상태와 맞춥니다.
     renderQuickFilters("browse");
     renderAppliedConditions("browse");
@@ -8006,6 +8467,13 @@
       if (eventList) {
         eventList.hidden = true;
       }
+      browseListEventsCache = null;
+      browseListShownCount = 0;
+      if (browseMoreBtn) {
+        browseMoreBtn.hidden = true;
+        browseMoreBtn.onclick = null;
+      }
+      unobserveMoreTrigger(browseMoreBtn);
       if (browseCalendar) {
         browseCalendar.hidden = true;
       }
@@ -8071,7 +8539,20 @@
         browseTheaterFilter.value = state.scheduleTheater || "all";
       }
     }
-    var list = sortEventsForDisplay(filterEvents());
+    var filteredEvents = filterEvents();
+    // 2026-12-25: 말로 찾기 통합 검색 결과가 기본(일정순)이면 홈 추천 순서를 씁니다.
+    var list;
+    if (state.sort === "nearby" && typeof sortEventsByNearby === "function") {
+      list = sortEventsByNearby(filteredEvents);
+    } else {
+      list = shouldSortNaturalCrossFeatured(state.searchCross, state.sort, normalizeQuery(state.query))
+        ? sortEventsForHomeFeatured(filteredEvents)
+        : sortEventsForDisplay(filteredEvents);
+    }
+    if (typeof renderNearbyUi === "function") {
+      renderNearbyUi("browse", list.length);
+    }
+    browseListEventsCache = list;
     var categoryEvents = ALL_EVENTS.filter(function (event) {
       return eventMatchesMajorCategory(event, major.key);
     });
@@ -8140,22 +8621,11 @@
     if (list.length > state.browseLimit) {
       visibleList = list.slice(0, state.browseLimit);
     }
+    browseListShownCount = visibleList.length;
     visibleList.forEach(function (event) {
       eventList.appendChild(buildEventCard(event));
     });
-    if (browseMoreBtn) {
-      if (list.length > visibleList.length) {
-        browseMoreBtn.hidden = false;
-        browseMoreBtn.textContent = tr("moreRemaining", { value: list.length - visibleList.length });
-        browseMoreBtn.onclick = function () {
-          state.browseLimit += moreEventsStep();
-          renderList();
-        };
-      } else {
-        browseMoreBtn.hidden = true;
-        browseMoreBtn.onclick = null;
-      }
-    }
+    updateBrowseMoreButtonUi();
 
     // 0건 원인을 미수집(자료 없음) / 선택 필터 / 만료로 구분합니다.
     emptyMessage.hidden = true;
@@ -10168,6 +10638,19 @@
         sortLabel: "정렬", sortFeatured: "추천순", sortSchedule: "일정순", sortLatest: "최신순", sortRating: "평점순",
         sortReviews: "리뷰 많은 순", sortViews: "조회수 많은 순",
         resetFilters: "초기화",
+        nearby: "내 주변", nearbyRadiusLabel: "거리",
+        nearbyDialogTitle: "가까운 공연을 찾을까요?",
+        nearbyDialogText: "대략적인 위치만 이 기기에서 쓰고, 저장하거나 보내지 않아요.",
+        nearbyUseLocation: "내 위치로 찾기", nearbyPickRegion: "지역 직접 고르기",
+        nearbyChooseRegion: "지역 고르기",
+        nearbyDenied: "위치를 쓸 수 없어요. 지역을 골라 주세요.",
+        nearbyFailed: "지금은 위치를 찾지 못했어요.", nearbyRetry: "다시 찾기",
+        nearbySearching: "가까운 공연을 찾고 있어요.",
+        nearbyEmpty: "{value}km 안에는 공연이 없어요.",
+        nearbyChip: "내 주변 {value}km", nearbySort: "가까운 순",
+        nearbyDistanceApprox: "약 {value}km", nearbyDistanceWithin: "1km 이내",
+        nearbyLoadFailed: "가까운 공연 정보를 불러오지 못했어요.",
+        nearbyAttribution: "장소 위치: © OpenStreetMap contributors",
         listView: "모아보기", calendarView: "달력", viewMode: "일정 보기 방식", listViewAria: "목록으로 보기",
         prevMonth: "이전 달", nextMonth: "다음 달", calendarLabel: "월별 일정 달력",
         unknownDate: "일정 미확인", unknownPlace: "장소 미확인", noDateEvents: "날짜가 확인되지 않은 일정",
@@ -10573,6 +11056,19 @@
         sortLabel: "Sort", sortFeatured: "Recommended", sortSchedule: "By date", sortLatest: "Recently updated", sortRating: "Top rated",
         sortReviews: "Most reviewed", sortViews: "Most viewed",
         resetFilters: "Reset",
+        nearby: "Near me", nearbyRadiusLabel: "Distance",
+        nearbyDialogTitle: "Find events near you?",
+        nearbyDialogText: "Only a rough location is used on this device. It is not saved or sent.",
+        nearbyUseLocation: "Use my location", nearbyPickRegion: "Choose a region",
+        nearbyChooseRegion: "Choose region",
+        nearbyDenied: "Location is unavailable. Please choose a region.",
+        nearbyFailed: "Couldn't find your location right now.", nearbyRetry: "Try again",
+        nearbySearching: "Looking for events near you.",
+        nearbyEmpty: "No events within {value} km.",
+        nearbyChip: "Near me {value} km", nearbySort: "Nearest first",
+        nearbyDistanceApprox: "About {value} km", nearbyDistanceWithin: "Within 1 km",
+        nearbyLoadFailed: "Couldn't load nearby venue information.",
+        nearbyAttribution: "Venue locations: © OpenStreetMap contributors",
         listView: "All events", calendarView: "Calendar", viewMode: "Schedule view", listViewAria: "View as list",
         prevMonth: "Previous month", nextMonth: "Next month", calendarLabel: "Monthly event calendar",
         unknownDate: "Date unconfirmed", unknownPlace: "Venue unconfirmed", noDateEvents: "Events without a confirmed date",
@@ -10975,6 +11471,19 @@
         sortLabel: "並び順", sortFeatured: "おすすめ順", sortSchedule: "日程順", sortLatest: "更新順", sortRating: "評価順",
         sortReviews: "レビュー数順", sortViews: "閲覧数順",
         resetFilters: "リセット",
+        nearby: "近く", nearbyRadiusLabel: "距離",
+        nearbyDialogTitle: "近くの公演を探しますか？",
+        nearbyDialogText: "おおよその位置だけをこの端末で使い、保存や送信はしません。",
+        nearbyUseLocation: "現在地で探す", nearbyPickRegion: "地域を選ぶ",
+        nearbyChooseRegion: "地域を選ぶ",
+        nearbyDenied: "位置情報を使えません。地域を選んでください。",
+        nearbyFailed: "今は位置情報を取得できませんでした。", nearbyRetry: "もう一度探す",
+        nearbySearching: "近くの公演を探しています。",
+        nearbyEmpty: "{value}km以内に公演はありません。",
+        nearbyChip: "近く {value}km", nearbySort: "近い順",
+        nearbyDistanceApprox: "約{value}km", nearbyDistanceWithin: "1km以内",
+        nearbyLoadFailed: "近くの会場情報を読み込めませんでした。",
+        nearbyAttribution: "会場の位置: © OpenStreetMap contributors",
         listView: "一覧", calendarView: "カレンダー", viewMode: "日程の表示方法", listViewAria: "一覧で見る",
         prevMonth: "前の月", nextMonth: "次の月", calendarLabel: "月間イベントカレンダー",
         unknownDate: "日程未確認", unknownPlace: "会場未確認", noDateEvents: "日付が確認されていないイベント",
@@ -11377,6 +11886,19 @@
         sortLabel: "排序", sortFeatured: "推荐", sortSchedule: "按日期", sortLatest: "最近更新", sortRating: "评分最高",
         sortReviews: "评论最多", sortViews: "浏览最多",
         resetFilters: "重置",
+        nearby: "附近", nearbyRadiusLabel: "距离",
+        nearbyDialogTitle: "要查找附近的演出吗？",
+        nearbyDialogText: "只在本设备上使用大致位置，不会保存或发送。",
+        nearbyUseLocation: "用我的位置查找", nearbyPickRegion: "直接选择地区",
+        nearbyChooseRegion: "选择地区",
+        nearbyDenied: "无法使用位置。请选择地区。",
+        nearbyFailed: "现在无法获取位置。", nearbyRetry: "重新查找",
+        nearbySearching: "正在查找附近的演出。",
+        nearbyEmpty: "{value}公里内没有演出。",
+        nearbyChip: "附近 {value}公里", nearbySort: "距离最近",
+        nearbyDistanceApprox: "约{value}公里", nearbyDistanceWithin: "1公里以内",
+        nearbyLoadFailed: "无法加载附近场馆信息。",
+        nearbyAttribution: "场馆位置：© OpenStreetMap contributors",
         listView: "一览", calendarView: "日历", viewMode: "日程视图", listViewAria: "以列表查看",
         prevMonth: "上个月", nextMonth: "下个月", calendarLabel: "月度活动日历",
         unknownDate: "日期未确认", unknownPlace: "场馆未确认", noDateEvents: "日期未确认的活动",
@@ -11764,6 +12286,9 @@
     var dict = I18N[currentLang()] || I18N.ko;
     if (key === "all") {
       return tr("allRegions");
+    }
+    if (key === "nearby") {
+      return tr("nearby");
     }
     return (dict.regions && dict.regions[key]) || key;
   }
@@ -12259,7 +12784,8 @@
       latest: "sortLatest",
       rating: "sortRating",
       reviews: "sortReviews",
-      views: "sortViews"
+      views: "sortViews",
+      nearby: "nearbySort"
     };
     Array.prototype.forEach.call(select.options, function (option) {
       if (map[option.value]) {
@@ -12299,6 +12825,10 @@
     }
     var current = select.value || "all";
     select.innerHTML = "";
+    var nearbyOption = document.createElement("option");
+    nearbyOption.value = "nearby";
+    nearbyOption.textContent = tr("nearby");
+    select.appendChild(nearbyOption);
     var allOption = document.createElement("option");
     allOption.value = "all";
     allOption.textContent = tr("allRegions");
@@ -12353,6 +12883,12 @@
     if (typeof localizeContentDom === "function") {
       localizeContentDom();
     }
+    if (typeof updateNearbyDialogText === "function") {
+      updateNearbyDialogText();
+    }
+    if (typeof syncNearbySelectionForPending === "function") {
+      syncNearbySelectionForPending();
+    }
     // A-2: 내용 번역 사전(i18n-data.js)은 한국어가 아닐 때만 씁니다. 아직 없다면 그때
     // 불러와, 도착하면 내용 번역만 다시 한 번 적용합니다(화면 문구는 위에서 이미 바뀜).
     if (next !== "ko" && typeof ensureLanguageData === "function") {
@@ -12369,6 +12905,1126 @@
       var active = document.getElementById("language-select");
       if (active && typeof active.focus === "function") {
         active.focus();
+      }
+    }
+  }
+
+  // ---- 2026-12-25 지시 F: 내 주변 공연 찾기 ----
+
+  var NEARBY_REGION = "nearby";
+  var NEARBY_RADII = [5, 10, 30];
+  var NEARBY_DEFAULT_RADIUS = 10;
+  var NEARBY_COORDS_SRC = "venue-coords.js?v=20261226-near6";
+  var NEARBY_ATTR_URL = "https://www.openstreetmap.org/copyright";
+
+  // 위치 값은 메모리에만 둡니다(앱을 새로 열면 사라짐).
+  var nearbyState = {
+    lat: null,
+    lng: null,
+    radiusKm: NEARBY_DEFAULT_RADIUS,
+    denied: false,
+    notice: "",
+    previousRegion: "all",
+    prevHomeSort: null,
+    prevBrowseSort: null,
+    coordsPromise: null,
+    coordsLoaded: false,
+    pending: false,
+    requestId: 0,
+    dialogOpen: false,
+    lastFocus: null,
+    grantedOnce: false,
+    permPending: false,
+    permissionToken: 0
+  };
+  var NEARBY_SEARCH_PHRASES = ["내 주변", "내 주변 공연", "내 근처", "근처 공연"];
+  var nearbyDialogEl = null;
+  var pendingNearbyFocus = null;
+
+  // ---- 순수 도우미: 정규화·좌표·거리 ----
+  function nearbyNormalizeKey(s) {
+    return String(s)
+      .toLowerCase()
+      .replace(/[^0-9a-z\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/g, "");
+  }
+
+  // "공연장 · 지역" 끝의 " · 지역"을 뺀 나머지(없으면 빈 문자열).
+  function nearbyStripRegionSuffix(placeText) {
+    var raw = String(placeText == null ? "" : placeText).trim();
+    var cut = raw.lastIndexOf(" · ");
+    if (cut === -1) {
+      return "";
+    }
+    return raw.slice(0, cut).trim();
+  }
+
+  function nearbyToCoord(value) {
+    if (typeof value === "number") {
+      return isFinite(value) ? value : NaN;
+    }
+    if (typeof value === "string" && value.trim() !== "") {
+      var n = Number(value);
+      return isFinite(n) ? n : NaN;
+    }
+    return NaN;
+  }
+
+  function nearbyValidCoord(lat, lng) {
+    return (
+      typeof lat === "number" &&
+      typeof lng === "number" &&
+      isFinite(lat) &&
+      isFinite(lng) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180
+    );
+  }
+
+  // 위치는 소수 2자리(약 1km)로 줄여서 씁니다.
+  function nearbyRoundCoord(value) {
+    return Math.round(Number(value) * 100) / 100;
+  }
+
+  // 두 좌표 사이의 대권 거리(km). 하버사인 공식, 지구 반지름 6371km.
+  function nearbyDistanceKm(lat1, lng1, lat2, lng2) {
+    var a1 = nearbyToCoord(lat1);
+    var o1 = nearbyToCoord(lng1);
+    var a2 = nearbyToCoord(lat2);
+    var o2 = nearbyToCoord(lng2);
+    if (!nearbyValidCoord(a1, o1) || !nearbyValidCoord(a2, o2)) {
+      return NaN;
+    }
+    var rad = Math.PI / 180;
+    var dLat = (a2 - a1) * rad;
+    var dLng = (o2 - o1) * rad;
+    var s1 = Math.sin(dLat / 2);
+    var s2 = Math.sin(dLng / 2);
+    var h = s1 * s1 + Math.cos(a1 * rad) * Math.cos(a2 * rad) * s2 * s2;
+    var c = 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+    return 6371 * c;
+  }
+
+  // 범위 경계: 반지름과 같으면 포함, 넘으면 제외.
+  function nearbyIsWithin(distanceKm, radiusKm) {
+    if (typeof distanceKm !== "number" || !isFinite(distanceKm)) {
+      return false;
+    }
+    var r = nearbyToCoord(radiusKm);
+    if (!isFinite(r) || r < 0) {
+      return false;
+    }
+    return distanceKm <= r + 1e-9;
+  }
+
+  function nearbyHasLocation() {
+    return (
+      typeof nearbyState.lat === "number" &&
+      typeof nearbyState.lng === "number" &&
+      nearbyValidCoord(nearbyState.lat, nearbyState.lng)
+    );
+  }
+
+  function nearbyRadiusKm() {
+    return nearbyState.radiusKm || NEARBY_DEFAULT_RADIUS;
+  }
+
+  // ---- 좌표 자료 읽기 ----
+  function nearbyCoordsData() {
+    var data = typeof window !== "undefined" ? window.GUIDE_VENUE_COORDS : null;
+    return data && typeof data === "object" ? data : null;
+  }
+
+  function nearbyCoordsReady() {
+    return nearbyState.coordsLoaded || !!nearbyCoordsData();
+  }
+
+  function nearbyLookupNameIndex(names, key) {
+    if (!names || typeof names !== "object" || !key) {
+      return null;
+    }
+    if (!Object.prototype.hasOwnProperty.call(names, key)) {
+      return null;
+    }
+    var idx = names[key];
+    if (typeof idx === "string" && idx.trim() !== "") {
+      idx = Number(idx);
+    }
+    if (typeof idx !== "number" || !isFinite(idx) || idx < 0) {
+      return null;
+    }
+    return Math.floor(idx);
+  }
+
+  // placeText 전체로 먼저 찾고, 없으면 끝의 " · 지역"을 뺀 것으로 찾습니다.
+  function nearbyVenueEntryForPlaceText(placeText) {
+    var data = nearbyCoordsData();
+    if (!data || !Array.isArray(data.venues)) {
+      return null;
+    }
+    var names = data.names;
+    var idx = nearbyLookupNameIndex(names, nearbyNormalizeKey(placeText));
+    if (idx === null) {
+      var stripped = nearbyStripRegionSuffix(placeText);
+      if (stripped) {
+        idx = nearbyLookupNameIndex(names, nearbyNormalizeKey(stripped));
+      }
+    }
+    if (idx === null || idx >= data.venues.length) {
+      return null;
+    }
+    var row = data.venues[idx];
+    if (!Array.isArray(row) || row.length < 4) {
+      return null;
+    }
+    var lat = nearbyToCoord(row[2]);
+    var lng = nearbyToCoord(row[3]);
+    if (!nearbyValidCoord(lat, lng)) {
+      return null;
+    }
+    return {
+      name: String(row[0] == null ? "" : row[0]),
+      region: String(row[1] == null ? "" : row[1]),
+      lat: lat,
+      lng: lng
+    };
+  }
+
+  // 행사 지역과 자료의 지역이 다르면 결과에서 뺍니다.
+  // 행사 글에 지역이 없으면(unknown) 장소를 원문으로 확인해 둔 names 표만 믿습니다.
+  function nearbyVenueEntryForEvent(event) {
+    if (!event) {
+      return null;
+    }
+    var entry = nearbyVenueEntryForPlaceText(event.placeText);
+    if (!entry) {
+      return null;
+    }
+    var info = typeof eventRegionInfo === "function" ? eventRegionInfo(event) : null;
+    var eventRegion = info && info.key ? info.key : "unknown";
+    if (eventRegion !== "unknown" && entry.region !== eventRegion) {
+      return null;
+    }
+    return entry;
+  }
+
+  function nearbyDistanceForEvent(event) {
+    if (!nearbyHasLocation() || !event) {
+      return null;
+    }
+    var entry = nearbyVenueEntryForEvent(event);
+    if (!entry) {
+      return null;
+    }
+    var d = nearbyDistanceKm(nearbyState.lat, nearbyState.lng, entry.lat, entry.lng);
+    return isFinite(d) ? d : null;
+  }
+
+  function nearbyEventMatches(event) {
+    if (!nearbyHasLocation()) {
+      return false;
+    }
+    var d = nearbyDistanceForEvent(event);
+    if (d === null) {
+      return false;
+    }
+    return nearbyIsWithin(d, nearbyRadiusKm());
+  }
+
+  // 공연장 화면(장소 묶음)용: names 표에서 찾고(이름 · 지역도 시도), 같은 지역의 좌표가 반지름 안일 때만 통과.
+  function nearbyVenueWithinRadius(name, regionKey) {
+    if (!nearbyHasLocation()) {
+      return false;
+    }
+    var data = nearbyCoordsData();
+    if (!data || !Array.isArray(data.venues)) {
+      return false;
+    }
+    var rawName = String(name == null ? "" : name).trim();
+    var region = String(regionKey == null ? "" : regionKey);
+    if (!nearbyNormalizeKey(rawName) || !region) {
+      return false;
+    }
+    var candidates = [rawName, rawName + " · " + region];
+    for (var c = 0; c < candidates.length; c += 1) {
+      var entry = nearbyVenueEntryForPlaceText(candidates[c]);
+      if (!entry) {
+        continue;
+      }
+      if (region !== "unknown" && entry.region !== region) {
+        continue;
+      }
+      var d = nearbyDistanceKm(nearbyState.lat, nearbyState.lng, entry.lat, entry.lng);
+      if (nearbyIsWithin(d, nearbyRadiusKm())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function nearbyFormatDistance(distanceKm) {
+    if (typeof distanceKm !== "number" || !isFinite(distanceKm) || distanceKm < 0) {
+      return "";
+    }
+    if (distanceKm < 1) {
+      return tr("nearbyDistanceWithin");
+    }
+    return tr("nearbyDistanceApprox", { value: Math.round(distanceKm) });
+  }
+
+  function nearbyDistanceLabelForEvent(event) {
+    if (state.scheduleRegion !== NEARBY_REGION) {
+      return "";
+    }
+    var d = nearbyDistanceForEvent(event);
+    if (d === null) {
+      return "";
+    }
+    return nearbyFormatDistance(d);
+  }
+
+  // 가까운 순 정렬: 거리 오름차순, 같은 거리는 날짜 오름차순, 그다음 원래 순서.
+  function sortEventsByNearby(events) {
+    var list = events || [];
+    if (!nearbyHasLocation() || !nearbyCoordsData()) {
+      return list.slice();
+    }
+    var decorated = list.map(function (event, index) {
+      var d = nearbyDistanceForEvent(event);
+      var dateKey =
+        (typeof kstDate === "function" ? kstDate(event && event.startDate) : "") ||
+        (typeof kstDate === "function" ? kstDate(event && event.endDate) : "") ||
+        "9999-99-99";
+      return { event: event, index: index, distance: d, dateKey: dateKey };
+    });
+    decorated.sort(function (a, b) {
+      var ad = a.distance === null ? Infinity : a.distance;
+      var bd = b.distance === null ? Infinity : b.distance;
+      if (ad !== bd) {
+        return ad < bd ? -1 : 1;
+      }
+      if (a.dateKey !== b.dateKey) {
+        return a.dateKey < b.dateKey ? -1 : 1;
+      }
+      return a.index - b.index;
+    });
+    return decorated.map(function (item) {
+      return item.event;
+    });
+  }
+
+  // ---- 좌표 파일 동적 로드(처음 쓸 때 한 번만) ----
+  function ensureNearbyCoords() {
+    if (nearbyCoordsReady()) {
+      return Promise.resolve();
+    }
+    if (nearbyState.coordsPromise) {
+      return nearbyState.coordsPromise;
+    }
+    nearbyState.coordsPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = NEARBY_COORDS_SRC;
+      script.async = true;
+      script.onload = function () {
+        nearbyState.coordsLoaded = true;
+        // 파일이 비었거나 GUIDE_VENUE_COORDS 가 없어도 오류 없이 빈 결과로 처리합니다.
+        resolve();
+      };
+      script.onerror = function () {
+        nearbyState.coordsPromise = null;
+        if (script.parentNode) {
+          script.parentNode.removeChild(script);
+        }
+        reject(new Error("venue-coords load failed"));
+      };
+      (document.head || document.body || document.documentElement).appendChild(script);
+    });
+    return nearbyState.coordsPromise;
+  }
+
+  // ---- 상태 전환 ----
+  function clearNearbyNotice() {
+    nearbyState.notice = "";
+  }
+
+  function restoreNearbySorts() {
+    state.homeSort = nearbyState.prevHomeSort || HOME_SORT_DEFAULT;
+    state.sort = nearbyState.prevBrowseSort || "schedule";
+    nearbyState.prevHomeSort = null;
+    nearbyState.prevBrowseSort = null;
+  }
+
+  function cancelNearbyInFlight() {
+    nearbyState.requestId += 1;
+    nearbyState.pending = false;
+    nearbyState.permissionToken += 1;
+    nearbyState.permPending = false;
+    if (nearbyState.dialogOpen) {
+      closeNearbyDialog(false);
+    }
+  }
+
+  // state.scheduleRegion 을 바꾸는 공통 입구. '내 주변'에서 빠져나오면 원래 정렬로 되돌립니다.
+  function setScheduleRegion(value) {
+    var next = value || "all";
+    if (next === NEARBY_REGION && !nearbyHasLocation()) {
+      next = "all";
+    }
+    var wasNearby = state.scheduleRegion === NEARBY_REGION;
+    if (next !== NEARBY_REGION) {
+      cancelNearbyInFlight();
+      if (wasNearby) {
+        restoreNearbySorts();
+      }
+    }
+    state.scheduleRegion = next;
+  }
+
+  function enterNearbyMode() {
+    if (state.scheduleRegion !== NEARBY_REGION) {
+      nearbyState.prevHomeSort =
+        state.homeSort && state.homeSort !== NEARBY_REGION ? state.homeSort : HOME_SORT_DEFAULT;
+      nearbyState.prevBrowseSort =
+        state.sort && state.sort !== NEARBY_REGION ? state.sort : "schedule";
+    }
+    state.scheduleRegion = NEARBY_REGION;
+    state.homeSort = NEARBY_REGION;
+    state.sort = NEARBY_REGION;
+    nearbyState.notice = "";
+  }
+
+  function nearbyEnsureSortsForRestore() {
+    if (!nearbyHasLocation()) {
+      return;
+    }
+    if (!state.homeSort) {
+      state.homeSort = NEARBY_REGION;
+    }
+    if (!state.sort) {
+      state.sort = NEARBY_REGION;
+    }
+    if (!nearbyState.prevHomeSort) {
+      nearbyState.prevHomeSort = HOME_SORT_DEFAULT;
+    }
+    if (!nearbyState.prevBrowseSort) {
+      nearbyState.prevBrowseSort = "schedule";
+    }
+  }
+
+  function syncNearbySelects(value) {
+    var next = value || "all";
+    if (homeRegionFilter) {
+      homeRegionFilter.value = next;
+    }
+    if (browseRegionFilter) {
+      browseRegionFilter.value = next;
+    }
+  }
+
+  // '가까운 순' 항목은 HTML에 두지 않고 '내 주변'일 때만 넣고, 끝나면 지웁니다.
+  // (아이폰은 <option hidden>을 숨기지 않고 흐리게 보여 주기 때문입니다.)
+  function syncNearbySortSelect(select, active) {
+    if (!select) {
+      return;
+    }
+    var opt = select.querySelector('option[value="nearby"]');
+    if (active) {
+      if (!opt) {
+        opt = document.createElement("option");
+        opt.value = "nearby";
+        opt.setAttribute("data-i18n", "nearbySort");
+        select.insertBefore(opt, select.firstChild);
+      }
+      opt.textContent = tr("nearbySort");
+      opt.hidden = false;
+      opt.disabled = false;
+    } else if (opt) {
+      if (select.value === "nearby") {
+        if (select === browseSortSelect) {
+          select.value = state.sort && state.sort !== "nearby" ? state.sort : "schedule";
+        } else {
+          select.value = state.homeSort && state.homeSort !== "nearby" ? state.homeSort : HOME_SORT_DEFAULT;
+        }
+      }
+      if (opt.parentNode === select) {
+        select.removeChild(opt);
+      }
+    }
+  }
+
+  function syncNearbySortControls() {
+    var active = state.scheduleRegion === NEARBY_REGION;
+    syncNearbySortSelect(homeSortSelect, active);
+    syncNearbySortSelect(browseSortSelect, active);
+  }
+
+  function syncNearbySelectionForPending() {
+    if (nearbyState.pending || nearbyState.permPending || nearbyState.dialogOpen) {
+      syncNearbySelects(NEARBY_REGION);
+    }
+  }
+
+  function nearbyScopeIsCurrent(scope) {
+    if (scope === "home") {
+      return state.view === "home";
+    }
+    var venueView =
+      state.view === "browse" &&
+      !state.searchCross &&
+      typeof isVenueMajorKey === "function" &&
+      isVenueMajorKey(state.major);
+    if (scope === "browse") {
+      return state.view === "browse" && !venueView;
+    }
+    if (scope === "venue") {
+      return venueView;
+    }
+    return false;
+  }
+
+  function focusVisibleRegionSelect() {
+    var venueView =
+      state.view === "browse" &&
+      !state.searchCross &&
+      typeof isVenueMajorKey === "function" &&
+      isVenueMajorKey(state.major);
+    var target = null;
+    if (state.view === "home") {
+      target = homeRegionFilter;
+    } else if (state.view === "browse" && !venueView) {
+      target = browseRegionFilter;
+    }
+    if (!target) {
+      var navKey = state.view === "home" ? "home" : state.major;
+      target = document.querySelector(
+        '#primary-nav .primary-link[data-nav="' + String(navKey).replace(/"/g, '\\"') + '"]'
+      );
+    }
+    if (target && typeof target.focus === "function") {
+      try {
+        target.focus({ preventScroll: true });
+      } catch (err) {
+        target.focus();
+      }
+    }
+  }
+
+  // ---- 안내 창(키보드 Tab·Esc, 화면 읽기 프로그램) ----
+  function updateNearbyDialogText() {
+    if (!nearbyDialogEl) {
+      return;
+    }
+    var title = nearbyDialogEl.querySelector(".nearby-dialog-title");
+    var text = nearbyDialogEl.querySelector(".nearby-dialog-text");
+    var locate = nearbyDialogEl.querySelector('[data-nearby-action="locate"]');
+    var pick = nearbyDialogEl.querySelector('[data-nearby-action="pick"]');
+    if (title) {
+      title.textContent = tr("nearbyDialogTitle");
+    }
+    if (text) {
+      text.textContent = tr("nearbyDialogText");
+    }
+    if (locate) {
+      locate.textContent = tr("nearbyUseLocation");
+    }
+    if (pick) {
+      pick.textContent = tr("nearbyPickRegion");
+    }
+  }
+
+  function nearbyDialogKeydown(ev) {
+    if (!nearbyState.dialogOpen) {
+      return;
+    }
+    if (ev.key === "Escape" || ev.key === "Esc") {
+      if (typeof ev.preventDefault === "function") {
+        ev.preventDefault();
+      }
+      cancelNearbySelection();
+      return;
+    }
+    if (ev.key === "Tab") {
+      var dialog = nearbyDialogEl ? nearbyDialogEl.querySelector(".nearby-dialog") : null;
+      if (!dialog) {
+        return;
+      }
+      var focusables = Array.prototype.filter.call(
+        dialog.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ),
+        function (el) {
+          var rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        }
+      );
+      if (!focusables.length) {
+        return;
+      }
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (ev.shiftKey && document.activeElement === first) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && document.activeElement === last) {
+        ev.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  function ensureNearbyDialog() {
+    if (nearbyDialogEl) {
+      return nearbyDialogEl;
+    }
+    var backdrop = document.createElement("div");
+    backdrop.className = "nearby-dialog-backdrop";
+    backdrop.id = "nearby-dialog-backdrop";
+    backdrop.hidden = true;
+    backdrop.setAttribute("aria-hidden", "true");
+
+    var dialog = document.createElement("section");
+    dialog.className = "nearby-dialog";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "nearby-dialog-title");
+    dialog.setAttribute("aria-describedby", "nearby-dialog-text");
+    dialog.tabIndex = -1;
+
+    var title = document.createElement("h2");
+    title.className = "nearby-dialog-title";
+    title.id = "nearby-dialog-title";
+
+    var text = document.createElement("p");
+    text.className = "nearby-dialog-text";
+    text.id = "nearby-dialog-text";
+
+    var actions = document.createElement("div");
+    actions.className = "nearby-dialog-actions";
+
+    var locate = document.createElement("button");
+    locate.type = "button";
+    locate.className = "nearby-dialog-btn nearby-dialog-btn-primary";
+    locate.setAttribute("data-nearby-action", "locate");
+    locate.addEventListener("click", function () {
+      closeNearbyDialog(false);
+      startNearbyLocationRequest();
+    });
+
+    var pick = document.createElement("button");
+    pick.type = "button";
+    pick.className = "nearby-dialog-btn";
+    pick.setAttribute("data-nearby-action", "pick");
+    pick.addEventListener("click", function () {
+      cancelNearbySelection();
+    });
+
+    actions.appendChild(locate);
+    actions.appendChild(pick);
+    dialog.appendChild(title);
+    dialog.appendChild(text);
+    dialog.appendChild(actions);
+    backdrop.appendChild(dialog);
+    backdrop.addEventListener("click", function (ev) {
+      if (ev.target === backdrop) {
+        cancelNearbySelection();
+      }
+    });
+    document.body.appendChild(backdrop);
+    nearbyDialogEl = backdrop;
+    return nearbyDialogEl;
+  }
+
+  function openNearbyDialog(trigger) {
+    if (nearbyState.dialogOpen) {
+      return;
+    }
+    var backdrop = ensureNearbyDialog();
+    nearbyState.lastFocus = trigger || document.activeElement || null;
+    updateNearbyDialogText();
+    backdrop.hidden = false;
+    backdrop.setAttribute("aria-hidden", "false");
+    nearbyState.dialogOpen = true;
+    document.addEventListener("keydown", nearbyDialogKeydown, true);
+    var locate = backdrop.querySelector('[data-nearby-action="locate"]');
+    if (locate && typeof locate.focus === "function") {
+      try {
+        locate.focus({ preventScroll: true });
+      } catch (err) {
+        locate.focus();
+      }
+    }
+  }
+
+  function closeNearbyDialog(restoreFocus) {
+    if (!nearbyState.dialogOpen) {
+      return;
+    }
+    nearbyState.dialogOpen = false;
+    document.removeEventListener("keydown", nearbyDialogKeydown, true);
+    if (nearbyDialogEl) {
+      nearbyDialogEl.hidden = true;
+      nearbyDialogEl.setAttribute("aria-hidden", "true");
+    }
+    if (restoreFocus && nearbyState.lastFocus && typeof nearbyState.lastFocus.focus === "function") {
+      try {
+        nearbyState.lastFocus.focus({ preventScroll: true });
+      } catch (err) {
+        nearbyState.lastFocus.focus();
+      }
+    }
+    nearbyState.lastFocus = null;
+  }
+
+  function revertNearbySelection() {
+    var prev = nearbyState.previousRegion || "all";
+    if (state.scheduleRegion === NEARBY_REGION) {
+      setScheduleRegion(prev);
+    }
+    syncNearbySelects(prev);
+  }
+
+  function cancelNearbySelection() {
+    var target = nearbyState.lastFocus;
+    closeNearbyDialog(false);
+    revertNearbySelection();
+    clearNearbyNotice();
+    renderNearbyViews();
+    if (target && typeof target.focus === "function") {
+      try {
+        target.focus({ preventScroll: true });
+      } catch (err) {
+        target.focus();
+      }
+    } else {
+      focusVisibleRegionSelect();
+    }
+  }
+
+  // ---- 위치 요청(사용자가 버튼을 눌렀을 때만) ----
+  function startNearbyLocationRequest() {
+    if (nearbyState.pending) {
+      return;
+    }
+    var geo = typeof navigator !== "undefined" && navigator ? navigator.geolocation : null;
+    if (!geo || typeof geo.getCurrentPosition !== "function") {
+      nearbyState.notice = "unsupported";
+      revertNearbySelection();
+      renderNearbyViews();
+      focusVisibleRegionSelect();
+      return;
+    }
+    nearbyState.pending = true;
+    nearbyState.notice = "";
+    var token = (nearbyState.requestId += 1);
+    renderNearbyViews();
+    syncNearbySelects(NEARBY_REGION);
+    try {
+      geo.getCurrentPosition(
+        function (pos) {
+          if (token !== nearbyState.requestId) {
+            return;
+          }
+          var lat = pos && pos.coords ? nearbyToCoord(pos.coords.latitude) : NaN;
+          var lng = pos && pos.coords ? nearbyToCoord(pos.coords.longitude) : NaN;
+          if (!nearbyValidCoord(lat, lng)) {
+            nearbyState.pending = false;
+            nearbyState.lat = null;
+            nearbyState.lng = null;
+            nearbyState.notice = "failed";
+            revertNearbySelection();
+            renderNearbyViews();
+            return;
+          }
+          var roundLat = nearbyRoundCoord(lat);
+          var roundLng = nearbyRoundCoord(lng);
+          nearbyState.grantedOnce = true;
+          ensureNearbyCoords()
+            .then(function () {
+              if (token !== nearbyState.requestId) {
+                return;
+              }
+              nearbyState.pending = false;
+              nearbyState.lat = roundLat;
+              nearbyState.lng = roundLng;
+              nearbyState.denied = false;
+              enterNearbyMode();
+              syncNearbySelects(NEARBY_REGION);
+              if (typeof scheduleFilterChanged === "function") {
+                scheduleFilterChanged();
+              } else {
+                renderNearbyViews();
+              }
+            })
+            .catch(function () {
+              if (token !== nearbyState.requestId) {
+                return;
+              }
+              nearbyState.pending = false;
+              nearbyState.lat = roundLat;
+              nearbyState.lng = roundLng;
+              nearbyState.denied = false;
+              nearbyState.notice = "loadFailed";
+              revertNearbySelection();
+              renderNearbyViews();
+            });
+        },
+        function (err) {
+          if (token !== nearbyState.requestId) {
+            return;
+          }
+          nearbyState.pending = false;
+          nearbyState.lat = null;
+          nearbyState.lng = null;
+          var code = err && typeof err.code === "number" ? err.code : 0;
+          if (code === 1) {
+            nearbyState.denied = true;
+            nearbyState.notice = "denied";
+          } else {
+            nearbyState.notice = "failed";
+          }
+          revertNearbySelection();
+          renderNearbyViews();
+          focusVisibleRegionSelect();
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      );
+    } catch (err) {
+      nearbyState.pending = false;
+      nearbyState.lat = null;
+      nearbyState.lng = null;
+      nearbyState.notice = "failed";
+      revertNearbySelection();
+      renderNearbyViews();
+      focusVisibleRegionSelect();
+    }
+  }
+
+  function retryNearby() {
+    if (nearbyState.pending) {
+      return;
+    }
+    if (nearbyState.notice === "loadFailed" && nearbyHasLocation()) {
+      nearbyState.pending = true;
+      nearbyState.notice = "";
+      var token = (nearbyState.requestId += 1);
+      renderNearbyViews();
+      syncNearbySelects(NEARBY_REGION);
+      ensureNearbyCoords()
+        .then(function () {
+          if (token !== nearbyState.requestId) {
+            return;
+          }
+          nearbyState.pending = false;
+          nearbyState.denied = false;
+          enterNearbyMode();
+          syncNearbySelects(NEARBY_REGION);
+          if (typeof scheduleFilterChanged === "function") {
+            scheduleFilterChanged();
+          } else {
+            renderNearbyViews();
+          }
+        })
+        .catch(function () {
+          if (token !== nearbyState.requestId) {
+            return;
+          }
+          nearbyState.pending = false;
+          nearbyState.notice = "loadFailed";
+          revertNearbySelection();
+          renderNearbyViews();
+        });
+      return;
+    }
+    startNearbyLocationRequest();
+  }
+
+  // ---- 들어가는 곳: 지역 고르기·검색·공연장 메뉴 ----
+  function isNearbySearchQuery(value) {
+    var key = normalizeQuery(value).replace(/[\s.…?!~·'"]+/g, "");
+    if (!key) {
+      return false;
+    }
+    var phrases = NEARBY_SEARCH_PHRASES.slice();
+    if (typeof I18N !== "undefined") {
+      ["ko", "en", "ja", "zh"].forEach(function (lang) {
+        var dict = I18N[lang];
+        if (dict && dict.text && typeof dict.text.nearby === "string") {
+          phrases.push(dict.text.nearby);
+        }
+      });
+    }
+    for (var i = 0; i < phrases.length; i += 1) {
+      if (normalizeQuery(phrases[i]).replace(/[\s.…?!~·'"]+/g, "") === key) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // 사용자가 '내 주변'을 고른 순간에만 위치 권한 상태를 확인합니다.
+  function nearbyGeolocationPermission() {
+    try {
+      if (
+        typeof navigator === "undefined" ||
+        !navigator ||
+        !navigator.permissions ||
+        typeof navigator.permissions.query !== "function"
+      ) {
+        return Promise.resolve("unknown");
+      }
+      var result = navigator.permissions.query({ name: "geolocation" });
+      if (!result || typeof result.then !== "function") {
+        return Promise.resolve("unknown");
+      }
+      return result.then(
+        function (status) {
+          var value = status && status.state;
+          return value === "granted" || value === "denied" || value === "prompt" ? value : "unknown";
+        },
+        function () {
+          return "unknown";
+        }
+      );
+    } catch (err) {
+      return Promise.resolve("unknown");
+    }
+  }
+
+  function requestNearbyActivation(trigger) {
+    if (nearbyState.dialogOpen || nearbyState.pending || nearbyState.permPending) {
+      return;
+    }
+    if (state.scheduleRegion === NEARBY_REGION && nearbyHasLocation()) {
+      syncNearbySelects(NEARBY_REGION);
+      return;
+    }
+    nearbyState.previousRegion =
+      state.scheduleRegion === NEARBY_REGION
+        ? nearbyState.previousRegion || "all"
+        : state.scheduleRegion || "all";
+    syncNearbySelects(NEARBY_REGION);
+    if (nearbyState.grantedOnce && !nearbyState.denied) {
+      startNearbyLocationRequest();
+      return;
+    }
+    nearbyState.permPending = true;
+    var ptoken = (nearbyState.permissionToken += 1);
+    nearbyGeolocationPermission().then(function (perm) {
+      if (ptoken !== nearbyState.permissionToken) {
+        return;
+      }
+      nearbyState.permPending = false;
+      if (perm === "granted") {
+        nearbyState.denied = false;
+        startNearbyLocationRequest();
+        return;
+      }
+      if (nearbyState.denied) {
+        if (perm === "prompt") {
+          // 브라우저 권한이 다시 물어보는 상태로 바뀌었으면 다시 찾을 수 있게 합니다.
+          nearbyState.denied = false;
+          openNearbyDialog(trigger);
+          return;
+        }
+        syncNearbySelects(nearbyState.previousRegion || "all");
+        nearbyState.notice = "denied";
+        renderNearbyViews();
+        focusVisibleRegionSelect();
+        return;
+      }
+      openNearbyDialog(trigger);
+    });
+  }
+
+  function handleRegionSelectChange(select) {
+    var value = select ? select.value || "all" : "all";
+    if (value !== NEARBY_REGION) {
+      cancelNearbyInFlight();
+      nearbyState.lat = null;
+      nearbyState.lng = null;
+      clearNearbyNotice();
+      setScheduleRegion(value);
+      if (typeof scheduleFilterChanged === "function") {
+        scheduleFilterChanged();
+      }
+      return;
+    }
+    requestNearbyActivation(select);
+  }
+
+  function openNearbyFromSearch() {
+    requestNearbyActivation(searchInput || document.activeElement);
+  }
+
+  function requestNearbyFromStage() {
+    requestNearbyActivation(document.activeElement);
+  }
+
+  function setNearbyRadius(km) {
+    var next = Number(km);
+    if (NEARBY_RADII.indexOf(next) === -1 || nearbyState.radiusKm === next) {
+      return;
+    }
+    nearbyState.radiusKm = next;
+    pendingNearbyFocus = { kind: "radius", value: next };
+    if (typeof scheduleFilterChanged === "function") {
+      scheduleFilterChanged();
+    } else {
+      renderNearbyViews();
+    }
+  }
+
+  function chooseRegionFromNearbyNotice() {
+    clearNearbyNotice();
+    renderNearbyViews();
+    focusVisibleRegionSelect();
+  }
+
+  function renderNearbyViews() {
+    if (typeof renderHome === "function") {
+      renderHome();
+    }
+    if (typeof renderList === "function") {
+      renderList();
+    }
+    if (typeof renderVenueArea === "function") {
+      renderVenueArea();
+    }
+  }
+
+  // ---- 화면 그리기 ----
+  function buildNearbyChooseRegionButton() {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nearby-action-btn nearby-choose-region-btn";
+    btn.textContent = tr("nearbyChooseRegion");
+    btn.addEventListener("click", function () {
+      chooseRegionFromNearbyNotice();
+    });
+    return btn;
+  }
+
+  function renderNearbyUi(scope, resultCount) {
+    var panel =
+      scope === "home"
+        ? document.getElementById("home-nearby-panel")
+        : scope === "browse"
+          ? document.getElementById("browse-nearby-panel")
+          : document.getElementById("venue-nearby-panel");
+    var attr =
+      scope === "home"
+        ? document.getElementById("home-nearby-attribution")
+        : scope === "browse"
+          ? document.getElementById("browse-nearby-attribution")
+          : document.getElementById("venue-nearby-attribution");
+    if (!panel) {
+      return;
+    }
+    panel.innerHTML = "";
+    var active = state.scheduleRegion === NEARBY_REGION;
+    var pending = !!nearbyState.pending;
+    var notice = nearbyState.notice || "";
+    var show = active || pending || !!notice;
+    if (scope === "venue" && !nearbyScopeIsCurrent("venue")) {
+      show = false;
+    }
+    panel.hidden = !show;
+    if (attr) {
+      attr.hidden = !(active && !pending && resultCount > 0);
+    }
+    if (!show) {
+      return;
+    }
+    if (pending) {
+      var statusRow = document.createElement("div");
+      statusRow.className = "nearby-message-row";
+      var statusMsg = buildTextElement("span", "nearby-message nearby-searching", tr("nearbySearching"));
+      statusMsg.setAttribute("role", "status");
+      statusRow.appendChild(statusMsg);
+      panel.appendChild(statusRow);
+    } else if (active) {
+      var row = document.createElement("div");
+      row.className = "nearby-radius-row";
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", tr("nearbyRadiusLabel"));
+      NEARBY_RADII.forEach(function (km) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nearby-radius-btn" + (nearbyState.radiusKm === km ? " is-active" : "");
+        btn.setAttribute("data-nearby-radius", String(km));
+        btn.setAttribute("aria-pressed", nearbyState.radiusKm === km ? "true" : "false");
+        btn.textContent = km + "km";
+        btn.addEventListener("click", function () {
+          setNearbyRadius(km);
+        });
+        row.appendChild(btn);
+      });
+      panel.appendChild(row);
+      if (resultCount === 0) {
+        var emptyBox = document.createElement("div");
+        emptyBox.className = "nearby-message-row";
+        var emptyMsg = buildTextElement(
+          "span",
+          "nearby-message",
+          tr("nearbyEmpty", { value: nearbyState.radiusKm })
+        );
+        emptyMsg.setAttribute("role", "status");
+        emptyBox.appendChild(emptyMsg);
+        var wider = NEARBY_RADII.filter(function (km) {
+          return km > nearbyState.radiusKm;
+        });
+        wider.forEach(function (km) {
+          var widerBtn = document.createElement("button");
+          widerBtn.type = "button";
+          widerBtn.className = "nearby-action-btn nearby-wider-btn";
+          widerBtn.setAttribute("data-nearby-radius", String(km));
+          widerBtn.textContent = km + "km";
+          widerBtn.addEventListener("click", function () {
+            setNearbyRadius(km);
+          });
+          emptyBox.appendChild(widerBtn);
+        });
+        if (wider.length === 0) {
+          emptyBox.appendChild(buildNearbyChooseRegionButton());
+        }
+        panel.appendChild(emptyBox);
+      }
+    } else if (notice) {
+      var box = document.createElement("div");
+      box.className = "nearby-message-row";
+      var textKey =
+        notice === "denied"
+          ? "nearbyDenied"
+          : notice === "loadFailed"
+            ? "nearbyLoadFailed"
+            : "nearbyFailed";
+      var msg = buildTextElement("span", "nearby-message", tr(textKey));
+      msg.setAttribute("role", "status");
+      box.appendChild(msg);
+      if (notice === "failed" || notice === "loadFailed") {
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "nearby-action-btn nearby-retry-btn";
+        retry.textContent = tr("nearbyRetry");
+        retry.addEventListener("click", function () {
+          retryNearby();
+        });
+        box.appendChild(retry);
+      }
+      box.appendChild(buildNearbyChooseRegionButton());
+      panel.appendChild(box);
+    }
+    if (pendingNearbyFocus && nearbyScopeIsCurrent(scope)) {
+      var selector = '[data-nearby-radius="' + String(pendingNearbyFocus.value) + '"]';
+      var target = panel.querySelector(selector);
+      pendingNearbyFocus = null;
+      if (target && typeof target.focus === "function") {
+        try {
+          target.focus({ preventScroll: true });
+        } catch (err) {
+          target.focus();
+        }
       }
     }
   }
@@ -12923,6 +14579,9 @@
   function eventMatchesScheduleRegion(event) {
     if (state.scheduleRegion === "all") {
       return true;
+    }
+    if (state.scheduleRegion === "nearby") {
+      return typeof nearbyEventMatches === "function" ? nearbyEventMatches(event) : false;
     }
     return eventRegionInfo(event).key === state.scheduleRegion;
   }
@@ -13554,7 +15213,14 @@
         return groups[key];
       })
       .filter(function (group) {
-        if (state.scheduleRegion !== "all" && group.region !== state.scheduleRegion) {
+        if (state.scheduleRegion === "nearby") {
+          if (
+            typeof nearbyVenueWithinRadius !== "function" ||
+            !nearbyVenueWithinRadius(group.name, group.region)
+          ) {
+            return false;
+          }
+        } else if (state.scheduleRegion !== "all" && group.region !== state.scheduleRegion) {
           return false;
         }
         var q = normalizeQuery(state.query);
@@ -13598,6 +15264,9 @@
       state.view === "browse" && !state.searchCross && isVenueMajorKey(state.major);
     venueArea.hidden = !isVenueView;
     if (!isVenueView) {
+      if (typeof renderNearbyUi === "function") {
+        renderNearbyUi("venue", 0);
+      }
       return;
     }
     venueArea.innerHTML = "";
@@ -13617,7 +15286,7 @@
           eventMatchesScheduleFilters(event)
         );
       });
-      if (state.scheduleRegion !== "all") {
+      if (state.scheduleRegion !== "all" && state.scheduleRegion !== "nearby") {
         groupEvents = groupEvents.filter(function (event) {
           return eventRegionInfo(event).key === state.scheduleRegion;
         });
@@ -13694,6 +15363,9 @@
           });
       }
       venueArea.appendChild(list);
+      if (typeof renderNearbyUi === "function") {
+        renderNearbyUi("venue", groupEvents.length);
+      }
       return;
     }
 
@@ -13702,6 +15374,9 @@
     count.className = "venue-result-count";
     count.textContent = countText("venueCount", groups.length);
     venueArea.appendChild(count);
+    if (typeof renderNearbyUi === "function") {
+      renderNearbyUi("venue", groups.length);
+    }
     if (groups.length === 0) {
       venueArea.appendChild(buildTextElement("p", "venue-empty", tr("noVenues")));
       return;
@@ -14286,13 +15961,14 @@
         return "#/event/" + encodeURIComponent(selected.id);
       }
     }
+    // 홈 통합 검색(cross)은 특정 분류가 아니므로 중립 검색 주소를 씁니다.
+    // (공연장 화면에서 검색을 시작한 경우에도 #/venues 가 아니라 #/search 가 되도록 먼저 봅니다.)
+    if (state.searchCross) {
+      return "#/search";
+    }
     // 공연장 화면은 장소 목록 주소를 씁니다.
     if (state.view === "browse" && isVenueMajorKey(state.major)) {
       return "#/venues";
-    }
-    // 홈 통합 검색(cross)은 특정 분류가 아니므로 중립 검색 주소를 씁니다.
-    if (state.searchCross) {
-      return "#/search";
     }
     return NAV_HASH_BY_MAJOR[state.major] || "#/events/concert";
   }
@@ -14306,7 +15982,14 @@
       // 홈 안에서 목록↔달력 등을 오갈 때는 사용자가 고른 조건을 유지합니다.
       if (state.view !== "home") {
         state.scheduleDate = "all";
-        state.scheduleRegion = "all";
+        if (typeof clearNearbyNotice === "function") {
+          clearNearbyNotice();
+        }
+        if (typeof setScheduleRegion === "function") {
+          setScheduleRegion("all");
+        } else {
+          state.scheduleRegion = "all";
+        }
         state.scheduleTheater = "all";
         state.quickFilter = "";
         state.refineQuery = "";
@@ -14493,7 +16176,6 @@
     state.query = "";
     state.venueName = null;
     state.browseStatus = "all"; // 2026-11-21: 탭 이동/재클릭 시 상태 필터도 초기화.
-    state.sort = "schedule"; // 2026-12-11: 탭 이동/재클릭 시 정렬도 기본 일정순으로.
     state.refineQuery = "";
     // 2026-12-19 추가 지시 3: 대분류를 누르면 그 화면의 조건(기간·지역·극장·상황별·주제)이
     //  모두 풀린 '전체 일정'을 보여 줍니다.
@@ -14501,12 +16183,20 @@
     //    (keepConditions=true). 이때는 기간·지역·극장·상황별·주제를 그대로 둡니다.
     if (!keepConditions) {
       state.scheduleDate = "all";
-      state.scheduleRegion = "all";
+      if (typeof clearNearbyNotice === "function") {
+        clearNearbyNotice();
+      }
+      if (typeof setScheduleRegion === "function") {
+        setScheduleRegion("all");
+      } else {
+        state.scheduleRegion = "all";
+      }
       state.scheduleTheater = "all";
       state.quickFilter = "";
       state.calendarMonth = "";
       resetCalendarDaySelections();
     }
+    state.sort = "schedule"; // 2026-12-11: 탭 이동/재클릭 시 정렬도 기본 일정순으로.
     // 2026-12-19: 분류를 옮기면 목록은 처음 개수부터 다시 그립니다.
     state.browseLimit = 24;
     // B-2: 분류 이동·재클릭은 목록 조건을 바꾸므로 저장한 복원값을 지웁니다.
@@ -14543,10 +16233,17 @@
     state.query = "";
     state.venueName = null;
     state.browseStatus = "all";
-    state.sort = "schedule";
     state.refineQuery = "";
     state.scheduleDate = "all";
-    state.scheduleRegion = "all";
+    if (typeof clearNearbyNotice === "function") {
+      clearNearbyNotice();
+    }
+    if (typeof setScheduleRegion === "function") {
+      setScheduleRegion("all");
+    } else {
+      state.scheduleRegion = "all";
+    }
+    state.sort = "schedule";
     state.scheduleTheater = "all";
     state.quickFilter = "";
     state.calendarMonth = "";
@@ -14739,6 +16436,7 @@
     var payload = {
       route: key,
       homeLimit: state.homeLimit,
+      browseLimit: state.browseLimit,
       homeCategory: state.homeCategory,
       homeStatus: state.homeStatus,
       homeSort: state.homeSort,
@@ -14793,6 +16491,10 @@
     if (typeof payload.homeLimit === "number" && payload.homeLimit > 0) {
       state.homeLimit = Math.max(payload.homeLimit, typeof moreEventsStep === "function" ? moreEventsStep() : payload.homeLimit);
     }
+    // 2026-12-25: 분류 목록도 펼친 개수(browseLimit)를 함께 되돌립니다.
+    if (typeof payload.browseLimit === "number" && payload.browseLimit > 0) {
+      state.browseLimit = Math.max(payload.browseLimit, typeof moreEventsStep === "function" ? moreEventsStep() : payload.browseLimit);
+    }
     if (payload.homeCategory) {
       state.homeCategory = payload.homeCategory;
     }
@@ -14800,15 +16502,43 @@
       // 옛 기본값 "active"는 이제 버튼이 없으므로 "전체"로 이어 씁니다.
       state.homeStatus = payload.homeStatus === "active" ? "all" : payload.homeStatus;
     }
-    if (payload.homeSort) {
-      state.homeSort = payload.homeSort;
-    }
     // 2026-12-24: 뒤로 가기에서 지역·기간·극장·상황별 조건과 결과 내 재검색어도 저장 전 값으로 되돌립니다.
     if (typeof payload.scheduleDate === "string" && payload.scheduleDate !== "") {
       state.scheduleDate = payload.scheduleDate;
     }
     if (typeof payload.scheduleRegion === "string" && payload.scheduleRegion !== "") {
-      state.scheduleRegion = payload.scheduleRegion;
+      if (payload.scheduleRegion === "nearby") {
+        if (typeof nearbyHasLocation === "function" && nearbyHasLocation()) {
+          if (typeof setScheduleRegion === "function") {
+            setScheduleRegion("nearby");
+          } else {
+            state.scheduleRegion = "nearby";
+          }
+          if (typeof nearbyEnsureSortsForRestore === "function") {
+            nearbyEnsureSortsForRestore();
+          }
+        } else {
+          // 위치는 메모리에만 있으므로 새로 연 뒤에는 묻지 않고 전체 지역으로 돌립니다.
+          state.scheduleRegion = "all";
+          if (state.homeSort === "nearby") {
+            state.homeSort = HOME_SORT_DEFAULT;
+          }
+          if (state.sort === "nearby") {
+            state.sort = "schedule";
+          }
+        }
+      } else if (typeof setScheduleRegion === "function") {
+        setScheduleRegion(payload.scheduleRegion);
+      } else {
+        state.scheduleRegion = payload.scheduleRegion;
+      }
+    }
+    if (payload.homeSort) {
+      if (payload.homeSort === "nearby" && state.scheduleRegion !== "nearby") {
+        state.homeSort = HOME_SORT_DEFAULT;
+      } else {
+        state.homeSort = payload.homeSort;
+      }
     }
     if (typeof payload.scheduleTheater === "string") {
       state.scheduleTheater = payload.scheduleTheater;
@@ -14854,6 +16584,14 @@
     }
     if (typeof browseTheaterFilter !== "undefined" && browseTheaterFilter) {
       browseTheaterFilter.value = state.scheduleTheater === "small" ? "small" : "all";
+    }
+    // 2026-12-25: 복원한 조건을 '마지막에 그린 목록 조건'으로 표시해, 곧이어 그릴 때
+    // 목록 지문이 달라 처음 묶음으로 되돌아가지 않게 합니다(펼친 개수·스크롤 유지).
+    if (typeof homeListConditionSignature === "function") {
+      homeListSignatureValue = homeListConditionSignature();
+    }
+    if (typeof browseListConditionSignature === "function") {
+      lastBrowseListSignature = browseListConditionSignature();
     }
     // 스크롤은 렌더가 끝난 뒤에 옮깁니다(레이아웃이 잡힌 다음).
     var targetY = typeof payload.scrollY === "number" ? payload.scrollY : 0;
@@ -15008,6 +16746,991 @@
       window.scrollTo(0, 0);
     }
     void prevView;
+  }
+
+  // ---- 2026-12-25: 휴대폰 터치 좌우 밀기로 대분류 넘기기 ----
+  //  - 순서는 #primary-nav 의 보이는 순서. 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전.
+  //  - 홈이면 #home-view, 분류면 #browse-shell 본문만 translateX/opacity 로 움직입니다.
+  //  - 확정 전에는 preventDefault 하지 않고, 끝나면 인라인 transform/opacity/transition/will-change 를 지웁니다.
+  var SWIPE_PHONE_MAX_WIDTH = 760;
+  var SWIPE_EDGE_GUARD = 24;
+  var SWIPE_MIN_DISTANCE = 12;
+  var SWIPE_SNAP_MS = 170;
+  var SWIPE_SLIDE_MS = 220;
+  var SWIPE_PEEK_FADE_MS = 120;
+  var SWIPE_EDGE_RESIST = 0.3;
+  var SWIPE_EDGE_MAX = 56;
+  var swipeGesture = null;
+  var swipeAnimating = false;
+  var swipeSuppressClickUntil = 0;
+  var swipeClickGuardBound = false;
+  var swipePeek = null;
+  var swipeFadingPeek = null;
+
+  // 가로/세로 판정(순수 함수): 가로 12px 이상이고 세로의 1.5배 이상일 때만 가로 밀기로 확정합니다.
+  function swipeAxisDecision(dx, dy) {
+    var ax = Math.abs(Number(dx) || 0);
+    var ay = Math.abs(Number(dy) || 0);
+    if (ax >= SWIPE_MIN_DISTANCE && ax >= ay * 1.5) {
+      return "horizontal";
+    }
+    if (ay >= SWIPE_MIN_DISTANCE) {
+      return "vertical";
+    }
+    return "undecided";
+  }
+
+  // 넘김 판정(순수 함수): 폭의 25% 이상이거나, 40px 이상이면서 0.4px/ms 이상 빠르면 넘깁니다.
+  function swipeCommitDecision(dx, elapsedMs, width) {
+    var ax = Math.abs(Number(dx) || 0);
+    if (ax <= 0) {
+      return false;
+    }
+    var w = Number(width) || 0;
+    if (w > 0 && ax >= w * 0.25) {
+      return true;
+    }
+    var elapsed = Number(elapsedMs);
+    var speed = elapsed > 0 ? ax / elapsed : Infinity;
+    return ax >= 40 && speed >= 0.4;
+  }
+
+  // 화면 양 끝 24px(휴대폰 뒤로 가기 동작 자리)에서 시작한 밀기는 무시합니다.
+  function swipeEdgeBlocked(clientX, width) {
+    var w = Number(width) || 0;
+    var x = Number(clientX);
+    if (!(w > 0) || !isFinite(x)) {
+      return true;
+    }
+    return x <= SWIPE_EDGE_GUARD || x >= w - SWIPE_EDGE_GUARD;
+  }
+
+  // 왼쪽으로 밀면(dx<0) 다음(+1), 오른쪽으로 밀면(dx>0) 이전(-1).
+  function swipeStepForDx(dx) {
+    var v = Number(dx) || 0;
+    if (v < 0) {
+      return 1;
+    }
+    if (v > 0) {
+      return -1;
+    }
+    return 0;
+  }
+
+  function swipeNeighborIndex(index, direction, total) {
+    var i = Number(index);
+    var t = Number(total);
+    if (!(t > 0) || !(i >= 0) || i >= t) {
+      return -1;
+    }
+    if (!direction) {
+      return -1;
+    }
+    var next = i + (direction < 0 ? -1 : 1);
+    return next >= 0 && next < t ? next : -1;
+  }
+
+  // 양 끝에서는 저항을 줘 살짝 끌렸다 제자리로 돌아오게 합니다.
+  function swipeDragOffset(dx, hasNeighbor) {
+    var v = Number(dx) || 0;
+    if (hasNeighbor) {
+      return v;
+    }
+    var edge = v * SWIPE_EDGE_RESIST;
+    if (edge > SWIPE_EDGE_MAX) {
+      edge = SWIPE_EDGE_MAX;
+    } else if (edge < -SWIPE_EDGE_MAX) {
+      edge = -SWIPE_EDGE_MAX;
+    }
+    return edge;
+  }
+
+  // 끌기 위치(순수 계산): 본문과 옆 안내 판이 같은 손가락 이동을 함께 따라갑니다.
+  //  - 다음(dx<0, direction=+1): 본문은 왼쪽(-), 다음 판은 오른쪽에서 왼쪽으로 들어옵니다.
+  //  - 이전(dx>0, direction=-1): 본문은 오른쪽(+), 이전 판은 왼쪽에서 오른쪽으로 들어옵니다.
+  function swipeDragGeometry(st, dx, hasNeighbor, direction) {
+    var width = (st && st.width) || (typeof window !== "undefined" ? window.innerWidth : 0) || 0;
+    var v = Number(dx) || 0;
+    var surfaceDx = hasNeighbor && width > 0 ? Math.max(-width, Math.min(width, v)) : v;
+    var surfaceX = swipeDragOffset(surfaceDx, !!hasNeighbor);
+    var side = direction < 0 ? -1 : 1;
+    var panelX = hasNeighbor ? side * width + surfaceX : 0;
+    return { surfaceX: surfaceX, panelX: panelX, side: side };
+  }
+
+  // 안내 판 제목: 상단 메뉴에 지금 보이는 글자 그대로(언어 전환 자동 반영).
+  function swipePeekTabLabel(key) {
+    if (typeof primaryNav !== "undefined" && primaryNav && typeof primaryNav.querySelectorAll === "function") {
+      var links = primaryNav.querySelectorAll(".primary-link[data-nav]");
+      for (var i = 0; i < links.length; i += 1) {
+        var link = links[i];
+        if (link && link.getAttribute("data-nav") === key) {
+          var label = String(link.textContent || "").replace(/\s+/g, " ").trim();
+          if (label) {
+            return label;
+          }
+        }
+      }
+    }
+    return String(key || "");
+  }
+
+  // 안내 판의 위쪽 기준선: 지금 보이는 본문 첫머리(머리말 아래)와 맞추고,
+  // 세로로 내려 둔 상태에서도 화면 안에 남도록 0~화면높이 안으로 가둡니다.
+  function swipePeekTop(surface) {
+    var top = 0;
+    try {
+      if (surface && typeof surface.getBoundingClientRect === "function") {
+        top = surface.getBoundingClientRect().top;
+      }
+    } catch (err) {
+      top = 0;
+    }
+    if (!isFinite(top)) {
+      top = 0;
+    }
+    var vh = (typeof window !== "undefined" && window.innerHeight) || 0;
+    var maxTop = vh > 0 ? Math.max(0, vh - 160) : 0;
+    if (top < 0) {
+      top = 0;
+    }
+    if (vh > 0 && top > maxTop) {
+      top = maxTop;
+    }
+    return Math.round(top);
+  }
+
+  function swipeRemovePeekIf(peek) {
+    if (!peek) {
+      return;
+    }
+    if (swipePeek === peek) {
+      swipeRemovePeek();
+      return;
+    }
+    if (peek.layer && peek.layer.parentNode) {
+      peek.layer.parentNode.removeChild(peek.layer);
+    }
+  }
+
+  function swipeRemovePeek() {
+    if (!swipePeek) {
+      return;
+    }
+    var layer = swipePeek.layer;
+    if (layer && layer.parentNode) {
+      layer.parentNode.removeChild(layer);
+    }
+    swipePeek = null;
+  }
+
+  function swipeEnsurePeek(targetKey, top) {
+    if (swipePeek && swipePeek.panel && swipePeek.targetKey === targetKey) {
+      return swipePeek;
+    }
+    swipeRemovePeek();
+    if (typeof document === "undefined" || !document.body || typeof document.createElement !== "function") {
+      return null;
+    }
+    var layer = document.createElement("div");
+    layer.className = "swipe-peek-layer";
+    layer.setAttribute("aria-hidden", "true");
+
+    var panel = document.createElement("div");
+    panel.className = "swipe-peek-panel";
+    panel.setAttribute("aria-hidden", "true");
+    panel.style.top = String(top) + "px";
+
+    var banner = document.createElement("div");
+    banner.className = "swipe-peek-banner";
+    var title = document.createElement("p");
+    title.className = "swipe-peek-title";
+    title.textContent = swipePeekTabLabel(targetKey);
+    banner.appendChild(title);
+
+    var cards = document.createElement("ul");
+    cards.className = "sk-cards swipe-peek-cards";
+    cards.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < 6; i += 1) {
+      var card = document.createElement("li");
+      card.className = "sk-card";
+      var poster = document.createElement("span");
+      poster.className = "sk-poster";
+      var body = document.createElement("span");
+      body.className = "sk-card-body";
+      var lineTitle = document.createElement("span");
+      lineTitle.className = "sk-line sk-line-title";
+      var line1 = document.createElement("span");
+      line1.className = "sk-line";
+      var line2 = document.createElement("span");
+      line2.className = "sk-line sk-line-short";
+      body.appendChild(lineTitle);
+      body.appendChild(line1);
+      body.appendChild(line2);
+      card.appendChild(poster);
+      card.appendChild(body);
+      cards.appendChild(card);
+    }
+
+    panel.appendChild(banner);
+    panel.appendChild(cards);
+    layer.appendChild(panel);
+    document.body.appendChild(layer);
+    swipePeek = {
+      layer: layer,
+      panel: panel,
+      titleEl: title,
+      targetKey: targetKey,
+      top: top
+    };
+    return swipePeek;
+  }
+
+  // 지금 끌고 있는 방향에 맞는 이웃 판을 준비합니다. 양 끝·움직임 줄이기·방향 없음이면 판이 없습니다.
+  function swipePreparePeek(st) {
+    if (
+      !st ||
+      st.reduced ||
+      st.axis !== "horizontal" ||
+      !st.hasNeighbor ||
+      st.targetIndex < 0 ||
+      st.targetIndex >= st.keys.length
+    ) {
+      if (swipePeek) {
+        swipeRemovePeek();
+      }
+      if (st) {
+        st.peek = null;
+      }
+      return null;
+    }
+    var targetKey = st.keys[st.targetIndex];
+    if (swipePeek && swipePeek.panel && swipePeek.targetKey === targetKey) {
+      st.peek = swipePeek;
+      return swipePeek;
+    }
+    var peek = swipeEnsurePeek(targetKey, swipePeekTop(st.el));
+    if (!peek) {
+      st.peek = null;
+      return null;
+    }
+    var geom = swipeDragGeometry(st, st.pendingDx, st.hasNeighbor, st.direction);
+    if (peek.panel && peek.panel.style) {
+      peek.panel.style.willChange = "transform";
+      peek.panel.style.transform = "translateX(" + geom.panelX.toFixed(2) + "px)";
+      peek.panel.style.opacity = "1";
+    }
+    st.peek = peek;
+    return peek;
+  }
+
+  // 반투명하게 옅어지는 중이던 판은 새 밀기가 시작되면 바로 걷어 내고 이어서 시작합니다.
+  function swipeFinishPeekFadeNow() {
+    if (!swipeFadingPeek) {
+      return false;
+    }
+    var fading = swipeFadingPeek;
+    swipeFadingPeek = null;
+    if (fading.panel) {
+      swipeClearInlineStyles(fading.panel);
+    }
+    swipeRemovePeekIf(fading);
+    swipeAnimating = false;
+    return true;
+  }
+
+  function swipeNow() {
+    try {
+      if (
+        typeof window !== "undefined" &&
+        window.performance &&
+        typeof window.performance.now === "function"
+      ) {
+        return window.performance.now();
+      }
+    } catch (err) {
+      // 아래 Date.now 로 대신합니다.
+    }
+    return Date.now();
+  }
+
+  function swipePrefersReducedMotion() {
+    if (state && state.reduceMotion) {
+      return true;
+    }
+    try {
+      return !!(
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      );
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function swipeActiveSurface() {
+    if (state.view === "home") {
+      return homeView && !homeView.hidden ? homeView : null;
+    }
+    // 행사 상세(selectedId)에서는 밀기로 넘기지 않습니다.
+    if (state.view === "browse" && !state.selectedId && !state.routeDetailId) {
+      return browseShell && !browseShell.hidden ? browseShell : null;
+    }
+    return null;
+  }
+
+  function swipeTabKeys() {
+    if (!primaryNav) {
+      return [];
+    }
+    var links = primaryNav.querySelectorAll(".primary-link[data-nav]");
+    var keys = [];
+    Array.prototype.forEach.call(links, function (link) {
+      if (!link || link.hidden) {
+        return;
+      }
+      var key = link.getAttribute("data-nav");
+      if (!key) {
+        return;
+      }
+      try {
+        if (typeof window.getComputedStyle === "function") {
+          var style = window.getComputedStyle(link);
+          if (style && (style.display === "none" || style.visibility === "hidden")) {
+            return;
+          }
+        }
+      } catch (err) {
+        // 표시 계산을 못 해도 순서 목록은 그대로 씁니다.
+      }
+      keys.push(key);
+    });
+    return keys;
+  }
+
+  function currentSwipeTabIndex(keys) {
+    if (!keys || keys.length === 0) {
+      return -1;
+    }
+    if (state.view === "home") {
+      return keys.indexOf("home");
+    }
+    if (state.view === "browse") {
+      return keys.indexOf(state.major);
+    }
+    return -1;
+  }
+
+  function swipeHasOpenDialog() {
+    if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") {
+      return false;
+    }
+    var nodes;
+    try {
+      nodes = document.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"]');
+    } catch (err) {
+      return false;
+    }
+    for (var i = 0; i < nodes.length; i += 1) {
+      var node = nodes[i];
+      if (!node || node.hidden) {
+        continue;
+      }
+      if (node.closest && node.closest("[hidden]")) {
+        continue;
+      }
+      if (typeof node.getClientRects === "function" && node.getClientRects().length === 0) {
+        continue;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function swipeStartBlocked(target, clientX) {
+    var width = typeof window !== "undefined" ? window.innerWidth || 0 : 0;
+    if (swipeEdgeBlocked(clientX, width)) {
+      return true;
+    }
+    if (!target || typeof target.closest !== "function") {
+      return false;
+    }
+    try {
+      if (target.closest("input, textarea, select, option, [contenteditable='true'], [contenteditable='']")) {
+        return true;
+      }
+      var label = target.closest("label");
+      if (label && typeof label.querySelector === "function" && label.querySelector("input, select, textarea")) {
+        return true;
+      }
+      if (target.closest("#top-notice")) {
+        return true;
+      }
+      if (target.closest("dialog[open], [role='dialog'], [aria-modal='true']")) {
+        return true;
+      }
+    } catch (err) {
+      return false;
+    }
+    if (swipeHasOpenDialog()) {
+      return true;
+    }
+    // 가로로 스크롤되는 상자(조상 중 overflow-x auto/scroll 이고 실제로 넘치는 것) 안은 무시합니다.
+    var node = target;
+    while (node && node.nodeType === 1) {
+      if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+        try {
+          var style = window.getComputedStyle(node);
+          var ox = style ? style.overflowX || style.overflow || "" : "";
+          if ((ox === "auto" || ox === "scroll") && node.scrollWidth > node.clientWidth + 1) {
+            return true;
+          }
+        } catch (err2) {
+          // 계산 실패 시 아래 인라인 스타일로만 봅니다.
+        }
+      } else if (node.style) {
+        var inlineOx = node.style.overflowX || node.style.overflow || "";
+        if ((inlineOx === "auto" || inlineOx === "scroll") && node.scrollWidth > node.clientWidth + 1) {
+          return true;
+        }
+      }
+      if (typeof document !== "undefined" && (node === document.body || node === document.documentElement)) {
+        break;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function swipeClearInlineStyles(el) {
+    if (!el || !el.style) {
+      return;
+    }
+    if (typeof el.style.removeProperty === "function") {
+      el.style.removeProperty("transform");
+      el.style.removeProperty("opacity");
+      el.style.removeProperty("transition");
+      el.style.removeProperty("will-change");
+    } else {
+      el.style.transform = "";
+      el.style.opacity = "";
+      el.style.transition = "";
+      el.style.willChange = "";
+    }
+  }
+
+  // requestAnimationFrame 과 transform/opacity 만으로 ease-out 이동을 그립니다.
+  function swipeAnimate(el, fromX, toX, fromOpacity, toOpacity, duration, done) {
+    if (!el || !el.style) {
+      if (done) {
+        done();
+      }
+      return;
+    }
+    el.style.willChange = "transform, opacity";
+    el.style.transition = "none";
+    el.style.transform = "translateX(" + fromX + "px)";
+    el.style.opacity = String(fromOpacity);
+    var raf = null;
+    try {
+      if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+        raf = window.requestAnimationFrame.bind
+          ? window.requestAnimationFrame.bind(window)
+          : function (fn) {
+              return window.requestAnimationFrame(fn);
+            };
+      }
+    } catch (err) {
+      raf = null;
+    }
+    if (!raf) {
+      el.style.transform = "translateX(" + toX + "px)";
+      el.style.opacity = String(toOpacity);
+      if (done) {
+        done();
+      }
+      return;
+    }
+    var startTime = null;
+    var finished = false;
+    function easeOut(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+    function frame(ts) {
+      if (finished) {
+        return;
+      }
+      if (startTime === null) {
+        startTime = ts;
+      }
+      var elapsed = ts - startTime;
+      var t = duration > 0 ? elapsed / duration : 1;
+      if (t < 0) {
+        t = 0;
+      }
+      if (t >= 1) {
+        t = 1;
+      }
+      var eased = easeOut(t);
+      var x = fromX + (toX - fromX) * eased;
+      var o = fromOpacity + (toOpacity - fromOpacity) * eased;
+      el.style.transform = "translateX(" + x.toFixed(2) + "px)";
+      el.style.opacity = o.toFixed(3);
+      if (t < 1) {
+        raf(frame);
+      } else {
+        finished = true;
+        if (done) {
+          done();
+        }
+      }
+    }
+    // 첫 rAF에서 ts 기준점을 잡고 그때부터 이동합니다.
+    raf(function (ts) {
+      frame(ts);
+    });
+  }
+
+  // 두 요소(본문과 옆 안내 판)를 같은 시간 축·같은 ease-out으로 함께 움직입니다.
+  function swipeAnimatePair(elA, aFrom, aTo, elB, bFrom, bTo, duration, done) {
+    var remaining = elB ? 2 : 1;
+    function finishedOne() {
+      remaining -= 1;
+      if (remaining <= 0 && done) {
+        done();
+      }
+    }
+    swipeAnimate(elA, aFrom, aTo, 1, 1, duration, finishedOne);
+    if (elB) {
+      swipeAnimate(elB, bFrom, bTo, 1, 1, duration, finishedOne);
+    }
+  }
+
+  function swipeQueueDragFrame(st) {
+    if (!st || st.reduced || st.dragFrame) {
+      return;
+    }
+    function apply() {
+      st.dragFrame = 0;
+      if (swipeGesture !== st || st.axis !== "horizontal" || st.reduced) {
+        return;
+      }
+      if (!st.el || !st.el.style) {
+        return;
+      }
+      var geom = swipeDragGeometry(st, st.pendingDx, st.hasNeighbor, st.direction);
+      st.el.style.willChange = "transform";
+      st.el.style.transform = "translateX(" + geom.surfaceX.toFixed(2) + "px)";
+      if (st.peek && st.peek.panel && st.peek.panel.style) {
+        st.peek.panel.style.willChange = "transform";
+        st.peek.panel.style.transform = "translateX(" + geom.panelX.toFixed(2) + "px)";
+      }
+    }
+    if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      st.dragFrame = window.requestAnimationFrame(apply);
+    } else {
+      apply();
+    }
+  }
+
+  function swipeAbortGesture(st) {
+    if (!st) {
+      return;
+    }
+    if (
+      st.dragFrame &&
+      typeof window !== "undefined" &&
+      typeof window.cancelAnimationFrame === "function"
+    ) {
+      try {
+        window.cancelAnimationFrame(st.dragFrame);
+      } catch (err) {
+        // 무시
+      }
+    }
+    st.dragFrame = 0;
+    swipeClearInlineStyles(st.el);
+    swipeRemovePeek();
+    st.peek = null;
+    if (swipeGesture === st) {
+      swipeGesture = null;
+    }
+  }
+
+  function onSwipeTouchStart(ev) {
+    if (swipeAnimating) {
+      if (!swipeFinishPeekFadeNow()) {
+        return;
+      }
+    }
+    if (
+      typeof window === "undefined" ||
+      !(window.innerWidth > 0) ||
+      window.innerWidth > SWIPE_PHONE_MAX_WIDTH
+    ) {
+      return;
+    }
+    if (swipePeek) {
+      swipeRemovePeek();
+    }
+    if (!ev || !ev.touches || ev.touches.length !== 1) {
+      if (swipeGesture) {
+        swipeAbortGesture(swipeGesture);
+      }
+      return;
+    }
+    var surface = ev.currentTarget;
+    if (!surface || surface !== swipeActiveSurface()) {
+      return;
+    }
+    var touch = ev.touches[0];
+    if (!touch) {
+      return;
+    }
+    if (swipeStartBlocked(ev.target, touch.clientX)) {
+      return;
+    }
+    var keys = swipeTabKeys();
+    var index = currentSwipeTabIndex(keys);
+    if (index < 0) {
+      return;
+    }
+    swipeGesture = {
+      el: surface,
+      keys: keys,
+      index: index,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      lastX: touch.clientX,
+      lastY: touch.clientY,
+      startTime: swipeNow(),
+      width: window.innerWidth || 0,
+      axis: "undecided",
+      ignored: false,
+      reduced: swipePrefersReducedMotion(),
+      hasNeighbor: false,
+      targetIndex: -1,
+      direction: 0,
+      pendingDx: 0,
+      dragFrame: 0,
+      peek: null
+    };
+  }
+
+  function onSwipeTouchMove(ev) {
+    var st = swipeGesture;
+    if (!st || st.el !== ev.currentTarget) {
+      return;
+    }
+    if (st.ignored || st.axis === "vertical") {
+      return;
+    }
+    if (!ev.touches || ev.touches.length !== 1) {
+      swipeAbortGesture(st);
+      return;
+    }
+    var touch = ev.touches[0];
+    if (!touch) {
+      return;
+    }
+    var dx = touch.clientX - st.startX;
+    var dy = touch.clientY - st.startY;
+    if (st.axis === "undecided") {
+      var decision = swipeAxisDecision(dx, dy);
+      if (decision === "vertical") {
+        st.axis = "vertical";
+        st.ignored = true;
+        return;
+      }
+      if (decision !== "horizontal") {
+        return;
+      }
+      st.axis = "horizontal";
+    }
+    if (ev.cancelable !== false && typeof ev.preventDefault === "function") {
+      ev.preventDefault();
+    }
+    st.lastX = touch.clientX;
+    st.lastY = touch.clientY;
+    st.pendingDx = dx;
+    st.direction = swipeStepForDx(dx);
+    st.targetIndex = swipeNeighborIndex(st.index, st.direction, st.keys.length);
+    st.hasNeighbor = st.targetIndex !== -1;
+    if (!st.reduced) {
+      swipePreparePeek(st);
+      swipeQueueDragFrame(st);
+    }
+  }
+
+  function swipeGoToTabFromSwipe(key) {
+    if (!key) {
+      return;
+    }
+    if (key === "home") {
+      // 홈 이동의 기존 경로(모바일 주요 메뉴의 홈과 같음): 조건 초기화·표시 전환·주소·맨 위.
+      if (typeof applyHashToState === "function") {
+        applyHashToState("#/home");
+      }
+      state.selectedId = null;
+      applyView();
+      syncHashFromState(false);
+      renderHome();
+      scrollScreenToTop();
+      return;
+    }
+    // 분류 이동은 탭을 누른 것과 같은 applyPrimaryTab 경로를 그대로 씁니다.
+    applyPrimaryTab(key);
+  }
+
+  function onSwipeTouchEnd(ev) {
+    var st = swipeGesture;
+    if (!st || st.el !== ev.currentTarget) {
+      return;
+    }
+    if (!ev.touches || ev.touches.length > 0) {
+      swipeAbortGesture(st);
+      return;
+    }
+    if (
+      st.dragFrame &&
+      typeof window !== "undefined" &&
+      typeof window.cancelAnimationFrame === "function"
+    ) {
+      try {
+        window.cancelAnimationFrame(st.dragFrame);
+      } catch (err) {
+        // 무시
+      }
+      st.dragFrame = 0;
+    }
+    if (st.axis !== "horizontal" || st.ignored) {
+      swipeClearInlineStyles(st.el);
+      swipeRemovePeek();
+      st.peek = null;
+      if (swipeGesture === st) {
+        swipeGesture = null;
+      }
+      return;
+    }
+    var touch = ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0] : null;
+    var endX = touch ? touch.clientX : st.lastX;
+    var dx = endX - st.startX;
+    var elapsed = swipeNow() - st.startTime;
+    if (!(elapsed >= 0)) {
+      elapsed = 0;
+    }
+    var direction = swipeStepForDx(dx);
+    var targetIndex = swipeNeighborIndex(st.index, direction, st.keys.length);
+    var hasNeighbor = targetIndex !== -1;
+    var width = st.width || (typeof window !== "undefined" ? window.innerWidth : 0) || 0;
+    var commit = hasNeighbor && swipeCommitDecision(dx, elapsed, width);
+    var reduced = st.reduced || swipePrefersReducedMotion();
+    var gesture = st;
+    swipeSuppressClickUntil = swipeNow() + 450;
+    swipeGesture = null;
+    gesture.pendingDx = dx;
+    gesture.direction = direction;
+    gesture.targetIndex = targetIndex;
+    gesture.hasNeighbor = hasNeighbor;
+    var geom = swipeDragGeometry(gesture, dx, hasNeighbor, direction);
+
+    // 움직임 줄이기: 판 없이 바로 이동하거나 제자리로 돌아갑니다.
+    if (reduced) {
+      swipeClearInlineStyles(gesture.el);
+      swipeRemovePeek();
+      gesture.peek = null;
+      if (commit) {
+        swipeGoToTabFromSwipe(gesture.keys[targetIndex]);
+      }
+      return;
+    }
+
+    if (!hasNeighbor || !commit) {
+      // 양 끝·기준 미달: 본문과 (있으면) 안내 판이 함께 제자리로 돌아옵니다.
+      var snapPeek = null;
+      if (hasNeighbor) {
+        if (!swipePeek || !swipePeek.panel || swipePeek.targetKey !== gesture.keys[targetIndex]) {
+          snapPeek = swipeEnsurePeek(gesture.keys[targetIndex], swipePeekTop(gesture.el));
+        } else {
+          snapPeek = swipePeek;
+        }
+        gesture.peek = snapPeek;
+        if (snapPeek && snapPeek.panel && snapPeek.panel.style) {
+          snapPeek.panel.style.willChange = "transform";
+          snapPeek.panel.style.transform = "translateX(" + geom.panelX.toFixed(2) + "px)";
+          snapPeek.panel.style.opacity = "1";
+        }
+      } else {
+        swipeRemovePeek();
+        gesture.peek = null;
+      }
+      swipeAnimating = true;
+      var snapPanel = snapPeek ? snapPeek.panel : null;
+      var panelRestX = geom.side * width;
+      swipeAnimatePair(
+        gesture.el,
+        geom.surfaceX,
+        0,
+        snapPanel,
+        snapPeek ? geom.panelX : 0,
+        snapPeek ? panelRestX : 0,
+        SWIPE_SNAP_MS,
+        function () {
+          swipeClearInlineStyles(gesture.el);
+          if (snapPeek) {
+            swipeClearInlineStyles(snapPeek.panel);
+            swipeRemovePeekIf(snapPeek);
+          }
+          gesture.peek = null;
+          swipeAnimating = false;
+        }
+      );
+      return;
+    }
+
+    // 넘김: 본문은 반대쪽으로 빠지고 안내 판이 0(화면을 덮는 자리)까지 함께 들어옵니다.
+    if (!swipePeek || !swipePeek.panel || swipePeek.targetKey !== gesture.keys[targetIndex]) {
+      swipeEnsurePeek(gesture.keys[targetIndex], swipePeekTop(gesture.el));
+    }
+    var peek = swipePeek;
+    gesture.peek = peek;
+    if (peek && peek.panel && peek.panel.style) {
+      peek.panel.style.willChange = "transform";
+      peek.panel.style.transform = "translateX(" + geom.panelX.toFixed(2) + "px)";
+      peek.panel.style.opacity = "1";
+    }
+    swipeAnimating = true;
+    var surfaceOutX = -geom.side * width;
+    var panelEl = peek ? peek.panel : null;
+    swipeAnimatePair(
+      gesture.el,
+      geom.surfaceX,
+      surfaceOutX,
+      panelEl,
+      peek ? geom.panelX : 0,
+      0,
+      SWIPE_SLIDE_MS,
+      function () {
+        if (
+          swipeActiveSurface() !== gesture.el ||
+          currentSwipeTabIndex(swipeTabKeys()) !== gesture.index
+        ) {
+          swipeClearInlineStyles(gesture.el);
+          if (peek) {
+            swipeClearInlineStyles(peek.panel);
+            swipeRemovePeekIf(peek);
+          }
+          gesture.peek = null;
+          swipeAnimating = false;
+          return;
+        }
+        // 안내 판이 화면을 덮은 그 자리에서 새 화면을 그립니다.
+        swipeClearInlineStyles(gesture.el);
+        if (panelEl) {
+          panelEl.style.transition = "none";
+          panelEl.style.willChange = "opacity";
+          panelEl.style.transform = "translateX(0px)";
+          panelEl.style.opacity = "1";
+        }
+        var targetKey = gesture.keys[targetIndex];
+        try {
+          swipeGoToTabFromSwipe(targetKey);
+        } catch (err) {
+          if (peek) {
+            swipeClearInlineStyles(peek.panel);
+            swipeRemovePeekIf(peek);
+          }
+          gesture.peek = null;
+          swipeAnimating = false;
+          return;
+        }
+        var nextSurface = swipeActiveSurface();
+        if (nextSurface) {
+          swipeClearInlineStyles(nextSurface);
+        }
+        gesture.peek = null;
+        if (!nextSurface || !peek || !panelEl) {
+          if (peek) {
+            swipeRemovePeekIf(peek);
+          }
+          swipeAnimating = false;
+          return;
+        }
+        if (swipePrefersReducedMotion()) {
+          swipeClearInlineStyles(panelEl);
+          swipeRemovePeekIf(peek);
+          swipeAnimating = false;
+          return;
+        }
+        // 새 화면이 그려진 뒤 안내 판을 120ms 동안 옅어지게 하며 제거합니다.
+        swipeFadingPeek = peek;
+        swipeAnimate(panelEl, 0, 0, 1, 0, SWIPE_PEEK_FADE_MS, function () {
+          if (swipeFadingPeek === peek) {
+            swipeFadingPeek = null;
+            swipeClearInlineStyles(panelEl);
+            swipeRemovePeekIf(peek);
+            swipeAnimating = false;
+          } else {
+            swipeRemovePeekIf(peek);
+          }
+        });
+      }
+    );
+  }
+
+  function onSwipeTouchCancel(ev) {
+    var st = swipeGesture;
+    if (!st || st.el !== ev.currentTarget) {
+      return;
+    }
+    swipeAbortGesture(st);
+  }
+
+  function bindSwipeClickGuard() {
+    if (
+      swipeClickGuardBound ||
+      typeof document === "undefined" ||
+      typeof document.addEventListener !== "function"
+    ) {
+      return;
+    }
+    swipeClickGuardBound = true;
+    document.addEventListener(
+      "click",
+      function (ev) {
+        if (swipeNow() > swipeSuppressClickUntil) {
+          return;
+        }
+        swipeSuppressClickUntil = 0;
+        if (ev) {
+          if (typeof ev.preventDefault === "function") {
+            ev.preventDefault();
+          }
+          if (typeof ev.stopPropagation === "function") {
+            ev.stopPropagation();
+          }
+          if (typeof ev.stopImmediatePropagation === "function") {
+            ev.stopImmediatePropagation();
+          }
+        }
+      },
+      true
+    );
+  }
+
+  function initSwipeNavigation() {
+    [homeView, browseShell].forEach(function (surface) {
+      if (!surface || surface.__guideSwipeNavBound) {
+        return;
+      }
+      surface.__guideSwipeNavBound = true;
+      surface.addEventListener("touchstart", onSwipeTouchStart, { passive: true });
+      surface.addEventListener("touchmove", onSwipeTouchMove, { passive: false });
+      surface.addEventListener("touchend", onSwipeTouchEnd, { passive: true });
+      surface.addEventListener("touchcancel", onSwipeTouchCancel, { passive: true });
+    });
+    bindSwipeClickGuard();
   }
 
   // ---- 2026-12-24: 찜·기록 옮기기(내보내기·가져오기) ----
@@ -16523,11 +19246,10 @@
     return ALL_EVENTS.filter(isEventVisible);
   }
 
-  // 2026-12-18 B-3: '더 보기'를 누를 때 한 번에 붙일 개수.
-  //  - 휴대폰(760px 이하) 12건, 넓은 화면 24건. (305건을 38번 눌러야 하던 문제 완화)
+  // 2026-12-25: 휴대폰도 3열이 되어 한 번에 붙일 개수를 24건으로 맞춥니다.
+  //  24는 3열·4열의 배수라 묶음 끝에 빈칸이 생기지 않습니다. (넓은 화면도 기존 24건 그대로)
   function moreEventsStep() {
-    var width = typeof window !== "undefined" && window.innerWidth ? window.innerWidth : 1440;
-    return width <= 760 ? 12 : 24;
+    return 24;
   }
 
   // 홈 행사 목록을 상태·분류 필터로 거릅니다. 날짜 오름차순(가까운 일정 우선).
@@ -16570,6 +19292,9 @@
     // 2026-12-11: 홈 정렬 필터가 있으면 그 기준(최신·평점·리뷰·조회수)을 적용합니다.
     // 2026-12-20: 홈 기본은 추천순(featured), '일정순'은 예전 일정순을 그대로 씁니다.
     var homeSort = state.homeSort || HOME_SORT_DEFAULT;
+    if (homeSort === "nearby") {
+      return typeof sortEventsByNearby === "function" ? sortEventsByNearby(list) : sortEventsForHomeFeatured(list);
+    }
     if (homeSort === HOME_SORT_DEFAULT) {
       return sortEventsForHomeFeatured(list);
     }
@@ -16602,7 +19327,16 @@
   }
   function storeHomeSortPreference() {
     try {
-      window.sessionStorage.setItem(HOME_SORT_STORAGE_KEY, state.homeSort || HOME_SORT_DEFAULT);
+      var sortToStore = state.homeSort || HOME_SORT_DEFAULT;
+      if (
+        sortToStore === "nearby" &&
+        typeof nearbyState !== "undefined" &&
+        nearbyState &&
+        nearbyState.prevHomeSort
+      ) {
+        sortToStore = nearbyState.prevHomeSort;
+      }
+      window.sessionStorage.setItem(HOME_SORT_STORAGE_KEY, sortToStore);
     } catch (err) {
       // 저장이 막힌 환경은 넘어갑니다.
     }
@@ -17344,9 +20078,111 @@
     slot.appendChild(link);
   }
 
+  // 2026-12-25: 홈 목록의 '더 보기'를 저절로(화면 가까이 오면) 이어 붙이기 위한 상태·도우미.
+  //  - 조건·정렬·언어가 바뀌면 지문이 달라져 처음 묶음부터 다시 그립니다.
+  //  - 이어 붙일 때는 새 카드만 덧붙여 관심 공연 줄 위치·달력·스크롤 위치를 유지합니다.
+  var homeListSignatureValue = null;
+  var homeListEventsCache = null;
+  var homeListShownCount = 0;
+
+  function homeListConditionSignature() {
+    return [
+      currentLang(),
+      state.homeCategory || "all",
+      state.homeStatus || "all",
+      state.homeSort || HOME_SORT_DEFAULT,
+      state.scheduleDate || "all",
+      state.scheduleRegion || "all",
+      typeof nearbyRadiusKm === "function" ? nearbyRadiusKm() : 10,
+      state.scheduleTheater || "all",
+      state.quickFilter || ""
+    ].join("|");
+  }
+
+  function updateHomeMoreButtonUi() {
+    if (!homeEventMore) {
+      return;
+    }
+    var total = homeListEventsCache ? homeListEventsCache.length : 0;
+    var remaining = Math.max(0, total - homeListShownCount);
+    var show = remaining > 0 && state.scheduleView !== "calendar";
+    if (show) {
+      homeEventMore.hidden = false;
+      homeEventMore.textContent = tr("moreRemaining", { value: remaining });
+      homeEventMore.onclick = function () {
+        appendHomeEventsMore();
+      };
+      if (typeof observeMoreTrigger === "function") {
+        observeMoreTrigger(homeEventMore);
+      }
+    } else {
+      homeEventMore.hidden = true;
+      homeEventMore.onclick = null;
+      if (typeof unobserveMoreTrigger === "function") {
+        unobserveMoreTrigger(homeEventMore);
+      }
+    }
+  }
+
+  // 홈 목록 다음 묶음을 전체 재렌더 없이 새 카드만 덧붙입니다.
+  function appendHomeEventsMore() {
+    if (!homeEventList || !homeListEventsCache) {
+      return false;
+    }
+    if (state.view !== "home" || state.scheduleView === "calendar") {
+      return false;
+    }
+    if (homeView && homeView.hidden) {
+      return false;
+    }
+    if (homeListConditionSignature() !== homeListSignatureValue) {
+      renderHome();
+      return false;
+    }
+    if (homeListShownCount >= homeListEventsCache.length) {
+      updateHomeMoreButtonUi();
+      return false;
+    }
+    if (!homeEventMore || homeEventMore.hidden) {
+      return false;
+    }
+    var oldCount = homeListShownCount;
+    var nextLimit = oldCount + moreEventsStep();
+    state.homeLimit = nextLimit;
+    var nextSlice = homeListEventsCache.slice(oldCount, nextLimit);
+    if (nextSlice.length === 0) {
+      updateHomeMoreButtonUi();
+      return false;
+    }
+    var frag = document.createDocumentFragment();
+    nextSlice.forEach(function (event) {
+      frag.appendChild(buildHomeEventCard(event));
+    });
+    var broadcastBlock =
+      state.homeCategory === "음악방송"
+        ? homeEventList.querySelector(".home-broadcast-block")
+        : null;
+    if (broadcastBlock && broadcastBlock.parentNode === homeEventList) {
+      homeEventList.insertBefore(frag, broadcastBlock);
+    } else {
+      homeEventList.appendChild(frag);
+    }
+    homeListShownCount = oldCount + nextSlice.length;
+    updateHomeMoreButtonUi();
+    return true;
+  }
+
   function renderHome() {
     if (!homeView) {
       return;
+    }
+    var homeSig = homeListConditionSignature();
+    if (homeSig !== homeListSignatureValue) {
+      homeListSignatureValue = homeSig;
+      state.homeLimit = moreEventsStep();
+    }
+    if (typeof syncNearbySortControls === "function") {
+      syncNearbySortControls();
     }
     storeHomeSortPreference();
     // 0) 히어로 오른쪽 '다가오는 일정' 3건(있을 때만) + 상단 한 줄 공지.
@@ -17405,7 +20241,12 @@
       if (homeResultCount) {
         homeResultCount.textContent = countText("eventsCount", events.length);
       }
+      if (typeof renderNearbyUi === "function") {
+        renderNearbyUi("home", events.length);
+      }
       var shown = events.slice(0, state.homeLimit);
+      homeListEventsCache = events;
+      homeListShownCount = Math.min(shown.length, events.length);
 
       // 행사 확인 시각(eventsUpdatedAt).
       var updatedAt = "";
@@ -17467,22 +20308,8 @@
         }
       }
 
-      // 더 보기(잘림 방지): 남은 건이 있을 때만 표시.
-      if (homeEventMore) {
-        if (events.length > shown.length) {
-          homeEventMore.hidden = false;
-          homeEventMore.textContent = tr("moreRemaining", {
-            value: events.length - shown.length
-          });
-          homeEventMore.onclick = function () {
-            state.homeLimit += moreEventsStep();
-            renderHome();
-          };
-        } else {
-          homeEventMore.hidden = true;
-          homeEventMore.onclick = null;
-        }
-      }
+      // 더 보기(잘림 방지): 남은 건이 있을 때만 표시. 버튼을 눌러도 자동과 같은 이어 붙이기입니다.
+      updateHomeMoreButtonUi();
       // 달력 보기: 같은 필터 결과를 월별로 배치합니다.
       if (homeCalendar) {
         buildScheduleCalendar(homeCalendar, events, tr("homeSectionTitle"));
@@ -17492,6 +20319,7 @@
   }
 
   // 홈 카드 격자의 현재 열 수(p1-features.css의 폭 기준과 같게).
+  // 2026-12-25: 휴대폰은 폭 900 미만에서 3열입니다.
   function homeGridColumnCount() {
     var width = typeof window !== "undefined" && window.innerWidth ? window.innerWidth : 1440;
     if (width >= 1200) {
@@ -17500,10 +20328,7 @@
     if (width >= 900) {
       return 4;
     }
-    if (width >= 600) {
-      return 3;
-    }
-    return 2;
+    return 3;
   }
 
   // 홈 행사 카드: 목록 카드와 같은 2026-12-13 디자인 부품을 쓰되,
@@ -18653,7 +21478,8 @@
       latest: "sortLatest",
       rating: "sortRating",
       reviews: "sortReviews",
-      views: "sortViews"
+      views: "sortViews",
+      nearby: "nearbySort"
     };
     return tr(map[value] || "sortSchedule");
   }
@@ -18784,7 +21610,10 @@
     if (state.scheduleDate !== "all") {
       items.push({ kind: "date", label: tr("period") + ": " + dateFilterLabelText(state.scheduleDate) });
     }
-    if (state.scheduleRegion !== "all") {
+    if (state.scheduleRegion === "nearby") {
+      var nearbyRadius = typeof nearbyRadiusKm === "function" ? nearbyRadiusKm() : 10;
+      items.push({ kind: "region", label: tr("nearbyChip", { value: nearbyRadius }) });
+    } else if (state.scheduleRegion !== "all") {
       items.push({ kind: "region", label: tr("region") + ": " + regionLabel(state.scheduleRegion) });
     }
     // 2026-12-19: 연극 화면의 극장 조건(소극장)도 같은 조건칩으로 보여 줍니다.
@@ -18798,7 +21627,11 @@
       if (state.homeStatus !== "all") {
         items.push({ kind: "status", label: tr("conditionStatus") + ": " + statusLabelText(state.homeStatus) });
       }
-      if (state.homeSort && state.homeSort !== HOME_SORT_DEFAULT) {
+      if (
+        state.homeSort &&
+        state.homeSort !== HOME_SORT_DEFAULT &&
+        !(state.scheduleRegion === "nearby" && state.homeSort === "nearby")
+      ) {
         items.push({ kind: "sort", label: tr("sortLabel") + ": " + sortLabelText(state.homeSort) });
       }
       if (state.homeCategory && state.homeCategory !== "all") {
@@ -18815,7 +21648,11 @@
       if (normalizeQuery(state.refineQuery) !== "") {
         items.push({ kind: "refine", label: tr("refineChipPrefix") + ": " + String(state.refineQuery).trim() });
       }
-      if (state.sort && state.sort !== "schedule") {
+      if (
+        state.sort &&
+        state.sort !== "schedule" &&
+        !(state.scheduleRegion === "nearby" && state.sort === "nearby")
+      ) {
         items.push({ kind: "sort", label: tr("sortLabel") + ": " + sortLabelText(state.sort) });
       }
     }
@@ -18902,7 +21739,14 @@
       state.scheduleDate = "all";
       refreshFiltersNow();
     } else if (kind === "region") {
-      state.scheduleRegion = "all";
+      if (typeof clearNearbyNotice === "function") {
+        clearNearbyNotice();
+      }
+      if (typeof setScheduleRegion === "function") {
+        setScheduleRegion("all");
+      } else {
+        state.scheduleRegion = "all";
+      }
       refreshFiltersNow();
     } else if (kind === "theater") {
       state.scheduleTheater = "all";
@@ -18927,11 +21771,11 @@
       }
     } else if (kind === "sort") {
       if (scope === "home") {
-        state.homeSort = HOME_SORT_DEFAULT;
+        state.homeSort = state.scheduleRegion === "nearby" ? "nearby" : HOME_SORT_DEFAULT;
         state.homeLimit = moreEventsStep();
         renderHome();
       } else {
-        state.sort = "schedule";
+        state.sort = state.scheduleRegion === "nearby" ? "nearby" : "schedule";
         state.selectedId = null;
         renderAllResults();
       }
@@ -18971,7 +21815,14 @@
 
   function resetAllAppliedConditions(scope) {
     state.scheduleDate = "all";
-    state.scheduleRegion = "all";
+    if (typeof clearNearbyNotice === "function") {
+      clearNearbyNotice();
+    }
+    if (typeof setScheduleRegion === "function") {
+      setScheduleRegion("all");
+    } else {
+      state.scheduleRegion = "all";
+    }
     state.scheduleTheater = "all";
     state.browseLimit = 24;
     state.quickFilter = "";
@@ -19201,9 +22052,16 @@
     state.genre = "all";
     state.minor = "all";
     state.browseStatus = "all";
-    state.sort = "schedule";
     state.scheduleDate = "all";
-    state.scheduleRegion = "all";
+    if (typeof clearNearbyNotice === "function") {
+      clearNearbyNotice();
+    }
+    if (typeof setScheduleRegion === "function") {
+      setScheduleRegion("all");
+    } else {
+      state.scheduleRegion = "all";
+    }
+    state.sort = "schedule";
     state.scheduleTheater = "all";
     state.quickFilter = "";
     state.calendarMonth = "";
@@ -19260,9 +22118,16 @@
     state.genre = "all";
     state.minor = "all";
     state.browseStatus = "all";
-    state.sort = "schedule";
     state.scheduleDate = "all";
-    state.scheduleRegion = "all";
+    if (typeof clearNearbyNotice === "function") {
+      clearNearbyNotice();
+    }
+    if (typeof setScheduleRegion === "function") {
+      setScheduleRegion("all");
+    } else {
+      state.scheduleRegion = "all";
+    }
+    state.sort = "schedule";
     state.scheduleTheater = "all";
     state.quickFilter = "";
     state.calendarMonth = "";
@@ -19284,9 +22149,16 @@
     state.genre = "all";
     state.minor = "all";
     state.browseStatus = "all";
-    state.sort = "schedule";
     state.scheduleDate = "all";
-    state.scheduleRegion = "all";
+    if (typeof clearNearbyNotice === "function") {
+      clearNearbyNotice();
+    }
+    if (typeof setScheduleRegion === "function") {
+      setScheduleRegion("all");
+    } else {
+      state.scheduleRegion = "all";
+    }
+    state.sort = "schedule";
     state.scheduleTheater = "all";
     state.quickFilter = "";
     state.calendarMonth = "";
@@ -20144,6 +23016,11 @@
   function sortEventsForDisplay(events, modeOverride) {
     var list = events || [];
     var mode = modeOverride || state.sort || "schedule";
+    if (mode === "nearby") {
+      return typeof sortEventsByNearby === "function"
+        ? sortEventsByNearby(list)
+        : sortEventsBySchedule(list, todayKstIso());
+    }
     if (mode === "schedule") {
       return sortEventsBySchedule(list, todayKstIso());
     }
@@ -23638,6 +26515,9 @@
     if (!term) {
       return;
     }
+    if (typeof isNearbySearchQuery === "function" && isNearbySearchQuery(term)) {
+      return;
+    }
     var lower = term.toLowerCase();
     var list = refreshRecentSearches().filter(function (item) {
       return item.toLowerCase() !== lower;
@@ -23664,6 +26544,28 @@
     if (!value) {
       return;
     }
+    if (typeof isNearbySearchQuery === "function" && isNearbySearchQuery(value)) {
+      state.query = "";
+      if (searchInput) {
+        searchInput.value = "";
+      }
+      state.view = "home";
+      state.searchCross = false;
+      state.selectedId = null;
+      if (typeof syncHashFromState === "function") {
+        syncHashFromState(false);
+      }
+      if (typeof applyView === "function") {
+        applyView();
+      }
+      if (typeof renderHome === "function") {
+        renderHome();
+      }
+      if (typeof openNearbyFromSearch === "function") {
+        openNearbyFromSearch();
+      }
+      return;
+    }
     state.query = value;
     state.view = "browse";
     state.searchCross = true;
@@ -23671,7 +26573,14 @@
     state.minor = "all";
     state.browseStatus = "all";
     state.scheduleDate = "all";
-    state.scheduleRegion = "all";
+    if (typeof clearNearbyNotice === "function") {
+      clearNearbyNotice();
+    }
+    if (typeof setScheduleRegion === "function") {
+      setScheduleRegion("all");
+    } else {
+      state.scheduleRegion = "all";
+    }
     state.scheduleTheater = "all";
     state.quickFilter = "";
     state.refineQuery = "";
@@ -24545,7 +27454,10 @@
       });
     }
     if (key === "공연장") {
-      var items = [{ label: regionLabel("all"), kind: "region", value: "all" }];
+      var items = [
+        { label: tr("nearby"), kind: "region", value: "nearby" },
+        { label: regionLabel("all"), kind: "region", value: "all" }
+      ];
       regionFilterKeys().filter(function (key) { return REGION_BASE_KEYS.indexOf(key) !== -1; }).forEach(function (regionKey) {
         items.push({ label: regionLabel(regionKey), kind: "region", value: regionKey });
       });
@@ -24574,8 +27486,20 @@
     if (kind === "date" || kind === "region") {
       if (kind === "date") {
         state.scheduleDate = item.value;
+      } else if (item.value === "nearby") {
+        if (typeof requestNearbyFromStage === "function") {
+          requestNearbyFromStage();
+        }
+        return;
       } else {
-        state.scheduleRegion = item.value;
+        if (typeof clearNearbyNotice === "function") {
+          clearNearbyNotice();
+        }
+        if (typeof setScheduleRegion === "function") {
+          setScheduleRegion(item.value);
+        } else {
+          state.scheduleRegion = item.value;
+        }
       }
       state.calendarMonth = "";
       // 펼침 목록에서 고른 기간·지역은 방금 정한 조건이므로 초기화가 덮어쓰지 않게 합니다.
@@ -25113,6 +28037,31 @@
       // 홈·유틸리티 화면에서는 입력 중 화면이나 검색어 상태를 바꾸지 않습니다.
       return;
     }
+    if (typeof isNearbySearchQuery === "function" && isNearbySearchQuery(searchInput.value)) {
+      searchInput.value = "";
+      state.query = "";
+      if (state.refineQuery !== "") {
+        state.refineQuery = "";
+        if (refineSearchInput) {
+          refineSearchInput.value = "";
+        }
+      }
+      if (state.searchCross) {
+        state.searchCross = false;
+        state.view = "home";
+        if (typeof syncHashFromState === "function") {
+          syncHashFromState(false);
+        }
+        applyView();
+        renderHome();
+      } else {
+        renderAllResults();
+      }
+      if (typeof openNearbyFromSearch === "function") {
+        openNearbyFromSearch();
+      }
+      return;
+    }
     state.query = searchInput.value;
     // 주 검색어를 바꾸면 결과 내 재검색어는 초기화합니다(검색어와 재검색어를 섞지 않음).
     if (state.refineQuery !== "") {
@@ -25162,10 +28111,48 @@
     topSearchForm.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var value = searchInput ? searchInput.value : state.query;
+      if (typeof isNearbySearchQuery === "function" && isNearbySearchQuery(value)) {
+        if (searchInput) {
+          searchInput.value = "";
+        }
+        state.query = "";
+        state.refineQuery = "";
+        if (refineSearchInput) {
+          refineSearchInput.value = "";
+        }
+        if (state.view !== "home" && state.view !== "browse") {
+          state.view = "home";
+          state.searchCross = false;
+          state.selectedId = null;
+          if (typeof syncHashFromState === "function") {
+            syncHashFromState(false);
+          }
+          applyView();
+          renderHome();
+        } else if (state.view === "browse" && state.searchCross) {
+          state.searchCross = false;
+          state.view = "home";
+          state.selectedId = null;
+          if (typeof syncHashFromState === "function") {
+            syncHashFromState(false);
+          }
+          applyView();
+          renderHome();
+        } else if (state.view === "browse") {
+          renderAllResults();
+        }
+        if (typeof openNearbyFromSearch === "function") {
+          openNearbyFromSearch();
+        }
+        return;
+      }
       state.query = value;
+      var naturalQuery =
+        typeof isNaturalSearchQuery === "function" && isNaturalSearchQuery(value);
       // 홈뿐 아니라 알림·업데이트·내 목록 등에서도 검색하면 결과 화면으로 돌아갑니다.
-      // (분류 화면에서는 기존처럼 현재 분류 안에서 검색합니다.)
-      if (state.view !== "browse") {
+      // 2026-12-25: 말로 찾기(지역행사·주말에 뭐하지 등)는 어느 분류 화면에서 찾기를 눌러도
+      // 모든 분류에서 찾습니다(홈에서 찾은 것과 같은 결과, #/search).
+      if (state.view !== "browse" || naturalQuery) {
         state.view = "browse";
         state.searchCross = true;
         // 모든 분류에서 찾으므로, 앞서 다른 분류에서 골라 둔 하위 분류·상태·극장 조건은 풉니다.
@@ -25173,6 +28160,10 @@
         state.minor = "all";
         state.browseStatus = "all";
         state.scheduleTheater = "all";
+        if (naturalQuery) {
+          state.selectedId = null;
+          state.routeDetailId = null;
+        }
         buildMajorButtons();
         syncHashFromState(false);
         applyView();
@@ -25247,6 +28238,10 @@
       return;
     }
     select.addEventListener("change", function () {
+      if (typeof handleRegionSelectChange === "function") {
+        handleRegionSelectChange(select);
+        return;
+      }
       state.scheduleRegion = select.value || "all";
       scheduleFilterChanged();
     });
@@ -25262,7 +28257,14 @@
   // 2026-12-14: 필터 카드의 초기화. 기간·지역·상태·정렬만 기본값으로 되돌립니다.
   function resetScheduleFilters(scope) {
     state.scheduleDate = "all";
-    state.scheduleRegion = "all";
+    if (typeof clearNearbyNotice === "function") {
+      clearNearbyNotice();
+    }
+    if (typeof setScheduleRegion === "function") {
+      setScheduleRegion("all");
+    } else {
+      state.scheduleRegion = "all";
+    }
     state.scheduleTheater = "all";
     state.browseLimit = 24;
     state.quickFilter = "";
@@ -25428,6 +28430,7 @@
   initInterestAndVisited(); // 2026-12-18 E: 관심 설정·다녀온 공연 기록의 다른 탭 변경 반영.
   initReminders(); // 2026-12-18 A: 휴대폰 앱 알림 목록 계산(window.EncoreBellReminders 가 있을 때만).
   initPrimaryMenus();
+  initSwipeNavigation(); // 2026-12-25: 휴대폰 터치 좌우 밀기로 대분류 넘기기
   initStageMenu();
   // 2026-12-19: 창 너비가 바뀌면 상단 버튼의 실제 DOM 순서(Tab 순서)도 다시 맞춥니다.
   if (typeof window.addEventListener === "function") {

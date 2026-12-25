@@ -23,7 +23,7 @@
   <!-- 2026-12-18 A-3: 화면 스타일 11개를 bundle.css 한 파일로 묶어 한 번만 읽습니다.
        규칙 내용·순서는 그대로입니다. 원본은 event-guide-preview의 11개 CSS 파일입니다.
        되돌리려면 tools/unbundle_css.py 를 참고하세요. -->
-  <link rel="stylesheet" href="bundle.css?v=20261225-photo1" />
+  <link rel="stylesheet" href="bundle.css?v=20261225-near4" />
   <link rel="manifest" href="manifest.webmanifest?v=20261216-encorebell1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/app-icon-180.png?v=20261214-icon1" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261220-fix8" />
@@ -325,12 +325,15 @@
             <button type="button" class="filter-reset" id="home-filter-reset" data-i18n="resetFilters">초기화</button>
           </div>
         </div>
+        <!-- 2026-12-25 지시 F: 내 주변 거리 고르기·안내(내 주변일 때만 보입니다). -->
+        <div class="nearby-panel" id="home-nearby-panel" hidden></div>
         <!-- 2026-12-17 P0: 현재 적용된 조건 요약 칩(각각 해제 가능). -->
         <div class="applied-conditions" id="home-applied-conditions" role="region" aria-label="적용 조건" hidden></div>
         <!-- 달력 보기: 선택한 분류·날짜·지역·상태 조건의 날짜 확인 회차를 배치합니다. -->
         <div class="schedule-calendar" id="home-calendar" hidden></div>
         <div class="home-event-list" id="home-event-list"></div>
         <button type="button" class="home-event-more" id="home-event-more" hidden></button>
+        <p class="nearby-attribution" id="home-nearby-attribution" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-i18n="nearbyAttribution">장소 위치: © OpenStreetMap contributors</a></p>
       </section>
     </div>
     <!-- /home-view -->
@@ -437,7 +440,9 @@
         </section>
 
         <!-- 공연장 화면: 실제 자료의 공연장을 지역·장소로 묶어 보여 줍니다. -->
+        <div class="nearby-panel" id="venue-nearby-panel" hidden></div>
         <div id="venue-area" class="venue-area" hidden></div>
+        <p class="nearby-attribution" id="venue-nearby-attribution" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-i18n="nearbyAttribution">장소 위치: © OpenStreetMap contributors</a></p>
 
         <!-- 공연·방청 영역 -->
         <div id="events-area">
@@ -504,6 +509,8 @@
                 <button type="button" class="filter-reset" id="browse-filter-reset" data-i18n="resetFilters">초기화</button>
               </div>
             </div>
+            <!-- 2026-12-25 지시 F: 내 주변 거리 고르기·안내(내 주변일 때만 보입니다). -->
+            <div class="nearby-panel" id="browse-nearby-panel" hidden></div>
             <!-- 2026-12-17 P0: 현재 적용된 조건 요약 칩(각각 해제 가능). -->
             <div class="applied-conditions" id="browse-applied-conditions" role="region" aria-label="적용 조건" hidden></div>
             <div class="schedule-calendar" id="browse-calendar" hidden></div>
@@ -515,6 +522,7 @@
             <ul class="card-list" id="event-list"></ul>
             <!-- 2026-12-19: 분류 목록 카드가 많을 때 끊어 그리는 '더 보기' 버튼. -->
             <button type="button" class="home-event-more" id="browse-more-btn" hidden></button>
+            <p class="nearby-attribution" id="browse-nearby-attribution" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-i18n="nearbyAttribution">장소 위치: © OpenStreetMap contributors</a></p>
 
             <div class="empty-message" id="empty-message" hidden>
               <img class="empty-illust" src="assets/img/empty.svg" width="240" height="160" alt="" decoding="async" />
@@ -734,7 +742,7 @@
   </script>
   <!-- 2026-12-17 P0: 로딩이 길어질 때 안내·다시 시도·오류 배너를 앱 초기화와 별개로 처리합니다. -->
   <script src="boot-fallback.js?v=20261225-ko1"></script>
-  <script src="app.js?v=20261225-ko1"></script>
+  <script src="app.js?v=20261226-near6"></script>
   <!-- 푸시 준비 클라이언트는 기존 앱 동작 뒤에 일반 script로 불러옵니다. -->
   <script src="push-client.js?v=20261218-a1"></script>
   <!-- 문자(SMS) 수신 번호 등록 클라이언트(푸시와 별도, 기존 동작에 영향 없음). -->
