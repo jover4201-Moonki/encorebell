@@ -6625,11 +6625,22 @@
     var order = compact
       ? [brand, utilNav, langSwitch, colorSwitch, breakEl, topSearch]
       : [brand, topSearch, utilNav, langSwitch, colorSwitch, breakEl];
-    order.forEach(function (node) {
-      if (node) {
-        inner.appendChild(node);
-      }
+    // 2026-12-26: 순서가 이미 맞으면 옮기지 않습니다. 앱에서 자판이 올라와 창 크기가 바뀔 때
+    // 찾기 칸을 다시 붙이면 초점이 풀려 자판이 닫힙니다.
+    var wanted = order.filter(Boolean);
+    var current = Array.prototype.filter.call(inner.children, function (node) {
+      return wanted.indexOf(node) !== -1;
     });
+    var sameOrder =
+      current.length === wanted.length &&
+      wanted.every(function (node, index) {
+        return current[index] === node;
+      });
+    if (!sameOrder) {
+      wanted.forEach(function (node) {
+        inner.appendChild(node);
+      });
+    }
     // 2026-12-25: 휴대폰에서 글자를 CSS로 숨기고 그림만 보여도 이름이 읽히도록
     // 유틸 버튼·색 모드 버튼에 현재 언어의 aria-label을 항상 둡니다.
     if (utilNav) {

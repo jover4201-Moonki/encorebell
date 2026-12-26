@@ -19427,6 +19427,14 @@ html[data-color-mode="light"] body .heart-btn.heart-btn.heart-btn:focus-visible 
   outline: 2px solid #2f6fed !important;
   outline-offset: 1px;
 }
+
+/* 누른 뒤에도 글자가 보이게: 진한 바탕의 '내 주변'은 반전색, 파스텔 바탕의 '달력'은 진한 남색 */
+.near-btn[aria-pressed="true"] {
+  --link-hover: var(--link-hover-inverse);
+}
+html[data-color-mode="light"] .view-toggle-btn[data-view-mode="calendar"].is-active {
+  --link-hover: #0b306d;
+}
 /* ==== app-update.css ==== */
 /* 2026-12-17 앱 파일 자동 업데이트 안내 창 (안드로이드 앱 전용) */
 .app-update-backdrop[hidden] {
