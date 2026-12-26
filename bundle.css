@@ -23,11 +23,15 @@
    woff2(압축) 부분 글꼴을 먼저 싣고, 예전 브라우저를 위해 OTF를 대체로 둡니다.
    (원본 OTF는 지우지 않고 자료로 남겨 둡니다.) */
 
+/* 2026-12-26: 글꼴 기준선 보정(그리기 위치 4.5% 내림, 합계 115% 유지) */
 @font-face {
   font-family: "NanumBarunGothicApp";
   font-style: normal;
   font-weight: 300;
   font-display: swap;
+  ascent-override: 89.5%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
   src: url("assets/fonts/NanumBarunGothicLight.subset.woff2?v=20261218-font1") format("woff2"),
        url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
 }
@@ -36,6 +40,9 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  ascent-override: 89.5%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
   src: url("assets/fonts/NanumBarunGothicLight.subset.woff2?v=20261218-font1") format("woff2"),
        url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
 }
@@ -44,6 +51,9 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
+  ascent-override: 89.5%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
   src: url("assets/fonts/NanumBarunGothicBold.subset.woff2?v=20261218-font1") format("woff2"),
        url("assets/fonts/NanumBarunGothicBold.otf") format("opentype");
 }
@@ -19070,14 +19080,10 @@ html[data-color-mode] body .favorite-btn.card-favorite-btn::before {
   .near-btn.near-btn svg {
     flex: none;
     display: block;
-    position: relative;
-    top: 0.4px;
   }
   .near-btn.near-btn span {
     display: block;
     line-height: 1;
-    position: relative;
-    top: 0.8px;
   }
 
   /* ---- 4) '다가오는 행사' 제목 크기 ---- */
@@ -19434,6 +19440,93 @@ html[data-color-mode="light"] body .heart-btn.heart-btn.heart-btn:focus-visible 
 }
 html[data-color-mode="light"] .view-toggle-btn[data-view-mode="calendar"].is-active {
   --link-hover: #0b306d;
+}
+
+/* 2026-12-26 탭 글자 가운데·한 줄·하트만 */
+html[data-color-mode] body .detail-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+html[data-color-mode] body .detail-actions-row .detail-share-row,
+html[data-color-mode] body .detail-actions-row .detail-visited-row {
+  display: contents;
+}
+html[data-color-mode] body .detail-actions-row .detail-share-btn,
+html[data-color-mode] body .detail-actions-row .visited-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+html[data-color-mode] body .detail-actions-row .detail-share-status {
+  order: 2;
+  flex: 0 0 100%;
+  margin: 0;
+}
+html[data-color-mode] body .detail-actions-row .detail-share-status:empty {
+  display: none;
+}
+html[data-color-mode] body .detail-actions-row .visited-panel {
+  order: 3;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  margin-top: 0;
+}
+html[data-color-mode] body .detail-actions-row .visited-panel[hidden] {
+  display: none;
+}
+@media (max-width: 760px) {
+  html[data-color-mode] body #primary-nav#primary-nav .primary-link:not(.is-active) {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+}
+html[data-color-mode] body .favorite-btn.heart-btn.card-favorite-btn.card-favorite-btn.card-favorite-btn {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: 0;
+}
+html[data-color-mode] body .favorite-btn.heart-btn.card-favorite-btn.card-favorite-btn.card-favorite-btn svg.favorite-heart {
+  width: 21px !important;
+  height: 21px !important;
+  filter: drop-shadow(0 0 .8px rgba(255,255,255,.9));
+}
+@media (max-width: 760px) {
+  html[data-color-mode] body .td-card-grid .td-status,
+  html[data-color-mode] body .td-card-grid .td-booking-status {
+    font-size: 8.5px !important;
+    padding: 2px 5px !important;
+    line-height: 1.3 !important;
+  }
+}
+html[data-color-mode] body .detail-fixed-bar .detail-bar-share {
+  border: 0 !important;
+  background: var(--td-soft) !important;
+  color: var(--td-ink) !important;
+  border-radius: 50%;
+}
+/* 상세의 지도 버튼 세 개도 휴대폰에서 한 줄(영어처럼 긴 말은 줄바꿈 허용) */
+@media (max-width: 760px) {
+  html[data-color-mode] body :is(.detail-map-row, .venue-map-row) {
+    gap: 6px;
+  }
+  html[data-color-mode] body :is(.detail-map-link, .detail-map-copy) {
+    padding: 0 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+/* 14px 버튼: 줄 높이가 글자 높이보다 낮으면 글자가 1px 올라가므로 넉넉히 둡니다. */
+html[data-color-mode] body :is(.detail-share-btn, .visited-toggle-btn, .detail-end-official-link, .detail-bar-link, .detail-calendar-btn) {
+  line-height: 20px !important;
 }
 /* ==== app-update.css ==== */
 /* 2026-12-17 앱 파일 자동 업데이트 안내 창 (안드로이드 앱 전용) */

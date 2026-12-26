@@ -16,11 +16,15 @@
    woff2(압축) 부분 글꼴을 먼저 싣고, 예전 브라우저를 위해 OTF를 대체로 둡니다.
    (원본 OTF는 지우지 않고 자료로 남겨 둡니다.) */
 
+/* 2026-12-26: 글꼴 기준선 보정(그리기 위치 4.5% 내림, 합계 115% 유지) */
 @font-face {
   font-family: "NanumBarunGothicApp";
   font-style: normal;
   font-weight: 300;
   font-display: swap;
+  ascent-override: 89.5%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
   src: url("assets/fonts/NanumBarunGothicLight.subset.woff2?v=20261218-font1") format("woff2"),
        url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
 }
@@ -29,6 +33,9 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  ascent-override: 89.5%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
   src: url("assets/fonts/NanumBarunGothicLight.subset.woff2?v=20261218-font1") format("woff2"),
        url("assets/fonts/NanumBarunGothicLight.otf") format("opentype");
 }
@@ -37,6 +44,9 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
+  ascent-override: 89.5%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
   src: url("assets/fonts/NanumBarunGothicBold.subset.woff2?v=20261218-font1") format("woff2"),
        url("assets/fonts/NanumBarunGothicBold.otf") format("opentype");
 }

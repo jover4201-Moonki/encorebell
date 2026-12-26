@@ -150,9 +150,18 @@
     return map.year + "-" + map.month + "-" + map.day + " " + map.hour + ":" + map.minute + ":" + map.second;
   }
 
-  // 현재 한국 날짜를 'YYYY-MM-DD'로 반환합니다.
+  var todayKstCacheKey = null;
+  var todayKstCacheValue = "";
+  // 현재 한국 날짜를 'YYYY-MM-DD'로 반환합니다. 같은 날은 캐시를 씁니다.
   function todayKstIsoFromNow() {
-    return kstIsoFromDate(new Date());
+    var nowMs = Date.now();
+    var dayKey = Math.floor((nowMs + 9 * 3600 * 1000) / 86400000);
+    if (dayKey === todayKstCacheKey) {
+      return todayKstCacheValue;
+    }
+    todayKstCacheKey = dayKey;
+    todayKstCacheValue = kstIsoFromDate(new Date(nowMs));
+    return todayKstCacheValue;
   }
 
   // ISO 문자열에서 'YYYY-MM-DD' 부분만 KST 날짜로 정규화합니다.
@@ -6773,7 +6782,7 @@
 
   // 뷰 상태에 맞춰 검색 영역 묶음과 유틸리티 영역을 보이거나 숨깁니다.
   // 숨긴 영역은 hidden 처리라 키보드 탐색에서도 제외됩니다.
-  function applyView() {
+  function applyView(skipGuides) {
     var isBrowse = state.view === "browse";
     var isHome = state.view === "home";
     if (isBrowse && !state.selectedId && detail && detail.querySelector(".detail-hero")) {
@@ -6813,7 +6822,9 @@
     if (isBrowse) {
       // 검색 뷰로 복귀하면 행사 영역 표시를 다시 계산합니다.
       renderAreasForMajor();
-      renderBroadcastGuides();
+      if (skipGuides !== true) {
+        renderBroadcastGuides();
+      }
     }
     syncPrimaryNav();
     syncMobileCategorySelect();
@@ -8754,19 +8765,10 @@
       state.scheduleTheater !== "all" ||
       state.quickFilter !== "";
 
-    // 요약 목록: 전체 카드보다 위에 간단한 제목 + 메타 행을 먼저 보여 줍니다.
-    // 현재 검색·분류·정렬 결과(list)와 같은 목록을 쓰므로 건수·순서가 일치합니다.
-    // 음악방송/기타 행사·방송은 위 방송 안내 영역의 '회차별 모집' 요약이 같은 목록을
-    // 이미 보여 주므로 여기서 중복해 그리지 않습니다(그 요약을 재사용·보강).
-    var broadcastGuideMajor =
-      major.kind === "events" &&
-      (major.key === "음악방송" || major.key === "기타 행사·방송");
     if (eventSummaryArea) {
       eventSummaryArea.innerHTML = "";
-      if (list.length > 0 && !broadcastGuideMajor) {
-        var summaryTitle = "행사 요약";
-        eventSummaryArea.appendChild(buildEventSummarySection(list, summaryTitle));
-      }
+      // 2026-12-26: 요약 구역은 모든 폭에서 숨겨진 화면(.summary-section)이라 그리지 않습니다.
+      // (분류를 옮길 때마다 전체 행사 줄을 만들어 휴대폰 밀기가 느려지던 원인)
     }
 
     eventList.innerHTML = "";
@@ -16760,7 +16762,7 @@
     buildMajorButtons();
     buildMajorSelect();
     syncUtilityButtons();
-    applyView();
+    applyView(true);
     applyTheme();
     renderTitlesAndAreas();
     renderAllResults();
@@ -16864,13 +16866,49 @@
     }
   }
 
+  var primaryNavScrollFrame = null;
+
+  // B-6: 좁은 화면 가로 탭 줄에서 활성 분류가 보이도록 왼쪽으로 스크롤합니다.
+  function scrollPrimaryNavActiveIntoView() {
+    var activeLink = primaryNav ? primaryNav.querySelector(".primary-link.is-active") : null;
+    if (!activeLink || typeof primaryNav.scrollTo !== "function" || primaryNav.scrollWidth <= primaryNav.clientWidth + 1) {
+      return;
+    }
+    var tabLeft = activeLink.offsetLeft;
+    var tabRight = tabLeft + activeLink.offsetWidth;
+    var viewLeft = primaryNav.scrollLeft;
+    var viewRight = viewLeft + primaryNav.clientWidth;
+    if (tabLeft < viewLeft + 8 || tabRight > viewRight - 8) {
+      var target = Math.max(0, tabLeft - Math.round((primaryNav.clientWidth - activeLink.offsetWidth) / 2));
+      try {
+        primaryNav.scrollTo({ left: target, behavior: "smooth" });
+      } catch (e) {
+        primaryNav.scrollLeft = target;
+      }
+    }
+  }
+
+  // 스크롤 계산은 다음 프레임에 한 번만 예약합니다.
+  function schedulePrimaryNavActiveScroll() {
+    if (primaryNavScrollFrame !== null) {
+      return;
+    }
+    if (typeof requestAnimationFrame !== "function") {
+      scrollPrimaryNavActiveIntoView();
+      return;
+    }
+    primaryNavScrollFrame = requestAnimationFrame(function () {
+      primaryNavScrollFrame = null;
+      scrollPrimaryNavActiveIntoView();
+    });
+  }
+
   // 상단 가로 메뉴의 active 상태(aria-current)를 현재 뷰/분류에 맞춰 갱신합니다.
   function syncPrimaryNav() {
     if (!primaryNav) {
       return;
     }
     var links = primaryNav.querySelectorAll(".primary-link[data-nav]");
-    var activeLink = null;
     Array.prototype.forEach.call(links, function (link) {
       var navKey = link.getAttribute("data-nav");
       var isActive;
@@ -16882,27 +16920,11 @@
       link.classList.toggle("is-active", isActive);
       if (isActive) {
         link.setAttribute("aria-current", "page");
-        activeLink = link;
       } else {
         link.removeAttribute("aria-current");
       }
     });
-    // B-6 (2026-12-18): 좁은 화면 가로 탭 줄에서 지금 보고 있는 분류가 항상 보이도록
-    // 왼쪽으로 매끄럽게 스크롤합니다(세로 스크롤에는 영향 없음).
-    if (activeLink && typeof primaryNav.scrollTo === "function" && primaryNav.scrollWidth > primaryNav.clientWidth + 1) {
-      var tabLeft = activeLink.offsetLeft;
-      var tabRight = tabLeft + activeLink.offsetWidth;
-      var viewLeft = primaryNav.scrollLeft;
-      var viewRight = viewLeft + primaryNav.clientWidth;
-      if (tabLeft < viewLeft + 8 || tabRight > viewRight - 8) {
-        var target = Math.max(0, tabLeft - Math.round((primaryNav.clientWidth - activeLink.offsetWidth) / 2));
-        try {
-          primaryNav.scrollTo({ left: target, behavior: "smooth" });
-        } catch (e) {
-          primaryNav.scrollLeft = target;
-        }
-      }
-    }
+    schedulePrimaryNavActiveScroll();
   }
 
   // B-6 (2026-12-18): 좁은 화면 가로 탭 줄에서 왼쪽/오른쪽 화살표 키로 탭을 옮깁니다.
@@ -17297,10 +17319,10 @@
   //  - 확정 전에는 preventDefault 하지 않고, 끝나면 인라인 transform/opacity/transition/will-change 를 지웁니다.
   var SWIPE_PHONE_MAX_WIDTH = 760;
   var SWIPE_EDGE_GUARD = 24;
-  var SWIPE_MIN_DISTANCE = 12;
-  var SWIPE_SNAP_MS = 170;
-  var SWIPE_SLIDE_MS = 220;
-  var SWIPE_PEEK_FADE_MS = 120;
+  var SWIPE_MIN_DISTANCE = 7;
+  var SWIPE_SNAP_MS = 110;
+  var SWIPE_SLIDE_MS = 130;
+  var SWIPE_PEEK_FADE_MS = 50;
   var SWIPE_EDGE_RESIST = 0.3;
   var SWIPE_EDGE_MAX = 56;
   var swipeGesture = null;
@@ -17314,7 +17336,7 @@
   function swipeAxisDecision(dx, dy) {
     var ax = Math.abs(Number(dx) || 0);
     var ay = Math.abs(Number(dy) || 0);
-    if (ax >= SWIPE_MIN_DISTANCE && ax >= ay * 1.5) {
+    if (ax >= SWIPE_MIN_DISTANCE && ax >= ay * 1.25) {
       return "horizontal";
     }
     if (ay >= SWIPE_MIN_DISTANCE) {
@@ -17323,19 +17345,19 @@
     return "undecided";
   }
 
-  // 넘김 판정(순수 함수): 폭의 25% 이상이거나, 40px 이상이면서 0.4px/ms 이상 빠르면 넘깁니다.
+  // 넘김 판정(순수 함수): 폭의 18% 이상이거나, 24px 이상이면서 0.3px/ms 이상 빠르면 넘깁니다.
   function swipeCommitDecision(dx, elapsedMs, width) {
     var ax = Math.abs(Number(dx) || 0);
     if (ax <= 0) {
       return false;
     }
     var w = Number(width) || 0;
-    if (w > 0 && ax >= w * 0.25) {
+    if (w > 0 && ax >= w * 0.18) {
       return true;
     }
     var elapsed = Number(elapsedMs);
     var speed = elapsed > 0 ? ax / elapsed : Infinity;
-    return ax >= 40 && speed >= 0.4;
+    return ax >= 24 && speed >= 0.3;
   }
 
   // 화면 양 끝 24px(휴대폰 뒤로 가기 동작 자리)에서 시작한 밀기는 무시합니다.
@@ -18206,7 +18228,7 @@
           swipeAnimating = false;
           return;
         }
-        // 새 화면이 그려진 뒤 안내 판을 120ms 동안 옅어지게 하며 제거합니다.
+        // 새 화면이 그려진 뒤 안내 판을 50ms 동안 옅어지게 하며 제거합니다.
         swipeFadingPeek = peek;
         swipeAnimate(panelEl, 0, 0, 1, 0, SWIPE_PEEK_FADE_MS, function () {
           if (swipeFadingPeek === peek) {
@@ -21925,7 +21947,16 @@
     }
 
     renderCollapsed();
-    detail.appendChild(row);
+    var last = detail.lastChild;
+    if (last && last.classList && last.classList.contains("detail-share-row")) {
+      var actionsRow = document.createElement("div");
+      actionsRow.className = "detail-actions-row";
+      detail.replaceChild(actionsRow, last);
+      actionsRow.appendChild(last);
+      actionsRow.appendChild(row);
+    } else {
+      detail.appendChild(row);
+    }
   }
 
   // '다녀왔어요' 패널 내용: 기록이 있으면 요약 + 고치기/지우기, 없으면 입력 폼.
