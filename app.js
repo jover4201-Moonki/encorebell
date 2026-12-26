@@ -22,6 +22,7 @@
 //   src/app/11-nearby.js
 //   src/app/11-schedule.js
 //   src/app/11-suggestions.js
+//   src/app/12-guide-steps.js
 //   src/app/12-results-status.js
 //   src/app/13-router.js
 //   src/app/14-backup.js
@@ -4979,6 +4980,94 @@
     });
   }
 
+  // 2026-12-26: 안내 카드 버튼 이름을 휴대폰에서 짧게 보여 주되 전체 이름은 aria-label로 남깁니다.
+  // 바꾸는 규칙은 예전 미리보기(mock6)와 같습니다.
+  function guideActionShortLabel(fullLabel) {
+    var text = String(fullLabel || "");
+    var part = text.match(/^([12]부 신청 폼)\(.*\)/);
+    if (part) {
+      return {
+        key: part[1] === "1부 신청 폼" ? "guideActionPart1" : "guideActionPart2",
+        ko: part[1]
+      };
+    }
+    if (text.indexOf("최신 방청신청 안내") !== -1) {
+      return { key: "guideActionLatest", ko: "최신 신청 안내" };
+    }
+    if (text === "방청단 신청 폼") {
+      return { key: "guideActionForm", ko: text };
+    }
+    if (text === "최신 방청 모집 안내") {
+      return { key: "guideActionNotice", ko: text };
+    }
+    if (text === "방청신청 게시판") {
+      return { key: "guideActionApplyBoard", ko: text };
+    }
+    if (text.indexOf("시청자 위원회 모집") !== -1) {
+      return { key: "guideActionCommittee", ko: "시청자 위원회" };
+    }
+    if (text.indexOf("공식 방청 게시판") !== -1) {
+      return { key: "guideActionBoard", ko: "방청 게시판" };
+    }
+    return null;
+  }
+
+  function guideActionFullAriaLabel(fullKo) {
+    if (currentLang() === "ko") {
+      return fullKo;
+    }
+    if (typeof translateContentString === "function") {
+      var translated = translateContentString(fullKo);
+      if (translated && translated !== fullKo) {
+        return translated;
+      }
+    }
+    return fullKo;
+  }
+
+  // 이름 줄이기·신청 버튼 강조는 휴대폰(≤760px)에서만 적용합니다.
+  var guideCompactUiState = null;
+  function guideCompactUi() {
+    return typeof window !== "undefined" && window.innerWidth <= 760;
+  }
+
+  function applyGuideActionLabel(item) {
+    if (!item) {
+      return item;
+    }
+    var compact = guideCompactUi();
+    guideCompactUiState = compact;
+    if (!compact) {
+      return item;
+    }
+    var shortInfo = guideActionShortLabel(item.label);
+    if (!shortInfo) {
+      return item;
+    }
+    var fullKo = item.label;
+    item.ariaLabel = guideActionFullAriaLabel(fullKo);
+    item.label = currentLang() === "ko" ? shortInfo.ko : tr(shortInfo.key);
+    return item;
+  }
+
+  // 창 너비가 휴대폰/PC 경계(760px)를 넘어가면 안내 카드를 다시 그립니다.
+  function syncGuideCompactUi() {
+    var compact = guideCompactUi();
+    if (guideCompactUiState === null) {
+      guideCompactUiState = compact;
+      return;
+    }
+    if (guideCompactUiState === compact) {
+      return;
+    }
+    guideCompactUiState = compact;
+    if (state.view === "home") {
+      renderHome();
+    } else if (state.view === "browse") {
+      renderAllResults();
+    }
+  }
+
   // 안내 카드 버튼 순서와 이름을 한곳에서 정합니다.
   // KBS: 방청 신청하기(또는 끝난 모집은 신청 화면 보기) → 프로그램 홈 → 방청 안내 보기.
   // 그 밖: 신청 폼 → 모집 안내 → 신청 게시판 → 그 밖 → 프로그램 홈 → 안내.
@@ -4986,7 +5075,13 @@
     var raw = guideRawLinks(guide);
     var out = [];
     if (isKbsGuide(guide)) {
-      var ended = guideRecruitInfo(guide, new Date()).state === "ended";
+      var kbsRecruit = guideRecruitInfo(guide, new Date());
+      var ended = kbsRecruit.state === "ended";
+      // 휴대폰에서는 모집 중(open)·곧 시작(soon)만 강조하고, PC는 예전처럼 끝난 모집이 아니면 강조합니다.
+      var kbsEmphasize =
+        kbsRecruit.state === "open" ||
+        kbsRecruit.state === "soon" ||
+        (!guideCompactUi() && !ended);
       var applyEntry = raw.filter(function (item) {
         // 자료가 이미 실제 신청 화면(프로그램 게시판의 m_seq) 주소로 바뀐 경우도 신청 버튼으로 봅니다.
         return (
@@ -5009,7 +5104,8 @@
           key: "apply",
           label: ended ? tr("guideApplyViewPage") : tr("guideApplyGo"),
           url: officialApplyUrl(applyEntry.url),
-          className: "broadcast-guide-btn guide-apply-btn" + (ended ? "" : " guide-apply-primary")
+          className: "broadcast-guide-btn guide-apply-btn" + (kbsEmphasize ? " guide-apply-primary" : ""),
+          isApply: true
         });
       }
       var homeEntry = raw.filter(function (item) {
@@ -5042,7 +5138,8 @@
           key: item.key,
           label: item.label,
           url: officialApplyUrl(item.url),
-          className: "broadcast-guide-btn"
+          className: "broadcast-guide-btn",
+          isApply: /^applyForm/i.test(String(item.key || ""))
         });
       });
     } else {
@@ -5051,7 +5148,8 @@
           key: item.key,
           label: item.label,
           url: officialApplyUrl(item.url),
-          className: "broadcast-guide-btn"
+          className: "broadcast-guide-btn",
+          isApply: /^applyForm/i.test(String(item.key || ""))
         });
       });
     }
@@ -5067,13 +5165,13 @@
       }
       seen[finalUrl] = true;
       item.url = finalUrl;
-      deduped.push(item);
+      deduped.push(applyGuideActionLabel(item));
     });
     return deduped;
   }
 
   // 안전한 외부 링크(새 탭, noopener noreferrer). http(s)가 아니면 null.
-  function buildSafeExternalLink(label, url, className) {
+  function buildSafeExternalLink(label, url, className, ariaLabel) {
     var targetUrl = typeof officialApplyUrl === "function" ? officialApplyUrl(url) : url;
     if (!isSafeHttpUrl(targetUrl)) {
       return null;
@@ -5085,6 +5183,9 @@
     a.textContent = label;
     if (className) {
       a.className = className;
+    }
+    if (ariaLabel) {
+      a.setAttribute("aria-label", ariaLabel);
     }
     return a;
   }
@@ -5657,15 +5758,6 @@
     if (info.stale && (info.state === "open" || info.state === "soon")) {
       wrap.appendChild(buildTextElement("p", "guide-recruit-recheck", tr("recruitRecheck")));
     }
-    if (info.verifiedIso) {
-      wrap.appendChild(
-        buildTextElement(
-          "p",
-          "guide-recruit-verified",
-          tr("recruitVerifiedOn", { value: recruitFormatMonthDay(info.verifiedIso) })
-        )
-      );
-    }
     return wrap;
   }
 
@@ -6085,12 +6177,89 @@
     return true;
   }
 
+  // 문단으로 남는 안내 글에서 확인 날짜 표현(예: 2026년 12월 23일 조회 기준)은 보이지 않게 합니다.
+  function guideStripCheckedDateText(value) {
+    return String(value || "")
+      .replace(/\d{4}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일\s*(?:조회|확인)\s*기준\s*/g, "")
+      .replace(/\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}\s*(?:조회|확인)\s*기준\s*/g, "")
+      .replace(/확인\s*기준일\s*[:：]?\s*\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}\s*/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
   function guideApplyMethodText(guide) {
     var text = String(guide.applyMethod || "");
     if (/^SBS Player 앱/.test(text)) return "SBS Player 앱에서 방청 신청, 당첨 확인, 입장이 가능합니다.";
     if (/^공식 시청자위원회/.test(text)) return "시청자위원회와 방청 게시판에서 모집 일정을 확인하세요.";
     if (/^KBS 회원 로그인/.test(text)) return "KBS에 로그인해 회차를 선택하세요. 당첨 여부는 ‘방청 확인/취소’에서 확인할 수 있습니다.";
-    return text;
+    return guideStripCheckedDateText(text);
+  }
+
+  // 안내 글: applyMethod 전체 글이 준비된 22가지와 똑같으면 번호 목록으로, 다르면 원문 문단으로 보여 줍니다.
+  function appendGuideMethodBlock(card, guide, requireConfirmed) {
+    if (!guide || !guide.applyMethod) {
+      return;
+    }
+    if (requireConfirmed && guide.applyMethodConfirmed !== true) {
+      return;
+    }
+    var steps = typeof guideStepsForGuide === "function" ? guideStepsForGuide(guide) : null;
+    if (steps) {
+      var lang = currentLang();
+      var rows = steps[lang] || steps.ko || [];
+      var list = document.createElement("ol");
+      list.className = "broadcast-guide-method guide-steps";
+      rows.forEach(function (row, index) {
+        var li = document.createElement("li");
+        var label = document.createElement("b");
+        label.textContent = (index + 1) + ". " + row[0];
+        var value = document.createElement("span");
+        value.textContent = row[1];
+        li.appendChild(label);
+        li.appendChild(value);
+        list.appendChild(li);
+      });
+      card.appendChild(list);
+      return;
+    }
+    card.appendChild(buildTextElement("p", "broadcast-guide-method", guideApplyMethodText(guide)));
+  }
+
+  // 안내 카드 버튼 묶음: 모집 중(open)·곧 시작(soon)이면 실제 신청 버튼을 맨 앞에 두고 강조합니다.
+  function appendGuideActions(card, guide, recruitState) {
+    var actions = document.createElement("div");
+    actions.className = "broadcast-guide-actions";
+    var applyLinks = [];
+    guideActionLinkModels(guide).forEach(function (item) {
+      var link = buildSafeExternalLink(item.label, item.url, item.className, item.ariaLabel);
+      if (link) {
+        if (item.isApply) {
+          link.setAttribute("data-guide-apply", "true");
+          applyLinks.push(link);
+        }
+        actions.appendChild(link);
+      }
+    });
+    if ((recruitState === "open" || recruitState === "soon") && applyLinks.length && guideCompactUi()) {
+      applyLinks.forEach(function (link) {
+        link.classList.add("apply-now");
+      });
+      for (var i = applyLinks.length - 1; i >= 0; i -= 1) {
+        if (applyLinks[i].parentNode === actions) {
+          actions.insertBefore(applyLinks[i], actions.firstChild);
+        }
+      }
+    }
+    var favoriteBtn =
+      typeof buildGuideFavoriteButton === "function"
+        ? buildGuideFavoriteButton(guide, "guide-favorite-btn")
+        : null;
+    if (favoriteBtn) {
+      actions.appendChild(favoriteBtn);
+    }
+    if (actions.children.length > 0) {
+      card.appendChild(actions);
+    }
   }
 
   function guideHeading(guide) {
@@ -6116,37 +6285,13 @@
     );
 
     card.appendChild(guideHeading(guide));
+    var legacyRecruitInfo = guideRecruitInfo(guide, new Date());
     if (guide && guide.id) {
-      var legacyRecruitInfo = guideRecruitInfo(guide, new Date());
       card.setAttribute("data-recruit-state", legacyRecruitInfo.state);
     }
     card.appendChild(buildGuideRecruitStatusBlock(guide));
-
-    if (guide.applyMethod) {
-      card.appendChild(
-        buildTextElement("p", "broadcast-guide-method", guideApplyMethodText(guide))
-      );
-    }
-
-    var actions = document.createElement("div");
-    actions.className = "broadcast-guide-actions";
-    guideActionLinkModels(guide).forEach(function (item) {
-      var link = buildSafeExternalLink(item.label, item.url, item.className);
-      if (link) {
-        actions.appendChild(link);
-      }
-    });
-    var guideFavoriteBtn =
-      typeof buildGuideFavoriteButton === "function"
-        ? buildGuideFavoriteButton(guide, "guide-favorite-btn")
-        : null;
-    if (guideFavoriteBtn) {
-      actions.appendChild(guideFavoriteBtn);
-    }
-    if (actions.children.length > 0) {
-      card.appendChild(actions);
-    }
-
+    appendGuideMethodBlock(card, guide, false);
+    appendGuideActions(card, guide, legacyRecruitInfo.state);
     return card;
   }
 
@@ -6162,36 +6307,13 @@
     );
 
     card.appendChild(guideHeading(guide));
+    var discoveryRecruitInfo = guideRecruitInfo(guide, new Date());
     if (guide && guide.id) {
-      var discoveryRecruitInfo = guideRecruitInfo(guide, new Date());
       card.setAttribute("data-recruit-state", discoveryRecruitInfo.state);
     }
     card.appendChild(buildGuideRecruitStatusBlock(guide));
-
-    if (guide.applyMethod && guide.applyMethodConfirmed === true) {
-      card.appendChild(
-        buildTextElement("p", "broadcast-guide-method", guideApplyMethodText(guide))
-      );
-    }
-
-    var actions = document.createElement("div");
-    actions.className = "broadcast-guide-actions";
-    guideActionLinkModels(guide).forEach(function (item) {
-      var link = buildSafeExternalLink(item.label, item.url, item.className);
-      if (link) {
-        actions.appendChild(link);
-      }
-    });
-    var discoveryFavoriteBtn =
-      typeof buildGuideFavoriteButton === "function"
-        ? buildGuideFavoriteButton(guide, "guide-favorite-btn")
-        : null;
-    if (discoveryFavoriteBtn) {
-      actions.appendChild(discoveryFavoriteBtn);
-    }
-    if (actions.children.length > 0) {
-      card.appendChild(actions);
-    }
+    appendGuideMethodBlock(card, guide, true);
+    appendGuideActions(card, guide, discoveryRecruitInfo.state);
     return card;
   }
 
@@ -6694,6 +6816,33 @@
     // 유틸리티 탭으로 전환해도 현재 분류(major/genre/minor) 기준 배경을 유지합니다.
     applyTheme();
   }
+  // 2026-12-26: 한국어 휴대폰에서만 마지막 대분류를 '기타'로 줄여 보이고,
+  // 전체 이름은 aria-label로 남깁니다. 다른 언어·PC에서는 전체 이름 그대로입니다.
+  function syncPrimaryNavCompactLabels() {
+    if (!primaryNav) {
+      return;
+    }
+    var compact =
+      typeof window !== "undefined" && window.innerWidth <= 760 && currentLang() === "ko";
+    Array.prototype.forEach.call(
+      primaryNav.querySelectorAll(".primary-link[data-nav]"),
+      function (link) {
+        var key = link.getAttribute("data-nav");
+        if (key === "home") {
+          return;
+        }
+        var full = genreLabel(key);
+        if (compact && key === "기타 행사·방송") {
+          link.textContent = "기타";
+          link.setAttribute("aria-label", full);
+        } else {
+          link.textContent = full;
+          link.removeAttribute("aria-label");
+        }
+      }
+    );
+  }
+
   function buildGenreButton(value, label) {
     var isActive =
       state.genre !== "all" && normalizeGenreName(state.genre) === normalizeGenreName(value);
@@ -10166,6 +10315,42 @@
     }
   }
 
+  // 2026-12-26: 상세 위쪽 찜 줄에서 찜 버튼(휴대폰에서 숨김)을 뺀 나머지가 없으면 줄을 숨깁니다.
+  function syncDetailFavoriteRowState(row) {
+    var target = row || (detail ? detail.querySelector(".detail-favorite-row") : null);
+    if (!target) {
+      return;
+    }
+    var hasContent = false;
+    Array.prototype.forEach.call(target.children, function (child) {
+      if (child.classList.contains("detail-favorite-btn")) {
+        return;
+      }
+      if (child.classList.contains("reminder-edit-slot")) {
+        if (child.childElementCount > 0) {
+          hasContent = true;
+        }
+        return;
+      }
+      if (child.classList.contains("calendar-status")) {
+        if (String(child.textContent || "").trim() !== "") {
+          hasContent = true;
+        }
+        return;
+      }
+      if (
+        child.childElementCount > 0 ||
+        child.offsetWidth > 0 ||
+        child.offsetHeight > 0 ||
+        child.tagName === "BUTTON" ||
+        child.tagName === "A"
+      ) {
+        hasContent = true;
+      }
+    });
+    target.classList.toggle("is-empty", !hasContent);
+  }
+
   function renderDetail(id, focusTitle) {
     // 2026-11-21: 별칭(병합된 옛 id)으로 호출돼도 대표 이벤트 상세를 그립니다.
     var resolvedId = resolveEventAlias(id);
@@ -10276,6 +10461,7 @@
       detailFavoriteRow.appendChild(detailCalendarStatus);
     }
     heroBody.appendChild(detailFavoriteRow);
+    var heroKeyItems = [];
     var facts = document.createElement("ul");
     facts.className = "fact-list";
     // 팬미팅(명시적 팬사인회 포함)은 배우·가수 등 직업이 섞이므로 '출연자'로 표기합니다.
@@ -10326,20 +10512,36 @@
         audienceText = formatKoreanDateTextFull(audienceText, event.startDate);
         airDateText = formatKoreanDateTextFull(airDateText, event.startDate);
       }
-      facts.appendChild(
-        buildTextElement("li", null, tr("audienceDate") + (audienceText || tr("unknown")))
+      var audienceDateLi = buildTextElement(
+        "li",
+        "detail-key-fact",
+        tr("audienceDate") + (audienceText || tr("unknown"))
       );
-      facts.appendChild(
-        buildTextElement("li", null, tr("airDate") + (airDateText || tr("unknown")))
+      facts.appendChild(audienceDateLi);
+      heroKeyItems.push(audienceDateLi);
+      var airDateLi = buildTextElement(
+        "li",
+        "detail-key-fact",
+        tr("airDate") + (airDateText || tr("unknown"))
       );
+      facts.appendChild(airDateLi);
+      heroKeyItems.push(airDateLi);
     } else {
-      facts.appendChild(
-        buildTextElement("li", null, tr("dateTime") + formatLocalizedDateRange(event))
+      var dateTimeLi = buildTextElement(
+        "li",
+        "detail-key-fact",
+        tr("dateTime") + formatLocalizedDateRange(event)
       );
+      facts.appendChild(dateTimeLi);
+      heroKeyItems.push(dateTimeLi);
     }
-    facts.appendChild(
-      buildTextElement("li", null, tr("venue") + ": " + (localizePlaceText(event.placeText) || tr("unknownPlace")))
+    var venueFactLi = buildTextElement(
+      "li",
+      "detail-key-fact",
+      tr("venue") + ": " + (localizePlaceText(event.placeText) || tr("unknownPlace"))
     );
+    facts.appendChild(venueFactLi);
+    heroKeyItems.push(venueFactLi);
     // 2026-12-18 C-5: 장소 옆에 외부 지도 검색 링크와 주소 복사를 둡니다(장소명 없으면 만들지 않음).
     var venueMapRow = buildDetailMapRow(eventVenueName(event) || event.placeText);
     if (venueMapRow) {
@@ -10397,6 +10599,17 @@
     }
 
     heroBody.appendChild(facts);
+    // 2026-12-26: 휴대폰 상세 맨 위(포스터 오른쪽)에 일시·장소를 따로 보여 줍니다.
+    // 만드는 코드에서 표시한 행(detail-key-fact)만 복사하고, 아래 목록에서는 휴대폰에서만 숨깁니다.
+    if (heroKeyItems.length) {
+      var heroKey = document.createElement("ul");
+      heroKey.className = "hero-key";
+      heroKeyItems.forEach(function (factLi) {
+        heroKey.appendChild(factLi.cloneNode(true));
+      });
+      heroBody.insertBefore(heroKey, detailFavoriteRow);
+    }
+    syncDetailFavoriteRowState(detailFavoriteRow);
     if (isConfirmedOpenRun(event) && !formatLocalizedDateRange(event).includes("오픈런")) {
       facts.appendChild(buildTextElement("li", null, tr("openRun")));
     }
@@ -10603,7 +10816,7 @@
         language: "언어 선택",
         searchPlaceholder: "공연, 출연자, 장소, 날짜", searchSubmit: "찾기", searchHelp: "통합 찾기",
         searchHelpText: "공연명·작품명·출연자·장소·날짜를 찾을 수 있습니다. 날짜는 행사의 시작일과 종료일로 찾습니다(예: 2026-12-05, 12/5, 12월 5일).",
-        heroEyebrow: "오늘의 공연과 방청", homeHeading: "공연·행사 일정과 방청 안내",
+        heroEyebrow: "오늘의 공연과 방청", homeHeading: "행사 안내",
         browseConcerts: "콘서트 보기", browseVenues: "공연장 찾기",
         heroPanelText: "공식 예매처·방송사·주최 공지에서 확인한 일정과 안내를 봅니다.",
         homeLead1: "객석의 불이 꺼지면 마음이 켜져요",
@@ -10623,7 +10836,7 @@
           "기타 행사·방송": "이름 붙이기 어려운 즐거움도 여기에"
         },
         upcomingLabel: "다가오는 일정", upcomingTitle: "다음에 볼 행사",
-        homeSectionLabel: "공연·팬미팅·방송·방청·기타 행사", homeSectionTitle: "다가오는 행사",
+        homeSectionLabel: "공연·팬미팅·방송·방청·기타 행사", homeSectionTitle: "다가오는 행사", openSoonTitle: "곧 열리는 예매",
         allEvents: "공연 전체", serviceLabel: "앱 안내", serviceTitle: "서비스 안내",
         servicePush: "알림 설정", serviceUpdates: "업데이트", serviceAbout: "이용 안내",
         servicePushText: "휴대폰 푸시 알림 등록·해제와 상태를 관리합니다.",
@@ -10739,7 +10952,7 @@
         backupFileFailed: "파일로 저장하지 못했어요. 글자로 복사를 써 보세요.",
         backupCopied: "글자로 복사했어요.",
         backupCopyFailed: "복사가 막혀 있어요. 아래 글자를 길게 눌러 직접 복사해 주세요.",
-        favoriteAdd: "☆ 찜하기", favoriteAdded: "★ 찜함",
+        favoriteAdd: "찜하기", favoriteAdded: "찜함",
         favoriteAddLabel: "찜하기: {value}", favoriteRemoveLabel: "찜 해제: {value}",
         favoriteIconAdd: "찜하기", favoriteIconRemove: "찜 해제",
         savedRemove: "삭제", savedRemoveLabel: "삭제: {value}",
@@ -10856,7 +11069,6 @@
         smsNote2: "동의한 경우에만 번호를 저장합니다. 등록을 해제하면 번호와 동의 기록이 삭제됩니다.",
         updatesTitle: "업데이트",
         updateNoData: "업데이트 정보가 없습니다.",
-        updateEventChecked: "마지막 확인  {value}",
         aboutTitle: "이 화면에 대한 안내",
         quickFiltersLabel: "상황별 바로가기",
         quickOpenSoon: "오픈 예정",
@@ -10919,7 +11131,6 @@
         loadingSlow: "잠시만 기다려 주세요. 창을 닫지 않아도 됩니다.",
         officialSourcesTitle: "공식 출처 보기",
         homeTopRatedTitle: "관람객 평점 높은 공연",
-        homeTopRatedNote: "공식 예매처와 네이버 공연에서 관람객 평점과 리뷰가 확인된 공연을 평점 순서로 보여줍니다.",
         // 2026-12-18 E묶음: 관심 설정·관심 공연 줄·다녀온 공연 기록.
         interestRowTitle: "관심 공연",
         interestReasonRegion: "관심 지역",
@@ -10982,10 +11193,17 @@
         recruitProgramEnded: "방송 종료",
         recruitCheckStatus: "모집 확인 필요",
         recruitRecheck: "공식 화면에서 다시 확인하세요",
-        recruitVerifiedOn: "{value}에 확인한 내용",
         guideApplyGo: "방청 신청하기",
         guideApplyViewPage: "신청 화면 보기",
         guideAttendanceGuide: "방청 안내 보기",
+        guideActionPart1: "1부 신청 폼",
+        guideActionPart2: "2부 신청 폼",
+        guideActionLatest: "최신 신청 안내",
+        guideActionBoard: "방청 게시판",
+        guideActionCommittee: "시청자 위원회",
+        guideActionForm: "방청단 신청 폼",
+        guideActionNotice: "최신 방청 모집 안내",
+        guideActionApplyBoard: "방청신청 게시판",
         aboutItems: [
           "모든 시각은 한국 시각으로 표시합니다.",
           "지난 행사는 종료일 다음날부터 목록에서 내려갑니다. 종료 당일은 표시합니다.",
@@ -11021,7 +11239,7 @@
         language: "Select language",
         searchPlaceholder: "Event, artist, venue or date", searchSubmit: "Search", searchHelp: "Search all events",
         searchHelpText: "Search by event, work, performer, venue or date. Dates match the event start and end dates (e.g. 2026-12-05, 12/5, December 5).",
-        heroEyebrow: "Today's events", homeHeading: "Events & audience guide",
+        heroEyebrow: "Today's events", homeHeading: "Event guide",
         browseConcerts: "Browse concerts", browseVenues: "Find venues",
         heroPanelText: "Dates and guides confirmed on official booking, broadcaster and organiser notices.",
         homeLead1: "When the house lights dim, hearts light up",
@@ -11041,7 +11259,7 @@
           "기타 행사·방송": "Joys too curious to name live here"
         },
         upcomingLabel: "Coming up", upcomingTitle: "Next events",
-        homeSectionLabel: "Concerts, fan meetings, broadcasts & more", homeSectionTitle: "Upcoming events",
+        homeSectionLabel: "Concerts, fan meetings, broadcasts & more", homeSectionTitle: "Upcoming events", openSoonTitle: "Tickets opening soon",
         allEvents: "All concerts", serviceLabel: "App guide", serviceTitle: "Service guide",
         servicePush: "Notifications", serviceUpdates: "Update status", serviceAbout: "Help",
         servicePushText: "Manage phone push registration, removal and status.",
@@ -11157,7 +11375,7 @@
         backupFileFailed: "Couldn't save the file. Try copying the text instead.",
         backupCopied: "Copied the text.",
         backupCopyFailed: "Copy is blocked. Press and hold the text below to copy it yourself.",
-        favoriteAdd: "☆ Save", favoriteAdded: "★ Saved",
+        favoriteAdd: "Save", favoriteAdded: "Saved",
         favoriteAddLabel: "Save: {value}", favoriteRemoveLabel: "Remove from saved: {value}",
         favoriteIconAdd: "Save", favoriteIconRemove: "Remove from saved",
         savedRemove: "Remove", savedRemoveLabel: "Remove: {value}",
@@ -11274,7 +11492,6 @@
         smsNote2: "Your number is saved only with your consent. Unregistering deletes both your number and consent record.",
         updatesTitle: "Update status",
         updateNoData: "No update information.",
-        updateEventChecked: "Event information checked: {value}",
         aboutTitle: "About this screen",
         quickFiltersLabel: "Quick filters",
         quickOpenSoon: "Opens soon",
@@ -11336,7 +11553,6 @@
         loadingSlow: "Just a moment, please. You can keep this window open.",
         officialSourcesTitle: "View official sources",
         homeTopRatedTitle: "Top-rated by audiences",
-        homeTopRatedNote: "Shows with audience ratings and reviews confirmed on official booking sites and Naver, listed by rating.",
         interestRowTitle: "Shows you follow",
         interestReasonRegion: "Regions you follow",
         interestEmpty: "No shows match your interests yet.",
@@ -11398,10 +11614,17 @@
         recruitProgramEnded: "Broadcast ended",
         recruitCheckStatus: "Check recruitment status",
         recruitRecheck: "Please check the official page again",
-        recruitVerifiedOn: "Checked {value}",
         guideApplyGo: "Apply to attend",
         guideApplyViewPage: "View application page",
         guideAttendanceGuide: "Attendance guide",
+        guideActionPart1: "Part 1 form",
+        guideActionPart2: "Part 2 form",
+        guideActionLatest: "Latest notice",
+        guideActionBoard: "Audience board",
+        guideActionCommittee: "Viewer committee",
+        guideActionForm: "Application form",
+        guideActionNotice: "Latest notice",
+        guideActionApplyBoard: "Application board",
         aboutItems: [
           "All times are shown in Korea Standard Time.",
           "Past events leave the list the day after they end; the end date itself is included.",
@@ -11436,7 +11659,7 @@
         language: "言語を選択",
         searchPlaceholder: "公演・出演者・会場・日付", searchSubmit: "検索", searchHelp: "総合検索",
         searchHelpText: "公演名・作品名・出演者・会場・日付で検索できます。日付は公演の開始日と終了日で検索します（例：2026-12-05、12/5、12月5日）。",
-        heroEyebrow: "今日の公演と観覧", homeHeading: "公演・イベント日程と観覧案内",
+        heroEyebrow: "今日の公演と観覧", homeHeading: "イベント案内",
         browseConcerts: "コンサートを見る", browseVenues: "会場を探す",
         heroPanelText: "公式予約サイト・放送局・主催者の案内で確認した日程と情報です。",
         homeLead1: "客席の灯りが消えると、心に灯がともる",
@@ -11456,7 +11679,7 @@
           "기타 행사·방송": "名づけにくい楽しさも、ここに"
         },
         upcomingLabel: "今後の予定", upcomingTitle: "次に見るイベント",
-        homeSectionLabel: "公演・ファンミーティング・放送・観覧など", homeSectionTitle: "今後のイベント",
+        homeSectionLabel: "公演・ファンミーティング・放送・観覧など", homeSectionTitle: "今後のイベント", openSoonTitle: "まもなく発売",
         allEvents: "公演一覧", serviceLabel: "アプリ案内", serviceTitle: "サービス案内",
         servicePush: "通知設定", serviceUpdates: "更新状況", serviceAbout: "ご利用ガイド",
         servicePushText: "スマートフォンのプッシュ通知の登録・解除・状態を管理します。",
@@ -11572,7 +11795,7 @@
         backupFileFailed: "ファイルに保存できませんでした。文字コピーをお試しください。",
         backupCopied: "文字をコピーしました。",
         backupCopyFailed: "コピーできません。下の文字を長押ししてコピーしてください。",
-        favoriteAdd: "☆ お気に入り", favoriteAdded: "★ お気に入り済み",
+        favoriteAdd: "お気に入り", favoriteAdded: "お気に入り済み",
         favoriteAddLabel: "お気に入りに追加：{value}", favoriteRemoveLabel: "お気に入りから削除：{value}",
         favoriteIconAdd: "お気に入りに追加", favoriteIconRemove: "お気に入りから削除",
         savedRemove: "削除", savedRemoveLabel: "削除：{value}",
@@ -11689,7 +11912,6 @@
         smsNote2: "同意した場合のみ番号を保存します。解除すると番号と同意記録を削除します。",
         updatesTitle: "更新状況",
         updateNoData: "更新情報がありません。",
-        updateEventChecked: "イベント情報の確認: {value}",
         aboutTitle: "この画面について",
         quickFiltersLabel: "シーン別ショートカット",
         quickOpenSoon: "受付開始予定",
@@ -11751,7 +11973,6 @@
         loadingSlow: "しばらくお待ちください。この画面は閉じなくて大丈夫です。",
         officialSourcesTitle: "公式出典を見る",
         homeTopRatedTitle: "観覧者の評価が高い公演",
-        homeTopRatedNote: "公式チケットサイトとNAVER公演で観覧者の評価とレビューが確認された公演を評価順に表示します。",
         interestRowTitle: "気になる公演",
         interestReasonRegion: "関心のある地域",
         interestEmpty: "関心条件に合う公演はまだありません。",
@@ -11813,10 +12034,17 @@
         recruitProgramEnded: "放送終了",
         recruitCheckStatus: "募集状況を確認",
         recruitRecheck: "公式ページでもう一度確認してください",
-        recruitVerifiedOn: "{value}に確認した内容",
         guideApplyGo: "観覧を申し込む",
         guideApplyViewPage: "申込ページを見る",
         guideAttendanceGuide: "観覧案内を見る",
+        guideActionPart1: "第1部申込フォーム",
+        guideActionPart2: "第2部申込フォーム",
+        guideActionLatest: "最新申込案内",
+        guideActionBoard: "観覧掲示板",
+        guideActionCommittee: "視聴者委員会",
+        guideActionForm: "観覧団申請書",
+        guideActionNotice: "最新観覧募集案内",
+        guideActionApplyBoard: "観覧申込ボード",
         aboutItems: [
           "すべての時刻は韓国時間で表示します。",
           "過去のイベントは終了日の翌日から一覧から外れます。終了当日は表示します。",
@@ -11851,7 +12079,7 @@
         language: "选择语言",
         searchPlaceholder: "演出、艺人、场馆或日期", searchSubmit: "搜索", searchHelp: "综合搜索",
         searchHelpText: "可按演出名、作品名、出演者、场馆或日期搜索。日期按活动的开始日和结束日匹配（例如：2026-12-05、12/5、12月5日）。",
-        heroEyebrow: "今日演出与观众指南", homeHeading: "演出活动日程与录制观众指南",
+        heroEyebrow: "今日演出与观众指南", homeHeading: "活动指南",
         browseConcerts: "查看演唱会", browseVenues: "查找场馆",
         heroPanelText: "查看官方票务、电视台和主办方公告确认的日程与指南。",
         homeLead1: "当观众席的灯熄灭，心便亮了起来",
@@ -11871,7 +12099,7 @@
           "기타 행사·방송": "难以命名的快乐，也在这里"
         },
         upcomingLabel: "近期日程", upcomingTitle: "接下来观看的活动",
-        homeSectionLabel: "演出、粉丝见面会、广播观演等", homeSectionTitle: "近期活动",
+        homeSectionLabel: "演出、粉丝见面会、广播观演等", homeSectionTitle: "近期活动", openSoonTitle: "即将开票",
         allEvents: "全部演出", serviceLabel: "应用指南", serviceTitle: "服务指南",
         servicePush: "通知设置", serviceUpdates: "更新状态", serviceAbout: "使用指南",
         servicePushText: "管理手机推送通知的注册、解除和状态。",
@@ -11987,7 +12215,7 @@
         backupFileFailed: "文件保存失败。请试试复制文字。",
         backupCopied: "已复制文字。",
         backupCopyFailed: "复制被拦截了。请长按下方文字手动复制。",
-        favoriteAdd: "☆ 收藏", favoriteAdded: "★ 已收藏",
+        favoriteAdd: "收藏", favoriteAdded: "已收藏",
         favoriteAddLabel: "收藏：{value}", favoriteRemoveLabel: "取消收藏：{value}",
         favoriteIconAdd: "收藏", favoriteIconRemove: "取消收藏",
         savedRemove: "删除", savedRemoveLabel: "删除：{value}",
@@ -12104,7 +12332,6 @@
         smsNote2: "仅在您同意后保存号码。取消注册后将删除号码和同意记录。",
         updatesTitle: "更新状态",
         updateNoData: "没有更新信息。",
-        updateEventChecked: "活动信息确认：{value}",
         aboutTitle: "关于此页面",
         quickFiltersLabel: "按场景快捷筛选",
         quickOpenSoon: "即将开放",
@@ -12166,7 +12393,6 @@
         loadingSlow: "请稍候，无需关闭此窗口。",
         officialSourcesTitle: "查看官方来源",
         homeTopRatedTitle: "观众评分高的演出",
-        homeTopRatedNote: "在官方票务网站和Naver演出上已确认观众评分与评价的演出，按评分顺序显示。",
         interestRowTitle: "我关注的演出",
         interestReasonRegion: "关注的地区",
         interestEmpty: "暂无符合关注条件的演出。",
@@ -12228,10 +12454,17 @@
         recruitProgramEnded: "节目结束",
         recruitCheckStatus: "需确认招募",
         recruitRecheck: "请在官方页面再次确认",
-        recruitVerifiedOn: "{value}确认的内容",
         guideApplyGo: "申请观看录制",
         guideApplyViewPage: "查看申请页面",
         guideAttendanceGuide: "查看观看说明",
+        guideActionPart1: "第一部分申请表",
+        guideActionPart2: "第二部分申请表",
+        guideActionLatest: "最新申请指南",
+        guideActionBoard: "观演公告栏",
+        guideActionCommittee: "观众委员会",
+        guideActionForm: "观众团申请表",
+        guideActionNotice: "最新观众招募公告",
+        guideActionApplyBoard: "观演申请公告栏",
         aboutItems: [
           "所有时间均按韩国时间显示。",
           "过去的活动从结束日的次日起从列表移除；结束当天仍会显示。",
@@ -12698,6 +12931,9 @@
           link.textContent = key === "home" ? tr("navHome") : genreLabel(key);
         }
       );
+      if (typeof syncPrimaryNavCompactLabels === "function") {
+        syncPrimaryNavCompactLabels();
+      }
     }
     Array.prototype.forEach.call(
       document.querySelectorAll("[data-footer-nav]"),
@@ -13320,6 +13556,77 @@
     if (browseRegionFilter) {
       browseRegionFilter.value = next;
     }
+    syncNearbyToggleButtons();
+  }
+
+  // ---- 2026-12-26: '다가오는 행사' 옆·건수 옆 '내 주변' 버튼(휴대폰) ----
+  //  - 지역 선택의 change 처리를 그대로 거쳐 켜고 끕니다(위치 요청·안내 창도 같은 경로).
+  //  - aria-pressed와 켜짐/꺼짐 색은 지역 선택 값과 늘 맞춥니다.
+  var homeNearbyButton = null;
+  var browseNearbyButton = null;
+
+  function buildNearbyToggleButton(scope) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "near-btn";
+    btn.id = "near-" + scope;
+    btn.setAttribute("aria-pressed", "false");
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span></span>';
+    btn.addEventListener("click", function () {
+      var select = scope === "home" ? homeRegionFilter : browseRegionFilter;
+      if (!select) {
+        return;
+      }
+      var next = select.value === NEARBY_REGION ? "all" : NEARBY_REGION;
+      select.value = next;
+      try {
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      } catch (err) {
+        var ev = document.createEvent("Event");
+        ev.initEvent("change", true, true);
+        select.dispatchEvent(ev);
+      }
+      syncNearbyToggleButtons();
+    });
+    return btn;
+  }
+
+  function syncNearbyToggleButtons() {
+    var pairs = [
+      [homeNearbyButton, homeRegionFilter],
+      [browseNearbyButton, browseRegionFilter]
+    ];
+    pairs.forEach(function (pair) {
+      var btn = pair[0];
+      var select = pair[1];
+      if (!btn) {
+        return;
+      }
+      var label = btn.querySelector("span");
+      if (label) {
+        label.textContent = tr("nearby");
+      }
+      var on = select ? select.value === NEARBY_REGION : state.scheduleRegion === NEARBY_REGION;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.classList.toggle("is-active", on);
+    });
+  }
+
+  function initNearbyToggleButtons() {
+    if (!homeNearbyButton) {
+      var homeTitle = document.getElementById("home-event-title");
+      if (homeTitle && homeTitle.parentNode) {
+        homeNearbyButton = buildNearbyToggleButton("home");
+        homeTitle.parentNode.classList.add("near-head");
+        homeTitle.parentNode.insertBefore(homeNearbyButton, homeTitle.nextSibling);
+      }
+    }
+    if (!browseNearbyButton && resultCount && resultCount.parentNode) {
+      browseNearbyButton = buildNearbyToggleButton("browse");
+      resultCount.parentNode.insertBefore(browseNearbyButton, resultCount.nextSibling);
+    }
+    syncNearbyToggleButtons();
   }
 
   // '가까운 순' 항목은 HTML에 두지 않고 '내 주변'일 때만 넣고, 끝나면 지웁니다.
@@ -13906,6 +14213,7 @@
   }
 
   function renderNearbyUi(scope, resultCount) {
+    syncNearbyToggleButtons();
     var panel =
       scope === "home"
         ? document.getElementById("home-nearby-panel")
@@ -15157,6 +15465,13 @@
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       }
     );
+    // 2026-12-26: 목록 보기에서는 '달력'만, 달력 보기에서는 '모아보기'를 보여 줍니다.
+    [homeViewToggle, browseViewToggle].forEach(function (toggle) {
+      if (!toggle) {
+        return;
+      }
+      toggle.classList.toggle("in-list", !isCalendar);
+    });
     if (homeCalendar) {
       homeCalendar.hidden = !isCalendar;
     }
@@ -15762,6 +16077,225 @@
     }
   }
 
+  // ---- 방청 안내 번호 목록 ----
+  var GUIDE_STEPS_DATA = [
+    {
+      ko: "SBS play 앱에서 방청 신청·당첨 확인·입장을 진행합니다. 홈페이지에서는 신청과 당첨 확인이 되지 않고, 당첨 알림은 앱 푸시로만 옵니다. 입장권 1매당 1명만 입장할 수 있으며 만 15세 미만은 부모 동반 시에도 입장할 수 없습니다.",
+      steps: {
+        ko: [["신청 방법", "SBS play 앱에서만 신청(홈페이지 신청 불가)"], ["당첨 확인", "SBS play 앱에서 확인, 당첨 알림은 앱 푸시로만 발송"], ["입장", "SBS play 앱으로 입장, 입장권 1매당 1명"], ["나이", "만 15세 미만은 부모와 함께여도 입장 불가"]],
+        en: [["How to apply", "Apply only in the SBS play app (not on the website)"], ["Check results", "Check in the SBS play app; winner notifications are sent only by app push"], ["Entry", "Enter with the SBS play app; one person per ticket"], ["Age", "Under 15 cannot enter even with a parent"]],
+        ja: [["申込方法", "SBS playアプリからのみ申込（ホームページからの申込は不可）"], ["当選確認", "SBS playアプリで確認、当選通知はアプリのプッシュ通知のみ"], ["入場", "SBS playアプリで入場、入場券1枚につき1名"], ["年齢", "満15歳未満は保護者と同伴でも入場不可"]],
+        zh: [["申请方法", "仅可在SBS play应用内申请（官网无法申请）"], ["查询结果", "在SBS play应用内确认，中奖通知仅通过应用推送发送"], ["入场", "通过SBS play应用入场，每张入场券限1人"], ["年龄", "未满15岁即使与父母同行也不可入场"]],
+      }
+    },
+    {
+      ko: "쇼! 음악중심 공식 홈페이지의 ‘시청자 위원회 모집’에서 신청합니다. 선정된 위원이 5주간 활동하며 투표에 참여하면, 매주 추첨을 통해 방청권을 받을 수 있습니다.",
+      steps: {
+        ko: [["신청 방법", "공식 홈페이지 ‘시청자 위원회 모집’에서 신청"], ["활동 기간", "선정되면 5주간 활동하며 투표 참여"], ["방청권", "투표에 참여한 위원 중 매주 추첨"]],
+        en: [["How to apply", "Apply under 'Viewer Committee Recruitment' on the official website"], ["Activity period", "Selected members serve for 5 weeks and take part in voting"], ["Audience ticket", "Drawn every week from members who voted"]],
+        ja: [["申込方法", "公式ホームページの「視聴者委員会募集」から申込"], ["活動期間", "選ばれると5週間活動し、投票に参加"], ["観覧券", "投票に参加した委員の中から毎週抽選"]],
+        zh: [["申请方法", "在官方网站“观众委员会招募”中申请"], ["活动期间", "入选后活动5周并参与投票"], ["观演票", "每周从参与投票的委员中抽选"]],
+      }
+    },
+    {
+      ko: "KBS 회원으로 로그인한 뒤 공식 회차 목록에서 방청일을 선택해 신청합니다. 당첨 여부는 ‘방청 확인/취소’에서 확인하고, 지정석은 당첨 후 좌석을 선택해 방청권을 출력합니다.",
+      steps: {
+        ko: [["신청 방법", "KBS 회원 로그인 후 공식 회차 목록에서 방청일을 골라 신청"], ["당첨 확인", "‘방청 확인/취소’에서 확인"], ["지정석", "당첨 후 좌석을 고르고 방청권 출력"]],
+        en: [["How to apply", "Log in as a KBS member, choose an audience date from the official session list, and apply"], ["Check results", "Check under 'Audience Check/Cancel'"], ["Reserved seats", "After winning, choose a seat and print your audience ticket"]],
+        ja: [["申込方法", "KBS会員でログインし、公式回次リストから観覧日を選んで申込"], ["当選確認", "「観覧確認/キャンセル」で確認"], ["指定席", "当選後に座席を選び、観覧券を出力"]],
+        zh: [["申请方法", "登录KBS会员后，在官方场次列表中选择观演日期并申请"], ["查询结果", "在“观演确认/取消”中确认"], ["指定座位", "中奖后选择座位并打印观演票"]],
+      }
+    },
+    {
+      ko: "가요무대 공식 방청 페이지에서 녹화일 2주 전 화요일 09:00부터 녹화일 1주 전 월요일 23:50까지 신청합니다. 개인은 2~4명, 단체는 5~10명까지 신청할 수 있고 신청자의 사연을 필수로 적습니다.",
+      steps: {
+        ko: [["신청 방법", "공식 방청 페이지에서 신청, 사연 필수"], ["신청 기간", "녹화일 2주 전 화요일 09:00~1주 전 월요일 23:50"], ["인원", "개인 2~4명, 단체 5~10명"]],
+        en: [["How to apply", "Apply on the official audience page; a story is required"], ["Application period", "09:00 on the Tuesday two weeks before recording – 23:50 on the Monday one week before"], ["Number of people", "Individuals 2–4, groups 5–10"]],
+        ja: [["申込方法", "公式観覧ページから申込、エピソードは必須"], ["申込期間", "録画日の2週間前の火曜日09:00～1週間前の月曜日23:50"], ["人数", "個人2～4名、団体5～10名"]],
+        zh: [["申请方法", "在官方观演页面申请，必须填写故事"], ["申请期间", "录制日前两周星期二09:00～前一周星期一23:50"], ["人数", "个人2~4人，团体5~10人"]],
+      }
+    },
+    {
+      ko: "컬투쇼 공식 방청신청 페이지에서 방청일 또는 ‘언제나 방청가능’을 선택해 신청합니다. 방청은 월~금요일만 가능하고 미취학 아동은 방청할 수 없습니다.",
+      steps: {
+        ko: [["신청 방법", "공식 방청신청 페이지에서 방청일 또는 ‘언제나 방청가능’을 골라 신청"], ["방청 요일", "월~금요일"], ["나이", "미취학 아동 방청 불가"]],
+        en: [["How to apply", "On the official audience application page, choose an audience date or 'Always available' and apply"], ["Audience days", "Monday–Friday"], ["Age", "Preschool children cannot attend"]],
+        ja: [["申込方法", "公式観覧申込ページで観覧日または「いつでも観覧可能」を選んで申込"], ["観覧曜日", "月～金曜日"], ["年齢", "未就学児は観覧不可"]],
+        zh: [["申请方法", "在官方观演申请页面选择观演日期或“随时可入场观演”并申请"], ["观演日", "周一~周五"], ["年龄", "学龄前儿童不可观演"]],
+      }
+    },
+    {
+      ko: "출연 가수의 공식 팬클럽·소속사 공개방송 안내에서 회차별 참여 방법을 확인하세요. MBC PLUS 프로그램 홈페이지에는 별도 방청 신청 메뉴가 없습니다.",
+      steps: {
+        ko: [["참여 방법", "출연 가수의 공식 팬클럽·소속사 공개방송 안내에서 회차별로 확인"], ["알아둘 점", "MBC PLUS 프로그램 홈페이지에는 방청 신청 메뉴가 없음"]],
+        en: [["How to participate", "Check each episode's notice from the performing artist's official fan club or agency"], ["Good to know", "The MBC PLUS program website has no audience application menu"]],
+        ja: [["参加方法", "出演歌手の公式ファンクラブ・所属事務所の公開放送案内で回ごとに確認"], ["注意点", "MBC PLUS番組ホームページには観覧申込メニューがない"]],
+        zh: [["参与方法", "在出演歌手的官方粉丝俱乐部·经纪公司公开播出公告中按场次确认"], ["注意事项", "MBC PLUS节目官网没有观演申请菜单"]],
+      }
+    },
+    {
+      ko: "출연 가수의 공식 팬클럽·소속사 공개방송 안내에서 회차별 참여 방법을 확인하세요. SBS 공식 프로그램 홈페이지에는 별도 방청 신청 메뉴가 없습니다.",
+      steps: {
+        ko: [["참여 방법", "출연 가수의 공식 팬클럽·소속사 공개방송 안내에서 회차별로 확인"], ["알아둘 점", "SBS 공식 프로그램 홈페이지에는 방청 신청 메뉴가 없음"]],
+        en: [["How to participate", "Check each episode's notice from the performing artist's official fan club or agency"], ["Good to know", "The SBS official program website has no audience application menu"]],
+        ja: [["参加方法", "出演歌手の公式ファンクラブ・所属事務所の公開放送案内で回ごとに確認"], ["注意点", "SBS公式番組ホームページには観覧申込メニューがない"]],
+        zh: [["参与方法", "在出演歌手的官方粉丝俱乐部·经纪公司公开播出公告中按场次确认"], ["注意事项", "SBS官方节目官网没有观演申请菜单"]],
+      }
+    },
+    {
+      ko: "KBS 회원으로 로그인해 2026년 12월 1일 09:00~12월 5일 23:59 동안 공식 방청 페이지에서 신청합니다. 1인 2매까지 가능하며 신청 시 동반자 이름을 필수로 적고 발표 후에는 동반자를 바꿀 수 없습니다. 만 15세 이상만 입장할 수 있고, 12월 8일 14:00 이후 당첨 여부를 확인합니다.",
+      steps: {
+        ko: [["신청 방법", "KBS 회원 로그인 후 공식 방청 페이지에서 신청"], ["신청 기간", "2026년 12월 1일 09:00~12월 5일 23:59"], ["인원·나이", "1인 2매, 만 15세 이상"], ["동반자", "신청할 때 이름 필수, 발표 후 변경 불가"], ["당첨 발표", "12월 8일 14:00 이후 확인"]],
+        en: [["How to apply", "Log in as a KBS member and apply on the official audience page"], ["Application period", "December 1, 2026, 09:00 – December 5, 23:59"], ["People & age", "2 tickets per person, age 15 or older"], ["Companion", "Name required when applying; cannot be changed after announcement"], ["Results announced", "Check after 14:00 on December 8"]],
+        ja: [["申込方法", "KBS会員でログインし、公式観覧ページから申込"], ["申込期間", "2026年12月1日09:00～12月5日23:59"], ["人数・年齢", "1人2枚、満15歳以上"], ["同行者", "申込時に氏名必須、発表後の変更不可"], ["当選発表", "12月8日14:00以降に確認"]],
+        zh: [["申请方法", "登录KBS会员后在官方观演页面申请"], ["申请期间", "2026年12月1日09:00~12月5日23:59"], ["人数·年龄", "每人2张，满15岁以上"], ["同行人", "申请时必须填写姓名，公布后不可更改"], ["结果公布", "12月8日14:00后确认"]],
+      }
+    },
+    {
+      ko: "KBS 공식 회차 신청 목록에서 방청 회차를 확인합니다. 다음 회차 공개 여부는 공식 목록에서 확인하세요.",
+      steps: {
+        ko: [["신청 방법", "KBS 공식 회차 신청 목록에서 방청 회차 확인"], ["다음 회차", "공개 여부는 공식 목록에서 확인"]],
+        en: [["How to apply", "Check the audience session in the KBS official session application list"], ["Next session", "Check the official list to see whether it is open"]],
+        ja: [["申込方法", "KBS公式回次申込リストで観覧回次を確認"], ["次回の回", "公開有無は公式リストで確認"]],
+        zh: [["申请方法", "在KBS官方场次申请列表中确认观演场次"], ["下一场次", "是否公开请在官方列表中确认"]],
+      }
+    },
+    {
+      ko: "KBS 회원으로 로그인해 2026년 12월 14일 09:00~12월 24일 23:59 동안 공식 방청 페이지에서 신청합니다. 1인 2매·만 18세 이상이며, 12월 31일 19:10 KBS홀에서 열립니다. 당첨 여부는 12월 28일 09:00 이후 공식 페이지와 문자로 확인합니다.",
+      steps: {
+        ko: [["신청 방법", "KBS 회원 로그인 후 공식 방청 페이지에서 신청"], ["신청 기간", "2026년 12월 14일 09:00~12월 24일 23:59"], ["공연일·장소", "12월 31일 19:10, KBS홀"], ["인원·나이", "1인 2매, 만 18세 이상"], ["당첨 발표", "12월 28일 09:00 이후 공식 페이지와 문자"]],
+        en: [["How to apply", "Log in as a KBS member and apply on the official audience page"], ["Application period", "December 14, 2026, 09:00 – December 24, 23:59"], ["Date & venue", "December 31, 19:10, KBS Hall"], ["People & age", "2 tickets per person, age 18 or older"], ["Results announced", "After 09:00 on December 28, on the official page and by text message"]],
+        ja: [["申込方法", "KBS会員でログインし、公式観覧ページから申込"], ["申込期間", "2026年12月14日09:00～12月24日23:59"], ["公演日・会場", "12月31日19:10、KBSホール"], ["人数・年齢", "1人2枚、満18歳以上"], ["当選発表", "12月28日09:00以降、公式ページとSMSで"]],
+        zh: [["申请方法", "登录KBS会员后在官方观演页面申请"], ["申请期间", "2026年12月14日09:00~12月24日23:59"], ["演出日期·地点", "12月31日19:10，KBS大厅"], ["人数·年龄", "每人2张，满18岁以上"], ["结果公布", "12月28日09:00后在官网及短信确认"]],
+      }
+    },
+    {
+      ko: "2026년 12월 12일 19:00 KBS홀에서 열린 공개녹화의 방청 신청은 마감되었습니다. 공식 방청 페이지에 방청 희망 사연과 동반인 성명을 적어 신청하는 방식이며, 본인 포함 4인까지 신청할 수 있고 8세 이상 입장할 수 있습니다.",
+      steps: {
+        ko: [["신청 상태", "신청 마감"], ["신청 방법", "공식 방청 페이지에 방청 희망 사연과 동반인 성명을 적어 신청"], ["녹화일·장소", "2026년 12월 12일 19:00, KBS홀"], ["인원·나이", "본인 포함 4인까지, 8세 이상"]],
+        en: [["Application status", "Closed"], ["How to apply", "Apply on the official audience page by writing the desired audience story and companion names"], ["Recording date & venue", "December 12, 2026, 19:00, KBS Hall"], ["People & age", "Up to 4 people including yourself, age 8 or older"]],
+        ja: [["申込状況", "申込締切"], ["申込方法", "公式観覧ページに観覧希望エピソードと同行者氏名を記入して申込"], ["録画日・会場", "2026年12月12日19:00、KBSホール"], ["人数・年齢", "本人を含め4名まで、8歳以上"]],
+        zh: [["申请状态", "申请截止"], ["申请方法", "在官方观演页面填写观演愿望故事及同行人姓名后申请"], ["录制日期·地点", "2026年12月12日19:00，KBS大厅"], ["人数·年龄", "含本人最多4人，8岁以上"]],
+      }
+    },
+    {
+      ko: "KBS 회원으로 로그인해 2026년 12월 15일 09:00~12월 20일 23:59 동안 공식 방청 페이지에서 신청합니다. 1인 2매·만 18세 이상이며, 12월 26일 21:20 KBS홀에서 열립니다. 당첨 여부는 12월 21일 18:00 이후 공식 페이지와 문자로 확인합니다.",
+      steps: {
+        ko: [["신청 방법", "KBS 회원 로그인 후 공식 방청 페이지에서 신청"], ["신청 기간", "2026년 12월 15일 09:00~12월 20일 23:59"], ["공연일·장소", "12월 26일 21:20, KBS홀"], ["인원·나이", "1인 2매, 만 18세 이상"], ["당첨 발표", "12월 21일 18:00 이후 공식 페이지와 문자"]],
+        en: [["How to apply", "Log in as a KBS member and apply on the official audience page"], ["Application period", "December 15, 2026, 09:00 – December 20, 23:59"], ["Date & venue", "December 26, 21:20, KBS Hall"], ["People & age", "2 tickets per person, age 18 or older"], ["Results announced", "After 18:00 on December 21, on the official page and by text message"]],
+        ja: [["申込方法", "KBS会員でログインし、公式観覧ページから申込"], ["申込期間", "2026年12月15日09:00～12月20日23:59"], ["公演日・会場", "12月26日21:20、KBSホール"], ["人数・年齢", "1人2枚、満18歳以上"], ["当選発表", "12月21日18:00以降、公式ページとSMSで"]],
+        zh: [["申请方法", "登录KBS会员后在官方观演页面申请"], ["申请期间", "2026年12月15日09:00~12月20日23:59"], ["演出日期·地点", "12月26日21:20，KBS大厅"], ["人数·年龄", "每人2张，满18岁以上"], ["结果公布", "12月21日18:00后在官网及短信确认"]],
+      }
+    },
+    {
+      ko: "KBS 공식 지역 방청신청 페이지에서 회차별로 신청합니다. 최근 공개된 지역 공연 방청은 마감된 상태입니다.",
+      steps: {
+        ko: [["신청 방법", "KBS 공식 지역 방청신청 페이지에서 회차별로 신청"], ["신청 상태", "최근 공개된 지역 공연은 신청 마감"]],
+        en: [["How to apply", "Apply session by session on the KBS official regional audience application page"], ["Application status", "Recently announced regional shows are closed"]],
+        ja: [["申込方法", "KBS公式地域観覧申込ページから回ごとに申込"], ["申込状況", "最近公開された地域公演は申込締切"]],
+        zh: [["申请方法", "在KBS官方地区观演申请页面按场次申请"], ["申请状态", "最近公开的地区演出已截止申请"]],
+      }
+    },
+    {
+      ko: "2026년 12월 16일 19:00 KBS제주 공개홀에서 열리는 공개녹화의 방청 신청은 11월 28일 10:00~12월 13일 22:00에 진행되어 마감되었습니다. 1인 4매까지 가능하며 8세 이상 입장할 수 있고, 당첨자는 12월 14일 10:00 이후 안내됩니다.",
+      steps: {
+        ko: [["신청 상태", "신청 마감"], ["신청 기간", "11월 28일 10:00~12월 13일 22:00"], ["녹화일·장소", "2026년 12월 16일 19:00, KBS제주 공개홀"], ["인원·나이", "1인 4매까지, 8세 이상"], ["당첨 발표", "12월 14일 10:00 이후 안내"]],
+        en: [["Application status", "Closed"], ["Application period", "November 28, 10:00 – December 13, 22:00"], ["Recording date & venue", "December 16, 2026, 19:00, KBS Jeju Public Hall"], ["People & age", "Up to 4 tickets per person, age 8 or older"], ["Results announced", "Notified after 10:00 on December 14"]],
+        ja: [["申込状況", "申込締切"], ["申込期間", "11月28日10:00～12月13日22:00"], ["録画日・会場", "2026年12月16日19:00、KBS済州公開ホール"], ["人数・年齢", "1人4枚まで、8歳以上"], ["当選発表", "12月14日10:00以降に案内"]],
+        zh: [["申请状态", "申请截止"], ["申请期间", "11月28日10:00~12月13日22:00"], ["录制日期·地点", "2026年12月16日19:00，KBS济州公开厅"], ["人数·年龄", "每人最多4张，8岁以上"], ["结果公布", "12月14日10:00后通知"]],
+      }
+    },
+    {
+      ko: "TV조선 공식 방청 모집 안내에 게시된 네이버 폼으로만 신청을 받습니다. 2026년 12월 14일~12월 26일 모집하며, 12월 31일 녹화 방청 1인 2매·미성년자 입장 불가입니다. 당첨자는 12월 28일~29일 개별 연락합니다.",
+      steps: {
+        ko: [["신청 방법", "공식 모집 안내에 있는 네이버 폼으로만 신청"], ["신청 기간", "2026년 12월 14일~12월 26일"], ["녹화일", "12월 31일"], ["인원·나이", "1인 2매, 미성년자 입장 불가"], ["당첨 발표", "12월 28일~29일 개별 연락"]],
+        en: [["How to apply", "Apply only through the Naver form in the official recruitment notice"], ["Application period", "December 14–26, 2026"], ["Recording date", "December 31"], ["People & age", "2 tickets per person; minors cannot enter"], ["Results announced", "Individual contact on December 28–29"]],
+        ja: [["申込方法", "公式募集案内にあるNaverフォームからのみ申込"], ["申込期間", "2026年12月14日～12月26日"], ["録画日", "12月31日"], ["人数・年齢", "1人2枚、未成年者入場不可"], ["当選発表", "12月28日～29日に個別連絡"]],
+        zh: [["申请方法", "仅通过官方招募公告中的Naver表格申请"], ["申请期间", "2026年12月14日~12月26日"], ["录制日期", "12月31日"], ["人数·年龄", "每人2张，未成年人不可入场"], ["结果公布", "12月28日~29日个别联系"]],
+      }
+    },
+    {
+      ko: "공식 방청 게시판의 2026년 12월 14일 안내에 따라 12월 24일 녹화 방청을 네이버 폼(1부·2부)으로 신청합니다. 1인 2매까지 가능하며 중복 참여는 안 되고, 마감일은 공지에 표시되어 있지 않습니다.",
+      steps: {
+        ko: [["신청 방법", "공식 방청 게시판 안내의 네이버 폼(1부·2부)으로 신청"], ["신청 마감", "공지에 마감일 표시 없음"], ["녹화일", "2026년 12월 24일"], ["인원", "1인 2매까지, 중복 참여 불가"]],
+        en: [["How to apply", "Apply through the Naver forms (Part 1 · Part 2) in the official audience board notice"], ["Application deadline", "No deadline stated in the notice"], ["Recording date", "December 24, 2026"], ["Number of people", "Up to 2 tickets per person; duplicate entries not allowed"]],
+        ja: [["申込方法", "公式観覧掲示板案内のNaverフォーム（第1部・第2部）で申込"], ["申込締切", "お知らせに締切日の記載なし"], ["録画日", "2026年12月24日"], ["人数", "1人2枚まで、重複参加不可"]],
+        zh: [["申请方法", "通过官方观演公告栏指南中的Naver表格（第1部分·第2部分）申请"], ["申请截止", "公告中未标明截止日期"], ["录制日期", "2026年12月24日"], ["人数", "每人最多2张，不可重复参加"]],
+      }
+    },
+    {
+      ko: "tvN STORY 공식 이벤트 페이지에서 2026년 12월 2일 10:00~12월 23일 23:59 동안 신청합니다. 12월 26일(토) 오전·오후 방청 중 하나를 골라 신청 사연과 동반인 정보를 적으며, 기간 중 1회 응모할 수 있습니다.",
+      steps: {
+        ko: [["신청 방법", "공식 이벤트 페이지에서 신청 사연과 동반인 정보를 적어 신청"], ["신청 기간", "2026년 12월 2일 10:00~12월 23일 23:59"], ["방청일", "12월 26일(토) 오전·오후 중 선택"], ["응모 횟수", "기간 중 1회"]],
+        en: [["How to apply", "Apply on the official event page by entering your story and companion information"], ["Application period", "December 2, 2026, 10:00 – December 23, 23:59"], ["Audience date", "Choose morning or afternoon on December 26 (Sat)"], ["Number of entries", "Once during the period"]],
+        ja: [["申込方法", "公式イベントページで申込エピソードと同行者情報を記入して申込"], ["申込期間", "2026年12月2日10:00～12月23日23:59"], ["観覧日", "12月26日(土)午前・午後のいずれかを選択"], ["応募回数", "期間中1回"]],
+        zh: [["申请方法", "在官方活动页面填写申请故事及同行人信息后申请"], ["申请期间", "2026年12月2日10:00~12月23日23:59"], ["观演日期", "12月26日（周六）上午·下午中选一场"], ["申请次数", "期间内1次"]],
+      }
+    },
+    {
+      ko: "MBC 공식 방청 안내에 게시된 네이버 폼으로 신청합니다. 1인 최대 2명까지 신청할 수 있고 신청자 중 랜덤 추첨으로 확정합니다. 방청일은 추후 고지되며 방송국 사정에 따라 조기 마감될 수 있습니다. 토요일 오후 6:15 MBC 상암사옥 로비 집결, 오후 6:30~8:50 추첨방송 참관입니다.",
+      steps: {
+        ko: [["신청 방법", "MBC 공식 방청 안내의 네이버 폼으로 신청"], ["신청 마감", "방송국 사정에 따라 조기 마감 가능"], ["인원", "1인 최대 2명"], ["선정", "신청자 중 무작위 추첨"], ["방청일", "추후 안내"], ["모이는 곳", "토요일 오후 6:15, MBC 상암사옥 로비"], ["참관 시간", "오후 6:30~8:50 추첨방송"]],
+        en: [["How to apply", "Apply through the Naver form in the MBC official audience guide"], ["Application deadline", "May close early depending on broadcaster circumstances"], ["Number of people", "Up to 2 people per applicant"], ["Selection", "Random draw among applicants"], ["Audience date", "To be announced later"], ["Meeting place", "Saturday 6:15 PM, MBC Sangam headquarters lobby"], ["Attendance time", "6:30–8:50 PM lottery broadcast"]],
+        ja: [["申込方法", "MBC公式観覧案内のNaverフォームで申込"], ["申込締切", "放送局の事情により早期締切の可能性あり"], ["人数", "1人最大2名"], ["選定", "申込者の中から無作為抽選"], ["観覧日", "後日案内"], ["集合場所", "土曜日午後6:15、MBC上岩社屋ロビー"], ["参加時間", "午後6:30～8:50 抽選番組"]],
+        zh: [["申请方法", "通过MBC官方观演指南中的Naver表格申请"], ["申请截止", "可能因电视台情况提前截止"], ["人数", "每人最多2人"], ["选拔", "从申请者中随机抽选"], ["观演日期", "另行通知"], ["集合地点", "周六下午6:15，MBC上岩大楼大堂"], ["参加时间", "下午6:30~8:50 抽奖节目"]],
+      }
+    },
+    {
+      ko: "MBC 공식 방청 안내에 게시된 네이버 폼으로 신청합니다. 1인 최대 2명까지 신청할 수 있고 신청자 중 랜덤 추첨으로 확정합니다. 방청일은 추후 고지되며 방송국 사정에 따라 조기 마감될 수 있습니다. 목요일 오후 5:10 MBC 상암사옥 로비 집결, 오후 5:30~7:10 추첨방송 참관입니다.",
+      steps: {
+        ko: [["신청 방법", "MBC 공식 방청 안내의 네이버 폼으로 신청"], ["신청 마감", "방송국 사정에 따라 조기 마감 가능"], ["인원", "1인 최대 2명"], ["선정", "신청자 중 무작위 추첨"], ["방청일", "추후 안내"], ["모이는 곳", "목요일 오후 5:10, MBC 상암사옥 로비"], ["참관 시간", "오후 5:30~7:10 추첨방송"]],
+        en: [["How to apply", "Apply through the Naver form in the MBC official audience guide"], ["Application deadline", "May close early depending on broadcaster circumstances"], ["Number of people", "Up to 2 people per applicant"], ["Selection", "Random draw among applicants"], ["Audience date", "To be announced later"], ["Meeting place", "Thursday 5:10 PM, MBC Sangam headquarters lobby"], ["Attendance time", "5:30–7:10 PM lottery broadcast"]],
+        ja: [["申込方法", "MBC公式観覧案内のNaverフォームで申込"], ["申込締切", "放送局の事情により早期締切の可能性あり"], ["人数", "1人最大2名"], ["選定", "申込者の中から無作為抽選"], ["観覧日", "後日案内"], ["集合場所", "木曜日午後5:10、MBC上岩社屋ロビー"], ["参加時間", "午後5:30～7:10 抽選番組"]],
+        zh: [["申请方法", "通过MBC官方观演指南中的Naver表格申请"], ["申请截止", "可能因电视台情况提前截止"], ["人数", "每人最多2人"], ["选拔", "从申请者中随机抽选"], ["观演日期", "另行通知"], ["集合地点", "周四下午5:10，MBC上岩大楼大堂"], ["参加时间", "下午5:30~7:10 抽奖节目"]],
+      }
+    },
+    {
+      ko: "SBS play 앱의 방청신청에서만 응모할 수 있습니다. 2026년 11월 19일~12월 2일 23:59 모집은 마감되었습니다. 12월 24일 16:30·12월 25일 17:30 킨텍스 공연이며, 1인 1매·만 15세 이상·현장 실물 신분증 수령입니다.",
+      steps: {
+        ko: [["신청 상태", "신청 마감"], ["신청 방법", "SBS play 앱의 방청신청에서만 응모"], ["신청 기간", "2026년 11월 19일~12월 2일 23:59"], ["공연일·장소", "12월 24일 16:30·12월 25일 17:30, 킨텍스"], ["인원·나이", "1인 1매, 만 15세 이상"], ["수령", "현장에서 실물 신분증으로 수령"]],
+        en: [["Application status", "Closed"], ["How to apply", "Enter only through audience application in the SBS play app"], ["Application period", "November 19 – December 2, 2026, 23:59"], ["Date & venue", "December 24, 16:30 · December 25, 17:30, KINTEX"], ["People & age", "1 ticket per person, age 15 or older"], ["Ticket pickup", "Collect on site with a physical ID"]],
+        ja: [["申込状況", "申込締切"], ["申込方法", "SBS playアプリの観覧申込からのみ応募"], ["申込期間", "2026年11月19日～12月2日23:59"], ["公演日・会場", "12月24日16:30・12月25日17:30、KINTEX"], ["人数・年齢", "1人1枚、満15歳以上"], ["受け取り", "現地で実物の身分証明書により受け取り"]],
+        zh: [["申请状态", "申请截止"], ["申请方法", "仅在SBS play应用的观演申请中报名"], ["申请期间", "2026年11月19日~12月2日23:59"], ["演出日期·地点", "12月24日16:30·12月25日17:30，KINTEX"], ["人数·年龄", "每人1张，满15岁以上"], ["领取", "现场凭实体身份证领取"]],
+      }
+    },
+    {
+      ko: "EBS 정경의 클래식클래식 공식 ‘공연 신청방’ 게시판에 성함·연락처·메일주소·관람 날짜를 적어 신청합니다. 2026년 12월 23일 조회 기준 1건이 게시되어 있으며 신청 기간은 2026년 12월 21일~12월 25일입니다. 당첨자는 개별 연락하며 1인 2매를 제공합니다.",
+      steps: {
+        ko: [["신청 방법", "공식 ‘공연 신청방’ 게시판에 성함·연락처·메일주소·관람 날짜를 적어 신청"], ["신청 기간", "2026년 12월 21일~12월 25일"], ["인원", "1인 2매"], ["당첨 발표", "개별 연락"]],
+        en: [["How to apply", "Apply on the official 'Performance Application' board with your name, contact number, email address, and viewing date"], ["Application period", "December 21–25, 2026"], ["Number of people", "2 tickets per person"], ["Results announced", "Individual contact"]],
+        ja: [["申込方法", "公式「公演申込室」掲示板に氏名・連絡先・メールアドレス・観覧日を記入して申込"], ["申込期間", "2026年12月21日～12月25日"], ["人数", "1人2枚"], ["当選発表", "個別連絡"]],
+        zh: [["申请方法", "在官方“演出申请室”公告栏填写姓名·联系方式·邮箱地址·观赏日期后申请"], ["申请期间", "2026年12月21日~12月25日"], ["人数", "每人2张"], ["结果公布", "个别联系"]],
+      }
+    },
+    {
+      ko: "JTBC 공식 방청 신청 페이지가 남아 있으나 프로그램은 2026년 10월 23일 종영으로 표시되어 있습니다. 2026년 12월 15일 조회 기준 현재 모집 중인 회차로 확인되지 않습니다.",
+      steps: {
+        ko: [["방송 상태", "2026년 10월 23일 종영"], ["신청 상태", "현재 모집 중인 회차 없음"]],
+        en: [["Broadcast status", "Ended on October 23, 2026"], ["Application status", "No sessions currently recruiting"]],
+        ja: [["放送状況", "2026年10月23日放送終了"], ["申込状況", "現在募集中の回なし"]],
+        zh: [["播出状态", "2026年10月23日终映"], ["申请状态", "目前没有招募中的场次"]],
+      }
+    },
+  ];
+
+  // 지금 안내 글의 applyMethod 전체 글과 정확히 같은 항목만 돌려줍니다.
+  function guideStepsForGuide(guide) {
+    var text = guide && guide.applyMethod ? String(guide.applyMethod) : "";
+    if (!text) {
+      return null;
+    }
+    for (var i = 0; i < GUIDE_STEPS_DATA.length; i += 1) {
+      if (GUIDE_STEPS_DATA[i].ko === text) {
+        return GUIDE_STEPS_DATA[i].steps;
+      }
+    }
+    return null;
+  }
+  if (typeof window !== "undefined") {
+    window.guideStepsForGuide = guideStepsForGuide;
+  }
+
   // ---- 전체 결과 렌더 통합 ----
   function renderAllResults() {
     renderTitlesAndAreas();
@@ -15877,7 +16411,9 @@
     });
   }
 
-  // ---- 업데이트 상태와 예약 안내 ----
+  // ---- 업데이트 상태 ----
+  // 2026-12-26: 확인 날짜 글(updateEventChecked)은 화면에 두지 않습니다.
+  // 업데이트 상태 화면(#/updates)은 홈으로 보내므로 이 상자는 비워 두기만 합니다.
   function renderUpdateStatus() {
     if (!updateStatusBox) {
       return;
@@ -15890,18 +16426,6 @@
     if (!u) {
       updateStatusBox.appendChild(
         buildTextElement("p", "status-line", tr("updateNoData"))
-      );
-      return;
-    }
-    var eventCheckedAt =
-      u.eventsUpdatedAt || (u.coverage && u.coverage.eventCheckedAt) || "";
-    if (eventCheckedAt) {
-      updateStatusBox.appendChild(
-        buildTextElement(
-          "p",
-          "status-line",
-          tr("updateEventChecked", { value: formatLocalizedDateTime(eventCheckedAt) })
-        )
       );
     }
   }
@@ -15977,6 +16501,11 @@
   // 반환값: 실제로 인식한 해시인지(미인식이면 홈으로 정규화).
   function applyHashToState(rawHash) {
     var h = (rawHash || "").replace(/^#/, "");
+    // 2026-12-26: 업데이트 상태 화면을 없앴으므로 #/updates 로 들어오면 홈으로 보냅니다.
+    var removedUpdatesRoute = h === "/updates";
+    if (removedUpdatesRoute) {
+      h = "/home";
+    }
     if (h === "" || h === "/" || h === "/home") {
       // 홈 진입 기본값: 전체 일정 + 진행중·예정. 다른 분류에서 홈으로 돌아올 때만 초기화하고,
       // 홈 안에서 목록↔달력 등을 오갈 때는 사용자가 고른 조건을 유지합니다.
@@ -16000,6 +16529,9 @@
       state.view = "home";
       state.selectedId = null;
       // 빈 해시/루트는 #/home이 아니어도 홈으로 인식하되, 정규화가 필요하면 false를 반환합니다.
+      if (removedUpdatesRoute) {
+        return false;
+      }
       return h === "/home";
     }
     if (h === "/notifications") { state.view = "push"; state.selectedId = null; state.routeDetailId = null; return true; }
@@ -20190,6 +20722,7 @@
     renderTopNotice();
     renderHomeCollectionsCta();
     renderHomeTopRated();
+    renderHomeOpenSoon();
     var updates =
       typeof window.GUIDE_UPDATES !== "undefined" && window.GUIDE_UPDATES
         ? window.GUIDE_UPDATES
@@ -20427,7 +20960,7 @@
 
   // 홈 맨 위(배너 바로 아래) 자리에 평점 높은 공연 줄을 그립니다(2026-12-20 사용자 요청).
   //  - 아래 목록의 조건(기간·지역·상태)과 상관없이 늘 같은 자리에 둡니다.
-  //  - 별을 누르거나 조건을 바꿔 다시 그려도 옆으로 넘긴 위치를 지킵니다.
+  //  - 하트를 누르거나 조건을 바꿔 다시 그려도 옆으로 넘긴 위치를 지킵니다.
   function renderHomeTopRated() {
     var slot = document.getElementById("home-top-rated-slot");
     if (!slot) {
@@ -20473,8 +21006,199 @@
       scroller.appendChild(item);
     });
     wrap.appendChild(scroller);
-    wrap.appendChild(buildTextElement("p", "home-top-rated-note", tr("homeTopRatedNote")));
     return wrap;
+  }
+
+  // ---- 2026-12-26: 곧 열리는 예매(휴대폰 홈, 평점 줄 바로 아래) ----
+  //  - 공식 일정의 'open' 항목 중 지금(한국 시각)보다 뒤인 것만 시간 순으로, 행사마다 하나, 최대 20건.
+  var HOME_OPEN_SOON_LIMIT = 20;
+
+  function homeOpenSoonItems() {
+    var shifted = new Date(Date.now() + 9 * 60 * 60 * 1000);
+    var isoNow = shifted.toISOString();
+    var today = isoNow.slice(0, 10);
+    var nowMinutes = Number(isoNow.slice(11, 13)) * 60 + Number(isoNow.slice(14, 16));
+    var rowsOut = [];
+    (ALL_EVENTS || []).forEach(function (event) {
+      if (!event || !event.id || !isEventVisible(event)) {
+        return;
+      }
+      if (typeof window.guideScheduleCollectionItems !== "function") {
+        return;
+      }
+      var rows = [];
+      try {
+        rows = window.guideScheduleCollectionItems(event) || [];
+      } catch (err) {
+        rows = [];
+      }
+      rows.forEach(function (row) {
+        if (!row || row.kind !== "open" || !isIsoDate(row.iso)) {
+          return;
+        }
+        var hasMinutes =
+          row.minutes !== null && row.minutes !== undefined && isFinite(Number(row.minutes));
+        var minutes = hasMinutes ? Number(row.minutes) : null;
+        if (row.iso > today || (row.iso === today && minutes !== null && minutes > nowMinutes)) {
+          rowsOut.push({
+            event: event,
+            row: row,
+            sortKey: row.iso + String(minutes === null ? 9999 : minutes).padStart(4, "0")
+          });
+        }
+      });
+    });
+    rowsOut.sort(function (a, b) {
+      if (a.sortKey === b.sortKey) {
+        return 0;
+      }
+      return a.sortKey < b.sortKey ? -1 : 1;
+    });
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < rowsOut.length && out.length < HOME_OPEN_SOON_LIMIT; i += 1) {
+      var item = rowsOut[i];
+      var eventId = item.event && item.event.id ? String(item.event.id) : "";
+      if (!eventId || seen[eventId]) {
+        continue;
+      }
+      seen[eventId] = true;
+      out.push(item);
+    }
+    return out;
+  }
+
+  function openSoonWeekday(iso) {
+    try {
+      return new Intl.DateTimeFormat(languageTag(), { weekday: "short" }).format(
+        new Date(iso + "T12:00:00")
+      );
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function openSoonWhenText(row) {
+    var weekday = openSoonWeekday(row.iso);
+    var text = row.iso.slice(5, 7) + "." + row.iso.slice(8, 10) + (weekday ? "(" + weekday + ")" : "");
+    if (row.minutes === null || row.minutes === undefined || !isFinite(Number(row.minutes))) {
+      return text;
+    }
+    var minutes = Number(row.minutes);
+    return (
+      text +
+      " " +
+      String(Math.floor(minutes / 60)).padStart(2, "0") +
+      ":" +
+      String(minutes % 60).padStart(2, "0")
+    );
+  }
+
+  // 작은 포스터(전체가 보이게). 없거나 읽지 못하면 기존 분류 대체 그림을 씁니다.
+  function buildOpenSoonPoster(event) {
+    var img = document.createElement("img");
+    img.alt = "";
+    img.setAttribute("aria-hidden", "true");
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.width = 46;
+    img.height = 64;
+    function useFallback() {
+      var iconKey = (event && (event.performanceType || eventGenre(event))) || cardCategoryKey(event);
+      var uri = mediaFigureFallbackUri(iconKey) || mediaFigureFallbackUri(mediaFigureMajorKey(event));
+      if (!uri && typeof svgIconDataUri === "function") {
+        uri = svgIconDataUri("🎭");
+      }
+      if (uri) {
+        img.src = uri;
+        img.classList.add("is-fallback");
+      }
+    }
+    var sources = posterSourceList(event);
+    if (!sources.length) {
+      useFallback();
+      if (!img.getAttribute("src")) {
+        return null;
+      }
+      return img;
+    }
+    var index = 0;
+    img.addEventListener("error", function () {
+      index += 1;
+      if (index < sources.length) {
+        img.src = sources[index].url;
+      } else {
+        useFallback();
+      }
+    });
+    img.src = sources[0].url;
+    return img;
+  }
+
+  function buildHomeOpenSoonSection(items) {
+    if (!items || !items.length) {
+      return null;
+    }
+    var wrap = document.createElement("section");
+    wrap.className = "open-soon";
+    wrap.setAttribute("aria-labelledby", "home-open-soon-title");
+    var title = buildTextElement("h2", null, tr("openSoonTitle"));
+    title.id = "home-open-soon-title";
+    wrap.appendChild(title);
+    var ul = document.createElement("ul");
+    ul.className = "open-soon-row";
+    items.forEach(function (item) {
+      var event = item.event;
+      var row = item.row;
+      var li = document.createElement("li");
+      var link = eventDetailLink(event, "open-soon-link");
+      if (event.id) {
+        link.setAttribute("data-event-id", event.id);
+      }
+      var poster = buildOpenSoonPoster(event);
+      if (poster) {
+        link.appendChild(poster);
+      }
+      var body = document.createElement("div");
+      body.appendChild(buildTextElement("b", null, openSoonWhenText(row)));
+      body.appendChild(
+        buildTextElement("span", null, displayTextWithKoreanDates(event.title) || "(제목 없음)")
+      );
+      link.appendChild(body);
+      li.appendChild(link);
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+    return wrap;
+  }
+
+  // 자료를 다시 읽거나 언어를 바꿔 다시 그려도 옆으로 민 위치를 지킵니다.
+  function renderHomeOpenSoon() {
+    if (!homeView) {
+      return;
+    }
+    var old = homeView.querySelector(".open-soon");
+    var oldRow = old ? old.querySelector(".open-soon-row") : null;
+    var scrollLeft = oldRow ? oldRow.scrollLeft : 0;
+    if (old && old.parentNode) {
+      old.parentNode.removeChild(old);
+    }
+    var section = buildHomeOpenSoonSection(homeOpenSoonItems());
+    if (!section) {
+      return;
+    }
+    var slot = document.getElementById("home-top-rated-slot");
+    if (slot && slot.parentNode === homeView) {
+      homeView.insertBefore(section, slot.nextSibling);
+    } else {
+      homeView.appendChild(section);
+    }
+    if (scrollLeft > 0) {
+      var newRow = section.querySelector(".open-soon-row");
+      if (newRow) {
+        newRow.scrollLeft = scrollLeft;
+      }
+    }
   }
 
   // 홈 음악방송 필터 전용 블록: (A) 회차별 모집(0건=미확인) + (B) 방송별 신청 안내 카드.
@@ -20709,7 +21433,7 @@
     return parts.join(" · ");
   }
 
-  // 관심 공연 카드 한 장: 목록 카드와 같은 방식(찜 별 아이콘 + 제목 → 상세).
+  // 관심 공연 카드 한 장: 목록 카드와 같은 방식(찜 하트 아이콘 + 제목 → 상세).
   function buildInterestEventCard(event) {
     var card = document.createElement("article");
     card.className = "card top-rated-card interest-card td-card";
@@ -24508,7 +25232,7 @@
     }
   }
 
-  // ---------- 2026-12-19 A: 별을 누르면 알림 시점 고르기(휴대폰 앱에서만) ----------
+  // ---------- 2026-12-19 A: 하트를 누르면 알림 시점 고르기(휴대폰 앱에서만) ----------
   var ALERT_PICKER_BACKDROP_ID = "alert-pick-backdrop";
   var alertPickerState = null;
 
@@ -25361,6 +26085,9 @@
       var record = kind === "guide" ? (typeof findGuideRecord === "function" ? findGuideRecord(id) : null) : (typeof findSavedEventRecord === "function" ? findSavedEventRecord(id) : null);
       fillReminderEditSlot(slot, kind, record);
     });
+    if (typeof syncDetailFavoriteRowState === "function") {
+      syncDetailFavoriteRowState();
+    }
   }
 
   // ---------- 6) 내 목록의 '알림' 구역(앱에서만 보임) ----------
@@ -26083,11 +26810,46 @@
     return isFav ? tr("favoriteAdded") : tr("favoriteAdd");
   }
 
-  // 2026-12-18 B-4: 카드의 찜은 오른쪽 위 작은 별 아이콘 버튼으로 둡니다.
-  //  - 별 글리프(★/☆)만 보이고, 읽어 주는 이름은 aria-label(4개 언어)로 유지합니다.
-  //  - 누르면 상세로 가지 않고 찜만 바뀌는 동작은 그대로입니다(별도 리스너).
-  function favoriteIconText(isFav) {
-    return isFav ? "★" : "☆";
+  // 2026-12-26: 별(☆/★) 대신 선 그림 하트를 씁니다. 누르면 속이 채워지고 색은 #e0526a 입니다.
+  //  - 읽어 주는 이름(aria-label·title)과 누르는 동작은 예전 그대로입니다.
+  //  - 글자 버튼(안내 카드·상세)은 하트 옆에 글자를 함께 두고, 휴대폰에서는 CSS로 글자를 숨깁니다.
+  function favoriteHeartSvgMarkup(filled) {
+    return (
+      '<svg class="favorite-heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="' +
+      (filled ? "currentColor" : "none") +
+      '" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">' +
+      '<path d="M12 20.5S3.5 15.3 3.5 9.2A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.5 2.7C20.5 15.3 12 20.5 12 20.5z"/>' +
+      "</svg>"
+    );
+  }
+
+  function applyFavoriteButtonVisual(btn, fav, showLabel, labelText) {
+    if (!btn) {
+      return;
+    }
+    btn.classList.add("heart-btn");
+    var svg = btn.querySelector("svg.favorite-heart");
+    if (!svg) {
+      btn.innerHTML = favoriteHeartSvgMarkup(fav);
+      svg = btn.querySelector("svg.favorite-heart");
+      if (showLabel) {
+        var newLabel = document.createElement("span");
+        newLabel.className = "favorite-label";
+        newLabel.textContent = labelText;
+        btn.appendChild(newLabel);
+      }
+    } else {
+      svg.setAttribute("fill", fav ? "currentColor" : "none");
+      if (showLabel) {
+        var label = btn.querySelector(".favorite-label");
+        if (!label) {
+          label = document.createElement("span");
+          label.className = "favorite-label";
+          btn.appendChild(label);
+        }
+        label.textContent = labelText;
+      }
+    }
   }
 
   function applyFavoriteButtonState(btn, id, isFavOverride) {
@@ -26101,15 +26863,15 @@
     btn.setAttribute("aria-pressed", fav ? "true" : "false");
     btn.classList.toggle("is-favorite", fav);
     if (btn.getAttribute("data-favorite-icon") === "true") {
-      // 아이콘 전용: 별만 표시하고 이름은 aria-label 로 읽습니다.
-      btn.textContent = favoriteIconText(fav);
+      // 아이콘 전용(포스터 위): 하트만 표시하고 이름은 aria-label 로 읽습니다.
+      applyFavoriteButtonVisual(btn, fav, false, "");
       btn.setAttribute(
         "aria-label",
         tr(fav ? "favoriteIconRemove" : "favoriteIconAdd") + (title ? ": " + title : "")
       );
       btn.setAttribute("title", tr(fav ? "favoriteIconRemove" : "favoriteIconAdd"));
     } else {
-      btn.textContent = favoriteButtonLabel(fav);
+      applyFavoriteButtonVisual(btn, fav, true, favoriteButtonLabel(fav));
       btn.setAttribute("aria-label", tr(fav ? "favoriteRemoveLabel" : "favoriteAddLabel", { value: title || canon }));
     }
   }
@@ -26305,7 +27067,7 @@
     var name = guide ? guideFavoriteFullName(guide) : id;
     btn.setAttribute("aria-pressed", fav ? "true" : "false");
     btn.classList.toggle("is-favorite", fav);
-    btn.textContent = favoriteButtonLabel(fav);
+    applyFavoriteButtonVisual(btn, fav, true, favoriteButtonLabel(fav));
     btn.setAttribute("aria-label", tr(fav ? "favoriteRemoveLabel" : "favoriteAddLabel", { value: name }));
   }
 
@@ -28352,6 +29114,134 @@
   // 해시 라우팅: 뒤로/앞으로/직접 접속/새로고침 모두 처리합니다(리스너 1개).
   window.addEventListener("hashchange", routeFromHash);
 
+  // ---- 2026-12-26: 내려도 남는 찾기(휴대폰, 상세 화면 제외) ----
+  // 찾기 줄이 화면 위로 지나가면 위 6px에 고정하고, 자리를 비워 화면이 튀지 않게 합니다.
+  // 입력 칸은 옮기거나 다시 만들지 않아 초점과 글자를 잃지 않습니다.
+  var SEARCH_STUCK_MAX_WIDTH = 760;
+  var searchStuckActive = false;
+  var searchStuckThreshold = 0;
+  var searchStuckPlaceholder = null;
+
+  function searchStuckAllowed() {
+    if (typeof window === "undefined" || !topSearchForm || !topbar) {
+      return false;
+    }
+    if (window.innerWidth > SEARCH_STUCK_MAX_WIDTH) {
+      return false;
+    }
+    if (state.selectedId || /^#\/event\//.test(String(window.location.hash || ""))) {
+      return false;
+    }
+    return true;
+  }
+
+  function measureSearchStuckThreshold() {
+    if (!topSearchForm || searchStuckActive) {
+      return;
+    }
+    var rect = topSearchForm.getBoundingClientRect();
+    searchStuckThreshold = rect.top + (window.scrollY || window.pageYOffset || 0);
+  }
+
+  function releaseSearchStuck() {
+    if (!searchStuckActive) {
+      return;
+    }
+    searchStuckActive = false;
+    document.body.classList.remove("search-stuck");
+    if (searchStuckPlaceholder && searchStuckPlaceholder.parentNode) {
+      searchStuckPlaceholder.parentNode.removeChild(searchStuckPlaceholder);
+    }
+    searchStuckPlaceholder = null;
+  }
+
+  function engageSearchStuck() {
+    if (searchStuckActive || !topSearchForm || !topSearchForm.parentNode) {
+      return;
+    }
+    var rect = topSearchForm.getBoundingClientRect();
+    var cs = window.getComputedStyle(topSearchForm);
+    var ph = document.createElement("div");
+    ph.id = "top-search-placeholder";
+    ph.className = "top-search-placeholder";
+    ph.setAttribute("aria-hidden", "true");
+    ph.style.height = rect.height + "px";
+    ph.style.width = rect.width + "px";
+    ph.style.gridArea = cs.gridArea || "";
+    ph.style.order = cs.order || "";
+    topSearchForm.parentNode.insertBefore(ph, topSearchForm);
+    searchStuckPlaceholder = ph;
+    searchStuckActive = true;
+    document.body.classList.add("search-stuck");
+  }
+
+  function syncSearchStuck() {
+    if (!searchStuckAllowed()) {
+      releaseSearchStuck();
+      return;
+    }
+    if (!searchStuckActive) {
+      measureSearchStuckThreshold();
+    }
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (!searchStuckActive) {
+      if (y > searchStuckThreshold + 1) {
+        engageSearchStuck();
+      }
+    } else if (y <= searchStuckThreshold + 1) {
+      releaseSearchStuck();
+      measureSearchStuckThreshold();
+    }
+  }
+
+  function initSearchStuck() {
+    if (!topSearchForm || typeof window === "undefined") {
+      return;
+    }
+    measureSearchStuckThreshold();
+    var ticking = false;
+    function onScroll() {
+      if (ticking) {
+        return;
+      }
+      ticking = true;
+      var run = function () {
+        ticking = false;
+        syncSearchStuck();
+      };
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(run);
+      } else {
+        window.setTimeout(run, 16);
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener(
+      "resize",
+      function () {
+        if (!searchStuckAllowed()) {
+          releaseSearchStuck();
+          measureSearchStuckThreshold();
+          return;
+        }
+        if (searchStuckActive && searchStuckPlaceholder) {
+          var rect = topSearchForm.getBoundingClientRect();
+          searchStuckPlaceholder.style.width = rect.width + "px";
+          searchStuckPlaceholder.style.height = rect.height + "px";
+        } else {
+          measureSearchStuckThreshold();
+        }
+        syncSearchStuck();
+      },
+      { passive: true }
+    );
+    window.addEventListener("hashchange", function () {
+      measureSearchStuckThreshold();
+      syncSearchStuck();
+    });
+    syncSearchStuck();
+  }
+
   // sticky 헤더에 본문 시작이 가리지 않도록 대상 위에 헤더 높이만큼 여백을 둡니다.
   // 헤더 높이는 실제 렌더 값(getBoundingClientRect)을 쓰고, 못 읽으면 0으로 둡니다.
   // 2026-12-17: 모바일에서는 헤더가 본문과 함께 스크롤되어 화면에 붙어 있지 않으므로
@@ -28430,6 +29320,9 @@
   initInterestAndVisited(); // 2026-12-18 E: 관심 설정·다녀온 공연 기록의 다른 탭 변경 반영.
   initReminders(); // 2026-12-18 A: 휴대폰 앱 알림 목록 계산(window.EncoreBellReminders 가 있을 때만).
   initPrimaryMenus();
+  if (typeof initNearbyToggleButtons === "function") {
+    initNearbyToggleButtons();
+  }
   initSwipeNavigation(); // 2026-12-25: 휴대폰 터치 좌우 밀기로 대분류 넘기기
   initStageMenu();
   // 2026-12-19: 창 너비가 바뀌면 상단 버튼의 실제 DOM 순서(Tab 순서)도 다시 맞춥니다.
@@ -28440,6 +29333,15 @@
       }
       if (typeof syncFilterResetPlacement === "function") {
         syncFilterResetPlacement();
+      }
+      if (typeof syncPrimaryNavCompactLabels === "function") {
+        syncPrimaryNavCompactLabels();
+      }
+      if (typeof syncNearbyToggleButtons === "function") {
+        syncNearbyToggleButtons();
+      }
+      if (typeof syncGuideCompactUi === "function") {
+        syncGuideCompactUi();
       }
     });
   }
@@ -28483,6 +29385,10 @@
   state.routeDetailId = null;
   syncPrimaryNav();
   syncUtilityButtons();
+  if (typeof syncPrimaryNavCompactLabels === "function") {
+    syncPrimaryNavCompactLabels();
+  }
+  initSearchStuck();
 
   // ---- 2026-12-12: 첫 화면 스켈레톤 해제 ----
   // 최초 렌더가 끝났으므로 자리 표시를 걷고 실제 화면을 보여 줍니다.
